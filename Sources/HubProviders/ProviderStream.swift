@@ -151,6 +151,11 @@ public struct ProviderStreamDecoder: Sendable {
             return usage(object["usage"], inputKey: "input_tokens", outputKey: "output_tokens")
         case "error", "turn.failed":
             let message = (object["error"] as? [String:Any])?["message"] as? String ?? object["message"] as? String ?? "Codex 执行失败。"
+            // Codex reports its own retries ("Reconnecting... 2/5") as error events and keeps going.
+            // Only a turn that actually fails, or a final reconnect, ends the attempt.
+            if type == "error", let attempt = Self.reconnect(message), attempt.current < attempt.total {
+                return [ProviderEvent(.diagnostic, redact(message))]
+            }
             return fail(Self.classify(message), message)
         case "item.started", "item.updated", "item.completed":
             guard let item = object["item"] as? [String:Any], let itemType = item["type"] as? String,
@@ -285,6 +290,15 @@ public struct ProviderStreamDecoder: Sendable {
     private static let ansiPattern = #"\u001B\[[0-?]*[ -/]*[@-~]"#
     private static func cleanANSI(_ value: String) -> String {
         value.replacingOccurrences(of: ansiPattern, with: "", options: .regularExpression)
+    }
+
+    /// Parses "Reconnecting... 2/5" into (2, 5).
+    static func reconnect(_ message: String) -> (current: Int, total: Int)? {
+        guard message.lowercased().hasPrefix("reconnecting"),
+              let range = message.range(of: #"(\d+)\s*/\s*(\d+)"#, options: .regularExpression) else { return nil }
+        let numbers = message[range].split(separator: "/").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
+        guard numbers.count == 2 else { return nil }
+        return (numbers[0], numbers[1])
     }
 
     private static func denied(_ value: String) -> Bool {

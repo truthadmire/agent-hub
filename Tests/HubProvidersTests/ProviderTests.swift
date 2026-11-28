@@ -29,6 +29,24 @@ final class ProviderTests: XCTestCase {
         XCTAssertEqual(parser.finish(exitCode:0),[])
     }
 
+    func testCodexReconnectAttemptsAreNotFailuresUntilTheLastOne() throws {
+        var parser = ProviderStreamDecoder(.codex)
+        var lines = try record(["type":"thread.started","thread_id":sid])
+        lines += try record(["type":"error","message":"Reconnecting... 2/5 (request timed out)"])
+        lines += try record(["type":"item.completed","item":["id":"a","type":"agent_message","text":"done"]])
+        lines += try record(["type":"turn.completed","usage":["input_tokens":1,"output_tokens":1]])
+        let events = lines.flatMap { parser.feed(Data([$0])) }
+        XCTAssertNil(parser.failure)
+        XCTAssertTrue(events.contains { $0.kind == .diagnostic && $0.text.hasPrefix("Reconnecting") })
+        XCTAssertEqual(parser.finish(exitCode:0).last?.kind,.completed)
+        XCTAssertTrue(parser.succeeded)
+
+        var exhausted = ProviderStreamDecoder(.codex)
+        let last = try record(["type":"thread.started","thread_id":sid]) + record(["type":"error","message":"Reconnecting... 5/5 (request timed out)"])
+        _ = last.flatMap { exhausted.feed(Data([$0])) }
+        XCTAssertEqual(exhausted.failure, .network)
+    }
+
     func testAntigravityDeltasTerminalSnapshotAndSoftDenial() throws {
         var data = try record(["event":"init","conversation_id":sid])
         for delta in ["a","a","b"] {
