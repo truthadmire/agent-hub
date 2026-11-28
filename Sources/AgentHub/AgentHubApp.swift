@@ -22,7 +22,7 @@ struct AgentHubApp: App {
                 .environmentObject(hub)
                 .defaultAppStorage(hub.preferences)
                 .preferredColorScheme(scheme)
-                .tint(HubDesign.accent)
+                .tint(HubDesign.accentFill)
                 .environment(\.locale, Locale(identifier: "zh-Hans"))
         }
         .defaultSize(width: 1280, height: 805)
@@ -31,10 +31,11 @@ struct AgentHubApp: App {
 
         Settings {
             HubSettingsView()
+                .modifier(ClarityControls())
                 .environmentObject(hub)
                 .defaultAppStorage(hub.preferences)
                 .preferredColorScheme(scheme)
-                .tint(HubDesign.accent)
+                .tint(HubDesign.accentFill)
                 .environment(\.locale, Locale(identifier: "zh-Hans"))
         }
     }
@@ -47,6 +48,7 @@ private struct BoardMainScene: View {
 
     var body: some View {
         BoardRoot()
+            .modifier(ClarityControls())
             .background(BoardWindowReader { window in
                 delegate.attach(to: hub, mainWindow: window) { openWindow(id: "hub-main") }
             })

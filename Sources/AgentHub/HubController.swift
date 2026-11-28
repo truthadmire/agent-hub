@@ -27,6 +27,8 @@ final class HubController: ObservableObject {
             }
         }
     }
+    /// Reading a document full-window. Not persisted: it ends when the document view closes.
+    @Published var readingFocus = false
     @Published var selectedTaskID: String? {
         didSet { preferences.set(selectedTaskID, forKey: "selectedTask") }
     }
@@ -246,7 +248,7 @@ final class HubController: ObservableObject {
 
     @discardableResult
     func createTask(projectID: String, goal: String, acceptance: [String], priority: Int,
-                    overrides: HubConfiguration, includeUncommitted: Bool = false) async throws -> HubTask {
+                    overrides: HubConfiguration, includeUncommitted: Bool = false, reviewRounds: Int? = nil) async throws -> HubTask {
         let (store, git) = try dataServices()
         let requested = goal.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !requested.isEmpty else { throw HubStoreError.invalid("请填写本次开发目标。") }
@@ -257,6 +259,8 @@ final class HubController: ObservableObject {
         let title = requested.split(separator: "\n", maxSplits: 1).first.map(String.init) ?? requested
         var task = HubTask(projectID: projectID, title: title, goal: requested,
                            acceptance: acceptance, priority: priority, overrides: overrides)
+        task.reviewRounds = reviewRounds ?? project.reviewRounds
+        task.crossReview = project.crossReview ?? true
         task.includeUncommitted = includeUncommitted
         task.selectedBaseCommit = source.head
         if includeUncommitted {
@@ -290,6 +294,44 @@ final class HubController: ObservableObject {
             if action == .archive { await PreviewManager.shared.stop(taskID: taskID) }
         }
         refresh()
+    }
+
+    /// The project's work mode. Older versions kept it in this app's preferences; that value still counts
+    /// until the project records its own.
+    func workMode(projectID: String) -> HubWorkMode {
+        if let mode = projects.first(where: { $0.id == projectID })?.workMode { return mode }
+        return preferences.string(forKey: "project.\(projectID).workMode").flatMap(HubWorkMode.init(rawValue:)) ?? .auto
+    }
+
+    func updateProject(_ projectID: String, _ change: (inout HubProject) -> Void) {
+        do {
+            let (store, _) = try dataServices()
+            var project = try store.project(projectID)
+            change(&project)
+            try store.saveProject(project)
+            refresh()
+        } catch { showError(error) }
+    }
+
+    func setWorkMode(_ mode: HubWorkMode, projectID: String) {
+        updateProject(projectID) { $0.workMode = mode }
+        preferences.removeObject(forKey: "project.\(projectID).workMode")
+    }
+
+    func dismissReviewIssue(taskID: String, reviewID: String, issueID: String, reason: String) async {
+        do {
+            guard let engine else { throw HubStoreError.invalid("本地调度尚未准备好。") }
+            try await engine.dismissReviewIssue(taskID, reviewID: reviewID, issueID: issueID, reason: reason)
+            refresh()
+        } catch { showError(error) }
+    }
+
+    func restoreReviewIssue(taskID: String, reviewID: String, issueID: String) async {
+        do {
+            guard let engine else { throw HubStoreError.invalid("本地调度尚未准备好。") }
+            try await engine.restoreReviewIssue(taskID, reviewID: reviewID, issueID: issueID)
+            refresh()
+        } catch { showError(error) }
     }
 
     func setPriority(taskID: String, priority: Int) throws {

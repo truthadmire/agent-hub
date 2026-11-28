@@ -1,19 +1,92 @@
 import AppKit
 import HubKit
+import HubProviders
 import SwiftUI
 
+/// System semantic colors first. The brand accent is reserved for selection and primary actions,
+/// task state uses the standard macOS status hues, and neutral surfaces follow the system appearance.
+/// The Clarity design system: near-white and near-black grounds, one blue accent reserved for
+/// things you can click, the platform sans, large soft corners, and separation by surface rather
+/// than by lines or shadows. Every value below is a Clarity token (light, dark).
 enum HubDesign {
-    static let accent = adaptive(0x087C74, 0x67D3C2)
-    static let amber = adaptive(0x985911, 0xF1BA71)
-    static let muted = adaptive(0x5F6A69, 0xA8B2B0)
-    static let surface = adaptive(0xF8F9F7, 0x1C211F)
-    static let panel = adaptive(0xFFFFFF, 0x272D2A)
-    static let border = adaptive(0xDCE1DC, 0x3F4843)
-    static let ink = adaptive(0x182C29, 0xE2EBE7)
-    static let lane = adaptive(0xEEF1ED, 0x222824)
-    static let hero = adaptive(0xDCEEE5, 0x233E34)
-    static let heroEnd = adaptive(0xEBF3E9, 0x29382D)
-    static let heroInk = adaptive(0x164B40, 0xC8E8DA)
+    // Grounds
+    /// `surface`: panes and the default ground.
+    static let surface = adaptive(0xFFFFFF, 0x000000)
+    /// `surface-alt`: the working canvas behind cards, lists and the document page.
+    static let canvas = adaptive(0xF5F5F7, 0x161617)
+    /// `surface-raised`: cards, rows and the page that sit on `canvas`.
+    static let sheet = adaptive(0xFFFFFF, 0x1C1C1E)
+    static let panel = sheet
+    /// `fill`: segmented tracks, gray buttons, search fields.
+    static let fill = adaptive(0xE8E8ED, 0x2C2C2E)
+    /// `fill-selected`: the selected segment on a `fill` track.
+    static let fillSelected = adaptive(0xFFFFFF, 0x636366)
+    /// `separator`: hairlines between rows. Decorative only.
+    static let hairline = adaptive(0xD2D2D7, 0x424245)
+    static let border = hairline
+    /// `control-border` / `control-off`: edges and off states that must hold 3:1.
+    static let controlBorder = adaptive(0x86868B, 0x6E6E73)
+    static let lane = fill.opacity(0.6)
+
+    // Text
+    static let ink = adaptive(0x1D1D1F, 0xF5F5F7)
+    /// `ink-secondary`.
+    static let muted = adaptive(0x636366, 0xA1A1A6)
+    static let faint = adaptive(0x86868B, 0x757578)
+    /// Work in progress is not clickable, so it is not blue: it reads in `ink`.
+    static let activity = ink
+
+    // Accent: links and actions only
+    /// `accent`: links and plain text buttons.
+    static let accent = adaptive(0x0066CC, 0x2997FF)
+    /// `accent-fill`: filled primary buttons and selected controls.
+    static let accentFill = adaptive(0x0071E3, 0x0071E3)
+    static let accentSoft = adaptive(0xE5F1FB, 0x0A2A4A)
+
+    // Status, always with a word or icon
+    static let green = adaptive(0x1F7A35, 0x30D158)
+    static let successFill = adaptive(0x248A3D, 0x30D158)
+    static let red = adaptive(0xD70015, 0xFF6961)
+    /// `highlight`: warnings and "needs you".
+    static let amber = adaptive(0xB25000, 0xFFB340)
+
+    // Shape
+    static let radiusXS: CGFloat = 6
+    static let radiusSM: CGFloat = 8
+    static let radiusMD: CGFloat = 12
+    static let radiusLG: CGFloat = 18
+
+    /// Clarity spends colour on actions only, so connections are told apart by monogram, not hue.
+    static func providerColor(_ provider: ProviderID?) -> Color { provider == nil ? faint : muted }
+
+    static func providerMonogram(_ provider: ProviderID?) -> String {
+        switch provider {
+        case .codex: return "Cx"
+        case .antigravity: return "Ag"
+        case .dsh: return "DS"
+        case nil: return "·"
+        }
+    }
+
+    static func severityColor(_ severity: ReviewSeverity) -> Color {
+        switch severity {
+        case .must: return red
+        case .should: return amber
+        case .nit: return muted
+        }
+    }
+
+    static func severityTitle(_ severity: ReviewSeverity) -> String {
+        switch severity { case .must: return "必改"; case .should: return "建议"; case .nit: return "细节" }
+    }
+
+    static func verdictTitle(_ verdict: ReviewVerdict) -> String {
+        switch verdict { case .pass: return "通过"; case .revise: return "需修改"; case .blocked: return "需补充信息" }
+    }
+
+    static func verdictColor(_ verdict: ReviewVerdict) -> Color {
+        switch verdict { case .pass: return green; case .revise: return red; case .blocked: return amber }
+    }
 
     private static func adaptive(_ light: Int, _ dark: Int) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
@@ -27,9 +100,11 @@ enum HubDesign {
 
     static func stateColor(_ state: TaskState) -> Color {
         switch state {
-        case .running, .completed: return accent
-        case .pausing, .paused, .needsUser: return amber
-        case .queued, .cancelled: return muted
+        case .running: return activity
+        case .completed: return green
+        case .needsUser: return amber
+        case .pausing, .paused: return muted
+        case .queued, .cancelled: return faint
         }
     }
 
@@ -103,30 +178,115 @@ struct HubMark: View {
     }
 }
 
+/// A status dot and its label. Text always carries the meaning; color only reinforces it.
 struct HubStateBadge: View {
     let state: TaskState
+    var detail: String? = nil
     var body: some View {
-        Label(HubDesign.stateTitle(state), systemImage: HubDesign.stateIcon(state))
-            .font(.caption.weight(.medium))
-            .foregroundStyle(HubDesign.stateColor(state))
-            .padding(.horizontal, 7).padding(.vertical, 4)
-            .background(HubDesign.stateColor(state).opacity(0.10), in: Capsule())
+        let color = HubDesign.stateColor(state)
+        HStack(spacing: 5) {
+            ZStack {
+                if state == .running { Circle().fill(color.opacity(0.25)).frame(width: 11, height: 11) }
+                Circle().fill(color).frame(width: 6, height: 6)
+            }.frame(width: 11, height: 11).accessibilityHidden(true)
+            Text(detail.map { HubDesign.stateTitle(state) + " · " + $0 } ?? HubDesign.stateTitle(state))
+                .foregroundStyle(state == .needsUser ? HubDesign.amber : HubDesign.muted)
+        }
+        .font(.caption.weight(.medium))
+        .accessibilityElement(children: .combine)
     }
 }
 
-struct BoardPrimaryStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.fontWeight(.semibold)
-            .padding(.horizontal, 14).padding(.vertical, 8)
-            .foregroundStyle(Color.white)
-            .background(Color(red: 0.035, green: 0.39, blue: 0.345).opacity(configuration.isPressed ? 0.78 : 1),
-                        in: RoundedRectangle(cornerRadius: 7))
+/// A compact colored label: verdicts, severities, statuses.
+struct HubPill: View {
+    let text: String
+    let color: Color
+    var filled = false
+    var body: some View {
+        Text(text)
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(filled ? Color.white : color)
+            .padding(.horizontal, 6).padding(.vertical, 2)
+            .background(filled ? color : color.opacity(0.12), in: RoundedRectangle(cornerRadius: HubDesign.radiusXS, style: .continuous))
+            .fixedSize()
+    }
+}
+
+/// A connection's monogram in its identity color. Who did the work is visible at a glance.
+struct ProviderAvatar: View {
+    let provider: ProviderID?
+    var size: CGFloat = 22
+    var body: some View {
+        let color = HubDesign.providerColor(provider)
+        Text(HubDesign.providerMonogram(provider))
+            .font(.system(size: size * 0.42, weight: .bold, design: .rounded))
+            .foregroundStyle(provider == nil ? color : HubDesign.ink)
+            .frame(width: size, height: size)
+            .background(HubDesign.fill, in: Circle())
+            .help(provider?.displayName ?? "尚未分配连接")
+            .accessibilityHidden(true)
+    }
+}
+
+/// A white sheet on the canvas: soft edge, no heavy border.
+/// A `surface-raised` card on the canvas. Static cards have no shadow and no outline:
+/// the change of ground is the boundary.
+struct HubCard: ViewModifier {
+    var radius: CGFloat = HubDesign.radiusLG
+    var padding: CGFloat = 16
+    func body(content: Content) -> some View {
+        content.padding(padding)
+            .background(HubDesign.sheet, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+    }
+}
+
+extension View {
+    func hubCard(radius: CGFloat = HubDesign.radiusLG, padding: CGFloat = 16) -> some View { modifier(HubCard(radius: radius, padding: padding)) }
+}
+
+/// Tabs drawn as a segmented capsule. They stay buttons, so each keeps its accessible name.
+struct HubSegments: View {
+    let items: [(id: String, title: String)]
+    let selection: String
+    let select: (String) -> Void
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(items, id: \.id) { item in
+                let on = item.id == selection
+                Button { select(item.id) } label: {
+                    Text(item.title)
+                        .font(.callout.weight(on ? .semibold : .regular))
+                        .foregroundStyle(on ? HubDesign.ink : HubDesign.muted)
+                        .padding(.horizontal, 12).padding(.vertical, 4)
+                        .background {
+                            if on {
+                                RoundedRectangle(cornerRadius: HubDesign.radiusXS, style: .continuous).fill(HubDesign.fillSelected)
+                                    .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
+                                    .shadow(color: .black.opacity(0.04), radius: 0.5, y: 1)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(item.title)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(2)
+        .background(HubDesign.fill, in: RoundedRectangle(cornerRadius: HubDesign.radiusSM, style: .continuous))
+        .fixedSize()
     }
 }
 
 struct BoardCardSurface: ViewModifier {
     func body(content: Content) -> some View {
-        content.background(HubDesign.panel, in: RoundedRectangle(cornerRadius: 11))
-            .overlay { RoundedRectangle(cornerRadius: 11).strokeBorder(HubDesign.border, lineWidth: 1).allowsHitTesting(false) }
+        content.background(HubDesign.sheet, in: RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous))
+    }
+}
+
+/// Clarity's controls app-wide: pill buttons, the blue fill for the primary action, green switches.
+struct ClarityControls: ViewModifier {
+    func body(content: Content) -> some View {
+        content.tint(HubDesign.accentFill).buttonBorderShape(.capsule)
     }
 }

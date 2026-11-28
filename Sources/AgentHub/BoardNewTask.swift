@@ -24,6 +24,7 @@ struct BoardNewTask: View {
     @State private var includeChanges = false
     @State private var creating = false
     @State private var error = ""
+    @State private var reviewRounds: Int?
     @FocusState private var goalFocused: Bool
 
     private var budgetError: String? {
@@ -40,8 +41,8 @@ struct BoardNewTask: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 11) {
-                Image(systemName: "square.and.pencil").font(.title3).foregroundStyle(HubDesign.accent)
-                    .frame(width: 36, height: 36).background(HubDesign.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 9))
+                Image(systemName: "square.and.pencil").font(.title3).foregroundStyle(HubDesign.ink)
+                    .frame(width: 36, height: 36).background(HubDesign.fill, in: RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous))
                 VStack(alignment: .leading, spacing: 3) {
                     Text("新建任务").font(.title2.bold())
                     Text(project.name).font(.caption).foregroundStyle(HubDesign.muted)
@@ -81,6 +82,7 @@ struct BoardNewTask: View {
                                 .buttonStyle(.plain).accessibilityLabel("移除参考文件 " + item)
                         }
                     }
+                    reviewControl
                     Divider()
                     DisclosureGroup(isExpanded: $baseline) {
                         VStack(alignment: .leading, spacing: 8) {
@@ -163,6 +165,30 @@ struct BoardNewTask: View {
         .interactiveDismissDisabled(creating)
     }
 
+    private var rounds: Int { reviewRounds ?? project.reviewRounds ?? 0 }
+
+    /// Cross review: another connection reads the result and the author revises, within a round limit.
+    private var reviewControl: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(HubDesign.muted).frame(width: 18).padding(.top, 2)
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle(isOn: Binding(get: { rounds > 0 }, set: { reviewRounds = $0 ? max(2, project.reviewRounds ?? 2) : 0 })) {
+                    Text("交叉审查后再交付").font(.callout.weight(.semibold))
+                }.toggleStyle(.switch).controlSize(.small).tint(HubDesign.successFill)
+                Text(rounds > 0
+                     ? "完成后由另一个连接审查，有必改问题时交回作者修改，最多 \(rounds) 轮。会多花调用。"
+                     : "关闭时，整合后直接进入验证。")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer()
+            if rounds > 0 {
+                Stepper("\(rounds) 轮", value: Binding(get: { rounds }, set: { reviewRounds = $0 }), in: 1...4).fixedSize()
+            }
+        }
+        .padding(12)
+        .background(HubDesign.canvas, in: RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous))
+    }
+
     private func loadChanges() {
         checking = true; error = ""; includeChanges = false; changePreview = nil
         Task {
@@ -208,7 +234,8 @@ struct BoardNewTask: View {
             defer { creating = false }
             do {
                 let task = try await hub.createTask(projectID: project.id, goal: fullGoal, acceptance: acceptance,
-                                                    priority: priority, overrides: config, includeUncommitted: includeChanges)
+                                                    priority: priority, overrides: config, includeUncommitted: includeChanges,
+                                                    reviewRounds: rounds)
                 created(task, start)
             } catch { self.error = error.localizedDescription }
         }

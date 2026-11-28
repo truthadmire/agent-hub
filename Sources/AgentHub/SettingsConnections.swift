@@ -71,8 +71,8 @@ private struct SettingsConnectionRow: View {
         guard connection.compatible else { return ("版本不兼容", "exclamationmark.triangle", HubDesign.amber) }
         switch connection.auth {
         case .signedOut: return (id == .dsh ? "待保存密钥" : "未登录", "person.crop.circle.badge.exclamationmark", HubDesign.amber)
-        case .subscription: return ("已登录", "checkmark.circle", HubDesign.accent)
-        case .apiKeySaved: return ("密钥已保存", "key", HubDesign.accent)
+        case .subscription: return ("已登录", "checkmark.circle", HubDesign.green)
+        case .apiKeySaved: return ("密钥已保存", "key", HubDesign.green)
         case .externalAPIKey: return ("需要官方账号", "key", HubDesign.amber)
         case .unknown: return ("认证待验证", "questionmark.circle", HubDesign.amber)
         }
@@ -86,9 +86,8 @@ private struct SettingsConnectionRow: View {
             } label: {
                 HStack(spacing: 11) {
                     Image(systemName: id == .codex ? "terminal" : id == .antigravity ? "sparkles" : "cpu")
-                        .font(.title3).foregroundStyle(HubDesign.accent)
-                        .frame(width: 35, height: 35)
-                        .background(HubDesign.hero, in: RoundedRectangle(cornerRadius: 8))
+                        .font(.body).foregroundStyle(.secondary)
+                        .frame(width: 20)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(id.displayName).font(.headline).foregroundStyle(.primary)
                         Text(connection?.version ?? (connection == nil ? cachedInspection?.version : nil) ?? id.executableName).font(.caption.monospaced()).foregroundStyle(.secondary)

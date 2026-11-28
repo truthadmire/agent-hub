@@ -103,6 +103,28 @@ private struct SettingsProjectEditor: View {
                         Label("当前路径不可用", systemImage: "exclamationmark.triangle").foregroundStyle(HubDesign.amber)
                     }
                 }
+                SettingsGroup(title: "工作模式") {
+                    WorkModePicker(projectID: project.id)
+                    Text("文字模式下，成果页先显示排版后的成稿，再按字词标出修订；编程模式先显示代码差异。自动判断会在改动全部是 Markdown、TXT 等文稿时使用文字模式。")
+                        .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+                SettingsGroup(title: "交叉审查") {
+                    let current = hub.projects.first { $0.id == project.id }
+                    let rounds = current?.reviewRounds ?? 0
+                    HStack {
+                        Text("新任务的审查轮数")
+                        Spacer()
+                        Picker("审查轮数", selection: Binding(get: { rounds }, set: { value in hub.updateProject(project.id) { $0.reviewRounds = value } })) {
+                            Text("关闭").tag(0)
+                            ForEach(1...4, id: \.self) { Text("\($0) 轮").tag($0) }
+                        }.labelsHidden().fixedSize()
+                    }
+                    Toggle("审查者尽量使用与作者不同的连接", isOn: Binding(get: { current?.crossReview ?? true },
+                                                                  set: { value in hub.updateProject(project.id) { $0.crossReview = value } }))
+                        .disabled(rounds == 0)
+                    Text("整合后由审查者给出结构化结论；有必改问题时交回原作者修改，再复审，直到通过或达到轮数。只有一个连接时会自审，并在成果页注明。轮数用完、问题没有变化、审查者需要信息时会停下来交给你。")
+                        .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
                 SettingsGroup(title: "运行命令") {
                     HStack {
                         Text("工作目录相对于隔离任务目录。").font(.callout).foregroundStyle(.secondary)
