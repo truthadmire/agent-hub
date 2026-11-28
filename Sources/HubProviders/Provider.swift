@@ -179,11 +179,19 @@ public struct ProviderAdapter: Sendable {
         let settings: [String:Any] = [
             // Antigravity resolves symlinks (/var → /private/var) before checking trust; list both spellings.
             "modelProvider": "", "toolPermission": policy,
-            "trustedWorkspaces": Array(NSOrderedSet(array: [workspace.path, workspace.resolvingSymlinksInPath().path])) as? [String] ?? [workspace.path],
+            "trustedWorkspaces": Array(NSOrderedSet(array: [workspace.path, Self.realPath(workspace.path)])) as? [String] ?? [workspace.path],
             "permissions": ["allow": [String](), "ask": permissions?["ask"] as? [String] ?? [], "deny": denied.sorted()]
         ]
         let json = try JSONSerialization.data(withJSONObject: settings, options: [.sortedKeys])
         return String(decoding: json, as: UTF8.self)
+    }
+
+    /// The kernel's canonical path. Foundation's `resolvingSymlinksInPath` drops a leading /private
+    /// instead of adding it, so it cannot produce the spelling Antigravity checks against.
+    static func realPath(_ path: String) -> String {
+        guard let resolved = realpath(path, nil) else { return path }
+        defer { free(resolved) }
+        return String(cString: resolved)
     }
 
     static let deepSeekModels = ["deepseek-flash", "deepseek-v4-pro"]

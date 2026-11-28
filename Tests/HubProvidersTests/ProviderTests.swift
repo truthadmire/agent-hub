@@ -137,7 +137,8 @@ final class ProviderTests: XCTestCase {
                 XCTAssertTrue(denied?.contains("command(*)") == true)
                 // Both spellings of a symlinked path (/var and /private/var) are trusted.
                 let trusted = Set(settings["trustedWorkspaces"] as? [String] ?? [])
-                XCTAssertEqual(trusted, Set([root.path, root.resolvingSymlinksInPath().path]))
+                XCTAssertTrue(trusted.contains(root.path))
+                if root.path.hasPrefix("/var/") { XCTAssertTrue(trusted.contains("/private" + root.path)) }
             } else { XCTAssertEqual(String(decoding:command.stdin,as:UTF8.self),prompt) }
             XCTAssertTrue(command.arguments.contains(id == .dsh ? "session-" + sid : sid))
             XCTAssertEqual(command.environment["DEEPSEEK_API_KEY"] != nil,id == .dsh)
