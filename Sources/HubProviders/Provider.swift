@@ -177,7 +177,9 @@ public struct ProviderAdapter: Sendable {
         let captured = saved["toolPermission"] as? String
         let policy = captured == "strict" ? "strict" : (readOnly ? "request-review" : "proceed-in-sandbox")
         let settings: [String:Any] = [
-            "modelProvider": "", "toolPermission": policy, "trustedWorkspaces": [workspace.path],
+            // Antigravity resolves symlinks (/var → /private/var) before checking trust; list both spellings.
+            "modelProvider": "", "toolPermission": policy,
+            "trustedWorkspaces": Array(NSOrderedSet(array: [workspace.path, workspace.resolvingSymlinksInPath().path])) as? [String] ?? [workspace.path],
             "permissions": ["allow": [String](), "ask": permissions?["ask"] as? [String] ?? [], "deny": denied.sorted()]
         ]
         let json = try JSONSerialization.data(withJSONObject: settings, options: [.sortedKeys])
