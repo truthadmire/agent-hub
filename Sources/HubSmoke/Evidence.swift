@@ -143,8 +143,9 @@ extension HubSmoke {
             }
             if scenario == "review" {
                 let reviews = task.reviews ?? []
-                try require(reviews.map(\.verdict) == [.revise, .pass] && task.plan?.items.map(\.id) == ["draft","review-1","revise-1","review-2"],
+                try require(reviews.map(\.verdict) == [.revise, .pass] && task.plan?.items.map(\.id) == ["implementation","review-1","revise-1","review-2"],
                             "Expected one revision round followed by a passing review")
+                try require(!task.attempts.contains { $0.itemID == "@plan" }, "A writing task with a review gate should skip the planning call")
                 try require(reviews.allSatisfy { $0.reviewerProvider == .antigravity && !$0.selfReview }, "Reviewer was not a different connection")
                 try require(try String(contentsOfFile: work.path + "/chapters/01.md", encoding: .utf8).contains("干了二十年"), "Must-fix issue was not revised")
             }

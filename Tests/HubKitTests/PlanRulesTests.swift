@@ -101,5 +101,33 @@ final class PlanRulesTests: XCTestCase {
         XCTAssertEqual(ReviewRules.fingerprint([must]), ReviewRules.fingerprint([reworded]))
         XCTAssertEqual(ReviewRules.fingerprint([HubReviewIssue(id: "n", severity: .nit, problem: "x")]), "")
     }
+
+    func testReviewerWorkOrderEmbedsTheChangeAndNeverAsksForCommands() {
+        var task = HubTask(projectID: "p", title: "Write", goal: "Write the chapter")
+        task.workspace = WorkspaceReference(path: "/tmp/w", branch: "b", baseCommit: String(repeating: "a", count: 40))
+        let item = WorkItem(id: "review-2", title: "复审", role: "review", provider: .antigravity)
+        var previous = HubReview(round: 1, itemID: "review-1", attemptID: "x", requirementRevision: 1,
+                                 snapshot: String(repeating: "b", count: 40), verdict: .revise, summary: "", fingerprint: "f",
+                                 reviewerProvider: .antigravity)
+        previous.issues = [HubReviewIssue(id: "R1-1", severity: .must, problem: "Wrong year")]
+        let diff = "diff --git a/ch.md b/ch.md\n--- a/ch.md\n+++ b/ch.md\n@@ -1 +1 @@\n-1997\n+1998"
+        let prompt = ReviewRules.reviewerPrompt(task: task, item: item, round: 2, mode: .text, previous: previous,
+                                                diff: diff, changed: FileDiffNames.paths(in: diff), correction: nil)
+        XCTAssertTrue(prompt.contains("```diff\n" + diff))
+        XCTAssertTrue(prompt.contains("Changed files: ch.md"))
+        XCTAssertTrue(prompt.contains("R1-1"))
+        XCTAssertFalse(prompt.contains("run `git"))
+        XCTAssertFalse(prompt.contains(".patch"))
+        let huge = String(repeating: "+line\n", count: 20_000)
+        let cut = ReviewRules.reviewerPrompt(task: task, item: item, round: 2, mode: .text, previous: previous,
+                                             diff: huge, changed: ["ch.md"], correction: nil)
+        XCTAssertLessThan(cut.count, ReviewRules.embeddedDiffLimit + 6_000)
+        XCTAssertTrue(cut.contains("too large"))
+    }
+
+    func testChangedPathsFromPatchHeadersIncludeDeletions() {
+        let patch = "--- a/old.md\n+++ /dev/null\n--- a/a.md\n+++ b/a.md\n--- /dev/null\n+++ b/new.md\n"
+        XCTAssertEqual(FileDiffNames.paths(in: patch), ["old.md", "a.md", "new.md"])
+    }
 }
 

@@ -69,6 +69,8 @@ public struct ProviderStreamDecoder: Sendable {
     public private(set) var finalText = ""
     public private(set) var failure: ProviderFailureKind?
     public private(set) var succeeded = false
+    /// The CLI delivered its final answer, even if a tool call along the way was refused.
+    public var answered: Bool { terminal }
 
     public init(_ id: ProviderID, sensitiveValues: [String] = [], maxLineBytes: Int = 1024 * 1024) {
         self.id = id

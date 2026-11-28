@@ -102,9 +102,12 @@ extension HubEngine {
         let active = jobs.values.filter { $0.taskID == t.id }
         if t.plan == nil {
             let primaryRole = assignments["lead"] != nil ? "lead" : assignments.keys.sorted()[0]
-            if Set(assignments.values).count == 1 {
+            let solo = Set(assignments.values).count == 1
+            if solo || plansSingleAuthor(t, work: work) {
                 let draft = PlanRules.single(task: t, role: primaryRole, provider: assignments[primaryRole]!)
-                try store.updateTask(t.id, kind: "plan.created", detail: "当前只有一个可用连接，将在独立工作树中完成一项实现任务。") {
+                let detail = solo ? "当前只有一个可用连接，将在独立工作树中完成一项实现任务。"
+                    : "写作任务开启了交叉审查：跳过规划，由\(HubPresentation.roleTitle(primaryRole))直接撰写，完成后由另一个连接审查。"
+                try store.updateTask(t.id, kind: "plan.created", detail: detail) {
                     $0.plan = draft
                     $0.phase = .implementing
                 }
@@ -216,7 +219,7 @@ extension HubEngine {
             prompt = PlanRules.plannerPrompt(task: t, routes: routes, correction: previous?.failure) + Self.instructions(messages)
         } else if item.id.hasPrefix("review-") {
             let correction = previous?.failureKind == "review_protocol" ? previous?.failure : nil
-            prompt = try reviewPrompt(t, item: item, work: attemptWork, correction: correction) + Self.instructions(messages)
+            prompt = try reviewPrompt(t, item: item, correction: correction) + Self.instructions(messages)
         } else if item.id.hasPrefix("revise-"), let order = revisePrompt(t, item: item) {
             prompt = order + Self.instructions(messages)
         } else {

@@ -246,26 +246,34 @@ public enum ReviewRules {
 
     static let schema = #"{"verdict":"pass | revise | blocked","summary":"一句话结论","resolved":["R1-1"],"questions":[],"issues":[{"id":"R2-1","severity":"must | should | nit","path":"chapters/02.md","anchor":"原文中可定位的短句","problem":"具体问题","suggestion":"修改方向","resolves":"R1-1"}]}"#
 
+    /// Embedded patches above this size are cut; the reviewer reads the listed files instead.
+    static let embeddedDiffLimit = 48_000
+
     static func reviewerPrompt(task: HubTask, item: WorkItem, round: Int, mode: HubWorkMode, previous: HubReview?,
-                               patch: String?, changed: [String], snapshot: String, correction: String?) -> String {
+                               diff: String, changed: [String], correction: String?) -> String {
         let acceptance = (task.plan?.acceptance ?? task.acceptance)
         let dismissed = (task.reviews ?? []).flatMap(\.issues).filter(\.isDismissed)
         var lines: [String] = []
         lines.append("Agent Hub review gate, round \(round). You are a read-only reviewer. Do not modify files, switch branches, or rewrite the work yourself.")
+        lines.append("Your tools are read-only and shell commands are refused, so do not run git or any other command. Agent Hub has put the change you need to judge below. Open a file only when you need context the change does not show.")
         lines.append("User goal (revision \(task.requirementRevision)): \(task.goal)")
         if !acceptance.isEmpty { lines.append("Acceptance items to check one by one:\n" + acceptance.map { "- " + $0 }.joined(separator: "\n")) }
         if !task.decisions.isEmpty { lines.append("Shared decisions (binding):\n" + task.decisions.suffix(12).joined(separator: "\n")) }
         if let previous {
-            lines.append("This is a re-review. Read only what changed since the last review: run `git diff \(previous.snapshot) \(snapshot) --` in this repository.")
+            lines.append("This is a re-review. Judge only what changed since round \(previous.round); the diff below covers exactly that.")
             let open = previous.issues.filter { !$0.isDismissed && $0.severity != .nit }
             if !open.isEmpty {
                 lines.append("Issues from round \(previous.round). For each, decide whether it is resolved; list resolved IDs in \"resolved\". Re-raise an unresolved one as a new issue with \"resolves\" set to its old ID:")
                 lines.append(open.map { describe($0) }.joined(separator: "\n"))
             }
             lines.append("Do not raise again anything previously marked nit.")
-        } else {
-            lines.append("Changed files: " + (changed.isEmpty ? "see git diff" : changed.prefix(80).joined(separator: ", ")))
-            if let patch { lines.append("The complete change is in the patch file \(patch). You can also run `git diff \(task.workspace?.baseCommit ?? "HEAD~1") \(snapshot) --`.") }
+        }
+        lines.append("Changed files: " + (changed.isEmpty ? "none" : changed.prefix(80).joined(separator: ", ")))
+        if diff.count > embeddedDiffLimit {
+            lines.append("The change is too large to include in full. Its first part follows; read the remaining changed files directly.")
+            lines.append("```diff\n" + String(diff.prefix(embeddedDiffLimit)) + "\n```")
+        } else if !diff.isEmpty {
+            lines.append("The change (unified diff):\n```diff\n" + diff + "\n```")
         }
         if !dismissed.isEmpty {
             lines.append("The user overruled these issues; do not raise them again:\n" + dismissed.suffix(20).map { "- " + $0.problem + ($0.dismissReason.map { "（\($0)）" } ?? "") }.joined(separator: "\n"))

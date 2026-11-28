@@ -123,7 +123,15 @@ extension HubEngine {
             if result.cancelled || Task.isCancelled { throw CancellationError() }
             if result.timedOut { throw AttemptProblem(kind: "time_budget", detail: "本次执行已用完任务的剩余时间。") }
             if result.outputDrainIncomplete { throw AttemptProblem(kind: "process_incomplete", detail: "子进程仍占用输出通道，本次输出可能不完整。请检查执行记录。") }
-            guard sink.decoder.succeeded else {
+            // A read-only reviewer may try a refused tool and still deliver a full verdict. Keep the verdict.
+            let reviewRound = item.id.hasPrefix("review-") ? Int(item.id.dropFirst("review-".count)) ?? 1 : nil
+            if !sink.decoder.succeeded, let reviewRound, item.writeScope.isEmpty, sink.decoder.failure == .permission,
+               sink.decoder.answered, result.exitCode == 0,
+               let parsed = try? ReviewRules.decode(sink.decoder.finalText, round: reviewRound) {
+                verdict = parsed
+                try? store.appendEvent(taskID: t.id, kind: "review.tool_denied",
+                                       detail: "审查者的部分工具调用被拒绝（只读审查），已采用其完整结论。\n" + (sink.lastFailure ?? ""), attemptID: id)
+            } else if !sink.decoder.succeeded {
                 throw AttemptProblem(kind: sink.decoder.failure?.rawValue ?? "execution", detail: sink.lastFailure ?? "CLI 已退出，但未返回成功结束事件。")
             }
             if item.id == "@plan" {

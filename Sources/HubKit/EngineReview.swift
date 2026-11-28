@@ -142,14 +142,38 @@ extension HubEngine {
         return (setting ?? .auto).resolved(changedFiles: changed)
     }
 
-    func reviewPrompt(_ t: HubTask, item: WorkItem, work: GitWorkspace, correction: String?) throws -> String {
+    /// Read-only reviewers cannot run git, so the hub computes the change and puts it in the work order:
+    /// the whole change for the first round, only what changed since the last review afterwards.
+    func reviewPrompt(_ t: HubTask, item: WorkItem, correction: String?) throws -> String {
         let round = Int(item.id.dropFirst("review-".count)) ?? 1
-        let snapshot = t.workspace?.snapshot ?? ""
-        let changed = (try? service().changedPaths(of: work, expectedHead: snapshot)) ?? []
+        guard let snapshot = t.workspace?.snapshot else { throw EngineError("审查前没有可审查的整合快照。") }
+        let task = try workspace(t)
         let previous = Self.currentReviews(t).last
-        let patch = t.artifacts.last { $0.kind == "patch" && $0.snapshot == snapshot }?.path
+        let base = previous?.snapshot ?? task.baseline
+        let patch = String(decoding: try service().diff(of: task, from: base, to: snapshot), as: UTF8.self)
+        let changed = FileDiffNames.paths(in: patch)
         return ReviewRules.reviewerPrompt(task: t, item: item, round: round, mode: workMode(t, changed: changed),
-                                          previous: previous, patch: patch, changed: changed, snapshot: snapshot, correction: correction)
+                                          previous: previous, diff: patch, changed: changed, correction: correction)
+    }
+
+    /// Writing with a review gate needs no planning call: one author drafts, another connection reviews.
+    func plansSingleAuthor(_ t: HubTask, work: GitWorkspace) -> Bool {
+        guard Self.reviewLimit(t) > 0 else { return false }
+        let setting = ((try? store.project(t.projectID))?.workMode) ?? .auto
+        switch setting {
+        case .text: return true
+        case .code: return false
+        case .auto:
+            var files: [String] = []
+            let root = work.path.standardizedFileURL.path
+            let walker = FileManager.default.enumerator(at: work.path, includingPropertiesForKeys: [.isRegularFileKey],
+                                                        options: [.skipsHiddenFiles])
+            while let url = walker?.nextObject() as? URL, files.count <= 2000 {
+                guard (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true else { continue }
+                files.append(String(url.standardizedFileURL.path.dropFirst(root.count + 1)))
+            }
+            return files.count <= 2000 && HubWorkMode.auto.resolved(changedFiles: files) == .text
+        }
     }
 
     func revisePrompt(_ t: HubTask, item: WorkItem) -> String? {
@@ -206,5 +230,19 @@ extension HubEngine {
             task.reviews?[r].issues[i].dismissReason = nil
             task.decisions.removeAll { $0.hasPrefix("用户驳回审查意见 \(issueID)：") }
         }
+    }
+}
+
+enum FileDiffNames {
+    /// Paths named by `+++ b/` headers, and by `--- a/` for deletions.
+    static func paths(in patch: String) -> [String] {
+        var result: [String] = []
+        var lastOld: String?
+        for line in patch.split(separator: "\n", omittingEmptySubsequences: false) {
+            if line.hasPrefix("--- a/") { lastOld = String(line.dropFirst(6)) }
+            else if line.hasPrefix("+++ b/") { result.append(String(line.dropFirst(6))); lastOld = nil }
+            else if line == "+++ /dev/null", let old = lastOld { result.append(old); lastOld = nil }
+        }
+        return Array(NSOrderedSet(array: result)) as? [String] ?? result
     }
 }

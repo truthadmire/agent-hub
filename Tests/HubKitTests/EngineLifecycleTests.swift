@@ -14,7 +14,8 @@ final class EngineLifecycleTests: XCTestCase {
     }
 
     private func fixture(script: String, configure: (inout HubConfiguration) -> Void = { _ in },
-                         acceptance: [String] = [], reviewRounds: Int? = nil) throws -> Fixture {
+                         acceptance: [String] = [], reviewRounds: Int? = nil,
+                         workMode: HubWorkMode? = nil, reviewer: String? = nil) throws -> Fixture {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("hub-engine-\(UUID())")
         let work = root.appendingPathComponent("work")
         let source = root.appendingPathComponent("original")
@@ -22,7 +23,8 @@ final class EngineLifecycleTests: XCTestCase {
         let git = try GitWorkspaceService(managedRoot: work)
         _ = try git.initializeProject(at: source)
         let store = try HubStore(directory: root.appendingPathComponent("db"))
-        let p = HubProject(name: "Fixture",path: source.path)
+        var p = HubProject(name: "Fixture",path: source.path)
+        p.workMode = workMode
         try store.saveProject(p)
         var cfg = HubConfiguration()
         cfg.verificationCommands = [["/bin/test","-f","result.txt"]]
@@ -33,7 +35,14 @@ final class EngineLifecycleTests: XCTestCase {
         let task = try store.createTask(draft)
         try Data(("#!/bin/sh\nset -eu\n" + script).utf8).write(to: cli)
         try FileManager.default.setAttributes([.posixPermissions:0o700], ofItemAtPath: cli.path)
-        return Fixture(root:root,source:source,engine:HubEngine(store:store,workspaceRoot:work,availableExecutables:["codex":cli]),store:store,task:task)
+        var executables = ["codex": cli]
+        if let reviewer {
+            let agy = root.appendingPathComponent("agy-fixture")
+            try Data(reviewer.utf8).write(to: agy)
+            try FileManager.default.setAttributes([.posixPermissions:0o700], ofItemAtPath: agy.path)
+            executables["antigravity"] = agy
+        }
+        return Fixture(root:root,source:source,engine:HubEngine(store:store,workspaceRoot:work,availableExecutables:executables),store:store,task:task)
     }
 
     private let writes = #"""
@@ -255,6 +264,41 @@ final class EngineLifecycleTests: XCTestCase {
         XCTAssertEqual(result.attempts.filter { $0.itemID == "review-1" }.count, 2)
         XCTAssertNil(result.reviews)
         XCTAssertFalse(result.verifications.contains { $0.actor == "review" })
+    }
+
+    /// An Antigravity double: its read-only shell is refused, as in the real adapter, and it still answers.
+    private let refusedReviewer = #"""
+    #!/usr/bin/env python3
+    import json, sys
+    prompt = json.loads(sys.stdin.read())["message"]["content"]
+    def emit(o): print(json.dumps(o, ensure_ascii=False), flush=True)
+    emit({"event": "init", "conversation_id": "c-1"})
+    emit({"event": "step_update", "step_update": {"step_type": "tool", "step_index": 1, "conversation_id": "c-1",
+          "tool_name": "run_command", "state": "ERROR",
+          "tool_info": {"error": {"type": "TOOL_ERROR", "message": "permission denied by policy command(*)"}}}})
+    embedded = "```diff" in prompt and "+initial" in prompt and "run `git" not in prompt
+    verdict = {"verdict": "pass", "summary": "Reviewed the embedded change.", "issues": []} if embedded else \
+              {"verdict": "blocked", "summary": "No change was provided.", "questions": ["Where is the diff?"], "issues": []}
+    emit({"event": "result", "result": {"conversation_id": "c-1", "status": "SUCCESS",
+          "response": "Done.\n" + json.dumps(verdict), "usage": {"input_tokens": 5, "output_tokens": 2}}})
+    """#
+
+    func testWritingReviewSkipsPlanningAndKeepsVerdictDespiteRefusedTool() async throws {
+        let f = try fixture(script: writes, configure: {
+            $0.roles = ["lead": .codex, "review": .antigravity]
+            $0.enabledRoles = ["lead", "review"]
+        }, reviewRounds: 2, workMode: .text, reviewer: refusedReviewer)
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        let done = try await wait(f) { [.completed,.needsUser].contains($0.state) }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        XCTAssertFalse(done.attempts.contains { $0.itemID == "@plan" }, "A writing task with a review gate needs no planning call")
+        XCTAssertEqual(done.plan?.items.map(\.id), ["implementation","review-1"])
+        let review = try XCTUnwrap(done.reviews?.first)
+        XCTAssertEqual(review.verdict, .pass)
+        XCTAssertEqual(review.reviewerProvider, .antigravity)
+        XCTAssertFalse(review.selfReview)
+        XCTAssertTrue(try f.store.events(taskID:f.task.id).contains { $0.kind == "review.tool_denied" })
     }
 }
 

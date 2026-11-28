@@ -103,10 +103,20 @@ if scenario == "review" and "You are the planning lead" in prompt:
                        "inputs": ["brief.md", "notes/interview.md"], "deliverables": ["chapters/01.md"],
                        "readScope": ["."], "writeScope": ["chapters"]}]}
     complete(json.dumps(plan, ensure_ascii=False))
-elif scenario == "review" and "review gate, round 1." in prompt:
-    complete("我对照 brief 和采访记录读完了改动。\n" + json.dumps(ROUND1, ensure_ascii=False))
-elif scenario == "review" and "review gate, round 2." in prompt:
-    complete("复审只看了本轮差异。\n" + json.dumps(ROUND2, ensure_ascii=False))
+elif scenario == "review" and "review gate, round" in prompt:
+    # Like the real read-only adapter, a shell command is refused; the reviewer still answers.
+    if provider == "agy":
+        emit({"event": "step_update", "step_update": {"step_type": "tool", "step_index": 1, "conversation_id": session_id,
+              "tool_name": "run_command", "state": "ERROR",
+              "tool_info": {"error": {"type": "TOOL_ERROR", "message": "permission denied by policy command(*)"}}}})
+    if "```diff" not in prompt or "run `git" in prompt:
+        sys.exit("The review work order must carry the change instead of asking for git commands")
+    if "review gate, round 1." in prompt:
+        complete("我对照 brief 和采访记录读完了改动。\n" + json.dumps(ROUND1, ensure_ascii=False))
+    else:
+        if "干了二十年" not in prompt or "干了三十年" not in prompt:
+            sys.exit("The re-review diff must show this round's change")
+        complete("复审只看了本轮差异。\n" + json.dumps(ROUND2, ensure_ascii=False))
 elif scenario == "review" and "Agent Hub revision order" in prompt:
     Path("chapters/01.md").write_text(REVISED)
     complete("R1-1：改回二十年。\nR1-2：删去前后矛盾的句子，改写为去年的变化。\nR1-3：补了卖菜阿姨的习惯。\nR1-4：删去拟声。")
