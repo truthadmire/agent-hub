@@ -124,6 +124,7 @@ extension HubEngine {
         let integrated = Set(plan.items.filter { $0.state == .integrated }.map(\.id))
         if integrated.count == plan.items.count {
             guard active.isEmpty else { return false }
+            if try addReviewRoundIfNeeded(t, routes: assignments) { return true }
             if try addFollowUpIfNeeded(t, routes: assignments) { return true }
             launch(taskID: t.id, key: "verify/" + t.id) { try await self.verify(t, work: work, baseline: false) }
             return false
@@ -213,6 +214,11 @@ extension HubEngine {
         let prompt: String
         if planned {
             prompt = PlanRules.plannerPrompt(task: t, routes: routes, correction: previous?.failure) + Self.instructions(messages)
+        } else if item.id.hasPrefix("review-") {
+            let correction = previous?.failureKind == "review_protocol" ? previous?.failure : nil
+            prompt = try reviewPrompt(t, item: item, work: attemptWork, correction: correction) + Self.instructions(messages)
+        } else if item.id.hasPrefix("revise-"), let order = revisePrompt(t, item: item) {
+            prompt = order + Self.instructions(messages)
         } else {
             prompt = Self.brief(t, item: item, work: attemptWork, handoff: handoff) + Self.instructions(messages)
         }

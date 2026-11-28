@@ -49,7 +49,71 @@ elif provider == "agy":
 else:
     emit({"type": "session", "sessionId": "session-" + session_id})
 
-if "You are the planning lead" in prompt:
+DRAFT = """# 雨季的菜市场
+
+城南的菜市场在雨季最热闹。早上五点，摊主们就把蓝色塑料布撑起来，雨水顺着布角滴进脚边的铁桶，叮叮当当响成一片。
+
+卖豆腐的老陈在这里干了三十年。他说，下雨天豆腐卖得比晴天好，因为大家不愿意走远，顺手就在门口买了。
+
+## 摊位
+
+鱼摊在最里面，地面总是湿的。卖菜的阿姨把青菜一捆捆码好，喷一层水，看起来格外新鲜。
+
+市场在 1998 年翻修过一次，之后再没变过。其实变化很大，去年又加了顶棚。
+
+## 傍晚
+
+傍晚收摊的时候，雨通常会停。老陈把剩下的豆腐分给隔壁摊，说明天还会再来。
+"""
+
+REVISED = """# 雨季的菜市场
+
+城南的菜市场在雨季最热闹。早上五点，摊主们就把蓝色塑料布撑起来，雨水顺着布角滴进脚边的铁桶。
+
+卖豆腐的老陈在这里干了二十年。他说，下雨天豆腐卖得比晴天好，因为大家不愿意走远，顺手就在门口买了。
+
+## 摊位
+
+鱼摊在最里面，地面总是湿的。卖菜的阿姨把青菜一捆捆码好，喷一层水。她不吆喝，熟客来了就直接装袋，零头从来不收。
+
+市场在 1998 年翻修过一次。去年又加了顶棚，雨天其实不用再撑塑料布，但很多摊主还是习惯先把布支起来。
+
+## 傍晚
+
+傍晚收摊的时候，雨通常会停。老陈把剩下的豆腐分给隔壁摊，说明天还会再来。
+"""
+
+ROUND1 = {"verdict": "revise", "summary": "有两处事实与结构问题需要先改，摊位一节可以再充实。", "issues": [
+    {"id": "R1-1", "severity": "must", "path": "chapters/01.md", "anchor": "干了三十年",
+     "problem": "与原稿和采访记录不一致：老陈在这里干了二十年。", "suggestion": "改回二十年。"},
+    {"id": "R1-2", "severity": "must", "path": "chapters/01.md", "anchor": "之后再没变过。其实变化很大",
+     "problem": "前后矛盾：上一句说再没变过，下一句又说变化很大。", "suggestion": "删去“之后再没变过”，直接写翻修后和去年的变化。"},
+    {"id": "R1-3", "severity": "should", "path": "chapters/01.md", "anchor": "看起来格外新鲜",
+     "problem": "摊位一节只有两笔概括，缺少一个具体的人或动作。", "suggestion": "补一个摊主的具体习惯。"},
+    {"id": "R1-4", "severity": "nit", "path": "chapters/01.md", "anchor": "叮叮当当响成一片",
+     "problem": "拟声略显用力，与 brief 要求的克制语气不太一致。"}]}
+
+ROUND2 = {"verdict": "pass", "summary": "两处必改问题已解决，可以进入验收。", "resolved": ["R1-1", "R1-2", "R1-3"], "issues": [
+    {"id": "R2-1", "severity": "should", "path": "chapters/01.md", "anchor": "说明天还会再来",
+     "problem": "结尾“说明天还会再来”的主语可以更清楚。", "suggestion": "写明是老陈对隔壁摊说的。"}]}
+
+if scenario == "review" and "You are the planning lead" in prompt:
+    plan = {"goal": "扩写《雨季的菜市场》", "interfaces": [], "checks": [], "questions": [], "acceptance": [],
+            "items": [{"id": "draft", "title": "扩写正文", "role": "lead", "dependencies": [],
+                       "inputs": ["brief.md", "notes/interview.md"], "deliverables": ["chapters/01.md"],
+                       "readScope": ["."], "writeScope": ["chapters"]}]}
+    complete(json.dumps(plan, ensure_ascii=False))
+elif scenario == "review" and "review gate, round 1." in prompt:
+    complete("我对照 brief 和采访记录读完了改动。\n" + json.dumps(ROUND1, ensure_ascii=False))
+elif scenario == "review" and "review gate, round 2." in prompt:
+    complete("复审只看了本轮差异。\n" + json.dumps(ROUND2, ensure_ascii=False))
+elif scenario == "review" and "Agent Hub revision order" in prompt:
+    Path("chapters/01.md").write_text(REVISED)
+    complete("R1-1：改回二十年。\nR1-2：删去前后矛盾的句子，改写为去年的变化。\nR1-3：补了卖菜阿姨的习惯。\nR1-4：删去拟声。")
+elif scenario == "review":
+    Path("chapters/01.md").write_text(DRAFT)
+    complete("已按 brief 扩写 chapters/01.md，补上摊位和傍晚两节。")
+elif "You are the planning lead" in prompt:
     plan = {"goal": "Add photo category filters, pagination and an empty state.",
             "interfaces": ["Filter before paginating. Return items, page, pages and total."],
             "checks": ["Run the Python suite."], "questions": [], "acceptance": [],

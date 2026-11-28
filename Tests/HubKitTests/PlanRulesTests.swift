@@ -59,4 +59,47 @@ final class PlanRulesTests: XCTestCase {
         destinations = await engine.routes(config,[.dsh:endpoint])
         XCTAssertNil(destinations["lead"])
     }
+
+    func testReviewVerdictUsesLastObjectAndNormalizesSeverity() throws {
+        let answer = """
+        I first drafted {"verdict":"pass","summary":"draft"} but then looked closer.
+        ```json
+        {"verdict":"revise","summary":"Two problems","issues":[
+          {"id":"R1-1","severity":"BLOCKER","path":"ch/01.md","anchor":"开头","problem":"事实错误 {年份}"},
+          {"severity":"meh","problem":"段落顺序"},
+          {"severity":"nit","problem":"  "},
+          {"id":"R1-1","severity":"nit","path":"../x","problem":"标点"}
+        ]}
+        ```
+        """
+        let parsed = try ReviewRules.decode(answer, round: 1)
+        XCTAssertEqual(parsed.verdict, .revise)
+        XCTAssertEqual(parsed.issues.map(\.severity), [.must, .should, .nit])
+        XCTAssertEqual(parsed.issues.map(\.id), ["R1-1", "R1-2", "R1-4"])
+        XCTAssertEqual(parsed.issues[0].problem, "事实错误 {年份}")
+        XCTAssertNil(parsed.issues[2].path)
+    }
+
+    func testReviewVerdictRejectsTruncatedOrUnknownVerdicts() {
+        XCTAssertThrowsError(try ReviewRules.decode(#"Done. {"verdict":"revise","issues":[{"problem":"cut"#, round: 1))
+        XCTAssertThrowsError(try ReviewRules.decode(#"{"verdict":"approve","issues":[]}"#, round: 1))
+        XCTAssertThrowsError(try ReviewRules.decode("Looks good to me.", round: 1))
+    }
+
+    func testEffectiveVerdictAndFingerprintFollowMustIssues() throws {
+        var must = HubReviewIssue(id: "a", severity: .must, problem: "Wrong date.")
+        must.path = "a.md"
+        var review = HubReview(round: 1, itemID: "review-1", attemptID: "x", requirementRevision: 1, snapshot: "s",
+                               verdict: .pass, summary: "", fingerprint: "", reviewerProvider: .codex)
+        review.issues = [must]
+        XCTAssertEqual(review.effective, .revise)
+        review.issues[0].dismissed = true
+        XCTAssertEqual(review.effective, .pass)
+        var reworded = must
+        reworded.id = "b"
+        reworded.problem = "wrong  date"
+        XCTAssertEqual(ReviewRules.fingerprint([must]), ReviewRules.fingerprint([reworded]))
+        XCTAssertEqual(ReviewRules.fingerprint([HubReviewIssue(id: "n", severity: .nit, problem: "x")]), "")
+    }
 }
+

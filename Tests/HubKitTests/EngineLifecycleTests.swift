@@ -14,7 +14,7 @@ final class EngineLifecycleTests: XCTestCase {
     }
 
     private func fixture(script: String, configure: (inout HubConfiguration) -> Void = { _ in },
-                         acceptance: [String] = []) throws -> Fixture {
+                         acceptance: [String] = [], reviewRounds: Int? = nil) throws -> Fixture {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("hub-engine-\(UUID())")
         let work = root.appendingPathComponent("work")
         let source = root.appendingPathComponent("original")
@@ -28,7 +28,9 @@ final class EngineLifecycleTests: XCTestCase {
         cfg.verificationCommands = [["/bin/test","-f","result.txt"]]
         cfg.enabledRoles = ["lead"]
         configure(&cfg)
-        let task = try store.createTask(.init(projectID:p.id,title:"Write result",goal:"Write result.txt.",acceptance:acceptance,overrides:cfg))
+        var draft = HubTask(projectID:p.id,title:"Write result",goal:"Write result.txt.",acceptance:acceptance,overrides:cfg)
+        draft.reviewRounds = reviewRounds
+        let task = try store.createTask(draft)
         try Data(("#!/bin/sh\nset -eu\n" + script).utf8).write(to: cli)
         try FileManager.default.setAttributes([.posixPermissions:0o700], ofItemAtPath: cli.path)
         return Fixture(root:root,source:source,engine:HubEngine(store:store,workspaceRoot:work,availableExecutables:["codex":cli]),store:store,task:task)
@@ -173,4 +175,86 @@ final class EngineLifecycleTests: XCTestCase {
         XCTAssertEqual(result.attempts.count,2)
         XCTAssertEqual(result.verifications.filter { $0.required && $0.state == .failed }.count,2)
     }
+
+    // MARK: Review loop
+
+    /// The reviewer answers by round; `issue` is the must-fix problem text for a round.
+    private func reviewer(round1: String, round2: String, round3: String = "", revise: String = "printf 'amended\\n' > result.txt") -> String {
+        func verdict(_ body: String) -> String {
+            body.isEmpty ? "" : #"printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Reviewed.\n\#(body)"}}' '{"type":"turn.completed"}'; exit 0"#
+        }
+        return #"""
+        prompt=$(cat)
+        printf '%s\n' '{"type":"thread.started","thread_id":"ac013e45-bf70-40ee-b91a-1aaea3ee3dd1"}'
+        case "$prompt" in
+          *"review gate, round 1."*) \#(verdict(round1)) ;;
+          *"review gate, round 2."*) \#(verdict(round2)) ;;
+          *"review gate, round 3."*) \#(verdict(round3)) ;;
+          *"Agent Hub revision order"*) \#(revise) ;;
+          *) printf 'initial\n' > result.txt ;;
+        esac
+        printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Done."}}' '{"type":"turn.completed"}'
+        """#
+    }
+
+    private func revise(_ problem: String) -> String {
+        #"{\"verdict\":\"revise\",\"summary\":\"Needs work\",\"issues\":[{\"id\":\"R1\",\"severity\":\"must\",\"path\":\"result.txt\",\"anchor\":\"initial\",\"problem\":\"\#(problem)\"}]}"#
+    }
+    private let pass = #"{\"verdict\":\"pass\",\"summary\":\"Good\",\"resolved\":[\"R1\"],\"issues\":[{\"severity\":\"nit\",\"problem\":\"Tiny wording\"}]}"#
+
+    func testReviseThenPassEntersVerificationWithRecordedRounds() async throws {
+        let f = try fixture(script: reviewer(round1: revise("Says initial instead of amended"), round2: pass), reviewRounds: 2)
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        let done = try await wait(f) { [.completed,.needsUser].contains($0.state) }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        XCTAssertEqual(done.plan?.items.map(\.id), ["implementation","review-1","revise-1","review-2"])
+        XCTAssertEqual(done.reviews?.map(\.verdict), [.revise,.pass])
+        XCTAssertEqual(done.reviews?.first?.outcome, .revising)
+        XCTAssertEqual(done.reviews?.last?.baseSnapshot, done.reviews?.first?.snapshot)
+        XCTAssertTrue(done.verifications.contains { $0.name == "Review · Round 2" && $0.state == .passed && $0.snapshot == done.workspace?.snapshot })
+        XCTAssertTrue(done.verifications.contains { $0.name == "Review · Round 1" && $0.state == .failed })
+        XCTAssertEqual(done.repairCount, 0)
+        XCTAssertEqual(try String(contentsOfFile: try XCTUnwrap(done.workspace?.path) + "/result.txt"), "amended\n")
+        let reviewAttempt = try XCTUnwrap(done.attempts.first { $0.itemID == "review-1" })
+        XCTAssertTrue(reviewAttempt.changedPaths.isEmpty)
+    }
+
+    func testSameMustIssuesTwiceStopsWithoutProgress() async throws {
+        let same = revise("Still wrong")
+        let f = try fixture(script: reviewer(round1: same, round2: same, revise: "printf 'edit %s\\n' $$ > result.txt"), reviewRounds: 3)
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        let result = try await wait(f) { $0.state == .needsUser }
+        XCTAssertEqual(result.attentionReason, "review_no_progress", result.summary)
+        XCTAssertEqual(result.reviews?.count, 2)
+        XCTAssertEqual(result.reviews?.last?.outcome, .escalated)
+        XCTAssertFalse(result.plan?.items.contains { $0.id == "review-3" } ?? true)
+    }
+
+    func testRoundLimitHandsOpenIssuesToUserAndResumeProceedsToVerification() async throws {
+        let f = try fixture(script: reviewer(round1: revise("First problem"), round2: revise("Second problem")), reviewRounds: 2)
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        let stopped = try await wait(f) { $0.state == .needsUser }
+        XCTAssertEqual(stopped.attentionReason, "review_budget", stopped.summary)
+        XCTAssertTrue(stopped.summary.contains("Second problem"))
+        XCTAssertNotNil(stopped.workspace?.snapshot)
+        try await f.engine.resume(f.task.id)
+        let done = try await wait(f) { $0.state == .completed || ($0.state == .needsUser && $0.attentionReason != "review_budget") }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        XCTAssertEqual(done.reviews?.count, 2)
+    }
+
+    func testUnreadableVerdictRetriesOnceThenAsksUser() async throws {
+        let f = try fixture(script: reviewer(round1: "Looks fine to me, no JSON here.", round2: ""), reviewRounds: 1)
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        let result = try await wait(f) { $0.state == .needsUser }
+        XCTAssertEqual(result.attentionReason, "review_protocol", result.summary)
+        XCTAssertEqual(result.attempts.filter { $0.itemID == "review-1" }.count, 2)
+        XCTAssertNil(result.reviews)
+        XCTAssertFalse(result.verifications.contains { $0.actor == "review" })
+    }
 }
+

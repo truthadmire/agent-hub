@@ -40,6 +40,10 @@ public enum HubPresentation {
         case "cost_threshold": return "请核对费用和支出上限"
         case "no_progress": return "多次修复后仍出现同一验证错误"
         case "invalid_plan": return "计划未通过校验"
+        case "review_blocked": return "审查者需要你补充信息"
+        case "review_budget": return "审查轮数已用完，仍有必改问题"
+        case "review_no_progress": return "修改后审查意见没有变化"
+        case "review_protocol": return "审查结论无法解析"
         case "write_scope": return "有更改超出了分配的写入范围"
         case "checkpoint": return "无法保存工作树检查点"
         case "process_incomplete": return "子进程输出未收齐，请检查本次执行"
@@ -61,6 +65,8 @@ public enum HubPresentation {
     public static func verificationTitle(_ name: String) -> String {
         let baseline = "Baseline · "
         let manual = "Human · "
+        let review = "Review · Round "
+        if name.hasPrefix(review) { return "交叉审查 · 第 \(name.dropFirst(review.count)) 轮" }
         if name.hasPrefix(manual) {
             return "人工验收 · " + name.dropFirst(manual.count)
         }

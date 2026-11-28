@@ -181,6 +181,10 @@ extension HubEngine {
         }
         var human = Set(fresh.plan?.acceptance ?? fresh.acceptance)
         human.subtract(names)
+        // A passed review gate counts toward completion; a failed one is handled by the review loop.
+        for review in Self.currentReviews(fresh) where review.snapshot == expected && review.effective == .pass {
+            names.insert(HubReview.verificationName(round: review.round))
+        }
         let old = Self.currentChecks(fresh, snapshot: expected)
         // Keep the names of already-recorded manual checks so existing decisions still apply.
         if checks.isEmpty && human.isEmpty {

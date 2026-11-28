@@ -138,8 +138,15 @@ extension HubSmoke {
                             "Gallery did not use all three fixture protocols or did not record its handoff")
                 try await verifyGalleryPreview(task: task, root: URL(fileURLWithPath: work.path), output: files.root)
                 print("Preview from \(work.path) with python3 -B server.py --port 8765")
-            } else {
+            } else if scenario != "review" {
                 try require(try String(contentsOfFile: work.path + "/status.txt", encoding: .utf8) == "verified\n", "Edited bytes do not match")
+            }
+            if scenario == "review" {
+                let reviews = task.reviews ?? []
+                try require(reviews.map(\.verdict) == [.revise, .pass] && task.plan?.items.map(\.id) == ["draft","review-1","revise-1","review-2"],
+                            "Expected one revision round followed by a passing review")
+                try require(reviews.allSatisfy { $0.reviewerProvider == .antigravity && !$0.selfReview }, "Reviewer was not a different connection")
+                try require(try String(contentsOfFile: work.path + "/chapters/01.md", encoding: .utf8).contains("干了二十年"), "Must-fix issue was not revised")
             }
             if scenario == "repair" {
                 try require(task.repairCount == 1 && integratedChecks.contains { $0.state == .failed }, "Missing failed check and bounded repair")

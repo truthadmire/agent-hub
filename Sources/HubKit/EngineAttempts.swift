@@ -86,6 +86,7 @@ extension HubEngine {
         var journal: AttemptJournal?
         var problem: AttemptProblem?
         var plan: PlanRevision?
+        var verdict: ReviewRules.Parsed?
         let store = self.store
         do {
             try Task.checkCancellation()
@@ -128,6 +129,11 @@ extension HubEngine {
             if item.id == "@plan" {
                 do { plan = try PlanRules.decode(sink.decoder.finalText, task: t, routes: routes) }
                 catch { throw AttemptProblem(kind: "invalid_plan", detail: error.localizedDescription) }
+            }
+            if item.id.hasPrefix("review-") {
+                let round = Int(item.id.dropFirst("review-".count)) ?? 1
+                do { verdict = try ReviewRules.decode(sink.decoder.finalText, round: round) }
+                catch { throw AttemptProblem(kind: "review_protocol", detail: error.localizedDescription) }
             }
         } catch is CancellationError {
             problem = AttemptProblem(kind: "interrupted", detail: "执行已中断。可以在新会话中从保存的检查点继续。")
@@ -178,6 +184,10 @@ extension HubEngine {
                 current.plan?.items[wi].workspace = ref
             }
             if let plan, !interrupt && failure == nil { current.plan = plan; current.phase = .implementing }
+            if let verdict, !interrupt && failure == nil, let (review, check) = Self.record(verdict, task: current, item: item, attempt: current.attempts[ix]) {
+                current.reviews = (current.reviews ?? []) + [review]
+                current.verifications.append(check)
+            }
         }
         if !answer.isEmpty {
             var message = HubMessage(taskID: t.id, sender: item.role, recipient: "user", text: answer, requirementRevision: t.requirementRevision)
@@ -201,7 +211,15 @@ extension HubEngine {
         let cfg = t.runtimeConfig ?? .balanced
         let global = HubConfiguration.balanced.overriding(with: try store.globalConfiguration())
         let retryable = ["network","quota","invalid_plan"].contains(failureKind)
-        if retryable && t.retryCount < min(cfg.maxRetries ?? 2, global.maxRetries ?? 2) {
+        // An unreadable review verdict is retried once with the parse error, outside the retry budget.
+        let protocolRetry = failureKind == "review_protocol" &&
+            t.attempts.filter { $0.itemID == item.id && $0.failureKind == "review_protocol" && $0.requirementRevision == t.requirementRevision }.count <= 1
+        if protocolRetry {
+            try store.updateTask(t.id, kind: "retry.scheduled", detail: "\(detail)\n将带上错误说明重新审查一次。") { task in
+                guard let ix = task.attempts.firstIndex(where: { $0.id == attemptID }) else { return }
+                task.attempts[ix].retryAfter = Date()
+            }
+        } else if retryable && t.retryCount < min(cfg.maxRetries ?? 2, global.maxRetries ?? 2) {
             let delay = failureKind == "invalid_plan" ? 0 : min(60, pow(2.0,Double(t.retryCount+1)))
             let when = Date().addingTimeInterval(delay)
             try store.updateTask(t.id, kind: "retry.scheduled", detail: "\(detail)\n将在 \(Int(delay)) 秒后重试。") { task in

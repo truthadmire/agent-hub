@@ -1,0 +1,210 @@
+import Foundation
+import HubGit
+import HubProviders
+
+/// The review gate: once every work item is integrated, a read-only reviewer judges the
+/// integrated snapshot. A `revise` verdict schedules a targeted revision by the original
+/// author and another review, within a bounded number of rounds.
+extension HubEngine {
+    static let reviewRoundCap = 4
+
+    static func reviewLimit(_ t: HubTask) -> Int { min(reviewRoundCap, max(0, t.reviewRounds ?? 0)) }
+
+    static func currentReviews(_ t: HubTask) -> [HubReview] {
+        (t.reviews ?? []).filter { $0.requirementRevision == t.requirementRevision }
+    }
+
+    /// Returns true when it changed the plan or handed the task to the user.
+    func addReviewRoundIfNeeded(_ t: HubTask, routes: [String:ProviderID]) throws -> Bool {
+        let limit = Self.reviewLimit(t)
+        guard limit > 0, let snapshot = t.workspace?.snapshot, let plan = t.plan, !plan.items.isEmpty else { return false }
+        let reviews = Self.currentReviews(t)
+        if let latest = reviews.last, latest.snapshot == snapshot {
+            switch latest.outcome {
+            case .escalated: return false
+            case .revising:
+                // The revision was integrated without changing anything the reviewer saw.
+                try escalate(t, review: latest, code: "review_no_progress",
+                             detail: "第 \(latest.round) 轮审查后的修改没有产生改动。未结问题：\n" + Self.issueList(latest.openMust))
+                return true
+            case nil: return try decide(t, review: latest, previous: reviews.dropLast().last, limit: limit, routes: routes)
+            }
+        }
+        // A passed review stays valid across command-check repairs; those are judged by the checks.
+        if let latest = reviews.last, latest.effective == .pass { return false }
+        guard reviews.count < limit else { return false }
+        let round = reviews.count + 1
+        let id = "review-\(round)"
+        guard !plan.items.contains(where: { $0.id == id }) else { throw EngineError("第 \(round) 轮审查已安排，但没有找到它的结论记录。") }
+        let authors = Self.authorProviders(t)
+        let reviewer = Self.reviewer(routes: routes, authors: authors, cross: t.crossReview ?? true)
+        guard let reviewer else { throw EngineError("没有可以执行审查的连接。") }
+        var item = WorkItem(id: id, title: round == 1 ? "审查成果" : "第 \(round) 轮复审", role: "review", provider: reviewer)
+        item.dependencies = plan.items.map(\.id)
+        item.readScope = ["."]
+        item.writeScope = []
+        item.deliverables = ["按审查协议给出结论与问题清单。"]
+        let note = authors.contains(reviewer) ? "（同一连接自审）" : ""
+        try store.updateTask(t.id, kind: "review.scheduled", detail: "\(item.title) · \(reviewer.displayName)\(note)") { task in
+            guard task.generation == t.generation, task.planRevision == t.planRevision,
+                  task.requirementRevision == t.requirementRevision else { throw CancellationError() }
+            task.planRevision += 1
+            task.plan?.revision = task.planRevision
+            task.plan?.items.append(item)
+        }
+        return true
+    }
+
+    private func decide(_ t: HubTask, review: HubReview, previous: HubReview?, limit: Int, routes: [String:ProviderID]) throws -> Bool {
+        switch review.effective {
+        case .pass: return false
+        case .blocked:
+            let questions = review.questions.isEmpty ? review.summary : review.questions.map { "• " + $0 }.joined(separator: "\n")
+            try escalate(t, review: review, code: "review_blocked", detail: "审查者需要你补充信息才能判断：\n" + questions)
+            return true
+        case .revise:
+            if let previous, !previous.fingerprint.isEmpty, previous.fingerprint == review.fingerprint {
+                try escalate(t, review: review, code: "review_no_progress",
+                             detail: "第 \(review.round) 轮审查提出的必改问题与上一轮相同。未结问题：\n" + Self.issueList(review.openMust))
+                return true
+            }
+            if review.round >= limit {
+                try escalate(t, review: review, code: "review_budget",
+                             detail: "已完成 \(review.round) 轮审查，仍有 \(review.openMust.count) 个必改问题：\n" + Self.issueList(review.openMust))
+                return true
+            }
+            guard let author = Self.author(t, for: review) else { throw EngineError("找不到可以按审查意见修改的原作者。") }
+            let provider = routes[author.role] ?? author.provider
+            var item = WorkItem(id: "revise-\(review.round)", title: "按第 \(review.round) 轮审查意见修改", role: author.role, provider: provider)
+            item.dependencies = t.plan?.items.map(\.id) ?? []
+            item.readScope = author.readScope.isEmpty ? ["."] : author.readScope
+            let touched = Set(review.openMust.compactMap(\.path)).filter { path in author.writeScope.contains { PlanRules.covers($0, path) } }
+            item.writeScope = touched.isEmpty ? author.writeScope : touched.sorted()
+            item.inputs = review.openMust.map(ReviewRules.describe)
+            item.deliverables = ["逐条处理第 \(review.round) 轮审查的必改问题，并按问题 ID 说明处理方式。"]
+            try store.updateTask(t.id, kind: "review.revision_scheduled", detail: "\(item.id) · \(review.openMust.count) 个必改问题") { task in
+                guard task.generation == t.generation, task.planRevision == t.planRevision,
+                      task.requirementRevision == t.requirementRevision,
+                      let index = task.reviews?.firstIndex(where: { $0.id == review.id }) else { throw CancellationError() }
+                task.reviews?[index].outcome = .revising
+                task.planRevision += 1
+                task.plan?.revision = task.planRevision
+                task.plan?.items.append(item)
+            }
+            return true
+        }
+    }
+
+    private func escalate(_ t: HubTask, review: HubReview, code: String, detail: String) throws {
+        try store.updateTask(t.id, kind: "task.needs_user", detail: detail) { task in
+            guard task.state == .running, let index = task.reviews?.firstIndex(where: { $0.id == review.id }) else { return }
+            task.reviews?[index].outcome = .escalated
+            Self.transition(&task, to: .needsUser)
+            task.attentionReason = code
+            task.summary = detail
+        }
+    }
+
+    static func issueList(_ issues: [HubReviewIssue]) -> String {
+        issues.prefix(12).map { "• " + ($0.path.map { $0 + "：" } ?? "") + $0.problem }.joined(separator: "\n")
+    }
+
+    /// Items that wrote the reviewed content, excluding the review gate itself.
+    static func authorItems(_ t: HubTask) -> [WorkItem] {
+        (t.plan?.items ?? []).filter { !$0.id.hasPrefix("review-") && !$0.writeScope.isEmpty && $0.state == .integrated }
+    }
+
+    static func authorProviders(_ t: HubTask) -> Set<ProviderID> {
+        let ids = Set(authorItems(t).map(\.id))
+        let used = t.attempts.filter { ids.contains($0.itemID) && $0.integratedCommit != nil }.map(\.provider)
+        return Set(used.isEmpty ? authorItems(t).map(\.provider) : used)
+    }
+
+    static func reviewer(routes: [String:ProviderID], authors: Set<ProviderID>, cross: Bool) -> ProviderID? {
+        guard let preferred = routes["review"] ?? routes["lead"] ?? routes.values.sorted(by: { $0.rawValue < $1.rawValue }).first else { return nil }
+        guard cross, authors.contains(preferred) else { return preferred }
+        let others = Set(routes.values).subtracting(authors).sorted { $0.rawValue < $1.rawValue }
+        return others.first ?? preferred
+    }
+
+    /// The author whose write scope covers most of the must-fix paths; the latest author otherwise.
+    static func author(_ t: HubTask, for review: HubReview) -> WorkItem? {
+        let candidates = authorItems(t)
+        let paths = review.openMust.compactMap(\.path)
+        let scored = candidates.enumerated().map { offset, item in
+            (item, paths.filter { path in item.writeScope.contains { PlanRules.covers($0, path) } }.count, offset)
+        }
+        return scored.max { ($0.1, $0.2) < ($1.1, $1.2) }?.0
+    }
+
+    func workMode(_ t: HubTask, changed: [String]) -> HubWorkMode {
+        let setting = (try? store.project(t.projectID).workMode) ?? nil
+        return (setting ?? .auto).resolved(changedFiles: changed)
+    }
+
+    func reviewPrompt(_ t: HubTask, item: WorkItem, work: GitWorkspace, correction: String?) throws -> String {
+        let round = Int(item.id.dropFirst("review-".count)) ?? 1
+        let snapshot = t.workspace?.snapshot ?? ""
+        let changed = (try? service().changedPaths(of: work, expectedHead: snapshot)) ?? []
+        let previous = Self.currentReviews(t).last
+        let patch = t.artifacts.last { $0.kind == "patch" && $0.snapshot == snapshot }?.path
+        return ReviewRules.reviewerPrompt(task: t, item: item, round: round, mode: workMode(t, changed: changed),
+                                          previous: previous, patch: patch, changed: changed, snapshot: snapshot, correction: correction)
+    }
+
+    func revisePrompt(_ t: HubTask, item: WorkItem) -> String? {
+        let round = Int(item.id.dropFirst("revise-".count)) ?? 0
+        guard let review = Self.currentReviews(t).last(where: { $0.round == round }) else { return nil }
+        let changed = Array(Set(review.issues.compactMap(\.path)))
+        return ReviewRules.revisePrompt(task: t, item: item, review: review, mode: workMode(t, changed: changed.isEmpty ? item.writeScope : changed))
+    }
+
+    /// Builds the durable record for a parsed verdict. Called inside the attempt's final update.
+    static func record(_ parsed: ReviewRules.Parsed, task: HubTask, item: WorkItem, attempt: HubAttempt) -> (HubReview, HubVerification)? {
+        guard let snapshot = task.workspace?.snapshot else { return nil }
+        let round = Int(item.id.dropFirst("review-".count)) ?? 1
+        let previous = currentReviews(task).last
+        var review = HubReview(round: round, itemID: item.id, attemptID: attempt.id, requirementRevision: task.requirementRevision,
+                               snapshot: snapshot, verdict: parsed.verdict, summary: parsed.summary,
+                               fingerprint: ReviewRules.fingerprint(parsed.issues), reviewerProvider: attempt.provider)
+        review.baseSnapshot = previous?.snapshot
+        review.issues = parsed.issues
+        review.resolved = parsed.resolved
+        review.questions = parsed.questions
+        review.authorProviders = authorProviders(task).sorted { $0.rawValue < $1.rawValue }
+        var check = HubVerification(name: HubReview.verificationName(round: round), state: review.effective == .pass ? .passed : .failed,
+                                    requirementRevision: task.requirementRevision, snapshot: snapshot)
+        check.actor = "review"
+        check.snapshotAfter = snapshot
+        check.endedAt = Date()
+        let must = review.openMust.count, should = review.issues.filter { $0.severity == .should }.count
+        check.reason = "\(attempt.provider.displayName) · \(review.summary)"
+        check.evidence = "必改 \(must) · 建议 \(should) · 细节 \(review.issues.count - must - should)\n" + review.issues.map(ReviewRules.describe).joined(separator: "\n")
+        review.verificationID = check.id
+        return (review, check)
+    }
+
+    /// The user overrules one review issue. The decision is shared with later rounds without replanning.
+    public func dismissReviewIssue(_ taskID: String, reviewID: String, issueID: String, reason: String) async throws {
+        let note = reason.trimmingCharacters(in: .whitespacesAndNewlines)
+        try store.updateTask(taskID, kind: "review.issue_dismissed", detail: "\(issueID) · \(note)") { task in
+            guard let r = task.reviews?.firstIndex(where: { $0.id == reviewID }),
+                  let i = task.reviews?[r].issues.firstIndex(where: { $0.id == issueID }) else { throw EngineError("找不到这条审查意见。") }
+            guard task.state != .running && task.state != .pausing else { throw EngineError("请等审查轮次停下后再驳回意见。") }
+            task.reviews?[r].issues[i].dismissed = true
+            task.reviews?[r].issues[i].dismissReason = note.isEmpty ? nil : note
+            let problem = task.reviews?[r].issues[i].problem ?? ""
+            task.decisions.append("用户驳回审查意见 \(issueID)：\(problem.prefix(200))" + (note.isEmpty ? "" : "。理由：\(note)"))
+        }
+    }
+
+    public func restoreReviewIssue(_ taskID: String, reviewID: String, issueID: String) async throws {
+        try store.updateTask(taskID, kind: "review.issue_restored", detail: issueID) { task in
+            guard let r = task.reviews?.firstIndex(where: { $0.id == reviewID }),
+                  let i = task.reviews?[r].issues.firstIndex(where: { $0.id == issueID }) else { throw EngineError("找不到这条审查意见。") }
+            task.reviews?[r].issues[i].dismissed = nil
+            task.reviews?[r].issues[i].dismissReason = nil
+            task.decisions.removeAll { $0.hasPrefix("用户驳回审查意见 \(issueID)：") }
+        }
+    }
+}

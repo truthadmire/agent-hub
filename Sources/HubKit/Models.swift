@@ -149,6 +149,13 @@ public struct HubProject: Identifiable, Codable, Equatable, Sendable {
     public var isDirty = false
     public var instructions: [String] = []
     public var configuration = HubConfiguration()
+    /// Optional project-level settings stay outside `HubConfiguration`, whose strict decoder
+    /// would make new keys unreadable to earlier versions.
+    public var workMode: HubWorkMode?
+    /// Review rounds for new tasks: 0 turns the review gate off. Capped at 4.
+    public var reviewRounds: Int?
+    /// Prefer a reviewer on a different connection from the authors when one is available.
+    public var crossReview: Bool?
     public var createdAt = Date()
     public init(id: String = UUID().uuidString, name: String, path: String) {
         self.id = id
@@ -360,6 +367,10 @@ public struct HubTask: Identifiable, Codable, Equatable, Sendable {
     public var handoffs: [HubHandoff] = []
     public var artifacts: [HubArtifact] = []
     public var decisions: [String] = []
+    /// Review gate settings captured when the task was created. Nil means no review gate.
+    public var reviewRounds: Int?
+    public var crossReview: Bool?
+    public var reviews: [HubReview]?
     public var workspace: WorkspaceReference?
     public var retryCount = 0
     public var repairCount = 0
