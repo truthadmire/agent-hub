@@ -156,6 +156,8 @@ public struct HubProject: Identifiable, Codable, Equatable, Sendable {
     public var reviewRounds: Int?
     /// Prefer a reviewer on a different connection from the authors when one is available.
     public var crossReview: Bool?
+    /// The reviewer fixes must-fix issues itself instead of sending them back to the author.
+    public var reviewerRevises: Bool?
     public var createdAt = Date()
     public init(id: String = UUID().uuidString, name: String, path: String) {
         self.id = id
@@ -370,6 +372,7 @@ public struct HubTask: Identifiable, Codable, Equatable, Sendable {
     /// Review gate settings captured when the task was created. Nil means no review gate.
     public var reviewRounds: Int?
     public var crossReview: Bool?
+    public var reviewerRevises: Bool?
     public var reviews: [HubReview]?
     public var workspace: WorkspaceReference?
     public var retryCount = 0

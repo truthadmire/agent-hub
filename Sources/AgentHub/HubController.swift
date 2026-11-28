@@ -261,6 +261,7 @@ final class HubController: ObservableObject {
                            acceptance: acceptance, priority: priority, overrides: overrides)
         task.reviewRounds = reviewRounds ?? project.reviewRounds
         task.crossReview = project.crossReview ?? true
+        task.reviewerRevises = project.reviewerRevises
         task.includeUncommitted = includeUncommitted
         task.selectedBaseCommit = source.head
         if includeUncommitted {

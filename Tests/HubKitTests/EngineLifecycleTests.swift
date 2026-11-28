@@ -15,7 +15,7 @@ final class EngineLifecycleTests: XCTestCase {
 
     private func fixture(script: String, configure: (inout HubConfiguration) -> Void = { _ in },
                          acceptance: [String] = [], reviewRounds: Int? = nil,
-                         workMode: HubWorkMode? = nil, reviewer: String? = nil) throws -> Fixture {
+                         workMode: HubWorkMode? = nil, reviewer: String? = nil, reviewerRevises: Bool? = nil) throws -> Fixture {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("hub-engine-\(UUID())")
         let work = root.appendingPathComponent("work")
         let source = root.appendingPathComponent("original")
@@ -32,6 +32,7 @@ final class EngineLifecycleTests: XCTestCase {
         configure(&cfg)
         var draft = HubTask(projectID:p.id,title:"Write result",goal:"Write result.txt.",acceptance:acceptance,overrides:cfg)
         draft.reviewRounds = reviewRounds
+        draft.reviewerRevises = reviewerRevises
         let task = try store.createTask(draft)
         try Data(("#!/bin/sh\nset -eu\n" + script).utf8).write(to: cli)
         try FileManager.default.setAttributes([.posixPermissions:0o700], ofItemAtPath: cli.path)
@@ -299,6 +300,22 @@ final class EngineLifecycleTests: XCTestCase {
         XCTAssertEqual(review.reviewerProvider, .antigravity)
         XCTAssertFalse(review.selfReview)
         XCTAssertTrue(try f.store.events(taskID:f.task.id).contains { $0.kind == "review.tool_denied" })
+    }
+
+    func testReviewerFinalizesMustFixIssuesWithoutAnotherRound() async throws {
+        let f = try fixture(script: reviewer(round1: revise("Says initial instead of amended"), round2: pass),
+                            configure: { $0.models = ["lead": "cheap", "review": "strong"] },
+                            reviewRounds: 2, reviewerRevises: true)
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        let done = try await wait(f) { [.completed,.needsUser].contains($0.state) }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        XCTAssertEqual(done.plan?.items.map(\.id), ["implementation","review-1","revise-1"])
+        XCTAssertEqual(done.plan?.items.last?.role, "review")
+        XCTAssertEqual(done.attempts.first { $0.itemID == "revise-1" }?.model, "strong")
+        XCTAssertEqual(done.attempts.first { $0.itemID == "implementation" }?.model, "cheap")
+        XCTAssertEqual(done.reviews?.count, 1)
+        XCTAssertEqual(try String(contentsOfFile: try XCTUnwrap(done.workspace?.path) + "/result.txt"), "amended\n")
     }
 }
 

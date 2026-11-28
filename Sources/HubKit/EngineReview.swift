@@ -32,6 +32,9 @@ extension HubEngine {
         }
         // A passed review stays valid across command-check repairs; those are judged by the checks.
         if let latest = reviews.last, latest.effective == .pass { return false }
+        // The reviewer finalized the text itself; re-reviewing its own edit would be self-review.
+        if t.reviewerRevises == true, let latest = reviews.last, latest.outcome == .revising,
+           t.plan?.items.contains(where: { $0.id == "revise-\(latest.round)" && $0.state == .integrated }) == true { return false }
         guard reviews.count < limit else { return false }
         let round = reviews.count + 1
         let id = "review-\(round)"
@@ -77,8 +80,13 @@ extension HubEngine {
                 return true
             }
             guard let author = Self.author(t, for: review) else { throw EngineError("找不到可以按审查意见修改的原作者。") }
-            let provider = routes[author.role] ?? author.provider
-            var item = WorkItem(id: "revise-\(review.round)", title: "按第 \(review.round) 轮审查意见修改", role: author.role, provider: provider)
+            // Either the author revises, or the reviewer finalizes the text on its own connection and model.
+            let finalizes = t.reviewerRevises == true
+            let role = finalizes ? "review" : author.role
+            let provider = finalizes ? review.reviewerProvider : (routes[author.role] ?? author.provider)
+            var item = WorkItem(id: "revise-\(review.round)",
+                                title: finalizes ? "审查者按第 \(review.round) 轮意见改定" : "按第 \(review.round) 轮审查意见修改",
+                                role: role, provider: provider)
             item.dependencies = t.plan?.items.map(\.id) ?? []
             item.readScope = author.readScope.isEmpty ? ["."] : author.readScope
             let touched = Set(review.openMust.compactMap(\.path)).filter { path in author.writeScope.contains { PlanRules.covers($0, path) } }

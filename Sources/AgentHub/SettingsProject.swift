@@ -132,8 +132,18 @@ private struct SettingsProjectEditor: View {
                             Button("套用写作·省额度", action: applyEconomy)
                                 .help("设为文字模式、开启 2 轮审查，并保存下面的作者与审查搭配")
                         }
-                        partnerRow("作者", role: "lead", note: "起草和按意见修改")
-                        partnerRow("审查", role: "review", note: "只读把关")
+                        partnerRow("作者", role: "lead", note: "起草")
+                        partnerRow("审查", role: "review", note: "把关")
+                        HStack {
+                            Text("必改问题由").frame(width: 96, alignment: .leading)
+                            Spacer()
+                            Picker("必改问题由谁修改", selection: Binding(
+                                get: { hub.projects.first { $0.id == project.id }?.reviewerRevises ?? false },
+                                set: { value in hub.updateProject(project.id) { $0.reviewerRevises = value } })) {
+                                Text("交回作者修改，再复审").tag(false)
+                                Text("审查者直接改定").tag(true)
+                            }.labelsHidden().fixedSize()
+                        }
                         Text("写作最花 token，交给较便宜的模型；审查读得少，交给较强的模型。哪个模型更便宜取决于你的订阅和套餐，这里不替你判断。审查与作者用同一连接时，只要模型不同，也算交叉审查。")
                             .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
