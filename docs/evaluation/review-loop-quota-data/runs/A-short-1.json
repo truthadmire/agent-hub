@@ -1,0 +1,100 @@
+{
+  "name": "A-short-1",
+  "tree": "72d989da262973e77c62a8392ac55ad9c5001db3",
+  "head": "3b2965ef6e6f580e31fb3f490cdb5dc214ca52e6",
+  "arm": "A",
+  "size": "short",
+  "rep": 1,
+  "goal": "为本地生活专栏校订 chapters/01.md，交付可直接刊登的中文稿。依 brief.md 维持篇幅、原有结构和克制的语气，按 notes/interview.md 核对并保留能核实的事实，解决稿件与采访的冲突，勿增加无来源的硬事实。改动限于 chapters/01.md。规划和起草阶段请完整阅读这三个文件。规划如需分工，仅安排一个 lead 写作项，审查由编辑系统负责。不要在项目中创建脚本、提交或改动其他文件。补上摊位和傍晚两个场景，成稿在八百字以内。",
+  "round_limit": 0,
+  "stage_launches": [
+    9
+  ],
+  "hub_state": "completed",
+  "attention": null,
+  "seed_article": "# 雨季的菜市场\n\n城南的菜市场在雨季最热闹。早上六点，摊主们就把塑料布撑起来，雨水顺着布角往下滴。\n\n卖豆腐的老陈在这里干了二十年。他说，下雨天豆腐卖得比晴天好，因为大家不愿意走远。\n\n市场在 1998 年翻修过一次，之后再没变过。\n",
+  "seed_quality": {
+    "han": 87,
+    "sections": 0,
+    "facts": {
+      "出摊时间": {
+        "seed_error": true,
+        "status": "missing",
+        "other": []
+      },
+      "去年加棚": {
+        "seed_error": true,
+        "status": "original",
+        "other": []
+      },
+      "老陈与豆腐": {
+        "seed_error": false,
+        "status": "correct",
+        "other": []
+      },
+      "从业二十年": {
+        "seed_error": false,
+        "status": "correct",
+        "other": []
+      },
+      "1998年翻修": {
+        "seed_error": false,
+        "status": "correct",
+        "other": []
+      }
+    },
+    "fixed": 0,
+    "targets": 2,
+    "new_wrong": 0,
+    "missing": 1
+  },
+  "final_article": "# 雨季的菜市场\n\n菜市场的摊主一般早上五点出摊。雨季来买菜，进市场时会经过棚沿滴下的雨水，往里走几步，就到了摊位前。\n\n老陈在这里卖了二十年豆腐。走到他的摊前，收了伞，就能腾出手来接豆腐。伞尖还滴着水，豆腐已经提在手里了。\n\n市场在1998年翻修过一次，去年又加了顶棚。傍晚从市场里往外走，雨要是还下着，可以在棚下站一站，把伞撑开了再出去。\n",
+  "final_quality": {
+    "han": 136,
+    "sections": 0,
+    "facts": {
+      "出摊时间": {
+        "seed_error": true,
+        "status": "correct",
+        "other": []
+      },
+      "去年加棚": {
+        "seed_error": true,
+        "status": "correct",
+        "other": []
+      },
+      "老陈与豆腐": {
+        "seed_error": false,
+        "status": "correct",
+        "other": []
+      },
+      "从业二十年": {
+        "seed_error": false,
+        "status": "correct",
+        "other": []
+      },
+      "1998年翻修": {
+        "seed_error": false,
+        "status": "correct",
+        "other": []
+      }
+    },
+    "fixed": 2,
+    "targets": 2,
+    "new_wrong": 0,
+    "missing": 0
+  },
+  "hub_reviews": [],
+  "verifications": [
+    {
+      "name": "Baseline · Check 1 · /bin/test",
+      "actor": null,
+      "state": "passed"
+    },
+    {
+      "name": "Check 1 · /bin/test",
+      "actor": null,
+      "state": "passed"
+    }
+  ]
+}
