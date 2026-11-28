@@ -184,8 +184,16 @@ extension HubEngine {
             }
         }
         let evidence = ReviewRules.Evidence.choose(diff: patch, current: current)
+        let root = task.path
+        let sources = ReviewRules.referencePaths(in: t, exists: { FileManager.default.fileExists(atPath: root.appendingPathComponent($0).path) },
+                                                 excluding: changed).compactMap { path -> (path: String, text: String)? in
+            guard let data = try? Data(contentsOf: root.appendingPathComponent(path)), data.count <= 200_000,
+                  let text = String(data: data, encoding: .utf8) else { return nil }
+            return (path, text)
+        }
         return ReviewRules.reviewerPrompt(task: t, item: item, round: round, mode: workMode(t, changed: changed),
-                                          previous: previous, evidence: evidence, changed: changed, correction: correction)
+                                          previous: previous, evidence: evidence, changed: changed, correction: correction,
+                                          sources: sources)
     }
 
     /// Writing with a review gate needs no planning call: one author drafts, another connection reviews.

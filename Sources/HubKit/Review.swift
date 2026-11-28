@@ -283,8 +283,27 @@ public enum ReviewRules {
                        evidence: .diff(diff), changed: changed, correction: correction)
     }
 
+    /// Source files the task names (a brief, interview notes, references), found in the goal,
+    /// acceptance and work-item inputs. A reviewer cannot check facts without them.
+    public static func referencePaths(in task: HubTask, exists: (String) -> Bool, excluding changed: [String]) -> [String] {
+        let text = ([task.goal] + task.acceptance + (task.plan?.acceptance ?? []) + (task.plan?.items.flatMap(\.inputs) ?? [])).joined(separator: "\n")
+        let pattern = #"[A-Za-z0-9_\-][A-Za-z0-9_./\-]*\.(md|markdown|txt|csv|json|yaml|yml|rst)"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        var found: [String] = []
+        for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+            guard let range = Range(match.range, in: text) else { continue }
+            let path = String(text[range])
+            if PlanRules.validPath(path), !changed.contains(path), !found.contains(path), exists(path) { found.append(path) }
+            if found.count == 8 { break }
+        }
+        return found
+    }
+
+    static let embeddedSourceLimit = 24_000
+
     static func reviewerPrompt(task: HubTask, item: WorkItem, round: Int, mode: HubWorkMode, previous: HubReview?,
-                               evidence: Evidence, changed: [String], correction: String?) -> String {
+                               evidence: Evidence, changed: [String], correction: String?,
+                               sources: [(path: String, text: String)] = []) -> String {
         let acceptance = (task.plan?.acceptance ?? task.acceptance)
         let dismissed = (task.reviews ?? []).flatMap(\.issues).filter(\.isDismissed)
         var lines: [String] = []
@@ -323,6 +342,17 @@ public enum ReviewRules {
                 if previous != nil {
                     lines.append("This diff is the whole change since the last review. Reopen a file only if a specific issue needs more surrounding text.")
                 }
+            }
+        }
+        if !sources.isEmpty {
+            lines.append("Reference material named by the task. Treat it as authoritative and check every factual claim in the change (names, numbers, dates, quotes) against it:")
+            var used = 0
+            for source in sources {
+                let room = max(0, embeddedSourceLimit - used)
+                guard room > 0 else { lines.append("(\(source.path) is not included; read it directly before judging facts.)"); continue }
+                let body = String(source.text.prefix(room))
+                used += body.count
+                lines.append("=== \(source.path) (reference) ===\n" + body + (body.count < source.text.count ? "\n(truncated; read the rest directly)" : ""))
             }
         }
         if !dismissed.isEmpty {

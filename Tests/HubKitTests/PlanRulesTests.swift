@@ -165,5 +165,19 @@ final class PlanRulesTests: XCTestCase {
         review.authorModels = ["strong"]
         XCTAssertTrue(review.selfReview)
     }
+
+    func testReviewerGetsTheSourcesTheTaskNames() {
+        var task = HubTask(projectID: "p", title: "Write", goal: "按 brief.md 扩写 chapters/01.md，事实以 notes/interview.md 为准。")
+        task.acceptance = ["与 notes/interview.md 一致"]
+        let existing: Set<String> = ["brief.md", "notes/interview.md", "chapters/01.md"]
+        let found = ReviewRules.referencePaths(in: task, exists: { existing.contains($0) }, excluding: ["chapters/01.md"])
+        XCTAssertEqual(found, ["brief.md", "notes/interview.md"])
+        let item = WorkItem(id: "review-1", title: "审查", role: "review", provider: .codex)
+        let prompt = ReviewRules.reviewerPrompt(task: task, item: item, round: 1, mode: .text, previous: nil,
+                                                evidence: .diff("+x"), changed: ["chapters/01.md"], correction: nil,
+                                                sources: [("notes/interview.md", "老陈干了二十年")])
+        XCTAssertTrue(prompt.contains("=== notes/interview.md (reference) ===\n老陈干了二十年"))
+        XCTAssertTrue(prompt.contains("authoritative"))
+    }
 }
 
