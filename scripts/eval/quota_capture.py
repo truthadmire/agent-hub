@@ -15,6 +15,10 @@ PROBES = {"codex": [["--version"], ["exec", "--help"], ["login", "status"]],
 LIMIT = 30
 
 
+def launch_limit(lab):
+    return 45 if (lab / "review-loop-rerun").is_file() else LIMIT
+
+
 def jsonfile(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
 
@@ -31,8 +35,9 @@ def reserve(lab, record):
         fcntl.flock(ledger, fcntl.LOCK_EX)
         ledger.seek(0)
         rows = [json.loads(line) for line in ledger]
-        if len(rows) >= LIMIT:
-            raise RuntimeError("30 CLI starts already reserved")
+        limit = launch_limit(lab)
+        if len(rows) >= limit:
+            raise RuntimeError(f"{limit} CLI starts already reserved")
         record.update(launch=len(rows) + 1, started_unix=time.time())
         ledger.write(json.dumps(record, ensure_ascii=False) + "\n")
         ledger.flush()
@@ -155,6 +160,26 @@ def expanded(prompt, stage, run, cwd):
     return text + extra
 
 
+def rerun_full_context(prompt, stage, run, cwd):
+    if stage in ("plan", "draft"):
+        return prompt
+    # Keep the gate's protocol, permissions and previous issue IDs. Substitute the
+    # full forwarding for the narrow evidence, including the new embedded patch.
+    text = prompt.replace("Agent Hub has put the change you need to judge below. Open a file only when you need context the change does not show.",
+                          "The complete editorial materials follow below.")
+    text = re.sub(r"Judge only what changed since round (\d+); the diff below covers exactly that\.",
+                  r"Review the whole manuscript, including the issues from round \1.", text)
+    text = re.sub(r"\n(?:The change \(unified diff\):|The change is too large to include in full\.[^\n]*)\n```diff\n.*?\n```(?=\n|$)", "", text, count=1, flags=re.S)
+    sources = ["Complete user request:\n" + (run / "goal.txt").read_text()]
+    for path in ("brief.md", "notes/interview.md", "chapters/01.md"):
+        sources.append(path + "\n" + (cwd / path).read_text())
+    if stage != "review-1":
+        sources.append("Complete previous review:\n" + (run / "last-review.txt").read_text())
+    context = "\n\nRead all three files in the workspace in full again before acting.\n" + "\n\n".join(sources)
+    before, marker, after = text.partition("\nEnd your final reply")
+    return before + context + marker + after
+
+
 def run_cli(lab, run, provider, args):
     if args in PROBES[provider]:
         name = provider + "_" + "_".join(a.strip("-") for a in args)
@@ -175,7 +200,8 @@ def run_cli(lab, run, provider, args):
     stage = stage_of(prompt)
     original = prompt
     if run.name.split("-")[0] == "C":
-        prompt = expanded(prompt, stage, run, cwd)
+        forward = rerun_full_context if (lab / "review-loop-rerun").is_file() else expanded
+        prompt = forward(prompt, stage, run, cwd)
     if message:
         message["message"]["content"] = prompt
         raw = (json.dumps(message, ensure_ascii=False)+"\n").encode()

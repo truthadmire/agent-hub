@@ -25,8 +25,12 @@ def final_text(path, provider):
 
 def evidence(path, provider):
     """Line numbers refer to stdout JSONL from this single fresh process."""
+    return event_evidence(events(path), provider)
+
+
+def event_evidence(stream, provider):
     usage, tools, terminal, reported_model = [], [], [], None
-    for line, obj in events(path):
+    for line, obj in stream:
         event = obj.get("type") if provider=="codex" else obj.get("event")
         if provider=="codex":
             if event in ("turn.completed","turn.failed","error"):

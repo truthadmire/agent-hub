@@ -6,8 +6,9 @@ import shlex
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
-from quota_capture import LIMIT, jsonfile, labdir
+from quota_capture import jsonfile, labdir, launch_limit
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -40,23 +41,30 @@ def build(lab, compile_package=True):
 
 def start(lab, name, archived=False):
     arm, size, rep, *extra = name.split("-")
+    rerun = (lab / "review-loop-rerun").exists()
+    pilot = rerun and arm == "A" and size == "long" and extra in (["pilot"], ["pilot2"])
     fixed = extra in (["fixed"], ["fixed", "edit"]) and arm in ("B", "C")
     edit_only = extra == ["fixed", "edit"]
-    if arm not in ("A", "B", "C") or size not in ("short", "long") or rep not in ("1", "2", "3") or (extra and not fixed):
+    if arm not in ("A", "B", "C") or size not in ("short", "long") or rep not in ("1", "2", "3") or (extra and not (fixed or pilot)):
         raise ValueError("expected a run such as B-long-1 or C-short-1-fixed-edit")
     if archived and not fixed:
         raise ValueError("paired uses published fixed-error inputs only")
     settings = json.loads((lab/"settings.json").read_text())
     count = len((lab/"launches.jsonl").read_text().splitlines())
-    required = 2 if fixed else 5
+    required = 2 if fixed else (4 if rerun else 5)
     if edit_only or arm == "A":
         required = 1
-    if count + required > LIMIT:
+    if count + required > launch_limit(lab):
         raise RuntimeError("insufficient launches for this arm")
     run = lab/name
     run.mkdir()
     source = run/"seed"
-    shutil.copytree(REPO/"Examples/Writing/seed" if size=="short" else HERE/"long-seed", source)
+    level = 2 if (lab / "seed-level-2").exists() else 1
+    if rerun and not fixed and (size == "long" or level == 2):
+        from rerun_seed import make_seed
+        make_seed(source, level, short=size == "short")
+    else:
+        shutil.copytree(REPO/"Examples/Writing/seed" if size=="short" else HERE/"long-seed", source)
     published = None
     if fixed:
         # Take the *measured* A delivery, insert exactly one time error, then give
@@ -89,25 +97,73 @@ def start(lab, name, archived=False):
     head = git("commit-tree",tree,"-m","Synthetic evaluation input")
     git("update-ref","refs/heads/main",head)
     suffix = "补上摊位和傍晚两个场景，成稿在八百字以内。" if size=="short" else "保留五节和各节两条核查记录，保持正文至少三千个汉字。"
+    if rerun and not fixed and size == "long":
+        suffix = "保留五节及图签、录音字幕和正文的照片回指，按约稿的刊登格式校实，正文至少三千个汉字。"
+    if rerun and not fixed and size == "short" and level == 2:
+        suffix = "保留五节及图签、录音字幕和正文的照片回指，按约稿的刊登格式校实，正文不超过八百个汉字。"
     (run/"goal.txt").write_text(COMMON+suffix)
     (run/"bin").mkdir()
     for provider in ("codex","agy"):
         wrapper = run/"bin"/provider
         wrapper.write_text("#!/bin/sh\nexec "+shlex.join([sys.executable,"-B",str(HERE/"quota_capture.py"),provider,str(run)])+' "$@"\n')
         wrapper.chmod(0o700)
-    jsonfile(run/"input.json",dict(tree=tree,head=head,arm=arm,size=size,rep=int(rep),fixed=fixed,edit_only=edit_only))
+    spec = dict(tree=tree,head=head,arm=arm,size=size,rep=int(rep),fixed=fixed,edit_only=edit_only)
+    if rerun:
+        spec["cohort"] = "paired" if fixed else (extra[0] if pilot else "formal")
+        spec["seed_level"] = level if not fixed and (size == "long" or level == 2) else 0
+    jsonfile(run/"input.json", spec)
     subprocess.run([str(lab/"QuotaEngine"),str(run),settings["codex_model"],settings["agy_model"]], check=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["build", "link", "run", "paired", "resume", "configure", "close"])
+    parser.add_argument("action", choices=["build", "link", "run", "paired", "resume", "configure", "close",
+                                           "init-rerun", "choose-level", "register-pair"])
     parser.add_argument("lab")
     parser.add_argument("value", nargs="*")
     args = parser.parse_args()
     os.umask(0o077)
     lab = labdir(args.lab)
-    if args.action in ("build", "link"):
+    if args.action == "init-rerun":
+        if any(lab.iterdir()):
+            parser.error("init-rerun requires a new empty lab under TMPDIR")
+        prereg = REPO / "docs/evaluation/review-loop-quota-rerun-data/preregistration.md"
+        shutil.copyfile(prereg, lab / "preregistration.md")
+        (lab / "review-loop-rerun").touch(exist_ok=False)
+    elif args.action == "register-pair":
+        if not (lab/"review-loop-rerun").exists() or (lab/"paired-allocation.json").exists():
+            parser.error("register-pair requires an active rerun with no prior paired allocation")
+        for arm in ("B", "C"):
+            for n in range(1, 4):
+                result = json.loads((lab/f"{arm}-long-{n}/task.json").read_text())
+                if result["state"] != "completed" or [r["verdict"] for r in result.get("reviews", [])] != ["pass"]:
+                    parser.error("the stage-only calibration was conditional on six first-review passes")
+        count = len((lab/"launches.jsonl").read_text().splitlines())
+        if count + 4 > launch_limit(lab):
+            parser.error("fewer than four launches remain")
+        source = "docs/evaluation/review-loop-quota-data/runs/B-long-1-fixed.json"
+        paired = json.loads((REPO/source).read_text())
+        jsonfile(lab/"paired-allocation.json", dict(registered_unix=time.time(), registered_after_launch=count, limit=launch_limit(lab),
+                 trigger="Six formal long B/C tasks all passed their first review.", from_reserve=4, cohort="paired",
+                 runs=["B-long-1-fixed", "C-long-1-fixed"], stages=["revise-1","review-2"],
+                 source=source, tree=paired["tree"], external_issue=paired["hub_reviews"][0]["issues"],
+                 interpretation="Stage-only calibration. No live first review or draft. Exclude from formal means, quality gain and flow rates."))
+    elif args.action == "choose-level":
+        from rerun_seed import score
+        if not (lab / "review-loop-rerun").exists() or any((lab / n).exists() for n in ("B-long-1", "C-long-1", "A-long-1", "seed-level-2")):
+            parser.error("choose-level is for a rerun after the first two pilot deliveries")
+        first = []
+        for name in ("A-long-1-pilot", "A-long-2-pilot"):
+            task = json.loads((lab / name / "task.json").read_text())
+            if task["state"] != "completed":
+                parser.error("difficulty selection requires completed pilots")
+            first.append(score((lab / name / "final.md").read_text(), "long"))
+        if all(q["fixed"] == q["targets"] for q in first):
+            (lab / "seed-level-2").touch(exist_ok=False)
+            print("2")
+        else:
+            print("1")
+    elif args.action in ("build", "link"):
         build(lab, compile_package=args.action == "build")
     elif args.action == "configure":
         codex, agy = args.value
@@ -138,3 +194,8 @@ if __name__ == "__main__":
     else:
         for name in args.value:
             start(lab, name, archived=args.action == "paired")
+            if (lab / "review-loop-rerun").exists():
+                result = json.loads((lab / name / "task.json").read_text())
+                if result["state"] != "completed":
+                    print("Stopped batch at", name, result.get("attentionReason") or result["state"])
+                    sys.exit(2)

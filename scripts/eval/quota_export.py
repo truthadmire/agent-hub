@@ -17,7 +17,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def export(lab, dest):
+def export(lab, dest, grader=None):
     dest.mkdir(parents=True,exist_ok=True)
     for sub in ("runs","calls"):
         (dest/sub).mkdir(exist_ok=True)
@@ -57,6 +57,8 @@ def export(lab, dest):
         task=json.loads((run/"task.json").read_text())
         spec=json.loads((run/"input.json").read_text())
         size=spec["size"]
+        def grade(text):
+            return grader(text, spec) if grader else quality(text, size)
         attempts={Path(a['workspace']['path']).name:a for a in task["attempts"] if a.get("workspace")}
         finals=(run/"final.md").read_text() if (run/"final.md").exists() else None
         calls=[]
@@ -82,8 +84,8 @@ def export(lab, dest):
         reviews=[{k:r.get(k) for k in ("round","attemptID","verdict","summary","outcome","resolved","issues")} for r in task.get("reviews",[])]
         record=dict(name=run.name,**spec,goal=(run/"goal.txt").read_text(),round_limit=task.get("reviewRounds"),
                     stage_launches=calls,hub_state=task["state"],attention=task.get("attentionReason"),
-                    seed_article=baseline,seed_quality=quality(baseline,size),final_article=finals,
-                    final_quality=quality(finals,size) if finals is not None else None,hub_reviews=reviews,verifications=verifications)
+                    seed_article=baseline,seed_quality=grade(baseline),final_article=finals,
+                    final_quality=grade(finals) if finals is not None else None,hub_reviews=reviews,verifications=verifications)
         jsonfile(dest/"runs"/(run.name+".json"),record)
     # Put the original JSON bytes inside a provenance envelope. Only terminal tool
     # and result/usage events are published. Other stream categories stay in TMPDIR.

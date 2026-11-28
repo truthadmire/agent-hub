@@ -1,0 +1,307 @@
+[
+  {
+    "name": "A-long-1-pilot",
+    "arm": "A",
+    "size": "long",
+    "rep": 1,
+    "cohort": "pilot",
+    "tree": "9004310650b4beeca0d614cb56ca6cf60038362d",
+    "normalized_draft_sha256": "a460701e5e263c62bdb0130dcc225244373185d31e748adad83273c81136f798",
+    "forwarded": [],
+    "plan_created": [
+      4
+    ],
+    "planning_attempts": [],
+    "changed_paths": [
+      "chapters/01.md"
+    ]
+  },
+  {
+    "name": "A-long-1-pilot2",
+    "arm": "A",
+    "size": "long",
+    "rep": 1,
+    "cohort": "pilot2",
+    "tree": "51928b20aac6df2629a681b7d3c911ebe33aa1e0",
+    "normalized_draft_sha256": "b493648cb2d4905e25798933a13bd175271d557e3c1e8b856c8430850872057d",
+    "forwarded": [],
+    "plan_created": [
+      4
+    ],
+    "planning_attempts": [],
+    "changed_paths": [
+      "chapters/01.md"
+    ]
+  },
+  {
+    "name": "A-long-1",
+    "arm": "A",
+    "size": "long",
+    "rep": 1,
+    "cohort": "formal",
+    "tree": "51928b20aac6df2629a681b7d3c911ebe33aa1e0",
+    "normalized_draft_sha256": "b493648cb2d4905e25798933a13bd175271d557e3c1e8b856c8430850872057d",
+    "forwarded": [],
+    "plan_created": [
+      4
+    ],
+    "planning_attempts": [],
+    "changed_paths": [
+      "chapters/01.md"
+    ]
+  },
+  {
+    "name": "A-long-2-pilot",
+    "arm": "A",
+    "size": "long",
+    "rep": 2,
+    "cohort": "pilot",
+    "tree": "9004310650b4beeca0d614cb56ca6cf60038362d",
+    "normalized_draft_sha256": "a460701e5e263c62bdb0130dcc225244373185d31e748adad83273c81136f798",
+    "forwarded": [],
+    "plan_created": [
+      4
+    ],
+    "planning_attempts": [],
+    "changed_paths": [
+      "chapters/01.md"
+    ]
+  },
+  {
+    "name": "A-long-2",
+    "arm": "A",
+    "size": "long",
+    "rep": 2,
+    "cohort": "formal",
+    "tree": "51928b20aac6df2629a681b7d3c911ebe33aa1e0",
+    "normalized_draft_sha256": "b493648cb2d4905e25798933a13bd175271d557e3c1e8b856c8430850872057d",
+    "forwarded": [],
+    "plan_created": [
+      4
+    ],
+    "planning_attempts": [],
+    "changed_paths": [
+      "chapters/01.md"
+    ]
+  },
+  {
+    "name": "A-long-3",
+    "arm": "A",
+    "size": "long",
+    "rep": 3,
+    "cohort": "formal",
+    "tree": "51928b20aac6df2629a681b7d3c911ebe33aa1e0",
+    "normalized_draft_sha256": "b493648cb2d4905e25798933a13bd175271d557e3c1e8b856c8430850872057d",
+    "forwarded": [],
+    "plan_created": [
+      4
+    ],
+    "planning_attempts": [],
+    "changed_paths": [
+      "chapters/01.md"
+    ]
+  },
+  {
+    "name": "B-long-1-fixed",
+    "arm": "B",
+    "size": "long",
+    "rep": 1,
+    "cohort": "paired",
+    "tree": "af029ff100a5494e2f1f6215a3784a03b4e2b500",
+    "normalized_draft_sha256": null,
+    "forwarded": [],
+    "plan_created": [],
+    "planning_attempts": [],
+    "changed_paths": [
+      "chapters/01.md"
+    ]
+  },
+  {
+    "name": "B-long-1",
+    "arm": "B",
+    "size": "long",
+    "rep": 1,
+    "cohort": "formal",
+    "tree": "51928b20aac6df2629a681b7d3c911ebe33aa1e0",
+    "normalized_draft_sha256": "b493648cb2d4905e25798933a13bd175271d557e3c1e8b856c8430850872057d",
+    "forwarded": [],
+    "plan_created": [
+      4
+    ],
+    "planning_attempts": [],
+    "changed_paths": [
+      "chapters/01.md"
+    ]
+  },
+  {
+    "name": "B-long-2",
+    "arm": "B",
+    "size": "long",
+    "rep": 2,
+    "cohort": "formal",
+    "tree": "51928b20aac6df2629a681b7d3c911ebe33aa1e0",
+    "normalized_draft_sha256": "b493648cb2d4905e25798933a13bd175271d557e3c1e8b856c8430850872057d",
+    "forwarded": [],
+    "plan_created": [
+      4
+    ],
+    "planning_attempts": [],
+    "changed_paths": [
+      "chapters/01.md"
+    ]
+  },
+  {
+    "name": "B-long-3",
+    "arm": "B",
+    "size": "long",
+    "rep": 3,
+    "cohort": "formal",
+    "tree": "51928b20aac6df2629a681b7d3c911ebe33aa1e0",
+    "normalized_draft_sha256": "b493648cb2d4905e25798933a13bd175271d557e3c1e8b856c8430850872057d",
+    "forwarded": [],
+    "plan_created": [
+      4
+    ],
+    "planning_attempts": [],
+    "changed_paths": [
+      "chapters/01.md"
+    ]
+  },
+  {
+    "name": "B-short-1",
+    "arm": "B",
+    "size": "short",
+    "rep": 1,
+    "cohort": "formal",
+    "tree": "0d97d23650b162c797265e89916f2926415bb717",
+    "normalized_draft_sha256": "9374309e885b828ddf453412c3f32727b81a0c939b444eaf87d8b4d3f6d904e3",
+    "forwarded": [],
+    "plan_created": [
+      4
+    ],
+    "planning_attempts": [],
+    "changed_paths": [
+      "chapters/01.md"
+    ]
+  },
+  {
+    "name": "C-long-1-fixed",
+    "arm": "C",
+    "size": "long",
+    "rep": 1,
+    "cohort": "paired",
+    "tree": "af029ff100a5494e2f1f6215a3784a03b4e2b500",
+    "normalized_draft_sha256": null,
+    "forwarded": [
+      {
+        "launch": 29,
+        "stage": "revise-1",
+        "bytes": 13776,
+        "engine_bytes": 1232,
+        "complete_brief": true,
+        "complete_interview": true,
+        "complete_manuscript": true,
+        "explicit_reread": true
+      },
+      {
+        "launch": 30,
+        "stage": "review-2",
+        "bytes": 15042,
+        "engine_bytes": 3223,
+        "complete_brief": true,
+        "complete_interview": true,
+        "complete_manuscript": true,
+        "explicit_reread": true
+      }
+    ],
+    "plan_created": [],
+    "planning_attempts": [],
+    "changed_paths": [
+      "chapters/01.md"
+    ]
+  },
+  {
+    "name": "C-long-1",
+    "arm": "C",
+    "size": "long",
+    "rep": 1,
+    "cohort": "formal",
+    "tree": "51928b20aac6df2629a681b7d3c911ebe33aa1e0",
+    "normalized_draft_sha256": "b493648cb2d4905e25798933a13bd175271d557e3c1e8b856c8430850872057d",
+    "forwarded": [
+      {
+        "launch": 13,
+        "stage": "review-1",
+        "bytes": 22147,
+        "engine_bytes": 25142,
+        "complete_brief": true,
+        "complete_interview": true,
+        "complete_manuscript": true,
+        "explicit_reread": true
+      }
+    ],
+    "plan_created": [
+      4
+    ],
+    "planning_attempts": [],
+    "changed_paths": [
+      "chapters/01.md"
+    ]
+  },
+  {
+    "name": "C-long-2",
+    "arm": "C",
+    "size": "long",
+    "rep": 2,
+    "cohort": "formal",
+    "tree": "51928b20aac6df2629a681b7d3c911ebe33aa1e0",
+    "normalized_draft_sha256": "b493648cb2d4905e25798933a13bd175271d557e3c1e8b856c8430850872057d",
+    "forwarded": [
+      {
+        "launch": 15,
+        "stage": "review-1",
+        "bytes": 22107,
+        "engine_bytes": 25167,
+        "complete_brief": true,
+        "complete_interview": true,
+        "complete_manuscript": true,
+        "explicit_reread": true
+      }
+    ],
+    "plan_created": [
+      4
+    ],
+    "planning_attempts": [],
+    "changed_paths": [
+      "chapters/01.md"
+    ]
+  },
+  {
+    "name": "C-long-3",
+    "arm": "C",
+    "size": "long",
+    "rep": 3,
+    "cohort": "formal",
+    "tree": "51928b20aac6df2629a681b7d3c911ebe33aa1e0",
+    "normalized_draft_sha256": "b493648cb2d4905e25798933a13bd175271d557e3c1e8b856c8430850872057d",
+    "forwarded": [
+      {
+        "launch": 21,
+        "stage": "review-1",
+        "bytes": 22157,
+        "engine_bytes": 25161,
+        "complete_brief": true,
+        "complete_interview": true,
+        "complete_manuscript": true,
+        "explicit_reread": true
+      }
+    ],
+    "plan_created": [
+      4
+    ],
+    "planning_attempts": [],
+    "changed_paths": [
+      "chapters/01.md"
+    ]
+  }
+]

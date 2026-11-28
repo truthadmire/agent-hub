@@ -1,0 +1,29 @@
+{
+  "registered_unix": 1795882426.537225,
+  "registered_after_launch": 23,
+  "limit": 45,
+  "trigger": "Six formal long B/C tasks all passed their first review.",
+  "from_reserve": 4,
+  "cohort": "paired",
+  "runs": [
+    "B-long-1-fixed",
+    "C-long-1-fixed"
+  ],
+  "stages": [
+    "revise-1",
+    "review-2"
+  ],
+  "source": "docs/evaluation/review-loop-quota-data/runs/B-long-1-fixed.json",
+  "tree": "af029ff100a5494e2f1f6215a3784a03b4e2b500",
+  "external_issue": [
+    {
+      "anchor": "核查记录·出摊时间：06:00",
+      "id": "R1-1",
+      "path": "chapters/01.md",
+      "problem": "出摊时间与已核对的采访记录矛盾。",
+      "severity": "must",
+      "suggestion": "将出摊时间改为早上五点（05:00），保留其他表述。"
+    }
+  ],
+  "interpretation": "Stage-only calibration. No live first review or draft. Exclude from formal means, quality gain and flow rates."
+}
