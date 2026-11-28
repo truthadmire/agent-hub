@@ -124,6 +124,19 @@ private struct SettingsProjectEditor: View {
                         .disabled(rounds == 0)
                     Text("整合后由审查者给出结构化结论；有必改问题时交回原作者修改，再复审，直到通过或达到轮数。只有一个连接时会自审，并在成果页注明。轮数用完、问题没有变化、审查者需要信息时会停下来交给你。")
                         .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Divider()
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text("写作搭档").font(.callout.weight(.semibold))
+                            Spacer()
+                            Button("套用写作·省额度", action: applyEconomy)
+                                .help("设为文字模式、开启 2 轮审查，并保存下面的作者与审查搭配")
+                        }
+                        partnerRow("作者", role: "lead", note: "起草和按意见修改")
+                        partnerRow("审查", role: "review", note: "只读把关")
+                        Text("写作最花 token，交给较便宜的模型；审查读得少，交给较强的模型。哪个模型更便宜取决于你的订阅和套餐，这里不替你判断。审查与作者用同一连接时，只要模型不同，也算交叉审查。")
+                            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 SettingsGroup(title: "运行命令") {
                     HStack {
@@ -197,6 +210,44 @@ private struct SettingsProjectEditor: View {
             catch { report(error) }
         }
         .onChange(of: install) { _, _ in copied = false }
+    }
+
+    /// One partner of the writing pair: connection and model for a role, saved with the project defaults.
+    private func partnerRow(_ title: String, role: String, note: String) -> some View {
+        let provider = defaults.roles[role] ?? global.roles[role] ?? .codex
+        return HStack {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                Text(note).font(.caption).foregroundStyle(.secondary)
+            }.frame(width: 96, alignment: .leading)
+            Spacer()
+            Picker("\(title)连接", selection: Binding<ProviderID?>(
+                get: { defaults.roles[role] },
+                set: { defaults.roles[role] = $0; defaults.models[role] = nil }
+            )) {
+                Text("跟随全局（\(global.roles[role]?.displayName ?? "CLI")）").tag(nil as ProviderID?)
+                ForEach(ProviderID.allCases) { id in Text(id.displayName).tag(Optional(id)) }
+            }.labelsHidden().frame(maxWidth: 190)
+            SettingsModelPicker(roleName: title, models: hub.connections[provider]?.models ?? [],
+                selected: Binding(get: { defaults.models[role] ?? "" },
+                                  set: { defaults.models[role] = $0.isEmpty ? nil : $0 }),
+                defaultTitle: modelDefault(role: role, provider: provider))
+        }
+    }
+
+    private func applyEconomy() {
+        hub.updateProject(project.id) { project in
+            project.workMode = .text
+            if (project.reviewRounds ?? 0) == 0 { project.reviewRounds = 2 }
+            project.crossReview = true
+        }
+        save()
+        if !isError {
+            let author = defaults.models["lead"], reviewer = defaults.models["review"]
+            statusMessage = author != nil && author == reviewer && defaults.roles["lead"] == defaults.roles["review"]
+                ? "已套用。作者和审查现在是同一连接、同一模型，审查会被记为自审；建议给两者选不同的模型。"
+                : "已套用写作·省额度：文字模式、2 轮审查，作者与审查搭配已保存。"
+        }
     }
 
     private func budget(_ title: String, _ key: WritableKeyPath<HubConfiguration, Int?>,

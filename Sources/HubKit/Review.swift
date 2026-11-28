@@ -68,6 +68,9 @@ public struct HubReview: Identifiable, Codable, Equatable, Sendable {
     public var fingerprint: String
     public var reviewerProvider: ProviderID
     public var authorProviders: [ProviderID] = []
+    /// Models are recorded when the run named them; nil means the CLI's default.
+    public var reviewerModel: String?
+    public var authorModels: [String]?
     public var outcome: Outcome?
     public var verificationID: String?
     public var createdAt = Date()
@@ -92,7 +95,12 @@ public struct HubReview: Identifiable, Codable, Equatable, Sendable {
         if verdict == .blocked { return .blocked }
         return openMust.isEmpty ? .pass : .revise
     }
-    public var selfReview: Bool { authorProviders.contains(reviewerProvider) }
+    /// Same connection and same model. A stronger model on the author's connection still counts as a cross check.
+    public var selfReview: Bool {
+        guard authorProviders.contains(reviewerProvider) else { return false }
+        guard let reviewerModel else { return true }
+        return (authorModels ?? []).contains(reviewerModel)
+    }
     public static func verificationName(round: Int) -> String { "Review · Round \(round)" }
 }
 
@@ -249,13 +257,39 @@ public enum ReviewRules {
     /// Embedded patches above this size are cut; the reviewer reads the listed files instead.
     static let embeddedDiffLimit = 48_000
 
+    /// What the reviewer is given to judge: the diff, or the current full text when that is shorter.
+    public enum Evidence: Equatable, Sendable {
+        case diff(String)
+        case fullText([(path: String, text: String)])
+        public static func == (a: Self, b: Self) -> Bool {
+            switch (a, b) {
+            case (.diff(let x), .diff(let y)): return x == y
+            case (.fullText(let x), .fullText(let y)): return x.map(\.path) == y.map(\.path) && x.map(\.text) == y.map(\.text)
+            default: return false
+            }
+        }
+
+        /// A rewrite spread over a long text makes a unified diff longer than the text itself.
+        public static func choose(diff: String, current: [(path: String, text: String)]?) -> Self {
+            guard let current, !current.isEmpty else { return .diff(diff) }
+            let full = current.reduce(0) { $0 + $1.text.count + $1.path.count + 16 }
+            return full < diff.count ? .fullText(current) : .diff(diff)
+        }
+    }
+
     static func reviewerPrompt(task: HubTask, item: WorkItem, round: Int, mode: HubWorkMode, previous: HubReview?,
                                diff: String, changed: [String], correction: String?) -> String {
+        reviewerPrompt(task: task, item: item, round: round, mode: mode, previous: previous,
+                       evidence: .diff(diff), changed: changed, correction: correction)
+    }
+
+    static func reviewerPrompt(task: HubTask, item: WorkItem, round: Int, mode: HubWorkMode, previous: HubReview?,
+                               evidence: Evidence, changed: [String], correction: String?) -> String {
         let acceptance = (task.plan?.acceptance ?? task.acceptance)
         let dismissed = (task.reviews ?? []).flatMap(\.issues).filter(\.isDismissed)
         var lines: [String] = []
         lines.append("Agent Hub review gate, round \(round). You are a read-only reviewer. Do not modify files, switch branches, or rewrite the work yourself.")
-        lines.append("Your tools are read-only and shell commands are refused, so do not run git or any other command. Agent Hub has put the change you need to judge below. Open a file only when you need context the change does not show.")
+        lines.append("Your tools are read-only and shell commands are refused, so do not run git or any other command. Agent Hub has put what you need to judge below, so you do not need to open the changed files again.")
         lines.append("User goal (revision \(task.requirementRevision)): \(task.goal)")
         if !acceptance.isEmpty { lines.append("Acceptance items to check one by one:\n" + acceptance.map { "- " + $0 }.joined(separator: "\n")) }
         if !task.decisions.isEmpty { lines.append("Shared decisions (binding):\n" + task.decisions.suffix(12).joined(separator: "\n")) }
@@ -269,11 +303,27 @@ public enum ReviewRules {
             lines.append("Do not raise again anything previously marked nit.")
         }
         lines.append("Changed files: " + (changed.isEmpty ? "none" : changed.prefix(80).joined(separator: ", ")))
-        if diff.count > embeddedDiffLimit {
-            lines.append("The change is too large to include in full. Its first part follows; read the remaining changed files directly.")
-            lines.append("```diff\n" + String(diff.prefix(embeddedDiffLimit)) + "\n```")
-        } else if !diff.isEmpty {
-            lines.append("The change (unified diff):\n```diff\n" + diff + "\n```")
+        switch evidence {
+        case .fullText(let files):
+            lines.append("The change rewrites most of the text, so here is the current full text of each changed file instead of a diff. Judge this version; do not reopen these files.")
+            var used = 0
+            for file in files {
+                let room = max(0, embeddedDiffLimit - used)
+                guard room > 0 else { lines.append("(\(file.path) is not included; read it directly.)"); continue }
+                let body = String(file.text.prefix(room))
+                used += body.count
+                lines.append("=== \(file.path) ===\n" + body + (body.count < file.text.count ? "\n(truncated; read the rest directly)" : ""))
+            }
+        case .diff(let diff):
+            if diff.count > embeddedDiffLimit {
+                lines.append("The change is too large to include in full. Its first part follows; read the remaining changed files directly.")
+                lines.append("```diff\n" + String(diff.prefix(embeddedDiffLimit)) + "\n```")
+            } else if !diff.isEmpty {
+                lines.append("The change (unified diff):\n```diff\n" + diff + "\n```")
+                if previous != nil {
+                    lines.append("This diff is the whole change since the last review. Reopen a file only if a specific issue needs more surrounding text.")
+                }
+            }
         }
         if !dismissed.isEmpty {
             lines.append("The user overruled these issues; do not raise them again:\n" + dismissed.suffix(20).map { "- " + $0.problem + ($0.dismissReason.map { "（\($0)）" } ?? "") }.joined(separator: "\n"))

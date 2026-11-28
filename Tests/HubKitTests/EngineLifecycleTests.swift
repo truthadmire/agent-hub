@@ -276,7 +276,7 @@ final class EngineLifecycleTests: XCTestCase {
     emit({"event": "step_update", "step_update": {"step_type": "tool", "step_index": 1, "conversation_id": "c-1",
           "tool_name": "run_command", "state": "ERROR",
           "tool_info": {"error": {"type": "TOOL_ERROR", "message": "permission denied by policy command(*)"}}}})
-    embedded = "```diff" in prompt and "+initial" in prompt and "run `git" not in prompt
+    embedded = (("```diff" in prompt and "+initial" in prompt) or "=== result.txt ===\ninitial" in prompt) and "run `git" not in prompt
     verdict = {"verdict": "pass", "summary": "Reviewed the embedded change.", "issues": []} if embedded else \
               {"verdict": "blocked", "summary": "No change was provided.", "questions": ["Where is the diff?"], "issues": []}
     emit({"event": "result", "result": {"conversation_id": "c-1", "status": "SUCCESS",

@@ -109,7 +109,7 @@ elif scenario == "review" and "review gate, round" in prompt:
         emit({"event": "step_update", "step_update": {"step_type": "tool", "step_index": 1, "conversation_id": session_id,
               "tool_name": "run_command", "state": "ERROR",
               "tool_info": {"error": {"type": "TOOL_ERROR", "message": "permission denied by policy command(*)"}}}})
-    if "```diff" not in prompt or "run `git" in prompt:
+    if ("```diff" not in prompt and "=== chapters/01.md ===" not in prompt) or "run `git" in prompt:
         sys.exit("The review work order must carry the change instead of asking for git commands")
     if "review gate, round 1." in prompt:
         complete("我对照 brief 和采访记录读完了改动。\n" + json.dumps(ROUND1, ensure_ascii=False))

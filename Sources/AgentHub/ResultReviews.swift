@@ -81,6 +81,7 @@ struct ReviewStages: View {
         let id: String
         let title: String
         let provider: ProviderID?
+        let model: String?
         let input: Int?
         let output: Int?
         let cost: Double?
@@ -120,7 +121,7 @@ struct ReviewStages: View {
                 else if key.hasPrefix("repair-") { title = "修复 \(number)" }
                 else { title = "补充" }
             }
-            return Stage(id: key, title: title, provider: group.last?.provider, input: sum(\.inputTokens),
+            return Stage(id: key, title: title, provider: group.last?.provider, model: group.last?.model, input: sum(\.inputTokens),
                          output: sum(\.outputTokens), cost: costs.isEmpty ? nil : costs.reduce(0, +), verdict: verdict)
         }
     }
@@ -150,6 +151,9 @@ struct ReviewStages: View {
                                 if let verdict = stage.verdict {
                                     HubPill(text: HubDesign.verdictTitle(verdict), color: HubDesign.verdictColor(verdict))
                                 }
+                            }
+                            if let model = stage.model {
+                                Text(model).font(.caption2.monospaced()).foregroundStyle(.tertiary).lineLimit(1)
                             }
                             Text(usage(stage)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                         }
@@ -193,7 +197,8 @@ struct ReviewRoundCard: View {
                         HubPill(text: HubDesign.verdictTitle(review.effective), color: HubDesign.verdictColor(review.effective), filled: true)
                         if review.selfReview { HubPill(text: "同一连接自审", color: HubDesign.muted) }
                     }
-                    Text("\(review.reviewerProvider.displayName) · \(review.createdAt.formatted(date: .omitted, time: .shortened))" + outcome)
+                    Text(([review.reviewerProvider.displayName, review.reviewerModel].compactMap { $0 } + [review.createdAt.formatted(date: .omitted, time: .shortened)]).joined(separator: " · ")
+                         + (review.authorModels.map { " · 作者 " + $0.joined(separator: "、") } ?? "") + outcome)
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()

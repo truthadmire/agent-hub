@@ -129,5 +129,41 @@ final class PlanRulesTests: XCTestCase {
         let patch = "--- a/old.md\n+++ /dev/null\n--- a/a.md\n+++ b/a.md\n--- /dev/null\n+++ b/new.md\n"
         XCTAssertEqual(FileDiffNames.paths(in: patch), ["old.md", "a.md", "new.md"])
     }
+
+    func testFirstReviewGetsFullTextWhenItIsShorterThanTheDiff() {
+        let current = [(path: "ch.md", text: String(repeating: "雨", count: 100))]
+        let rewrite = String(repeating: "-旧\n+新\n", count: 200)
+        XCTAssertEqual(ReviewRules.Evidence.choose(diff: rewrite, current: current), .fullText(current))
+        XCTAssertEqual(ReviewRules.Evidence.choose(diff: "-a\n+b", current: current), .diff("-a\n+b"))
+        XCTAssertEqual(ReviewRules.Evidence.choose(diff: rewrite, current: nil), .diff(rewrite))
+        let task = HubTask(projectID: "p", title: "Write", goal: "Write")
+        let item = WorkItem(id: "review-1", title: "审查", role: "review", provider: .codex)
+        let prompt = ReviewRules.reviewerPrompt(task: task, item: item, round: 1, mode: .text, previous: nil,
+                                                evidence: .fullText(current), changed: ["ch.md"], correction: nil)
+        XCTAssertTrue(prompt.contains("=== ch.md ===\n" + current[0].text))
+        XCTAssertTrue(prompt.contains("do not reopen these files"))
+        XCTAssertFalse(prompt.contains("```diff"))
+    }
+
+    func testStrongerModelOnTheAuthorsConnectionCountsAsCrossReview() {
+        let routes: [String: ProviderID] = ["lead": .codex, "review": .codex]
+        // A different model chosen for review keeps the same connection.
+        XCTAssertEqual(HubEngine.reviewer(routes: routes, authors: [.codex], cross: true,
+                                          reviewModel: "strong", authorModels: ["cheap"]), .codex)
+        // Without a distinct model, another connection is preferred when one exists.
+        let two: [String: ProviderID] = ["lead": .codex, "review": .codex, "backend": .antigravity]
+        XCTAssertEqual(HubEngine.reviewer(routes: two, authors: [.codex], cross: true), .antigravity)
+        XCTAssertEqual(HubEngine.reviewer(routes: two, authors: [.codex], cross: true,
+                                          reviewModel: "strong", authorModels: ["cheap"]), .codex)
+        var review = HubReview(round: 1, itemID: "review-1", attemptID: "a", requirementRevision: 1, snapshot: "s",
+                               verdict: .pass, summary: "", fingerprint: "", reviewerProvider: .codex)
+        review.authorProviders = [.codex]
+        XCTAssertTrue(review.selfReview)
+        review.reviewerModel = "strong"
+        review.authorModels = ["cheap"]
+        XCTAssertFalse(review.selfReview)
+        review.authorModels = ["strong"]
+        XCTAssertTrue(review.selfReview)
+    }
 }
 

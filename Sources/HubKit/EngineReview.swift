@@ -37,14 +37,17 @@ extension HubEngine {
         let id = "review-\(round)"
         guard !plan.items.contains(where: { $0.id == id }) else { throw EngineError("第 \(round) 轮审查已安排，但没有找到它的结论记录。") }
         let authors = Self.authorProviders(t)
-        let reviewer = Self.reviewer(routes: routes, authors: authors, cross: t.crossReview ?? true)
+        let config = t.runtimeConfig ?? .balanced
+        let reviewer = Self.reviewer(routes: routes, authors: authors, cross: t.crossReview ?? true,
+                                     reviewModel: config.models["review"], authorModels: Self.authorModels(t))
         guard let reviewer else { throw EngineError("没有可以执行审查的连接。") }
         var item = WorkItem(id: id, title: round == 1 ? "审查成果" : "第 \(round) 轮复审", role: "review", provider: reviewer)
         item.dependencies = plan.items.map(\.id)
         item.readScope = ["."]
         item.writeScope = []
         item.deliverables = ["按审查协议给出结论与问题清单。"]
-        let note = authors.contains(reviewer) ? "（同一连接自审）" : ""
+        let differentModel = config.models["review"].map { !Self.authorModels(t).contains($0) } ?? false
+        let note = authors.contains(reviewer) ? (differentModel ? "（同一连接，换用 \(config.models["review"] ?? "")）" : "（同一连接自审）") : ""
         try store.updateTask(t.id, kind: "review.scheduled", detail: "\(item.title) · \(reviewer.displayName)\(note)") { task in
             guard task.generation == t.generation, task.planRevision == t.planRevision,
                   task.requirementRevision == t.requirementRevision else { throw CancellationError() }
@@ -120,9 +123,18 @@ extension HubEngine {
         return Set(used.isEmpty ? authorItems(t).map(\.provider) : used)
     }
 
-    static func reviewer(routes: [String:ProviderID], authors: Set<ProviderID>, cross: Bool) -> ProviderID? {
+    static func authorModels(_ t: HubTask) -> Set<String> {
+        let ids = Set(authorItems(t).map(\.id))
+        return Set(t.attempts.filter { ids.contains($0.itemID) && $0.integratedCommit != nil }.compactMap(\.model))
+    }
+
+    /// The configured reviewer, unless it would review its own work: then another connection if there is one.
+    /// A different model on the author's connection, set on purpose for the review role, is already a cross check.
+    static func reviewer(routes: [String:ProviderID], authors: Set<ProviderID>, cross: Bool,
+                         reviewModel: String? = nil, authorModels: Set<String> = []) -> ProviderID? {
         guard let preferred = routes["review"] ?? routes["lead"] ?? routes.values.sorted(by: { $0.rawValue < $1.rawValue }).first else { return nil }
         guard cross, authors.contains(preferred) else { return preferred }
+        if routes["review"] == preferred, let reviewModel, !authorModels.contains(reviewModel) { return preferred }
         let others = Set(routes.values).subtracting(authors).sorted { $0.rawValue < $1.rawValue }
         return others.first ?? preferred
     }
@@ -152,8 +164,20 @@ extension HubEngine {
         let base = previous?.snapshot ?? task.baseline
         let patch = String(decoding: try service().diff(of: task, from: base, to: snapshot), as: UTF8.self)
         let changed = FileDiffNames.paths(in: patch)
+        // The first review may be cheaper as plain text: read the changed text files at the reviewed snapshot.
+        var current: [(path: String, text: String)]?
+        if previous == nil, try service().head(of: task) == snapshot, changed.count <= 20 {
+            current = []
+            for path in changed {
+                let url = task.path.appendingPathComponent(path)
+                guard let data = try? Data(contentsOf: url), data.count <= 400_000,
+                      let text = String(data: data, encoding: .utf8) else { current = nil; break }
+                current?.append((path, text))
+            }
+        }
+        let evidence = ReviewRules.Evidence.choose(diff: patch, current: current)
         return ReviewRules.reviewerPrompt(task: t, item: item, round: round, mode: workMode(t, changed: changed),
-                                          previous: previous, diff: patch, changed: changed, correction: correction)
+                                          previous: previous, evidence: evidence, changed: changed, correction: correction)
     }
 
     /// Writing with a review gate needs no planning call: one author drafts, another connection reviews.
@@ -196,6 +220,9 @@ extension HubEngine {
         review.resolved = parsed.resolved
         review.questions = parsed.questions
         review.authorProviders = authorProviders(task).sorted { $0.rawValue < $1.rawValue }
+        review.reviewerModel = attempt.model
+        let models = authorModels(task)
+        review.authorModels = models.isEmpty ? nil : models.sorted()
         var check = HubVerification(name: HubReview.verificationName(round: round), state: review.effective == .pass ? .passed : .failed,
                                     requirementRevision: task.requirementRevision, snapshot: snapshot)
         check.actor = "review"
