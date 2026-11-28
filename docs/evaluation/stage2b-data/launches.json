@@ -1,0 +1,152 @@
+[
+  {
+    "provider": "agy",
+    "stage": "draft",
+    "run": "C3-1",
+    "model": "gemini-4-hydrogen-high",
+    "simulated": false,
+    "unit": "C3",
+    "launch": 1,
+    "started_unix": 1795892030.967915
+  },
+  {
+    "provider": "agy",
+    "stage": "review-1",
+    "run": "C3-1",
+    "model": "gemini-4-carbon-medium",
+    "simulated": false,
+    "unit": "C3",
+    "launch": 2,
+    "started_unix": 1795892194.439379
+  },
+  {
+    "provider": "agy",
+    "stage": "draft",
+    "run": "C3-2",
+    "model": "gemini-4-hydrogen-high",
+    "simulated": false,
+    "unit": "C3",
+    "launch": 3,
+    "started_unix": 1795892324.833704
+  },
+  {
+    "provider": "agy",
+    "stage": "review-1",
+    "run": "C3-2",
+    "model": "gemini-4-carbon-medium",
+    "simulated": false,
+    "unit": "C3",
+    "launch": 4,
+    "started_unix": 1795892568.164368
+  },
+  {
+    "provider": "agy",
+    "stage": "draft",
+    "run": "C3-3",
+    "model": "gemini-4-hydrogen-high",
+    "simulated": false,
+    "unit": "C3",
+    "launch": 5,
+    "started_unix": 1795892840.8161888
+  },
+  {
+    "provider": "agy",
+    "stage": "review-1",
+    "run": "C3-3",
+    "model": "gemini-4-carbon-medium",
+    "simulated": false,
+    "unit": "C3",
+    "launch": 6,
+    "started_unix": 1795893001.465127
+  },
+  {
+    "provider": "agy",
+    "stage": "draft",
+    "run": "C4-1",
+    "model": "gemini-4-hydrogen-high",
+    "simulated": false,
+    "unit": "C4",
+    "launch": 7,
+    "started_unix": 1795893278.1001742
+  },
+  {
+    "provider": "codex",
+    "stage": "review-1",
+    "run": "C4-1",
+    "model": "gpt-6.2-astra",
+    "simulated": false,
+    "unit": "C4",
+    "launch": 8,
+    "started_unix": 1795893448.0899148
+  },
+  {
+    "provider": "codex",
+    "stage": "revise-1",
+    "run": "C4-1",
+    "model": "gpt-6.2-astra",
+    "simulated": false,
+    "unit": "C4",
+    "launch": 9,
+    "started_unix": 1795893465.00318
+  },
+  {
+    "provider": "agy",
+    "stage": "draft",
+    "run": "C4-2",
+    "model": "gemini-4-hydrogen-high",
+    "simulated": false,
+    "unit": "C4",
+    "launch": 10,
+    "started_unix": 1795893490.991067
+  },
+  {
+    "provider": "codex",
+    "stage": "review-1",
+    "run": "C4-2",
+    "model": "gpt-6.2-astra",
+    "simulated": false,
+    "unit": "C4",
+    "launch": 11,
+    "started_unix": 1795893667.749038
+  },
+  {
+    "provider": "codex",
+    "stage": "revise-1",
+    "run": "C4-2",
+    "model": "gpt-6.2-astra",
+    "simulated": false,
+    "unit": "C4",
+    "launch": 12,
+    "started_unix": 1795893689.660465
+  },
+  {
+    "provider": "agy",
+    "stage": "draft",
+    "run": "C4-3",
+    "model": "gemini-4-hydrogen-high",
+    "simulated": false,
+    "unit": "C4",
+    "launch": 13,
+    "started_unix": 1795893720.079543
+  },
+  {
+    "provider": "codex",
+    "stage": "review-1",
+    "run": "C4-3",
+    "model": "gpt-6.2-astra",
+    "simulated": false,
+    "unit": "C4",
+    "launch": 14,
+    "started_unix": 1795893883.4194229
+  },
+  {
+    "provider": "codex",
+    "stage": "revise-1",
+    "run": "C4-3",
+    "model": "gpt-6.2-astra",
+    "simulated": false,
+    "unit": "C4",
+    "launch": 15,
+    "started_unix": 1795893902.244719
+  }
+]

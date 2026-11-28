@@ -1,0 +1,34 @@
+{
+  "units": {
+    "S1b": "incomplete",
+    "C1": "measured",
+    "C2": "measured",
+    "C3": "skipped_s1b_permission",
+    "C4": "skipped_s1b_permission",
+    "C5": "incomplete"
+  },
+  "runs": {
+    "S1b-1": "completed",
+    "S1b-2": "incomplete",
+    "S1b-3": "completed",
+    "S1b-4": "completed",
+    "S1b-5": "completed",
+    "S1b-6": "completed",
+    "C1-L1": "completed",
+    "C1-L2": "completed",
+    "C1-E3": "completed",
+    "C2-L1": "completed",
+    "C2-L2": "completed",
+    "C2-E3": "completed",
+    "C3-1": "skipped_s1b_permission",
+    "C3-2": "skipped_s1b_permission",
+    "C3-3": "skipped_s1b_permission",
+    "C4-1": "skipped_s1b_permission",
+    "C4-2": "skipped_s1b_permission",
+    "C4-3": "skipped_s1b_permission",
+    "C5-S1": "incomplete",
+    "C5-S2": "incomplete"
+  },
+  "complete": false,
+  "s1b_permission_block": true
+}

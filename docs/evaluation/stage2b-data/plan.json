@@ -1,0 +1,112 @@
+{
+  "launch_limit": 25,
+  "seed_tree": "51928b20aac6df2629a681b7d3c911ebe33aa1e0",
+  "pairs": {
+    "L1": {
+      "archive": "economy-pair-data/runs/L-long-1.json",
+      "field": "draft_article",
+      "tree": "5db6b1ce87dffc89745bb1b551ed2b42c835da5d",
+      "snapshot": "a09ff3203448ed5651533697d408eb02a513c467"
+    },
+    "L2": {
+      "archive": "economy-pair-data/runs/L-long-2.json",
+      "field": "draft_article",
+      "tree": "74c137a46c54cd402f5b46bcf113a29fb0fa7a41",
+      "snapshot": "152694bbe52e2c4d7eb770fc94c17cb0f732b1a2"
+    },
+    "E3": {
+      "archive": "economy-pair-data/runs/E-long-3.json",
+      "field": "draft_article",
+      "tree": "26ea6d9775734c01fee0daecc8396b89e533dcb9",
+      "snapshot": "8404c053d033b25eb2d32b24f74e9bf32d3846f2"
+    },
+    "S1": {
+      "archive": "stage1-authors-data/runs/S-long-1.json",
+      "field": "final_article",
+      "tree": "a46fa44e0118a228ef909578323c37969302c807",
+      "snapshot": "b56478dbbd47d83a943635eb0a66cbe781bc7a60"
+    },
+    "S2": {
+      "archive": "stage1-authors-data/runs/S-long-2.json",
+      "field": "final_article",
+      "tree": "8eade8bb4f23ffd4a94098f3c8ce29af0d55646f",
+      "snapshot": "c0460ed42f2695f81e06f4ae15324dd6f8ad0c2d"
+    }
+  },
+  "units": [
+    {
+      "id": "C3",
+      "launch_limit": 12,
+      "per_run_limit": 4,
+      "review_rounds": 2,
+      "reviewer_revises": false,
+      "review": {
+        "provider": "agy",
+        "model": "gemini-4-carbon-medium"
+      },
+      "runs": [
+        {
+          "id": "C3-1",
+          "lead": {
+            "provider": "agy",
+            "model": "gemini-4-hydrogen-high"
+          },
+          "pair": null
+        },
+        {
+          "id": "C3-2",
+          "lead": {
+            "provider": "agy",
+            "model": "gemini-4-hydrogen-high"
+          },
+          "pair": null
+        },
+        {
+          "id": "C3-3",
+          "lead": {
+            "provider": "agy",
+            "model": "gemini-4-hydrogen-high"
+          },
+          "pair": null
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "launch_limit": 9,
+      "per_run_limit": 3,
+      "review_rounds": 2,
+      "reviewer_revises": true,
+      "review": {
+        "provider": "codex",
+        "model": "gpt-6.2-astra"
+      },
+      "runs": [
+        {
+          "id": "C4-1",
+          "lead": {
+            "provider": "agy",
+            "model": "gemini-4-hydrogen-high"
+          },
+          "pair": null
+        },
+        {
+          "id": "C4-2",
+          "lead": {
+            "provider": "agy",
+            "model": "gemini-4-hydrogen-high"
+          },
+          "pair": null
+        },
+        {
+          "id": "C4-3",
+          "lead": {
+            "provider": "agy",
+            "model": "gemini-4-hydrogen-high"
+          },
+          "pair": null
+        }
+      ]
+    }
+  ]
+}

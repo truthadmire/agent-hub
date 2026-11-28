@@ -16,6 +16,12 @@ LIMIT = 30
 
 
 def launch_limit(lab):
+    if (lab / "stage2-plan.json").is_file():
+        return min(50, json.loads((lab / "stage2-plan.json").read_text())["launch_limit"])
+    if (lab / "stage1-authors").is_file():
+        return 16
+    if (lab / "economy-pair").is_file():
+        return 30
     return 45 if (lab / "review-loop-rerun").is_file() else LIMIT
 
 
@@ -38,6 +44,16 @@ def reserve(lab, record):
         limit = launch_limit(lab)
         if len(rows) >= limit:
             raise RuntimeError(f"{limit} CLI starts already reserved")
+        if (lab / "stage2-plan.json").is_file():
+            plan = json.loads((lab / "stage2-plan.json").read_text())
+            run = record.get("run")
+            unit = next((u for u in plan["units"] if any(r["id"] == run for r in u["runs"])), None)
+            if unit is None:
+                raise ValueError("CLI start is outside the registered Stage 2 runs")
+            if (sum(row.get("run") == run for row in rows) >= unit["per_run_limit"]
+                    or sum(row.get("unit") == unit["id"] for row in rows) >= unit["launch_limit"]):
+                raise RuntimeError(f"Stage 2 reservation exhausted for {run}")
+            record["unit"] = unit["id"]
         record.update(launch=len(rows) + 1, started_unix=time.time())
         ledger.write(json.dumps(record, ensure_ascii=False) + "\n")
         ledger.flush()
@@ -103,6 +119,10 @@ def executable_args(provider, binary, args, lab):
 
 
 def probe(lab, provider, args):
+    if (lab / "stage2-plan.json").is_file():
+        raise ValueError("Stage 2 does not run CLI probes")
+    if (lab / "economy-pair").is_file() and provider != "codex":
+        raise ValueError("the economy experiment permits only the Codex subscription")
     cache = lab / "probes"
     cache.mkdir(exist_ok=True)
     prefix = cache / (provider + "_" + "_".join(a.strip("-") for a in args))
@@ -181,7 +201,12 @@ def rerun_full_context(prompt, stage, run, cwd):
 
 
 def run_cli(lab, run, provider, args):
+    stage2 = (lab / "stage2-plan.json").is_file()
+    if (lab / "economy-pair").is_file() and provider != "codex":
+        raise ValueError("the economy experiment permits only the Codex subscription")
     if args in PROBES[provider]:
+        if stage2:
+            raise ValueError("Stage 2 does not run CLI probes")
         name = provider + "_" + "_".join(a.strip("-") for a in args)
         saved = json.loads((lab/"probes"/(name+".json")).read_text())
         sys.stdout.write(saved["stdout"])
@@ -198,6 +223,29 @@ def run_cli(lab, run, provider, args):
     message = json.loads(raw) if provider == "agy" else None
     prompt = message["message"]["content"] if message else raw.decode()
     stage = stage_of(prompt)
+    if stage2:
+        spec = json.loads((run / "input.json").read_text())
+        routes = {"draft": spec["lead"]} if spec["pair"] is None else {}
+        if spec["review"]:
+            routes["review-1"] = spec["review"]
+            routes["revise-1"] = spec["review"] if spec["reviewer_revises"] else spec["lead"]
+            if not spec["reviewer_revises"]:
+                routes["review-2"] = spec["review"]
+        role = routes.get(stage)
+        if role is None:
+            raise ValueError(f"unexpected Stage 2 work order: {stage}")
+        if provider != role["provider"] or args[args.index("--model") + 1] != role["model"]:
+            raise ValueError(f"unexpected Stage 2 route for {run.name}/{stage}")
+        review = stage.startswith("review-")
+        if provider == "agy":
+            # Run outside any outer sandbox with the exact arguments Agent Hub produced, so the
+            # measurement reflects production tool permissions (--sandbox, proceed-in-sandbox).
+            if "--sandbox" not in args or args[args.index("--mode") + 1] != ("plan" if review else "accept-edits"):
+                raise ValueError("unexpected Antigravity mode or sandbox flags")
+    if (lab / "stage1-authors").is_file():
+        spec = json.loads((run / "input.json").read_text())
+        if stage != "draft" or provider != spec["provider"] or args[args.index("--model") + 1] != spec["model"]:
+            raise ValueError("expected the registered single-author draft")
     original = prompt
     if run.name.split("-")[0] == "C":
         forward = rerun_full_context if (lab / "review-loop-rerun").is_file() else expanded
@@ -209,8 +257,13 @@ def run_cli(lab, run, provider, args):
         raw = prompt.encode()
     settings = json.loads((lab/"settings.json").read_text())
     binary = settings["executables"][provider]
-    env = isolated_env(lab, provider)
-    n = reserve(lab, dict(provider=provider, stage=stage, run=run.name))
+    simulated = stage2 and settings["simulated"]
+    env = ({"PATH": os.defpath, "TMPDIR": str(lab.parent), "STAGE2_FIXTURE": settings["fixture"]}
+           if simulated else isolated_env(lab, provider))
+    record = dict(provider=provider, stage=stage, run=run.name)
+    if stage2:
+        record.update(model=role["model"], simulated=simulated)
+    n = reserve(lab, record)
     folder = run / ("call-%02d" % n)
     folder.mkdir()
     (folder/"order.txt").write_text(prompt)
@@ -220,7 +273,13 @@ def run_cli(lab, run, provider, args):
     jsonfile(folder/"meta.json", meta)
     begin = time.monotonic()
     # Hub receives the original bytes. The supervisor controls this process group.
-    proc = subprocess.Popen(executable_args(provider, binary, args, lab), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+    if simulated:
+        command = [sys.executable, "-B", binary, provider, *args]
+    elif stage2 and provider == "agy":
+        command = [binary, *args]
+    else:
+        command = executable_args(provider, binary, args, lab)
+    proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
     import threading
     def tee(stream, log, dest):
         with log.open("wb") as file:
@@ -242,7 +301,11 @@ def run_cli(lab, run, provider, args):
     for thread in threads:
         thread.join()
     meta.update(exit=code, seconds=time.monotonic()-begin)
-    jsonfile(folder/"meta.json", meta)
+    if stage2:
+        jsonfile(folder/"meta.pending", meta)
+        (folder/"meta.pending").replace(folder/"meta.json")
+    else:
+        jsonfile(folder/"meta.json", meta)
     if stage.startswith("review-") and code == 0:
         # Keep exactly the reviewer's final prose & JSON for a subsequent C forwarding.
         from quota_events import final_text
@@ -252,11 +315,40 @@ def run_cli(lab, run, provider, args):
     return code
 
 
+def stage2_agy_args(args, read_only):
+    if "--sandbox" not in args or args[args.index("--mode") + 1] != ("plan" if read_only else "accept-edits"):
+        raise ValueError("unexpected Antigravity mode or sandbox flags")
+    # The wrapper already runs under one Seatbelt profile. Leave --mode to
+    # select the official default tool policy instead of requesting nested sandboxing.
+    args = [a for a in args if a != "--sandbox"]
+    settings_index = args.index("--settings") + 1
+    overrides = json.loads(args[settings_index])
+    # getcwd() can canonicalize /var even when Foundation's URL resolution
+    # retained the original spelling. Register both for this actual worktree.
+    workspace = str(Path.cwd().resolve())
+    aliases = [workspace]
+    if workspace.startswith("/private/var/"):
+        aliases.append(workspace.removeprefix("/private"))
+    overrides["trustedWorkspaces"] = list(dict.fromkeys(aliases + overrides["trustedWorkspaces"]))
+    if not read_only:
+        overrides.pop("toolPermission", None)
+    args[settings_index] = json.dumps(overrides, ensure_ascii=False)
+    return args
+
+
+def stage2_agy_command(binary, args, lab, run, read_only):
+    command = executable_args("agy", binary, args, lab)
+    if read_only:
+        command[2] += "(deny file-write* (subpath " + json.dumps(str(run.resolve())) + "))"
+    return command
+
+
 if __name__ == "__main__":
     os.umask(0o077)
     if sys.argv[1] == "probe":
         root = labdir(sys.argv[2])
-        for who in sys.argv[3:] or PROBES:
+        default_probes = ("codex",) if (root / "economy-pair").is_file() else PROBES
+        for who in sys.argv[3:] or default_probes:
             for arguments in PROBES[who]:
                 response = probe(root, who, arguments)
                 display = response["stdout"] or response["stderr"]

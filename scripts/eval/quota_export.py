@@ -30,7 +30,7 @@ def export(lab, dest, grader=None):
         args=item["argv"]
         streams=(data["stdout"]+"\n"+data["stderr"]).strip()
         if args==["--version"]:
-            item["version"]=streams.splitlines()[0]
+            item["version" if item["exit"] == 0 else "diagnostic"]=streams.splitlines()[0] if streams else None
         if args==["login","status"]:
             item["chatgpt_login_verified"]="chatgpt" in streams.lower()
         if args==["models"]:
@@ -39,7 +39,11 @@ def export(lab, dest, grader=None):
                 item["diagnostic"]="Please sign in" if "please sign in" in streams.lower() else "catalog unavailable"
     jsonfile(dest/"launches.json",starts)
     settings=json.loads((lab/"settings.json").read_text())
-    jsonfile(dest/"models.json",{k:settings[k] for k in ("codex_model","agy_model")})
+    economy = (lab/"economy-pair").is_file()
+    stage1 = (lab/"stage1-authors").is_file()
+    model_keys = ("astra", "luna") if economy else ("codex_model", "agy_model")
+    models = settings["stage1_models"] if stage1 else {k:settings[k] for k in model_keys}
+    jsonfile(dest/"models.json",models)
     root=Path(__file__).resolve().parents[2]
     def version(*argv):
         return subprocess.check_output(argv,cwd=root,text=True).strip()
@@ -51,7 +55,8 @@ def export(lab, dest, grader=None):
         env.update(test_summaries=rows,test_log_sha256=digest(testlog))
     jsonfile(dest/"environment.json",env)
     journal = []
-    for run in sorted(lab.glob("[ABC]-*")):
+    pattern = "[SHNK]-*" if stage1 else ("[AEL]-*" if economy else "[ABC]-*")
+    for run in sorted(p for p in lab.glob(pattern) if p.is_dir()):
         if not (run/"task.json").exists():
             raise RuntimeError("task not yet terminal: "+run.name)
         task=json.loads((run/"task.json").read_text())

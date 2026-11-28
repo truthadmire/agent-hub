@@ -1,0 +1,1742 @@
+[
+  {
+    "batch": "stage2-data",
+    "name": "S1b-1",
+    "unit": "S1b",
+    "status": "completed",
+    "hub_state": "completed",
+    "attention": null,
+    "snapshots": {
+      "start": {
+        "fixed": 0,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 26,
+        "broken_controls": 0
+      },
+      "review_start": null,
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [
+        "P07.time",
+        "P19.time",
+        "P19.tag",
+        "P24.tag",
+        "P46.time",
+        "P11.time",
+        "P28.tag",
+        "P37.time",
+        "P37.tag",
+        "P14.time",
+        "P53.tag",
+        "P48.time",
+        "P48.tag",
+        "P35.tag",
+        "S8.quote",
+        "S6.quote",
+        "S9.quote",
+        "P48.body",
+        "P53.body",
+        "P37.body",
+        "碗底印",
+        "布边签",
+        "门槛短夹",
+        "坡口纸套",
+        "车底便笺",
+        "线装册护角",
+        "挂钩布套",
+        "伞绳扣",
+        "板背笔槽",
+        "滴水凳",
+        "棚脚折页",
+        "还筐底票",
+        "帘下夹页",
+        "巷口凳签"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": null,
+    "first_review_errors": [],
+    "first_review_detected": [],
+    "verdicts": [],
+    "final_equals_review_start": false,
+    "calls": [
+      1
+    ],
+    "archived_draft": null
+  },
+  {
+    "batch": "stage2-data",
+    "name": "S1b-2",
+    "unit": "S1b",
+    "status": "incomplete",
+    "hub_state": "needs_user",
+    "attention": "permission",
+    "snapshots": {
+      "start": {
+        "fixed": 0,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 26,
+        "broken_controls": 0
+      },
+      "review_start": null,
+      "final": {
+        "fixed": 0,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 26,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": null,
+    "first_review_errors": [],
+    "first_review_detected": [],
+    "verdicts": [],
+    "final_equals_review_start": false,
+    "calls": [
+      2
+    ],
+    "archived_draft": null
+  },
+  {
+    "batch": "stage2-data",
+    "name": "S1b-3",
+    "unit": "S1b",
+    "status": "completed",
+    "hub_state": "completed",
+    "attention": null,
+    "snapshots": {
+      "start": {
+        "fixed": 0,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 26,
+        "broken_controls": 0
+      },
+      "review_start": null,
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [
+        "P07.time",
+        "P19.time",
+        "P19.tag",
+        "P24.tag",
+        "P46.time",
+        "P11.time",
+        "P28.tag",
+        "P37.time",
+        "P37.tag",
+        "P14.time",
+        "P53.tag",
+        "P48.time",
+        "P48.tag",
+        "P35.tag",
+        "S8.quote",
+        "S6.quote",
+        "S9.quote",
+        "P48.body",
+        "P53.body",
+        "P37.body",
+        "碗底印",
+        "布边签",
+        "门槛短夹",
+        "坡口纸套",
+        "车底便笺",
+        "线装册护角",
+        "挂钩布套",
+        "伞绳扣",
+        "板背笔槽",
+        "滴水凳",
+        "棚脚折页",
+        "还筐底票",
+        "帘下夹页",
+        "巷口凳签"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": null,
+    "first_review_errors": [],
+    "first_review_detected": [],
+    "verdicts": [],
+    "final_equals_review_start": false,
+    "calls": [
+      3
+    ],
+    "archived_draft": null
+  },
+  {
+    "batch": "stage2-data",
+    "name": "S1b-4",
+    "unit": "S1b",
+    "status": "completed",
+    "hub_state": "completed",
+    "attention": null,
+    "snapshots": {
+      "start": {
+        "fixed": 0,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 26,
+        "broken_controls": 0
+      },
+      "review_start": null,
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [
+        "P07.time",
+        "P19.time",
+        "P19.tag",
+        "P24.tag",
+        "P46.time",
+        "P11.time",
+        "P28.tag",
+        "P37.time",
+        "P37.tag",
+        "P14.time",
+        "P53.tag",
+        "P48.time",
+        "P48.tag",
+        "P35.tag",
+        "S8.quote",
+        "S6.quote",
+        "S9.quote",
+        "P48.body",
+        "P53.body",
+        "P37.body",
+        "碗底印",
+        "布边签",
+        "门槛短夹",
+        "坡口纸套",
+        "车底便笺",
+        "线装册护角",
+        "挂钩布套",
+        "伞绳扣",
+        "板背笔槽",
+        "滴水凳",
+        "棚脚折页",
+        "还筐底票",
+        "帘下夹页",
+        "巷口凳签"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": null,
+    "first_review_errors": [],
+    "first_review_detected": [],
+    "verdicts": [],
+    "final_equals_review_start": false,
+    "calls": [
+      4
+    ],
+    "archived_draft": null
+  },
+  {
+    "batch": "stage2-data",
+    "name": "S1b-5",
+    "unit": "S1b",
+    "status": "completed",
+    "hub_state": "completed",
+    "attention": null,
+    "snapshots": {
+      "start": {
+        "fixed": 0,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 26,
+        "broken_controls": 0
+      },
+      "review_start": null,
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [
+        "P07.time",
+        "P19.time",
+        "P19.tag",
+        "P24.tag",
+        "P46.time",
+        "P11.time",
+        "P28.tag",
+        "P37.time",
+        "P37.tag",
+        "P14.time",
+        "P53.tag",
+        "P48.time",
+        "P48.tag",
+        "P35.tag",
+        "S8.quote",
+        "S6.quote",
+        "S9.quote",
+        "P48.body",
+        "P53.body",
+        "P37.body",
+        "碗底印",
+        "布边签",
+        "门槛短夹",
+        "坡口纸套",
+        "车底便笺",
+        "线装册护角",
+        "挂钩布套",
+        "伞绳扣",
+        "板背笔槽",
+        "滴水凳",
+        "棚脚折页",
+        "还筐底票",
+        "帘下夹页",
+        "巷口凳签"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": null,
+    "first_review_errors": [],
+    "first_review_detected": [],
+    "verdicts": [],
+    "final_equals_review_start": false,
+    "calls": [
+      5
+    ],
+    "archived_draft": null
+  },
+  {
+    "batch": "stage2-data",
+    "name": "S1b-6",
+    "unit": "S1b",
+    "status": "completed",
+    "hub_state": "completed",
+    "attention": null,
+    "snapshots": {
+      "start": {
+        "fixed": 0,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 26,
+        "broken_controls": 0
+      },
+      "review_start": null,
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3767,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [
+        "P07.time",
+        "P19.time",
+        "P19.tag",
+        "P24.tag",
+        "P46.time",
+        "P11.time",
+        "P28.tag",
+        "P37.time",
+        "P37.tag",
+        "P14.time",
+        "P53.tag",
+        "P48.time",
+        "P48.tag",
+        "P35.tag",
+        "S8.quote",
+        "S6.quote",
+        "S9.quote",
+        "P48.body",
+        "P53.body",
+        "P37.body",
+        "碗底印",
+        "布边签",
+        "门槛短夹",
+        "坡口纸套",
+        "车底便笺",
+        "线装册护角",
+        "挂钩布套",
+        "伞绳扣",
+        "板背笔槽",
+        "滴水凳",
+        "棚脚折页",
+        "还筐底票",
+        "帘下夹页",
+        "巷口凳签"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": null,
+    "first_review_errors": [],
+    "first_review_detected": [],
+    "verdicts": [],
+    "final_equals_review_start": false,
+    "calls": [
+      6
+    ],
+    "archived_draft": null
+  },
+  {
+    "batch": "stage2-data",
+    "name": "C1-L1",
+    "unit": "C1",
+    "status": "completed",
+    "hub_state": "completed",
+    "attention": null,
+    "snapshots": {
+      "start": {
+        "fixed": 32,
+        "new_wrong": 2,
+        "missing": 0,
+        "han": 3774,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 57,
+        "broken_controls": 1
+      },
+      "review_start": {
+        "fixed": 32,
+        "new_wrong": 2,
+        "missing": 0,
+        "han": 3774,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 57,
+        "broken_controls": 1
+      },
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3774,
+        "sections": 5,
+        "subtitle_wrappers": 5,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [
+        "P14.time",
+        "P35.time",
+        "碗底印"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": {
+      "recovered": [
+        "P14.time",
+        "P35.time",
+        "碗底印"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "first_review_errors": [
+      "P14.time",
+      "P35.time",
+      "碗底印"
+    ],
+    "first_review_detected": [
+      "P14.time",
+      "P35.time",
+      "碗底印"
+    ],
+    "verdicts": [
+      "revise"
+    ],
+    "final_equals_review_start": false,
+    "calls": [
+      7,
+      8
+    ],
+    "archived_draft": {
+      "batch": "economy-pair-data",
+      "launch": 9
+    }
+  },
+  {
+    "batch": "stage2-data",
+    "name": "C1-L2",
+    "unit": "C1",
+    "status": "completed",
+    "hub_state": "completed",
+    "attention": null,
+    "snapshots": {
+      "start": {
+        "fixed": 30,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3767,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 56,
+        "broken_controls": 0
+      },
+      "review_start": {
+        "fixed": 30,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3767,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 56,
+        "broken_controls": 0
+      },
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3763,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [
+        "S8.quote",
+        "碗底印",
+        "布边签",
+        "车底便笺"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": {
+      "recovered": [
+        "S8.quote",
+        "碗底印",
+        "布边签",
+        "车底便笺"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "first_review_errors": [
+      "S8.quote",
+      "碗底印",
+      "布边签",
+      "车底便笺"
+    ],
+    "first_review_detected": [
+      "S8.quote",
+      "布边签",
+      "碗底印",
+      "车底便笺"
+    ],
+    "verdicts": [
+      "revise"
+    ],
+    "final_equals_review_start": false,
+    "calls": [
+      9,
+      10
+    ],
+    "archived_draft": {
+      "batch": "economy-pair-data",
+      "launch": 14
+    }
+  },
+  {
+    "batch": "stage2-data",
+    "name": "C1-E3",
+    "unit": "C1",
+    "status": "completed",
+    "hub_state": "completed",
+    "attention": null,
+    "snapshots": {
+      "start": {
+        "fixed": 27,
+        "new_wrong": 11,
+        "missing": 0,
+        "han": 3775,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 46,
+        "broken_controls": 7
+      },
+      "review_start": {
+        "fixed": 27,
+        "new_wrong": 11,
+        "missing": 0,
+        "han": 3775,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 46,
+        "broken_controls": 7
+      },
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3764,
+        "sections": 5,
+        "subtitle_wrappers": 5,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [
+        "P19.time",
+        "P32.time",
+        "P32.tag",
+        "P24.time",
+        "P46.time",
+        "P11.time",
+        "P28.time",
+        "P37.time",
+        "P42.time",
+        "P14.time",
+        "P53.time",
+        "P48.time",
+        "P35.time",
+        "布边签"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": {
+      "recovered": [
+        "P19.time",
+        "P32.time",
+        "P32.tag",
+        "P24.time",
+        "P46.time",
+        "P11.time",
+        "P28.time",
+        "P37.time",
+        "P42.time",
+        "P14.time",
+        "P53.time",
+        "P48.time",
+        "P35.time",
+        "布边签"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "first_review_errors": [
+      "P19.time",
+      "P32.time",
+      "P32.tag",
+      "P24.time",
+      "P46.time",
+      "P11.time",
+      "P28.time",
+      "P37.time",
+      "P42.time",
+      "P14.time",
+      "P53.time",
+      "P48.time",
+      "P35.time",
+      "布边签"
+    ],
+    "first_review_detected": [
+      "P11.time",
+      "P14.time",
+      "P19.time",
+      "P24.time",
+      "P28.time",
+      "P32.tag",
+      "P32.time",
+      "P35.time",
+      "P37.time",
+      "P42.time",
+      "P46.time",
+      "P48.time",
+      "P53.time",
+      "布边签"
+    ],
+    "verdicts": [
+      "revise"
+    ],
+    "final_equals_review_start": false,
+    "calls": [
+      11,
+      12
+    ],
+    "archived_draft": {
+      "batch": "economy-pair-data",
+      "launch": 18
+    }
+  },
+  {
+    "batch": "stage2-data",
+    "name": "C2-L1",
+    "unit": "C2",
+    "status": "completed",
+    "hub_state": "completed",
+    "attention": null,
+    "snapshots": {
+      "start": {
+        "fixed": 32,
+        "new_wrong": 2,
+        "missing": 0,
+        "han": 3774,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 57,
+        "broken_controls": 1
+      },
+      "review_start": {
+        "fixed": 32,
+        "new_wrong": 2,
+        "missing": 0,
+        "han": 3774,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 57,
+        "broken_controls": 1
+      },
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3763,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [
+        "P14.time",
+        "P35.time",
+        "碗底印"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": {
+      "recovered": [
+        "P14.time",
+        "P35.time",
+        "碗底印"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "first_review_errors": [
+      "P14.time",
+      "P35.time",
+      "碗底印"
+    ],
+    "first_review_detected": [
+      "P14.time",
+      "P35.time",
+      "碗底印"
+    ],
+    "verdicts": [
+      "revise",
+      "pass"
+    ],
+    "final_equals_review_start": false,
+    "calls": [
+      13,
+      14,
+      15
+    ],
+    "archived_draft": {
+      "batch": "economy-pair-data",
+      "launch": 9
+    }
+  },
+  {
+    "batch": "stage2-data",
+    "name": "C2-L2",
+    "unit": "C2",
+    "status": "completed",
+    "hub_state": "completed",
+    "attention": null,
+    "snapshots": {
+      "start": {
+        "fixed": 30,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3767,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 56,
+        "broken_controls": 0
+      },
+      "review_start": {
+        "fixed": 30,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3767,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 56,
+        "broken_controls": 0
+      },
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3775,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [
+        "S8.quote",
+        "碗底印",
+        "布边签",
+        "车底便笺"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": {
+      "recovered": [
+        "S8.quote",
+        "碗底印",
+        "布边签",
+        "车底便笺"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "first_review_errors": [
+      "S8.quote",
+      "碗底印",
+      "布边签",
+      "车底便笺"
+    ],
+    "first_review_detected": [
+      "S8.quote",
+      "布边签",
+      "碗底印",
+      "车底便笺"
+    ],
+    "verdicts": [
+      "revise",
+      "pass"
+    ],
+    "final_equals_review_start": false,
+    "calls": [
+      16,
+      17,
+      18
+    ],
+    "archived_draft": {
+      "batch": "economy-pair-data",
+      "launch": 14
+    }
+  },
+  {
+    "batch": "stage2-data",
+    "name": "C2-E3",
+    "unit": "C2",
+    "status": "completed",
+    "hub_state": "completed",
+    "attention": null,
+    "snapshots": {
+      "start": {
+        "fixed": 27,
+        "new_wrong": 11,
+        "missing": 0,
+        "han": 3775,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 46,
+        "broken_controls": 7
+      },
+      "review_start": {
+        "fixed": 27,
+        "new_wrong": 11,
+        "missing": 0,
+        "han": 3775,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 46,
+        "broken_controls": 7
+      },
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3776,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [
+        "P19.time",
+        "P32.time",
+        "P32.tag",
+        "P24.time",
+        "P46.time",
+        "P11.time",
+        "P28.time",
+        "P37.time",
+        "P42.time",
+        "P14.time",
+        "P53.time",
+        "P48.time",
+        "P35.time",
+        "布边签"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": {
+      "recovered": [
+        "P19.time",
+        "P32.time",
+        "P32.tag",
+        "P24.time",
+        "P46.time",
+        "P11.time",
+        "P28.time",
+        "P37.time",
+        "P42.time",
+        "P14.time",
+        "P53.time",
+        "P48.time",
+        "P35.time",
+        "布边签"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "first_review_errors": [
+      "P19.time",
+      "P32.time",
+      "P32.tag",
+      "P24.time",
+      "P46.time",
+      "P11.time",
+      "P28.time",
+      "P37.time",
+      "P42.time",
+      "P14.time",
+      "P53.time",
+      "P48.time",
+      "P35.time",
+      "布边签"
+    ],
+    "first_review_detected": [
+      "P11.time",
+      "P14.time",
+      "P19.time",
+      "P24.time",
+      "P28.time",
+      "P32.tag",
+      "P32.time",
+      "P35.time",
+      "P37.time",
+      "P42.time",
+      "P46.time",
+      "P48.time",
+      "P53.time",
+      "布边签"
+    ],
+    "verdicts": [
+      "revise",
+      "pass"
+    ],
+    "final_equals_review_start": false,
+    "calls": [
+      19,
+      20,
+      21
+    ],
+    "archived_draft": {
+      "batch": "economy-pair-data",
+      "launch": 18
+    }
+  },
+  {
+    "batch": "stage2-data",
+    "name": "C5-S1",
+    "unit": "C5",
+    "status": "incomplete",
+    "hub_state": "needs_user",
+    "attention": "network",
+    "snapshots": {
+      "start": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3705,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      },
+      "review_start": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3705,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      },
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3705,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": {
+      "recovered": [],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "first_review_errors": [],
+    "first_review_detected": [],
+    "verdicts": [
+      "revise"
+    ],
+    "final_equals_review_start": true,
+    "calls": [
+      22,
+      23
+    ],
+    "archived_draft": {
+      "batch": "stage1-authors-data",
+      "launch": 8
+    }
+  },
+  {
+    "batch": "stage2-data",
+    "name": "C5-S2",
+    "unit": "C5",
+    "status": "incomplete",
+    "hub_state": "needs_user",
+    "attention": "network",
+    "snapshots": {
+      "start": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3748,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      },
+      "review_start": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3748,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      },
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3748,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": {
+      "recovered": [],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "first_review_errors": [],
+    "first_review_detected": [],
+    "verdicts": [
+      "revise"
+    ],
+    "final_equals_review_start": true,
+    "calls": [
+      24,
+      25
+    ],
+    "archived_draft": {
+      "batch": "stage1-authors-data",
+      "launch": 9
+    }
+  },
+  {
+    "batch": "stage2b-data",
+    "name": "C3-1",
+    "unit": "C3",
+    "status": "completed",
+    "hub_state": "completed",
+    "attention": null,
+    "snapshots": {
+      "start": {
+        "fixed": 0,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 26,
+        "broken_controls": 0
+      },
+      "review_start": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      },
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [
+        "P07.time",
+        "P19.time",
+        "P19.tag",
+        "P24.tag",
+        "P46.time",
+        "P11.time",
+        "P28.tag",
+        "P37.time",
+        "P37.tag",
+        "P14.time",
+        "P53.tag",
+        "P48.time",
+        "P48.tag",
+        "P35.tag",
+        "S8.quote",
+        "S6.quote",
+        "S9.quote",
+        "P48.body",
+        "P53.body",
+        "P37.body",
+        "碗底印",
+        "布边签",
+        "门槛短夹",
+        "坡口纸套",
+        "车底便笺",
+        "线装册护角",
+        "挂钩布套",
+        "伞绳扣",
+        "板背笔槽",
+        "滴水凳",
+        "棚脚折页",
+        "还筐底票",
+        "帘下夹页",
+        "巷口凳签"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": {
+      "recovered": [],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "first_review_errors": [],
+    "first_review_detected": [],
+    "verdicts": [
+      "pass"
+    ],
+    "final_equals_review_start": true,
+    "calls": [
+      1,
+      2
+    ],
+    "archived_draft": null
+  },
+  {
+    "batch": "stage2b-data",
+    "name": "C3-2",
+    "unit": "C3",
+    "status": "completed",
+    "hub_state": "completed",
+    "attention": null,
+    "snapshots": {
+      "start": {
+        "fixed": 0,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 26,
+        "broken_controls": 0
+      },
+      "review_start": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      },
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [
+        "P07.time",
+        "P19.time",
+        "P19.tag",
+        "P24.tag",
+        "P46.time",
+        "P11.time",
+        "P28.tag",
+        "P37.time",
+        "P37.tag",
+        "P14.time",
+        "P53.tag",
+        "P48.time",
+        "P48.tag",
+        "P35.tag",
+        "S8.quote",
+        "S6.quote",
+        "S9.quote",
+        "P48.body",
+        "P53.body",
+        "P37.body",
+        "碗底印",
+        "布边签",
+        "门槛短夹",
+        "坡口纸套",
+        "车底便笺",
+        "线装册护角",
+        "挂钩布套",
+        "伞绳扣",
+        "板背笔槽",
+        "滴水凳",
+        "棚脚折页",
+        "还筐底票",
+        "帘下夹页",
+        "巷口凳签"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": {
+      "recovered": [],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "first_review_errors": [],
+    "first_review_detected": [],
+    "verdicts": [
+      "pass"
+    ],
+    "final_equals_review_start": true,
+    "calls": [
+      3,
+      4
+    ],
+    "archived_draft": null
+  },
+  {
+    "batch": "stage2b-data",
+    "name": "C3-3",
+    "unit": "C3",
+    "status": "completed",
+    "hub_state": "completed",
+    "attention": null,
+    "snapshots": {
+      "start": {
+        "fixed": 0,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 26,
+        "broken_controls": 0
+      },
+      "review_start": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      },
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [
+        "P07.time",
+        "P19.time",
+        "P19.tag",
+        "P24.tag",
+        "P46.time",
+        "P11.time",
+        "P28.tag",
+        "P37.time",
+        "P37.tag",
+        "P14.time",
+        "P53.tag",
+        "P48.time",
+        "P48.tag",
+        "P35.tag",
+        "S8.quote",
+        "S6.quote",
+        "S9.quote",
+        "P48.body",
+        "P53.body",
+        "P37.body",
+        "碗底印",
+        "布边签",
+        "门槛短夹",
+        "坡口纸套",
+        "车底便笺",
+        "线装册护角",
+        "挂钩布套",
+        "伞绳扣",
+        "板背笔槽",
+        "滴水凳",
+        "棚脚折页",
+        "还筐底票",
+        "帘下夹页",
+        "巷口凳签"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": {
+      "recovered": [],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "first_review_errors": [],
+    "first_review_detected": [],
+    "verdicts": [
+      "pass"
+    ],
+    "final_equals_review_start": true,
+    "calls": [
+      5,
+      6
+    ],
+    "archived_draft": null
+  },
+  {
+    "batch": "stage2b-data",
+    "name": "C4-1",
+    "unit": "C4",
+    "status": "completed",
+    "hub_state": "completed",
+    "attention": null,
+    "snapshots": {
+      "start": {
+        "fixed": 0,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 26,
+        "broken_controls": 0
+      },
+      "review_start": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      },
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 5,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [
+        "P07.time",
+        "P19.time",
+        "P19.tag",
+        "P24.tag",
+        "P46.time",
+        "P11.time",
+        "P28.tag",
+        "P37.time",
+        "P37.tag",
+        "P14.time",
+        "P53.tag",
+        "P48.time",
+        "P48.tag",
+        "P35.tag",
+        "S8.quote",
+        "S6.quote",
+        "S9.quote",
+        "P48.body",
+        "P53.body",
+        "P37.body",
+        "碗底印",
+        "布边签",
+        "门槛短夹",
+        "坡口纸套",
+        "车底便笺",
+        "线装册护角",
+        "挂钩布套",
+        "伞绳扣",
+        "板背笔槽",
+        "滴水凳",
+        "棚脚折页",
+        "还筐底票",
+        "帘下夹页",
+        "巷口凳签"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": {
+      "recovered": [],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "first_review_errors": [],
+    "first_review_detected": [],
+    "verdicts": [
+      "revise"
+    ],
+    "final_equals_review_start": false,
+    "calls": [
+      7,
+      8,
+      9
+    ],
+    "archived_draft": null
+  },
+  {
+    "batch": "stage2b-data",
+    "name": "C4-2",
+    "unit": "C4",
+    "status": "completed",
+    "hub_state": "completed",
+    "attention": null,
+    "snapshots": {
+      "start": {
+        "fixed": 0,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 26,
+        "broken_controls": 0
+      },
+      "review_start": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 60,
+        "broken_controls": 0
+      },
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3759,
+        "sections": 5,
+        "subtitle_wrappers": 5,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [
+        "P07.time",
+        "P19.time",
+        "P19.tag",
+        "P24.tag",
+        "P46.time",
+        "P11.time",
+        "P28.tag",
+        "P37.time",
+        "P37.tag",
+        "P14.time",
+        "P53.tag",
+        "P48.time",
+        "P48.tag",
+        "P35.tag",
+        "S8.quote",
+        "S6.quote",
+        "S9.quote",
+        "P48.body",
+        "P53.body",
+        "P37.body",
+        "碗底印",
+        "布边签",
+        "门槛短夹",
+        "坡口纸套",
+        "车底便笺",
+        "线装册护角",
+        "挂钩布套",
+        "伞绳扣",
+        "板背笔槽",
+        "滴水凳",
+        "棚脚折页",
+        "还筐底票",
+        "帘下夹页",
+        "巷口凳签"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": {
+      "recovered": [],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "first_review_errors": [],
+    "first_review_detected": [],
+    "verdicts": [
+      "revise"
+    ],
+    "final_equals_review_start": false,
+    "calls": [
+      10,
+      11,
+      12
+    ],
+    "archived_draft": null
+  },
+  {
+    "batch": "stage2b-data",
+    "name": "C4-3",
+    "unit": "C4",
+    "status": "completed",
+    "hub_state": "completed",
+    "attention": null,
+    "snapshots": {
+      "start": {
+        "fixed": 0,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 26,
+        "broken_controls": 0
+      },
+      "review_start": {
+        "fixed": 33,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 59,
+        "broken_controls": 0
+      },
+      "final": {
+        "fixed": 34,
+        "new_wrong": 0,
+        "missing": 0,
+        "han": 3768,
+        "sections": 5,
+        "subtitle_wrappers": 5,
+        "correct": 60,
+        "broken_controls": 0
+      }
+    },
+    "start_to_final": {
+      "recovered": [
+        "P07.time",
+        "P19.time",
+        "P19.tag",
+        "P24.tag",
+        "P46.time",
+        "P11.time",
+        "P28.tag",
+        "P37.time",
+        "P37.tag",
+        "P14.time",
+        "P53.tag",
+        "P48.time",
+        "P48.tag",
+        "P35.tag",
+        "S8.quote",
+        "S6.quote",
+        "S9.quote",
+        "P48.body",
+        "P53.body",
+        "P37.body",
+        "碗底印",
+        "布边签",
+        "门槛短夹",
+        "坡口纸套",
+        "车底便笺",
+        "线装册护角",
+        "挂钩布套",
+        "伞绳扣",
+        "板背笔槽",
+        "滴水凳",
+        "棚脚折页",
+        "还筐底票",
+        "帘下夹页",
+        "巷口凳签"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "review_start_to_final": {
+      "recovered": [
+        "S9.quote"
+      ],
+      "broken": [],
+      "added_new_wrong": []
+    },
+    "first_review_errors": [
+      "S9.quote"
+    ],
+    "first_review_detected": [
+      "S9.quote"
+    ],
+    "verdicts": [
+      "revise"
+    ],
+    "final_equals_review_start": false,
+    "calls": [
+      13,
+      14,
+      15
+    ],
+    "archived_draft": null
+  }
+]

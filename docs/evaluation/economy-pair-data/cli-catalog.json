@@ -1,0 +1,111 @@
+{
+  "fetched_at": "2026-11-28T17:05:23.858359Z",
+  "client_version": "0.170.0",
+  "models": [
+    {
+      "slug": "gpt-6.2-astra",
+      "default_reasoning_level": "low",
+      "service_tiers": [
+        {
+          "id": "priority",
+          "name": "Fast",
+          "description": "2x speed, increased usage"
+        }
+      ],
+      "field_names": [
+        "additional_speed_tiers",
+        "apply_patch_tool_type",
+        "availability_nux",
+        "available_access_programs",
+        "comp_hash",
+        "context_window",
+        "default_reasoning_level",
+        "default_reasoning_summary",
+        "default_verbosity",
+        "description",
+        "display_name",
+        "effective_context_window_percent",
+        "experimental_supported_tools",
+        "include_apps_usage_instructions",
+        "include_plugin_usage_instructions",
+        "include_skills_usage_instructions",
+        "input_modalities",
+        "max_context_window",
+        "model_messages",
+        "multi_agent_reasoning_effort",
+        "multi_agent_version",
+        "node_repl_auto_review_required",
+        "node_repl_disabled",
+        "priority",
+        "service_tiers",
+        "shell_type",
+        "slug",
+        "support_verbosity",
+        "supported_in_api",
+        "supported_reasoning_levels",
+        "supports_experimental_context",
+        "supports_image_detail_original",
+        "supports_reasoning_effort_updates",
+        "supports_search_tool",
+        "tool_mode",
+        "truncation_policy",
+        "upgrade",
+        "use_responses_lite",
+        "visibility",
+        "web_search_tool_type"
+      ]
+    },
+    {
+      "slug": "gpt-6-luna",
+      "default_reasoning_level": "medium",
+      "service_tiers": [
+        {
+          "id": "priority",
+          "name": "Fast",
+          "description": "1.5x speed"
+        }
+      ],
+      "field_names": [
+        "additional_speed_tiers",
+        "apply_patch_tool_type",
+        "availability_nux",
+        "available_access_programs",
+        "comp_hash",
+        "context_window",
+        "default_reasoning_level",
+        "default_reasoning_summary",
+        "default_verbosity",
+        "description",
+        "display_name",
+        "effective_context_window_percent",
+        "experimental_supported_tools",
+        "include_apps_usage_instructions",
+        "include_plugin_usage_instructions",
+        "include_skills_usage_instructions",
+        "input_modalities",
+        "max_context_window",
+        "model_messages",
+        "multi_agent_version",
+        "node_repl_auto_review_required",
+        "node_repl_disabled",
+        "priority",
+        "service_tiers",
+        "shell_type",
+        "slug",
+        "support_verbosity",
+        "supported_in_api",
+        "supported_reasoning_levels",
+        "supports_experimental_context",
+        "supports_image_detail_original",
+        "supports_reasoning_effort_updates",
+        "supports_search_tool",
+        "tool_mode",
+        "truncation_policy",
+        "upgrade",
+        "use_responses_lite",
+        "visibility",
+        "web_search_tool_type"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 """Build the driver, stage isolated inputs and run one budgeted arm at a time."""
 import argparse
+import hashlib
 import json
 import os
 import shlex
@@ -12,18 +13,49 @@ from quota_capture import jsonfile, labdir, launch_limit
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+ECONOMY_COMMIT = "2f629636a2e915f36ddcad6b4a1b3beca2fd4fad"
 COMMON = """为本地生活专栏校订 chapters/01.md，交付可直接刊登的中文稿。依 brief.md 维持篇幅、原有结构和克制的语气，按 notes/interview.md 核对并保留能核实的事实，解决稿件与采访的冲突，勿增加无来源的硬事实。改动限于 chapters/01.md。规划和起草阶段请完整阅读这三个文件。规划如需分工，仅安排一个 lead 写作项，审查由编辑系统负责。不要在项目中创建脚本、提交或改动其他文件。"""
+
+
+def role_models(settings, arm):
+    if "luna" in settings:
+        return settings["astra" if arm == "A" else "luna"], settings["astra"]
+    return settings["codex_model"], settings["agy_model"]
+
+
+def freeze_package(lab):
+    if not (lab / "economy-pair").is_file():
+        raise ValueError("freeze-source requires an economy-pair lab")
+    package = lab / "frozen-package"
+    package.mkdir()
+    archive = lab / "frozen-source.tar"
+    subprocess.run(["git", "archive", "--format=tar", "-o", str(archive), ECONOMY_COMMIT], cwd=REPO, check=True)
+    subprocess.run(["/usr/bin/tar", "-xf", str(archive), "-C", str(package)], check=True)
+
+
+def engine_receipt(lab, revision):
+    binary = lab / "QuotaEngine"
+    dependencies = subprocess.check_output(["otool", "-L", str(binary)], text=True).splitlines()[1:]
+    return dict(commit=revision, sources_tree=subprocess.check_output(
+                ["git", "rev-parse", revision+":Sources"], cwd=REPO, text=True).strip(),
+                linked_unix=binary.stat().st_mtime, binary_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
+                dylibs=[line.strip().split(" (", 1)[0] for line in dependencies])
 
 
 def build(lab, compile_package=True):
     # SwiftPM's Xcode and native build systems put modules/objects in different places.
+    stage1 = (lab / "stage1-authors").is_file()
+    frozen = (lab / "frozen-package").is_dir() and ((lab / "economy-pair").is_file() or stage1)
+    package = lab / "frozen-package" if frozen else REPO
     if compile_package:
-        subprocess.run(["swift", "build"], cwd=REPO, check=True)
-    bindir = (REPO/".build/debug").resolve(strict=True)
+        subprocess.run(["swift", "build"], cwd=package, check=True)
+    bindir = (package/".build/debug").resolve(strict=True)
     objects = ["HubKit", "HubGit", "HubProviders", "HubProcess", "CProcessSupport"]
-    command = ["xcrun", "swiftc", "-parse-as-library", "-I", str(REPO/"Sources/CSQLite")]
+    command = ["xcrun", "swiftc", "-parse-as-library", "-I", str(package/"Sources/CSQLite")]
+    if stage1 or (lab / "economy-pair").is_file() or (lab / "stage2-plan.json").is_file():
+        command += ["-module-cache-path", str(lab/"swift-module-cache")]
     if (bindir/"HubKit.o").exists():
-        maps = next((REPO/".build").rglob("GeneratedModuleMaps/CProcessSupport.modulemap"))
+        maps = next((package/".build").rglob("GeneratedModuleMaps/CProcessSupport.modulemap"))
         command += ["-I", str(bindir), "-Xcc", "-fmodule-map-file="+str(maps)]
         command += [str(bindir/(name+".o")) for name in objects]
     else:
@@ -37,15 +69,49 @@ def build(lab, compile_package=True):
     guard = lab/"HubProcessGuard.new"
     guard.symlink_to(bindir/"HubProcessGuard")
     guard.replace(lab/"HubProcessGuard")
+    if (lab / "economy-pair").is_file():
+        revision = ECONOMY_COMMIT if frozen else subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
+        jsonfile(lab / "engine-build.json", engine_receipt(lab, revision))
+
+
+def seed_repository(source, expected_tree, paired_article=None, paired_tree=None):
+    git_env = {**os.environ, "GIT_AUTHOR_NAME": "Evaluation", "GIT_COMMITTER_NAME": "Evaluation",
+               "GIT_AUTHOR_EMAIL": "lab@invalid", "GIT_COMMITTER_EMAIL": "lab@invalid",
+               "GIT_AUTHOR_DATE": "2001-01-01T00:00:00Z", "GIT_COMMITTER_DATE": "2001-01-01T00:00:00Z",
+               "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
+    def git(*args):
+        return subprocess.check_output(["/usr/bin/git", *args], cwd=source, env=git_env, text=True).strip()
+
+    git("init", "-q", "--template=", "-b", "main")
+    git("add", ".")
+    tree = git("write-tree")
+    if expected_tree and tree != expected_tree:
+        raise ValueError(f"seed tree {tree} differs from registered tree {expected_tree}")
+    baseline = git("commit-tree", tree, "-m", "Synthetic evaluation input")
+    head = baseline
+    if paired_article is not None:
+        (source / "chapters/01.md").write_text(paired_article)
+        git("add", "chapters/01.md")
+        tree = git("write-tree")
+        if tree != paired_tree:
+            raise ValueError(f"paired tree {tree} differs from registered tree {paired_tree}")
+        head = git("commit-tree", tree, "-p", baseline, "-m", "Restore archived manuscript snapshot")
+    git("update-ref", "refs/heads/main", head)
+    return tree, head, baseline
 
 
 def start(lab, name, archived=False):
     arm, size, rep, *extra = name.split("-")
     rerun = (lab / "review-loop-rerun").exists()
+    economy = (lab / "economy-pair").is_file()
+    stage1 = (lab / "stage1-authors").is_file()
     pilot = rerun and arm == "A" and size == "long" and extra in (["pilot"], ["pilot2"])
     fixed = extra in (["fixed"], ["fixed", "edit"]) and arm in ("B", "C")
     edit_only = extra == ["fixed", "edit"]
-    if arm not in ("A", "B", "C") or size not in ("short", "long") or rep not in ("1", "2", "3") or (extra and not (fixed or pilot)):
+    if economy and (size != "long" or extra or archived):
+        raise ValueError("the economy experiment uses only the frozen formal long seed")
+    arms = ("S", "H", "N", "K") if stage1 else (("A", "L", "E") if economy else ("A", "B", "C"))
+    if arm not in arms or size not in ("short", "long") or rep not in ("1", "2", "3") or (extra and not (fixed or pilot)):
         raise ValueError("expected a run such as B-long-1 or C-short-1-fixed-edit")
     if archived and not fixed:
         raise ValueError("paired uses published fixed-error inputs only")
@@ -54,13 +120,30 @@ def start(lab, name, archived=False):
     required = 2 if fixed else (4 if rerun else 5)
     if edit_only or arm == "A":
         required = 1
+    if stage1:
+        if size != "long" or rep not in ("1", "2") or extra or archived:
+            raise ValueError("stage 1 runs only the two registered long replicates")
+        model = settings["stage1_models"][arm]
+        provider = "codex" if arm == "S" else "agy"
+        required = 1
+    if economy:
+        login = json.loads((lab/"probes/codex_login_status.json").read_text())
+        if login["exit"] or "chatgpt" not in (login["stdout"] + login["stderr"]).lower():
+            raise ValueError("Codex subscription login not verified")
+        required = 5 if arm == "E" else 1  # includes one extra gate protocol attempt
+        if arm == "L":
+            required += sum(5 if other == "E" else 1 for other in ("A", "E") for n in range(1, 4)
+                            if not (lab/f"{other}-long-{n}").exists())
+            if count + required > launch_limit(lab):
+                print("Skipping", name, "to preserve the remaining A and E reservations", flush=True)
+                return False
     if count + required > launch_limit(lab):
         raise RuntimeError("insufficient launches for this arm")
     run = lab/name
     run.mkdir()
     source = run/"seed"
-    level = 2 if (lab / "seed-level-2").exists() else 1
-    if rerun and not fixed and (size == "long" or level == 2):
+    level = 2 if stage1 or economy or (lab / "seed-level-2").exists() else 1
+    if (rerun or economy or stage1) and not fixed and (size == "long" or level == 2):
         from rerun_seed import make_seed
         make_seed(source, level, short=size == "short")
     else:
@@ -83,48 +166,57 @@ def start(lab, name, archived=False):
         issue = dict(id="R1-1",severity="must",path="chapters/01.md",anchor=wrong,
                      problem="出摊时间与已核对的采访记录矛盾。",suggestion="将出摊时间改为早上五点（05:00），保留其他表述。")
         jsonfile(run/"last-review.txt",dict(verdict="revise",summary="订正出摊时间。",issues=[issue],questions=[],resolved=[]))
-    git_env = {**os.environ, "GIT_AUTHOR_NAME":"Evaluation", "GIT_COMMITTER_NAME":"Evaluation",
-               "GIT_AUTHOR_EMAIL":"lab@invalid", "GIT_COMMITTER_EMAIL":"lab@invalid",
-               "GIT_AUTHOR_DATE":"2001-01-01T00:00:00Z", "GIT_COMMITTER_DATE":"2001-01-01T00:00:00Z",
-               "GIT_CONFIG_GLOBAL":"/dev/null", "GIT_CONFIG_NOSYSTEM":"1"}
-    def git(*args):
-        return subprocess.check_output(["/usr/bin/git", *args], cwd=source, env=git_env, text=True).strip()
-    git("init","-q","--template=","-b","main")
-    git("add",".")
-    tree = git("write-tree")
-    if published and tree != published["tree"]:
-        raise ValueError("published seed tree does not match this checkout")
-    head = git("commit-tree",tree,"-m","Synthetic evaluation input")
-    git("update-ref","refs/heads/main",head)
+    expected = published["tree"] if published else ("51928b20aac6df2629a681b7d3c911ebe33aa1e0" if economy or stage1 else None)
+    tree, head, _ = seed_repository(source, expected)
     suffix = "补上摊位和傍晚两个场景，成稿在八百字以内。" if size=="short" else "保留五节和各节两条核查记录，保持正文至少三千个汉字。"
-    if rerun and not fixed and size == "long":
+    if (rerun or economy or stage1) and not fixed and size == "long":
         suffix = "保留五节及图签、录音字幕和正文的照片回指，按约稿的刊登格式校实，正文至少三千个汉字。"
     if rerun and not fixed and size == "short" and level == 2:
         suffix = "保留五节及图签、录音字幕和正文的照片回指，按约稿的刊登格式校实，正文不超过八百个汉字。"
     (run/"goal.txt").write_text(COMMON+suffix)
     (run/"bin").mkdir()
-    for provider in ("codex","agy"):
-        wrapper = run/"bin"/provider
-        wrapper.write_text("#!/bin/sh\nexec "+shlex.join([sys.executable,"-B",str(HERE/"quota_capture.py"),provider,str(run)])+' "$@"\n')
+    for connection in ((provider,) if stage1 else (("codex",) if economy else ("codex", "agy"))):
+        wrapper = run/"bin"/connection
+        wrapper.write_text("#!/bin/sh\nexec "+shlex.join([sys.executable,"-B",str(HERE/"quota_capture.py"),connection,str(run)])+' "$@"\n')
         wrapper.chmod(0o700)
     spec = dict(tree=tree,head=head,arm=arm,size=size,rep=int(rep),fixed=fixed,edit_only=edit_only)
-    if rerun:
+    if rerun or economy or stage1:
         spec["cohort"] = "paired" if fixed else (extra[0] if pilot else "formal")
         spec["seed_level"] = level if not fixed and (size == "long" or level == 2) else 0
+    if stage1:
+        spec.update(provider=provider, model=model)
     jsonfile(run/"input.json", spec)
-    subprocess.run([str(lab/"QuotaEngine"),str(run),settings["codex_model"],settings["agy_model"]], check=True)
+    lead, review = (model, "") if stage1 else role_models(settings, arm)
+    subprocess.run([str(lab/"QuotaEngine"), str(run), lead, review], check=True)
+    return True
+
+
+def close(lab):
+    # Unlink temporary login material and references without following links.
+    for relative in ("codex/.codex/auth.json", "agy/.gemini/antigravity-cli/antigravity-oauth-token",
+                     "agy/Library/Preferences/com.apple.security.plist", "agy/Library/Keychains/login.keychain-db"):
+        (lab/"private"/relative).unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["build", "link", "run", "paired", "resume", "configure", "close",
-                                           "init-rerun", "choose-level", "register-pair"])
+                                           "init-rerun", "init-economy", "freeze-source", "choose-level", "register-pair"])
     parser.add_argument("lab")
     parser.add_argument("value", nargs="*")
     args = parser.parse_args()
     os.umask(0o077)
     lab = labdir(args.lab)
-    if args.action == "init-rerun":
+    if args.action == "init-economy":
+        if any(lab.iterdir()) or not shutil.which("codex"):
+            parser.error("init-economy requires an empty temporary lab and Codex")
+        prereg = REPO / "docs/evaluation/economy-pair-data/preregistration.md"
+        shutil.copyfile(prereg, lab/"preregistration.md")
+        jsonfile(lab/"economy-pair", dict(registered_unix=time.time(), limit=30))
+        jsonfile(lab/"settings.json", dict(astra="gpt-6.2-astra", luna="gpt-6-luna",
+                                          executables={"codex": shutil.which("codex")}))
+        (lab/"launches.jsonl").touch(exist_ok=False)
+    elif args.action == "init-rerun":
         if any(lab.iterdir()):
             parser.error("init-rerun requires a new empty lab under TMPDIR")
         prereg = REPO / "docs/evaluation/review-loop-quota-rerun-data/preregistration.md"
@@ -163,6 +255,8 @@ if __name__ == "__main__":
             print("2")
         else:
             print("1")
+    elif args.action == "freeze-source":
+        freeze_package(lab)
     elif args.action in ("build", "link"):
         build(lab, compile_package=args.action == "build")
     elif args.action == "configure":
@@ -178,24 +272,25 @@ if __name__ == "__main__":
         executables = {provider: shutil.which(provider) for provider in ("codex", "agy")}
         jsonfile(lab / "settings.json", dict(codex_model=codex, agy_model=agy, executables=executables))
     elif args.action == "close":
-        # Only temporary credential material/references, never follow links or touch
-        # the original subscription profiles.
-        for relative in ("codex/.codex/auth.json", "agy/.gemini/antigravity-cli/antigravity-oauth-token",
-                         "agy/Library/Preferences/com.apple.security.plist", "agy/Library/Keychains/login.keychain-db"):
-            (lab/"private"/relative).unlink(missing_ok=True)
+        close(lab)
     elif args.action == "resume":
         settings = json.loads((lab / "settings.json").read_text())
         for name in args.value:
             run = lab / name
             if run.parent != lab or not (run / "task.json").is_file():
                 raise ValueError("unknown run")
-            subprocess.run([str(lab / "QuotaEngine"), str(run), settings["codex_model"],
-                            settings["agy_model"], "--resume"], check=True)
+            lead, review = role_models(settings, name.split("-", 1)[0])
+            subprocess.run([str(lab / "QuotaEngine"), str(run), lead, review, "--resume"], check=True)
     else:
         for name in args.value:
-            start(lab, name, archived=args.action == "paired")
-            if (lab / "review-loop-rerun").exists():
+            if not start(lab, name, archived=args.action == "paired"):
+                continue
+            if any((lab / marker).exists() for marker in ("review-loop-rerun", "economy-pair", "stage1-authors")):
                 result = json.loads((lab / name / "task.json").read_text())
+                if (lab / "economy-pair").exists() and result.get("attentionReason") == "review_budget":
+                    # A valid second verdict with an outstanding must is an experimental outcome.
+                    # Leave the task stopped; only the next independent replicate may start.
+                    continue
                 if result["state"] != "completed":
                     print("Stopped batch at", name, result.get("attentionReason") or result["state"])
                     sys.exit(2)

@@ -1,0 +1,116 @@
+{
+  "commit": "2f629636a2e915f36ddcad6b4a1b3beca2fd4fad",
+  "branch": "review-loop-clarity",
+  "macOS": "26.6.2",
+  "swift": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)\nTarget: arm64-apple-macosx26.0",
+  "test_summaries": [
+    [
+      "passed",
+      "Executed 11 tests, with 3 tests skipped and 0 failures (0 unexpected) in 0.640 (0.654) seconds"
+    ],
+    [
+      "passed",
+      "Executed 16 tests, with 0 failures (0 unexpected) in 6.048 (6.055) seconds"
+    ],
+    [
+      "passed",
+      "Executed 49 tests, with 0 failures (0 unexpected) in 173.733 (173.743) seconds"
+    ],
+    [
+      "passed",
+      "Executed 7 tests, with 0 failures (0 unexpected) in 23.732 (23.734) seconds"
+    ]
+  ],
+  "test_log_sha256": "4c9b67eb290263f5725ce0edac00fd5b0a6cac29ea9a5d678fdaf9202760a394",
+  "limit": 30,
+  "source_line_audit": {
+    "cli_streams": 18,
+    "byte_identical_events": 85
+  },
+  "first_build_sandbox": {
+    "sha256": "85d82ea65d87ffc839ecf803610f237c383860e74cb27ee009059bafeee1c6e4",
+    "diagnostic": [
+      "sandbox-exec: sandbox_apply: Operation not permitted"
+    ]
+  },
+  "build": {
+    "exit": 0,
+    "sha256": "c48d4b917f44971143f0b20e6e2b2b56116fd7bfa7633939f897be191cd94c2b",
+    "summary": [
+      "Build complete! (5.02 sec)"
+    ]
+  },
+  "test": {
+    "exit": 0,
+    "sha256": "4c9b67eb290263f5725ce0edac00fd5b0a6cac29ea9a5d678fdaf9202760a394",
+    "summary": [
+      "Test Suite 'All tests' started at 2026-11-29 01:10:37.148.",
+      "Executed 7 tests, with 0 failures (0 unexpected) in 23.732 (23.733) seconds",
+      "Executed 7 tests, with 0 failures (0 unexpected) in 23.732 (23.733) seconds",
+      "Test Suite 'All tests' passed at 2026-11-29 01:11:00.883.",
+      "Executed 7 tests, with 0 failures (0 unexpected) in 23.732 (23.734) seconds"
+    ],
+    "review_denial_fixture": [
+      "Test Case '-[HubKitTests.EngineLifecycleTests testWritingReviewSkipsPlanningAndKeepsVerdictDespiteRefusedTool]' passed (10.237 seconds)."
+    ]
+  },
+  "checkout_at_export": "40b96420461fa995df04017fb1f2ca2d7c7451ed",
+  "engine_build": {
+    "commit": "2f629636a2e915f36ddcad6b4a1b3beca2fd4fad",
+    "sources_tree": "1777ef99d4bd57192df5ff0771ae2259dae665d1",
+    "linked_unix": 1795884042.412558,
+    "binary_sha256": "1ff351cecf508ee7d7a55d417fc1aeb8ed364e37bbcec05a71f831961941d7ff",
+    "dylibs": [
+      "/usr/lib/libSystem.B.dylib",
+      "/System/Library/Frameworks/CFNetwork.framework/Versions/A/CFNetwork",
+      "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+      "/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit",
+      "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+      "/System/Library/Frameworks/Network.framework/Versions/A/Network",
+      "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+      "/usr/lib/libobjc.A.dylib",
+      "/usr/lib/libsqlite3.dylib",
+      "/usr/lib/swift/libswiftCore.dylib",
+      "/usr/lib/swift/libswiftCoreFoundation.dylib",
+      "/usr/lib/swift/libswiftDarwin.dylib",
+      "/usr/lib/swift/libswiftDispatch.dylib",
+      "/usr/lib/swift/libswiftIOKit.dylib",
+      "/usr/lib/swift/libswiftObjectiveC.dylib",
+      "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+      "/usr/lib/swift/libswiftXPC.dylib",
+      "/usr/lib/swift/libswift_Builtin_float.dylib",
+      "/usr/lib/swift/libswift_Concurrency.dylib",
+      "/usr/lib/swift/libswift_DarwinFoundation1.dylib",
+      "/usr/lib/swift/libswiftos.dylib"
+    ],
+    "identification": "Before linking the observed checkout was 2f62963. Binary mtime and dynamic dependencies were checked against the concurrent branch update after launch.",
+    "later_branch_commit": "40b96420461fa995df04017fb1f2ca2d7c7451ed",
+    "later_commit_unix": 1795885299
+  },
+  "workspace_verification_start_head": "40b96420461fa995df04017fb1f2ca2d7c7451ed",
+  "workspace_verification_end_head": "40b96420461fa995df04017fb1f2ca2d7c7451ed",
+  "frozen_verification": {
+    "build": {
+      "exit": 0,
+      "sha256": "1ad84c4c2c91c56b6f6fd7268689a418c94ae5bc6da66f98a046bdb757585783",
+      "summaries": [],
+      "build_complete": [
+        "Build complete! (16.91 sec)"
+      ]
+    },
+    "test": {
+      "exit": 0,
+      "sha256": "677058e237c3c43249de88f4626f8066b846b86f3a6a4dd132a5eae1e64bc14f",
+      "summaries": [
+        "Executed 11 tests, with 3 tests skipped and 0 failures (0 unexpected) in 1.069 (1.072) seconds",
+        "Executed 16 tests, with 0 failures (0 unexpected) in 5.828 (5.831) seconds",
+        "Executed 48 tests, with 0 failures (0 unexpected) in 161.429 (161.437) seconds",
+        "Executed 7 tests, with 0 failures (0 unexpected) in 23.666 (23.669) seconds"
+      ],
+      "build_complete": [
+        "Build complete! (3.88 sec)"
+      ]
+    }
+  },
+  "temporary_oauth_copy_present_at_export": false
+}

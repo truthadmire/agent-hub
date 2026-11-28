@@ -45,8 +45,10 @@ def collect(lab, dest):
     export(lab, dest, grader=grade)
     env = read(dest / "environment.json")
     env.update(limit=launch_limit(lab))
+    economy = (lab / "economy-pair").is_file()
+    pattern = "[AEL]-*/call-*" if economy else "[ABC]-*/call-*"
     streams = {int(d.name.removeprefix("call-")): (d/"stdout.jsonl").read_bytes().splitlines()
-               for d in lab.glob("[ABC]-*/call-*")}
+               for d in lab.glob(pattern)}
     matched = 0
     with (dest/"raw-events.jsonl").open("rb") as journal:
         for row in journal:
@@ -86,6 +88,15 @@ def collect(lab, dest):
                                                        "snapshotAfter", "exitCode", "startedAt", "endedAt")}
                                 for v in task["verifications"]]
         run["hub_reviews"] = task.get("reviews", [])
+        if economy:
+            project = read(source / "project.json")
+            run["project"] = {k: project[k] for k in ("workMode", "reviewRounds", "crossReview")}
+            config = task["runtimeConfig"]
+            run["runtime_config"] = {k: config[k] for k in ("roles", "enabledRoles", "models", "disabledProviders",
+                                                             "allowedFallbacks", "paidProviders", "maxAttempts")}
+            self_reviews = read(source / "self-reviews.json")
+            for review in run["hub_reviews"]:
+                review["selfReview"] = self_reviews[review["attemptID"]]
         run["final_snapshot"] = (task.get("workspace") or {}).get("snapshot")
         run["hub_elapsed_seconds"] = task.get("elapsedSeconds")
         run["hub_created_unix"] = task["createdAt"] + 978307200
@@ -96,6 +107,9 @@ def collect(lab, dest):
         run["attempts"] = [{k: a.get(k) for k in ("id", "itemID", "role", "model", "state", "failureKind", "failure",
                                                  "startedAt", "endedAt", "changedPaths", "integratedCommit")}
                            for a in attempts.values()]
+        if economy:
+            for row in run["attempts"]:
+                row["provider"] = attempts[row["id"]]["provider"]
         with sqlite3.connect((source / "db/agent-hub.sqlite3").as_uri()+"?mode=ro", uri=True) as db:
             db.row_factory = sqlite3.Row
             run["hub_events"] = [dict(row) for row in db.execute(
@@ -120,11 +134,28 @@ def collect(lab, dest):
                 order = call.get("before_manual_forwarding", call["prompt"])
                 embedded = re.search(r"```diff\n(.*?)\n```", order, re.S)
                 full = bool(embedded and embedded[1] == patch)
-                if patch and len(patch) <= 48000 and not full:
+                full_text = "=== chapters/01.md ===\n" in order
+                if economy:
+                    article = subprocess.check_output(["git", "show", head+":chapters/01.md"], cwd=workspace)
+                    if full_text:
+                        if b"=== chapters/01.md ===\n" + article + b"\n" not in call["prompt"].encode():
+                            raise ValueError(f"embedded manuscript differs from snapshot for #{n}")
+                        body = article
+                    else:
+                        body = embedded[1].encode() if embedded else b""
+                    call["review_evidence"] = dict(kind="full_text" if full_text else "diff" if embedded else "none",
+                                                   body_bytes=len(body), body_sha256=hashlib.sha256(body).hexdigest(),
+                                                   snapshot_text_bytes=len(article), snapshot_diff_bytes=len(patch.encode()),
+                                                   prompt_bytes=len(call["prompt"].encode()),
+                                                   full_brief_in_prompt=run["brief"] in call["prompt"],
+                                                   full_interview_in_prompt=run["interview"] in call["prompt"])
+                if patch and len(patch) <= 48000 and not full and not (economy and full_text):
                     raise ValueError(f"engine diff differs from stored snapshots for #{n}")
                 call["snapshot_diff"] = dict(base=base, head=head, bytes=len(patch.encode()), full_match=full,
                                              sha256=hashlib.sha256(patch.encode()).hexdigest(),
                                              sent_to_cli=bool(embedded and embedded[0] in call["prompt"]))
+                if economy:
+                    call["snapshot_diff"]["text"] = patch
                 jsonfile(cp, call)
         jsonfile(path, run)
 

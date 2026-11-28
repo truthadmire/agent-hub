@@ -1,0 +1,156 @@
+[
+  {
+    "provider": "codex",
+    "stage": "probe",
+    "argv": [
+      "--version"
+    ],
+    "launch": 1,
+    "started_unix": 1795886218.417084,
+    "exit": 0,
+    "seconds": 0.0509893330745399,
+    "version": "codex-cli 0.170.0"
+  },
+  {
+    "provider": "codex",
+    "stage": "probe",
+    "argv": [
+      "exec",
+      "--help"
+    ],
+    "launch": 2,
+    "started_unix": 1795886218.469077,
+    "exit": 0,
+    "seconds": 0.045570624992251396
+  },
+  {
+    "provider": "codex",
+    "stage": "probe",
+    "argv": [
+      "login",
+      "status"
+    ],
+    "launch": 3,
+    "started_unix": 1795886218.515519,
+    "exit": 0,
+    "seconds": 0.05317954102065414,
+    "chatgpt_login_verified": true
+  },
+  {
+    "provider": "agy",
+    "stage": "probe",
+    "argv": [
+      "--version"
+    ],
+    "launch": 4,
+    "started_unix": 1795886221.881685,
+    "exit": 71,
+    "seconds": 0.008304542046971619,
+    "diagnostic": "sandbox-exec: sandbox_apply: Operation not permitted"
+  },
+  {
+    "provider": "agy",
+    "stage": "probe",
+    "argv": [
+      "--version"
+    ],
+    "launch": 5,
+    "started_unix": 1795886229.935988,
+    "exit": 0,
+    "seconds": 0.35509424994233996,
+    "version": "1.5.19"
+  },
+  {
+    "provider": "agy",
+    "stage": "probe",
+    "argv": [
+      "--help"
+    ],
+    "launch": 6,
+    "started_unix": 1795886230.292653,
+    "exit": 0,
+    "seconds": 0.08555962494574487
+  },
+  {
+    "provider": "agy",
+    "stage": "probe",
+    "argv": [
+      "models"
+    ],
+    "launch": 7,
+    "started_unix": 1795886230.379631,
+    "exit": 0,
+    "seconds": 3.8014814170310274,
+    "catalog": [
+      "gemini-4-neon-high",
+      "gemini-4-neon-xhigh",
+      "gemini-4-neon-medium",
+      "gemini-4-neon-low",
+      "gemini-4-carbon-medium",
+      "gemini-4-carbon-high",
+      "gemini-4-carbon-low",
+      "gemini-4-argon-medium",
+      "gemini-4-argon-high",
+      "gemini-4-argon-low",
+      "gemini-4-hydrogen-high",
+      "gemini-4-hydrogen-xhigh",
+      "gemini-4-hydrogen-medium",
+      "gemini-4-hydrogen-low",
+      "gemini-pro-orchestrator-neon",
+      "gemini-pro-orchestrator",
+      "gemini-pro-orchestrator-argon",
+      "gemini-3.8-flash-high",
+      "gemini-3.8-flash-medium",
+      "gemini-3.8-flash-low",
+      "claude-opus-5-5-low",
+      "claude-opus-5-5-medium",
+      "claude-opus-5-5-high",
+      "claude-sonnet-5-5-low",
+      "claude-sonnet-5-5-medium",
+      "claude-sonnet-5-5-high",
+      "gpt-oss-120b-medium"
+    ]
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "S-long-1",
+    "launch": 8,
+    "started_unix": 1795886313.89762
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "S-long-2",
+    "launch": 9,
+    "started_unix": 1795886399.105319
+  },
+  {
+    "provider": "agy",
+    "stage": "draft",
+    "run": "H-long-1",
+    "launch": 10,
+    "started_unix": 1795886477.4203782
+  },
+  {
+    "provider": "agy",
+    "stage": "draft",
+    "run": "H-long-2",
+    "launch": 11,
+    "started_unix": 1795886689.192866
+  },
+  {
+    "provider": "agy",
+    "stage": "draft",
+    "run": "N-long-1",
+    "launch": 12,
+    "started_unix": 1795886720.244768
+  },
+  {
+    "provider": "agy",
+    "stage": "draft",
+    "run": "K-long-1",
+    "launch": 13,
+    "started_unix": 1795886756.803488
+  }
+]

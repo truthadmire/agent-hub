@@ -1,0 +1,1735 @@
+[
+  {
+    "batch": "stage2-data",
+    "name": "S1b-1",
+    "model": "gemini-4-hydrogen-high",
+    "state": "completed",
+    "quality": {
+      "fixed": 34,
+      "new_wrong": 0,
+      "missing": 0,
+      "han": 3768,
+      "sections": 5,
+      "subtitle_wrappers": 0,
+      "correct": 60,
+      "broken_controls": 0
+    },
+    "usage": {
+      "batch": "stage2-data",
+      "launch": 1,
+      "run": "S1b-1",
+      "stage": "draft",
+      "model": "gemini-4-hydrogen-high",
+      "provider": "agy",
+      "date_sgt": "2026-11-29",
+      "usage_line": 388,
+      "input": 62016,
+      "cached": 179451,
+      "output": 37562,
+      "uncached": 62016,
+      "raw_total": 99578,
+      "including_cache": 279029,
+      "weighted": 0.388197825,
+      "unit": "USD",
+      "rates_per_million": {
+        "uncached": 1.5,
+        "cached": 0.075,
+        "output": 7.5
+      },
+      "cli_exit": 0,
+      "terminal": [
+        {
+          "line": 388,
+          "event": "result",
+          "status": "SUCCESS",
+          "error": null,
+          "num_turns": 1,
+          "provider_seconds": 162.645205
+        }
+      ],
+      "tool_lines": [
+        {
+          "line": 5,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 7,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 9,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 11,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 14,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 17,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 19,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 21,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 23,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 25,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 28,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 30,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 33,
+          "type": "run_command",
+          "status": "DONE"
+        }
+      ],
+      "hub_attempt_state": "succeeded",
+      "hub_failure": null,
+      "integrated": true
+    }
+  },
+  {
+    "batch": "stage2-data",
+    "name": "S1b-2",
+    "model": "gemini-4-hydrogen-high",
+    "state": "needs_user",
+    "quality": {
+      "fixed": 0,
+      "new_wrong": 0,
+      "missing": 0,
+      "han": 3768,
+      "sections": 5,
+      "subtitle_wrappers": 0,
+      "correct": 26,
+      "broken_controls": 0
+    },
+    "usage": {
+      "batch": "stage2-data",
+      "launch": 2,
+      "run": "S1b-2",
+      "stage": "draft",
+      "model": "gemini-4-hydrogen-high",
+      "provider": "agy",
+      "date_sgt": "2026-11-29",
+      "usage_line": 12,
+      "input": 11921,
+      "cached": 0,
+      "output": 771,
+      "uncached": 11921,
+      "raw_total": 12692,
+      "including_cache": 12692,
+      "weighted": 0.023664,
+      "unit": "USD",
+      "rates_per_million": {
+        "uncached": 1.5,
+        "cached": 0.075,
+        "output": 7.5
+      },
+      "cli_exit": 0,
+      "terminal": [
+        {
+          "line": 12,
+          "event": "result",
+          "status": "SUCCESS",
+          "error": null,
+          "num_turns": 1,
+          "provider_seconds": 5.237853
+        }
+      ],
+      "tool_lines": [
+        {
+          "line": 5,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 7,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 9,
+          "type": "read_file",
+          "status": "ERROR"
+        },
+        {
+          "line": 11,
+          "type": "run_command",
+          "status": "DONE"
+        }
+      ],
+      "hub_attempt_state": "failed",
+      "hub_failure": "read_file 需要权限。TOOL_ERROR permission check failed for read_file \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage2.26j95iti/S1b-2/managed/worktrees/29198a4f-478c-478c-b5ca-d63572829cc7/chapters/01.md\": user denied permission for read_file(/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage2.26j95iti/S1b-2/managed/worktrees/29198a4f-478c-478c-b5ca-d63572829cc7/chapters/01.md)\nDo not attempt to circumvent this denial by rephrasing the command, using alternative tools/scripts (e.g. python, sh, curl), or accessing the same target resource. Proceed without performing this action.",
+      "integrated": false
+    }
+  },
+  {
+    "batch": "stage2-data",
+    "name": "S1b-3",
+    "model": "gemini-4-neon-high",
+    "state": "completed",
+    "quality": {
+      "fixed": 34,
+      "new_wrong": 0,
+      "missing": 0,
+      "han": 3768,
+      "sections": 5,
+      "subtitle_wrappers": 0,
+      "correct": 60,
+      "broken_controls": 0
+    },
+    "usage": {
+      "batch": "stage2-data",
+      "launch": 3,
+      "run": "S1b-3",
+      "stage": "draft",
+      "model": "gemini-4-neon-high",
+      "provider": "agy",
+      "date_sgt": "2026-11-29",
+      "usage_line": 317,
+      "input": 67607,
+      "cached": 258174,
+      "output": 42286,
+      "uncached": 67607,
+      "raw_total": 109893,
+      "including_cache": 368067,
+      "weighted": 0.8758370999999999,
+      "unit": "USD",
+      "rates_per_million": {
+        "uncached": 3,
+        "cached": 0.15,
+        "output": 15
+      },
+      "cli_exit": 0,
+      "terminal": [
+        {
+          "line": 317,
+          "event": "result",
+          "status": "SUCCESS",
+          "error": null,
+          "num_turns": 1,
+          "provider_seconds": 343.587098
+        }
+      ],
+      "tool_lines": [
+        {
+          "line": 5,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 7,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 9,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 11,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 14,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 17,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 20,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 22,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 24,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 26,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 28,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 31,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 34,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 37,
+          "type": "run_command",
+          "status": "DONE"
+        }
+      ],
+      "hub_attempt_state": "succeeded",
+      "hub_failure": null,
+      "integrated": true
+    }
+  },
+  {
+    "batch": "stage2-data",
+    "name": "S1b-4",
+    "model": "gemini-4-neon-high",
+    "state": "completed",
+    "quality": {
+      "fixed": 34,
+      "new_wrong": 0,
+      "missing": 0,
+      "han": 3768,
+      "sections": 5,
+      "subtitle_wrappers": 0,
+      "correct": 60,
+      "broken_controls": 0
+    },
+    "usage": {
+      "batch": "stage2-data",
+      "launch": 4,
+      "run": "S1b-4",
+      "stage": "draft",
+      "model": "gemini-4-neon-high",
+      "provider": "agy",
+      "date_sgt": "2026-11-29",
+      "usage_line": 271,
+      "input": 67071,
+      "cached": 301644,
+      "output": 38649,
+      "uncached": 67071,
+      "raw_total": 105720,
+      "including_cache": 407364,
+      "weighted": 0.8261946,
+      "unit": "USD",
+      "rates_per_million": {
+        "uncached": 3,
+        "cached": 0.15,
+        "output": 15
+      },
+      "cli_exit": 0,
+      "terminal": [
+        {
+          "line": 271,
+          "event": "result",
+          "status": "SUCCESS",
+          "error": null,
+          "num_turns": 1,
+          "provider_seconds": 328.809142
+        }
+      ],
+      "tool_lines": [
+        {
+          "line": 5,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 7,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 9,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 11,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 14,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 17,
+          "type": "update_steps",
+          "status": "DONE"
+        },
+        {
+          "line": 19,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 22,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 25,
+          "type": "update_steps",
+          "status": "DONE"
+        },
+        {
+          "line": 27,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 29,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 31,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 33,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 35,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 38,
+          "type": "update_steps",
+          "status": "DONE"
+        },
+        {
+          "line": 40,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 42,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 45,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 48,
+          "type": "update_steps",
+          "status": "DONE"
+        },
+        {
+          "line": 50,
+          "type": "run_command",
+          "status": "DONE"
+        }
+      ],
+      "hub_attempt_state": "succeeded",
+      "hub_failure": null,
+      "integrated": true
+    }
+  },
+  {
+    "batch": "stage2-data",
+    "name": "S1b-5",
+    "model": "gemini-4-carbon-medium",
+    "state": "completed",
+    "quality": {
+      "fixed": 34,
+      "new_wrong": 0,
+      "missing": 0,
+      "han": 3768,
+      "sections": 5,
+      "subtitle_wrappers": 0,
+      "correct": 60,
+      "broken_controls": 0
+    },
+    "usage": {
+      "batch": "stage2-data",
+      "launch": 5,
+      "run": "S1b-5",
+      "stage": "draft",
+      "model": "gemini-4-carbon-medium",
+      "provider": "agy",
+      "date_sgt": "2026-11-29",
+      "usage_line": 239,
+      "input": 75693,
+      "cached": 291067,
+      "output": 46879,
+      "uncached": 75693,
+      "raw_total": 122572,
+      "including_cache": 413639,
+      "weighted": 0.6492827,
+      "unit": "USD",
+      "rates_per_million": {
+        "uncached": 2,
+        "cached": 0.1,
+        "output": 10
+      },
+      "cli_exit": 0,
+      "terminal": [
+        {
+          "line": 239,
+          "event": "result",
+          "status": "SUCCESS",
+          "error": null,
+          "num_turns": 1,
+          "provider_seconds": 413.532686
+        }
+      ],
+      "tool_lines": [
+        {
+          "line": 5,
+          "type": "update_steps",
+          "status": "DONE"
+        },
+        {
+          "line": 7,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 9,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 11,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 13,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 16,
+          "type": "update_steps",
+          "status": "DONE"
+        },
+        {
+          "line": 18,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 21,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 24,
+          "type": "update_steps",
+          "status": "DONE"
+        },
+        {
+          "line": 26,
+          "type": "write_file",
+          "status": "DONE"
+        },
+        {
+          "line": 29,
+          "type": "update_steps",
+          "status": "DONE"
+        },
+        {
+          "line": 31,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 33,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 35,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 38,
+          "type": "update_steps",
+          "status": "DONE"
+        },
+        {
+          "line": 40,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 42,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 45,
+          "type": "run_command",
+          "status": "DONE"
+        }
+      ],
+      "hub_attempt_state": "succeeded",
+      "hub_failure": null,
+      "integrated": true
+    }
+  },
+  {
+    "batch": "stage2-data",
+    "name": "S1b-6",
+    "model": "gemini-4-carbon-medium",
+    "state": "completed",
+    "quality": {
+      "fixed": 34,
+      "new_wrong": 0,
+      "missing": 0,
+      "han": 3767,
+      "sections": 5,
+      "subtitle_wrappers": 0,
+      "correct": 60,
+      "broken_controls": 0
+    },
+    "usage": {
+      "batch": "stage2-data",
+      "launch": 6,
+      "run": "S1b-6",
+      "stage": "draft",
+      "model": "gemini-4-carbon-medium",
+      "provider": "agy",
+      "date_sgt": "2026-11-29",
+      "usage_line": 255,
+      "input": 96978,
+      "cached": 448492,
+      "output": 64795,
+      "uncached": 96978,
+      "raw_total": 161773,
+      "including_cache": 610265,
+      "weighted": 0.8867552,
+      "unit": "USD",
+      "rates_per_million": {
+        "uncached": 2,
+        "cached": 0.1,
+        "output": 10
+      },
+      "cli_exit": 0,
+      "terminal": [
+        {
+          "line": 255,
+          "event": "result",
+          "status": "SUCCESS",
+          "error": null,
+          "num_turns": 1,
+          "provider_seconds": 655.916493
+        }
+      ],
+      "tool_lines": [
+        {
+          "line": 5,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 7,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 9,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 11,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 14,
+          "type": "update_steps",
+          "status": "DONE"
+        },
+        {
+          "line": 16,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 19,
+          "type": "update_steps",
+          "status": "DONE"
+        },
+        {
+          "line": 22,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 25,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 28,
+          "type": "update_steps",
+          "status": "DONE"
+        },
+        {
+          "line": 30,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 33,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 35,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 38,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 40,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 43,
+          "type": "update_steps",
+          "status": "DONE"
+        },
+        {
+          "line": 45,
+          "type": "run_command",
+          "status": "DONE"
+        }
+      ],
+      "hub_attempt_state": "succeeded",
+      "hub_failure": null,
+      "integrated": true
+    }
+  },
+  {
+    "batch": "stage1-authors-data",
+    "name": "S-long-1",
+    "model": "gpt-6.2-sol",
+    "state": "completed",
+    "quality": {
+      "fixed": 34,
+      "new_wrong": 0,
+      "missing": 0,
+      "han": 3705,
+      "sections": 5,
+      "subtitle_wrappers": 0,
+      "correct": 60,
+      "broken_controls": 0
+    },
+    "usage": {
+      "batch": "stage1-authors-data",
+      "launch": 8,
+      "run": "S-long-1",
+      "stage": "draft",
+      "model": "gpt-6.2-sol",
+      "provider": "codex",
+      "date_sgt": "2026-11-29",
+      "usage_line": 15,
+      "input": 157764,
+      "cached": 132864,
+      "output": 3062,
+      "uncached": 24900,
+      "raw_total": 160826,
+      "including_cache": 160826,
+      "weighted": 2.34266,
+      "unit": "credits",
+      "rates_per_million": {
+        "uncached": 50,
+        "cached": 2.5,
+        "output": 250
+      },
+      "cli_exit": 0,
+      "terminal": [
+        {
+          "line": 15,
+          "event": "turn.completed"
+        }
+      ],
+      "tool_lines": [
+        {
+          "line": 5,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 7,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 9,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 11,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 13,
+          "type": "command_execution",
+          "status": "completed"
+        }
+      ]
+    }
+  },
+  {
+    "batch": "stage1-authors-data",
+    "name": "S-long-2",
+    "model": "gpt-6.2-sol",
+    "state": "completed",
+    "quality": {
+      "fixed": 34,
+      "new_wrong": 0,
+      "missing": 0,
+      "han": 3748,
+      "sections": 5,
+      "subtitle_wrappers": 0,
+      "correct": 60,
+      "broken_controls": 0
+    },
+    "usage": {
+      "batch": "stage1-authors-data",
+      "launch": 9,
+      "run": "S-long-2",
+      "stage": "draft",
+      "model": "gpt-6.2-sol",
+      "provider": "codex",
+      "date_sgt": "2026-11-29",
+      "usage_line": 16,
+      "input": 193678,
+      "cached": 170240,
+      "output": 2764,
+      "uncached": 23438,
+      "raw_total": 196442,
+      "including_cache": 196442,
+      "weighted": 2.2885,
+      "unit": "credits",
+      "rates_per_million": {
+        "uncached": 50,
+        "cached": 2.5,
+        "output": 250
+      },
+      "cli_exit": 0,
+      "terminal": [
+        {
+          "line": 16,
+          "event": "turn.completed"
+        }
+      ],
+      "tool_lines": [
+        {
+          "line": 5,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 7,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 9,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 12,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 14,
+          "type": "command_execution",
+          "status": "completed"
+        }
+      ]
+    }
+  },
+  {
+    "batch": "stage1-authors-data",
+    "name": "H-long-1",
+    "model": "gemini-4-hydrogen-high",
+    "state": "completed",
+    "quality": {
+      "fixed": 34,
+      "new_wrong": 0,
+      "missing": 0,
+      "han": 3768,
+      "sections": 5,
+      "subtitle_wrappers": 0,
+      "correct": 60,
+      "broken_controls": 0
+    },
+    "usage": {
+      "batch": "stage1-authors-data",
+      "launch": 10,
+      "run": "H-long-1",
+      "stage": "draft",
+      "model": "gemini-4-hydrogen-high",
+      "provider": "agy",
+      "date_sgt": "2026-11-29",
+      "usage_line": 597,
+      "input": 61353,
+      "cached": 103923,
+      "output": 41533,
+      "uncached": 61353,
+      "raw_total": 102886,
+      "including_cache": 206809,
+      "weighted": 0.41132122499999996,
+      "unit": "USD",
+      "rates_per_million": {
+        "uncached": 1.5,
+        "cached": 0.075,
+        "output": 7.5
+      },
+      "cli_exit": 0,
+      "terminal": [
+        {
+          "line": 597,
+          "event": "result",
+          "status": "SUCCESS",
+          "error": null,
+          "num_turns": 1,
+          "provider_seconds": 177.990842
+        }
+      ],
+      "tool_lines": [
+        {
+          "line": 5,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 7,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 9,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 11,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 14,
+          "type": "read_file",
+          "status": "ERROR"
+        },
+        {
+          "line": 16,
+          "type": "read_file",
+          "status": "ERROR"
+        },
+        {
+          "line": 19,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 21,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 23,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 25,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 27,
+          "type": "edit_file",
+          "status": "DONE"
+        },
+        {
+          "line": 30,
+          "type": "read_file",
+          "status": "DONE"
+        }
+      ]
+    }
+  },
+  {
+    "batch": "stage1-authors-data",
+    "name": "H-long-2",
+    "model": "gemini-4-hydrogen-high",
+    "state": "needs_user",
+    "quality": {
+      "fixed": 0,
+      "new_wrong": 0,
+      "missing": 0,
+      "han": 3768,
+      "sections": 5,
+      "subtitle_wrappers": 0,
+      "correct": 26,
+      "broken_controls": 0
+    },
+    "usage": {
+      "batch": "stage1-authors-data",
+      "launch": 11,
+      "run": "H-long-2",
+      "stage": "draft",
+      "model": "gemini-4-hydrogen-high",
+      "provider": "agy",
+      "date_sgt": "2026-11-29",
+      "usage_line": 15,
+      "input": 19056,
+      "cached": 11895,
+      "output": 876,
+      "uncached": 19056,
+      "raw_total": 19932,
+      "including_cache": 31827,
+      "weighted": 0.036046125,
+      "unit": "USD",
+      "rates_per_million": {
+        "uncached": 1.5,
+        "cached": 0.075,
+        "output": 7.5
+      },
+      "cli_exit": 0,
+      "terminal": [
+        {
+          "line": 15,
+          "event": "result",
+          "status": "SUCCESS",
+          "error": null,
+          "num_turns": 1,
+          "provider_seconds": 21.74246
+        }
+      ],
+      "tool_lines": [
+        {
+          "line": 5,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 7,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 9,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 11,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 14,
+          "type": "run_command",
+          "status": "ERROR"
+        }
+      ]
+    }
+  },
+  {
+    "batch": "stage1-authors-data",
+    "name": "N-long-1",
+    "model": "gemini-4-neon-high",
+    "state": "needs_user",
+    "quality": {
+      "fixed": 0,
+      "new_wrong": 0,
+      "missing": 0,
+      "han": 3768,
+      "sections": 5,
+      "subtitle_wrappers": 0,
+      "correct": 26,
+      "broken_controls": 0
+    },
+    "usage": {
+      "batch": "stage1-authors-data",
+      "launch": 12,
+      "run": "N-long-1",
+      "stage": "draft",
+      "model": "gemini-4-neon-high",
+      "provider": "agy",
+      "date_sgt": "2026-11-29",
+      "usage_line": 15,
+      "input": 18660,
+      "cached": 11191,
+      "output": 1233,
+      "uncached": 18660,
+      "raw_total": 19893,
+      "including_cache": 31084,
+      "weighted": 0.07615364999999999,
+      "unit": "USD",
+      "rates_per_million": {
+        "uncached": 3,
+        "cached": 0.15,
+        "output": 15
+      },
+      "cli_exit": 0,
+      "terminal": [
+        {
+          "line": 15,
+          "event": "result",
+          "status": "SUCCESS",
+          "error": null,
+          "num_turns": 1,
+          "provider_seconds": 26.883164999999998
+        }
+      ],
+      "tool_lines": [
+        {
+          "line": 5,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 7,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 9,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 11,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 14,
+          "type": "run_command",
+          "status": "ERROR"
+        }
+      ]
+    }
+  },
+  {
+    "batch": "stage1-authors-data",
+    "name": "N-long-2",
+    "model": "gemini-4-neon-high",
+    "state": "not_started",
+    "quality": null,
+    "usage": null
+  },
+  {
+    "batch": "stage1-authors-data",
+    "name": "K-long-1",
+    "model": "gemini-4-carbon-medium",
+    "state": "needs_user",
+    "quality": {
+      "fixed": 0,
+      "new_wrong": 0,
+      "missing": 0,
+      "han": 3768,
+      "sections": 5,
+      "subtitle_wrappers": 0,
+      "correct": 26,
+      "broken_controls": 0
+    },
+    "usage": {
+      "batch": "stage1-authors-data",
+      "launch": 13,
+      "run": "K-long-1",
+      "stage": "draft",
+      "model": "gemini-4-carbon-medium",
+      "provider": "agy",
+      "date_sgt": "2026-11-29",
+      "usage_line": 17,
+      "input": 18660,
+      "cached": 11190,
+      "output": 972,
+      "uncached": 18660,
+      "raw_total": 19632,
+      "including_cache": 30822,
+      "weighted": 0.048159,
+      "unit": "USD",
+      "rates_per_million": {
+        "uncached": 2,
+        "cached": 0.1,
+        "output": 10
+      },
+      "cli_exit": 0,
+      "terminal": [
+        {
+          "line": 17,
+          "event": "result",
+          "status": "SUCCESS",
+          "error": null,
+          "num_turns": 1,
+          "provider_seconds": 30.403862
+        }
+      ],
+      "tool_lines": [
+        {
+          "line": 5,
+          "type": "update_steps",
+          "status": "DONE"
+        },
+        {
+          "line": 7,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 9,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 11,
+          "type": "read_file",
+          "status": "DONE"
+        },
+        {
+          "line": 13,
+          "type": "run_command",
+          "status": "DONE"
+        },
+        {
+          "line": 16,
+          "type": "run_command",
+          "status": "ERROR"
+        }
+      ]
+    }
+  },
+  {
+    "batch": "stage1-authors-data",
+    "name": "K-long-2",
+    "model": "gemini-4-carbon-medium",
+    "state": "not_started",
+    "quality": null,
+    "usage": null
+  },
+  {
+    "batch": "stage1-authors-data",
+    "name": "A-long-1",
+    "model": "gpt-6.2-astra",
+    "state": "completed",
+    "quality": {
+      "fixed": 34,
+      "new_wrong": 0,
+      "missing": 0,
+      "han": 3763,
+      "sections": 5,
+      "subtitle_wrappers": 5,
+      "correct": 60,
+      "broken_controls": 0
+    },
+    "usage": {
+      "batch": "economy-pair-data",
+      "launch": 4,
+      "run": "A-long-1",
+      "stage": "draft",
+      "model": "gpt-6.2-astra",
+      "provider": "codex",
+      "date_sgt": "2026-11-29",
+      "usage_line": 11,
+      "input": 92602,
+      "cached": 77952,
+      "output": 1752,
+      "uncached": 14650,
+      "raw_total": 94354,
+      "including_cache": 94354,
+      "weighted": 5.46152,
+      "unit": "credits",
+      "rates_per_million": {
+        "uncached": 200,
+        "cached": 10,
+        "output": 1000
+      },
+      "cli_exit": 0,
+      "terminal": [
+        {
+          "line": 11,
+          "event": "turn.completed"
+        }
+      ],
+      "tool_lines": [
+        {
+          "line": 5,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 7,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 9,
+          "type": "command_execution",
+          "status": "completed"
+        }
+      ]
+    }
+  },
+  {
+    "batch": "stage1-authors-data",
+    "name": "A-long-2",
+    "model": "gpt-6.2-astra",
+    "state": "completed",
+    "quality": {
+      "fixed": 34,
+      "new_wrong": 0,
+      "missing": 0,
+      "han": 3761,
+      "sections": 5,
+      "subtitle_wrappers": 5,
+      "correct": 60,
+      "broken_controls": 0
+    },
+    "usage": {
+      "batch": "economy-pair-data",
+      "launch": 15,
+      "run": "A-long-2",
+      "stage": "draft",
+      "model": "gpt-6.2-astra",
+      "provider": "codex",
+      "date_sgt": "2026-11-29",
+      "usage_line": 17,
+      "input": 92079,
+      "cached": 81408,
+      "output": 1430,
+      "uncached": 10671,
+      "raw_total": 93509,
+      "including_cache": 93509,
+      "weighted": 4.37828,
+      "unit": "credits",
+      "rates_per_million": {
+        "uncached": 200,
+        "cached": 10,
+        "output": 1000
+      },
+      "cli_exit": 0,
+      "terminal": [
+        {
+          "line": 17,
+          "event": "turn.completed"
+        }
+      ],
+      "tool_lines": [
+        {
+          "line": 7,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 8,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 9,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 11,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 13,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 15,
+          "type": "command_execution",
+          "status": "completed"
+        }
+      ]
+    }
+  },
+  {
+    "batch": "stage1-authors-data",
+    "name": "A-long-3",
+    "model": "gpt-6.2-astra",
+    "state": "completed",
+    "quality": {
+      "fixed": 34,
+      "new_wrong": 0,
+      "missing": 0,
+      "han": 3756,
+      "sections": 5,
+      "subtitle_wrappers": 0,
+      "correct": 60,
+      "broken_controls": 0
+    },
+    "usage": {
+      "batch": "economy-pair-data",
+      "launch": 17,
+      "run": "A-long-3",
+      "stage": "draft",
+      "model": "gpt-6.2-astra",
+      "provider": "codex",
+      "date_sgt": "2026-11-29",
+      "usage_line": 9,
+      "input": 83792,
+      "cached": 67712,
+      "output": 1327,
+      "uncached": 16080,
+      "raw_total": 85119,
+      "including_cache": 85119,
+      "weighted": 5.22012,
+      "unit": "credits",
+      "rates_per_million": {
+        "uncached": 200,
+        "cached": 10,
+        "output": 1000
+      },
+      "cli_exit": 0,
+      "terminal": [
+        {
+          "line": 9,
+          "event": "turn.completed"
+        }
+      ],
+      "tool_lines": [
+        {
+          "line": 5,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 7,
+          "type": "command_execution",
+          "status": "completed"
+        }
+      ]
+    }
+  },
+  {
+    "batch": "stage1-authors-data",
+    "name": "L-long-1",
+    "model": "gpt-6-luna",
+    "state": "completed",
+    "quality": {
+      "fixed": 32,
+      "new_wrong": 2,
+      "missing": 0,
+      "han": 3774,
+      "sections": 5,
+      "subtitle_wrappers": 0,
+      "correct": 57,
+      "broken_controls": 1
+    },
+    "usage": {
+      "batch": "economy-pair-data",
+      "launch": 9,
+      "run": "L-long-1",
+      "stage": "draft",
+      "model": "gpt-6-luna",
+      "provider": "codex",
+      "date_sgt": "2026-11-29",
+      "usage_line": 20,
+      "input": 284718,
+      "cached": 251008,
+      "output": 5427,
+      "uncached": 33710,
+      "raw_total": 290145,
+      "including_cache": 290145,
+      "weighted": 0.2148645,
+      "unit": "credits",
+      "rates_per_million": {
+        "uncached": 2.5,
+        "cached": 0.25,
+        "output": 12.5
+      },
+      "cli_exit": 0,
+      "terminal": [
+        {
+          "line": 20,
+          "event": "turn.completed"
+        }
+      ],
+      "tool_lines": [
+        {
+          "line": 5,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 7,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 9,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 12,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 14,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 16,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 18,
+          "type": "command_execution",
+          "status": "completed"
+        }
+      ]
+    }
+  },
+  {
+    "batch": "stage1-authors-data",
+    "name": "L-long-2",
+    "model": "gpt-6-luna",
+    "state": "completed",
+    "quality": {
+      "fixed": 30,
+      "new_wrong": 0,
+      "missing": 0,
+      "han": 3767,
+      "sections": 5,
+      "subtitle_wrappers": 0,
+      "correct": 56,
+      "broken_controls": 0
+    },
+    "usage": {
+      "batch": "economy-pair-data",
+      "launch": 14,
+      "run": "L-long-2",
+      "stage": "draft",
+      "model": "gpt-6-luna",
+      "provider": "codex",
+      "date_sgt": "2026-11-29",
+      "usage_line": 21,
+      "input": 333224,
+      "cached": 297472,
+      "output": 6328,
+      "uncached": 35752,
+      "raw_total": 339552,
+      "including_cache": 339552,
+      "weighted": 0.242848,
+      "unit": "credits",
+      "rates_per_million": {
+        "uncached": 2.5,
+        "cached": 0.25,
+        "output": 12.5
+      },
+      "cli_exit": 0,
+      "terminal": [
+        {
+          "line": 21,
+          "event": "turn.completed"
+        }
+      ],
+      "tool_lines": [
+        {
+          "line": 5,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 7,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 10,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 12,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 14,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 16,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 19,
+          "type": "command_execution",
+          "status": "completed"
+        }
+      ]
+    }
+  },
+  {
+    "batch": "stage1-authors-data",
+    "name": "L-long-3",
+    "model": "gpt-6-luna",
+    "state": "completed",
+    "quality": {
+      "fixed": 34,
+      "new_wrong": 1,
+      "missing": 0,
+      "han": 3767,
+      "sections": 5,
+      "subtitle_wrappers": 0,
+      "correct": 59,
+      "broken_controls": 1
+    },
+    "usage": {
+      "batch": "economy-pair-data",
+      "launch": 16,
+      "run": "L-long-3",
+      "stage": "draft",
+      "model": "gpt-6-luna",
+      "provider": "codex",
+      "date_sgt": "2026-11-29",
+      "usage_line": 27,
+      "input": 393031,
+      "cached": 356096,
+      "output": 7615,
+      "uncached": 36935,
+      "raw_total": 400646,
+      "including_cache": 400646,
+      "weighted": 0.276549,
+      "unit": "credits",
+      "rates_per_million": {
+        "uncached": 2.5,
+        "cached": 0.25,
+        "output": 12.5
+      },
+      "cli_exit": 0,
+      "terminal": [
+        {
+          "line": 27,
+          "event": "turn.completed"
+        }
+      ],
+      "tool_lines": [
+        {
+          "line": 5,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 7,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 10,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 12,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 14,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 16,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 19,
+          "type": "command_execution",
+          "status": "failed"
+        },
+        {
+          "line": 21,
+          "type": "command_execution",
+          "status": "failed"
+        },
+        {
+          "line": 24,
+          "type": "command_execution",
+          "status": "completed"
+        },
+        {
+          "line": 25,
+          "type": "command_execution",
+          "status": "completed"
+        }
+      ]
+    }
+  }
+]

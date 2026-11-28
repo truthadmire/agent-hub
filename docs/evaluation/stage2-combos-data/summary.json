@@ -1,0 +1,3301 @@
+{
+  "combinations": {
+    "C1": {
+      "samples": 3,
+      "delivered": 3,
+      "first_review_errors": 21,
+      "detected_fields": 21,
+      "recovered_fields": 21,
+      "issues": {
+        "must": {
+          "scored_fact": 20,
+          "subtitle_format": 2,
+          "callback_source": 1
+        },
+        "should": {
+          "prose": 4
+        },
+        "nit": {}
+      },
+      "incorrect_subclaims": 0,
+      "stages": {
+        "draft": {
+          "codex": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        },
+        "review-1": {
+          "codex": {
+            "calls": 3,
+            "total": {
+              "input": 81062,
+              "cached": 35712,
+              "output": 3474,
+              "uncached": 45350,
+              "raw_total": 84536,
+              "including_cache": 84536,
+              "weighted": 12.901119999999999
+            },
+            "per_sample": {
+              "input": 27020.666666666668,
+              "cached": 11904.0,
+              "output": 1158.0,
+              "uncached": 15116.666666666666,
+              "raw_total": 28178.666666666668,
+              "including_cache": 28178.666666666668,
+              "weighted": 4.300373333333333
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        },
+        "revise-1": {
+          "codex": {
+            "calls": 3,
+            "total": {
+              "input": 235526,
+              "cached": 191488,
+              "output": 2402,
+              "uncached": 44038,
+              "raw_total": 237928,
+              "including_cache": 237928,
+              "weighted": 13.12448
+            },
+            "per_sample": {
+              "input": 78508.66666666667,
+              "cached": 63829.333333333336,
+              "output": 800.6666666666666,
+              "uncached": 14679.333333333334,
+              "raw_total": 79309.33333333333,
+              "including_cache": 79309.33333333333,
+              "weighted": 4.374826666666666
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        },
+        "review-2": {
+          "codex": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        },
+        "archived_draft": {
+          "codex": {
+            "calls": 3,
+            "total": {
+              "input": 913643,
+              "cached": 811008,
+              "output": 16922,
+              "uncached": 102635,
+              "raw_total": 930565,
+              "including_cache": 930565,
+              "weighted": 0.6708645
+            },
+            "per_sample": {
+              "input": 304547.6666666667,
+              "cached": 270336.0,
+              "output": 5640.666666666667,
+              "uncached": 34211.666666666664,
+              "raw_total": 310188.3333333333,
+              "including_cache": 310188.3333333333,
+              "weighted": 0.2236215
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        }
+      },
+      "measured_cost": {
+        "codex": {
+          "calls": 6,
+          "total": {
+            "input": 316588,
+            "cached": 227200,
+            "output": 5876,
+            "uncached": 89388,
+            "raw_total": 322464,
+            "including_cache": 322464,
+            "weighted": 26.0256
+          },
+          "per_sample": {
+            "input": 105529.33333333333,
+            "cached": 75733.33333333333,
+            "output": 1958.6666666666667,
+            "uncached": 29796.0,
+            "raw_total": 107488.0,
+            "including_cache": 107488.0,
+            "weighted": 8.6752
+          }
+        },
+        "agy": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        }
+      },
+      "full_observed_cost": {
+        "codex": {
+          "calls": 9,
+          "total": {
+            "input": 1230231,
+            "cached": 1038208,
+            "output": 22798,
+            "uncached": 192023,
+            "raw_total": 1253029,
+            "including_cache": 1253029,
+            "weighted": 26.6964645
+          },
+          "per_sample": {
+            "input": 410077.0,
+            "cached": 346069.3333333333,
+            "output": 7599.333333333333,
+            "uncached": 64007.666666666664,
+            "raw_total": 417676.3333333333,
+            "including_cache": 417676.3333333333,
+            "weighted": 8.8988215
+          }
+        },
+        "agy": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        }
+      }
+    },
+    "C2": {
+      "samples": 3,
+      "delivered": 3,
+      "first_review_errors": 21,
+      "detected_fields": 21,
+      "recovered_fields": 21,
+      "issues": {
+        "must": {
+          "scored_fact": 20,
+          "contested_inscription": 1,
+          "prose": 3
+        },
+        "should": {
+          "prose": 5
+        },
+        "nit": {}
+      },
+      "incorrect_subclaims": 1,
+      "stages": {
+        "draft": {
+          "codex": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        },
+        "review-1": {
+          "codex": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          },
+          "agy": {
+            "calls": 3,
+            "total": {
+              "input": 33460,
+              "cached": 16639,
+              "output": 110212,
+              "uncached": 33460,
+              "raw_total": 143672,
+              "including_cache": 160311,
+              "weighted": 1.1707039
+            },
+            "per_sample": {
+              "input": 11153.333333333334,
+              "cached": 5546.333333333333,
+              "output": 36737.333333333336,
+              "uncached": 11153.333333333334,
+              "raw_total": 47890.666666666664,
+              "including_cache": 53437.0,
+              "weighted": 0.3902346333333333
+            }
+          }
+        },
+        "revise-1": {
+          "codex": {
+            "calls": 3,
+            "total": {
+              "input": 516026,
+              "cached": 444672,
+              "output": 5647,
+              "uncached": 71354,
+              "raw_total": 521673,
+              "including_cache": 521673,
+              "weighted": 0.3601405
+            },
+            "per_sample": {
+              "input": 172008.66666666666,
+              "cached": 148224.0,
+              "output": 1882.3333333333333,
+              "uncached": 23784.666666666668,
+              "raw_total": 173891.0,
+              "including_cache": 173891.0,
+              "weighted": 0.12004683333333332
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        },
+        "review-2": {
+          "codex": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          },
+          "agy": {
+            "calls": 3,
+            "total": {
+              "input": 35676,
+              "cached": 16625,
+              "output": 10139,
+              "uncached": 35676,
+              "raw_total": 45815,
+              "including_cache": 62440,
+              "weighted": 0.1744045
+            },
+            "per_sample": {
+              "input": 11892.0,
+              "cached": 5541.666666666667,
+              "output": 3379.6666666666665,
+              "uncached": 11892.0,
+              "raw_total": 15271.666666666666,
+              "including_cache": 20813.333333333332,
+              "weighted": 0.05813483333333333
+            }
+          }
+        },
+        "archived_draft": {
+          "codex": {
+            "calls": 3,
+            "total": {
+              "input": 913643,
+              "cached": 811008,
+              "output": 16922,
+              "uncached": 102635,
+              "raw_total": 930565,
+              "including_cache": 930565,
+              "weighted": 0.6708645
+            },
+            "per_sample": {
+              "input": 304547.6666666667,
+              "cached": 270336.0,
+              "output": 5640.666666666667,
+              "uncached": 34211.666666666664,
+              "raw_total": 310188.3333333333,
+              "including_cache": 310188.3333333333,
+              "weighted": 0.2236215
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        }
+      },
+      "measured_cost": {
+        "codex": {
+          "calls": 3,
+          "total": {
+            "input": 516026,
+            "cached": 444672,
+            "output": 5647,
+            "uncached": 71354,
+            "raw_total": 521673,
+            "including_cache": 521673,
+            "weighted": 0.3601405
+          },
+          "per_sample": {
+            "input": 172008.66666666666,
+            "cached": 148224.0,
+            "output": 1882.3333333333333,
+            "uncached": 23784.666666666668,
+            "raw_total": 173891.0,
+            "including_cache": 173891.0,
+            "weighted": 0.12004683333333332
+          }
+        },
+        "agy": {
+          "calls": 6,
+          "total": {
+            "input": 69136,
+            "cached": 33264,
+            "output": 120351,
+            "uncached": 69136,
+            "raw_total": 189487,
+            "including_cache": 222751,
+            "weighted": 1.3451084
+          },
+          "per_sample": {
+            "input": 23045.333333333332,
+            "cached": 11088.0,
+            "output": 40117.0,
+            "uncached": 23045.333333333332,
+            "raw_total": 63162.333333333336,
+            "including_cache": 74250.33333333333,
+            "weighted": 0.44836946666666666
+          }
+        }
+      },
+      "full_observed_cost": {
+        "codex": {
+          "calls": 6,
+          "total": {
+            "input": 1429669,
+            "cached": 1255680,
+            "output": 22569,
+            "uncached": 173989,
+            "raw_total": 1452238,
+            "including_cache": 1452238,
+            "weighted": 1.031005
+          },
+          "per_sample": {
+            "input": 476556.3333333333,
+            "cached": 418560.0,
+            "output": 7523.0,
+            "uncached": 57996.333333333336,
+            "raw_total": 484079.3333333333,
+            "including_cache": 484079.3333333333,
+            "weighted": 0.3436683333333333
+          }
+        },
+        "agy": {
+          "calls": 6,
+          "total": {
+            "input": 69136,
+            "cached": 33264,
+            "output": 120351,
+            "uncached": 69136,
+            "raw_total": 189487,
+            "including_cache": 222751,
+            "weighted": 1.3451084
+          },
+          "per_sample": {
+            "input": 23045.333333333332,
+            "cached": 11088.0,
+            "output": 40117.0,
+            "uncached": 23045.333333333332,
+            "raw_total": 63162.333333333336,
+            "including_cache": 74250.33333333333,
+            "weighted": 0.44836946666666666
+          }
+        }
+      }
+    },
+    "C3": {
+      "samples": 3,
+      "delivered": 3,
+      "first_review_errors": 0,
+      "detected_fields": 0,
+      "recovered_fields": 0,
+      "issues": {
+        "must": {},
+        "should": {},
+        "nit": {
+          "prose": 1
+        }
+      },
+      "incorrect_subclaims": 0,
+      "stages": {
+        "draft": {
+          "codex": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          },
+          "agy": {
+            "calls": 3,
+            "total": {
+              "input": 201322,
+              "cached": 933697,
+              "output": 112815,
+              "uncached": 201322,
+              "raw_total": 314137,
+              "including_cache": 1247834,
+              "weighted": 1.2181227749999999
+            },
+            "per_sample": {
+              "input": 67107.33333333333,
+              "cached": 311232.3333333333,
+              "output": 37605.0,
+              "uncached": 67107.33333333333,
+              "raw_total": 104712.33333333333,
+              "including_cache": 415944.6666666667,
+              "weighted": 0.40604092499999994
+            }
+          }
+        },
+        "review-1": {
+          "codex": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          },
+          "agy": {
+            "calls": 3,
+            "total": {
+              "input": 33435,
+              "cached": 16654,
+              "output": 72190,
+              "uncached": 33435,
+              "raw_total": 105625,
+              "including_cache": 122279,
+              "weighted": 0.7904354
+            },
+            "per_sample": {
+              "input": 11145.0,
+              "cached": 5551.333333333333,
+              "output": 24063.333333333332,
+              "uncached": 11145.0,
+              "raw_total": 35208.333333333336,
+              "including_cache": 40759.666666666664,
+              "weighted": 0.2634784666666667
+            }
+          }
+        },
+        "revise-1": {
+          "codex": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        },
+        "review-2": {
+          "codex": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        }
+      },
+      "measured_cost": {
+        "codex": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        },
+        "agy": {
+          "calls": 6,
+          "total": {
+            "input": 234757,
+            "cached": 950351,
+            "output": 185005,
+            "uncached": 234757,
+            "raw_total": 419762,
+            "including_cache": 1370113,
+            "weighted": 2.008558175
+          },
+          "per_sample": {
+            "input": 78252.33333333333,
+            "cached": 316783.6666666667,
+            "output": 61668.333333333336,
+            "uncached": 78252.33333333333,
+            "raw_total": 139920.66666666666,
+            "including_cache": 456704.3333333333,
+            "weighted": 0.6695193916666667
+          }
+        }
+      },
+      "full_observed_cost": {
+        "codex": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        },
+        "agy": {
+          "calls": 6,
+          "total": {
+            "input": 234757,
+            "cached": 950351,
+            "output": 185005,
+            "uncached": 234757,
+            "raw_total": 419762,
+            "including_cache": 1370113,
+            "weighted": 2.008558175
+          },
+          "per_sample": {
+            "input": 78252.33333333333,
+            "cached": 316783.6666666667,
+            "output": 61668.333333333336,
+            "uncached": 78252.33333333333,
+            "raw_total": 139920.66666666666,
+            "including_cache": 456704.3333333333,
+            "weighted": 0.6695193916666667
+          }
+        }
+      }
+    },
+    "C4": {
+      "samples": 3,
+      "delivered": 3,
+      "first_review_errors": 1,
+      "detected_fields": 1,
+      "recovered_fields": 1,
+      "issues": {
+        "must": {
+          "subtitle_format": 3,
+          "callback_source": 2,
+          "scored_fact": 1
+        },
+        "should": {},
+        "nit": {}
+      },
+      "incorrect_subclaims": 0,
+      "stages": {
+        "draft": {
+          "codex": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          },
+          "agy": {
+            "calls": 3,
+            "total": {
+              "input": 193182,
+              "cached": 721346,
+              "output": 109713,
+              "uncached": 193182,
+              "raw_total": 302895,
+              "including_cache": 1024241,
+              "weighted": 1.16672145
+            },
+            "per_sample": {
+              "input": 64394.0,
+              "cached": 240448.66666666666,
+              "output": 36571.0,
+              "uncached": 64394.0,
+              "raw_total": 100965.0,
+              "including_cache": 341413.6666666667,
+              "weighted": 0.38890715000000003
+            }
+          }
+        },
+        "review-1": {
+          "codex": {
+            "calls": 3,
+            "total": {
+              "input": 75487,
+              "cached": 41088,
+              "output": 1220,
+              "uncached": 34399,
+              "raw_total": 76707,
+              "including_cache": 76707,
+              "weighted": 8.51068
+            },
+            "per_sample": {
+              "input": 25162.333333333332,
+              "cached": 13696.0,
+              "output": 406.6666666666667,
+              "uncached": 11466.333333333334,
+              "raw_total": 25569.0,
+              "including_cache": 25569.0,
+              "weighted": 2.8368933333333337
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        },
+        "revise-1": {
+          "codex": {
+            "calls": 3,
+            "total": {
+              "input": 260218,
+              "cached": 217216,
+              "output": 1345,
+              "uncached": 43002,
+              "raw_total": 261563,
+              "including_cache": 261563,
+              "weighted": 12.117560000000001
+            },
+            "per_sample": {
+              "input": 86739.33333333333,
+              "cached": 72405.33333333333,
+              "output": 448.3333333333333,
+              "uncached": 14334.0,
+              "raw_total": 87187.66666666667,
+              "including_cache": 87187.66666666667,
+              "weighted": 4.039186666666667
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        },
+        "review-2": {
+          "codex": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        }
+      },
+      "measured_cost": {
+        "codex": {
+          "calls": 6,
+          "total": {
+            "input": 335705,
+            "cached": 258304,
+            "output": 2565,
+            "uncached": 77401,
+            "raw_total": 338270,
+            "including_cache": 338270,
+            "weighted": 20.628239999999998
+          },
+          "per_sample": {
+            "input": 111901.66666666667,
+            "cached": 86101.33333333333,
+            "output": 855.0,
+            "uncached": 25800.333333333332,
+            "raw_total": 112756.66666666667,
+            "including_cache": 112756.66666666667,
+            "weighted": 6.876079999999999
+          }
+        },
+        "agy": {
+          "calls": 3,
+          "total": {
+            "input": 193182,
+            "cached": 721346,
+            "output": 109713,
+            "uncached": 193182,
+            "raw_total": 302895,
+            "including_cache": 1024241,
+            "weighted": 1.16672145
+          },
+          "per_sample": {
+            "input": 64394.0,
+            "cached": 240448.66666666666,
+            "output": 36571.0,
+            "uncached": 64394.0,
+            "raw_total": 100965.0,
+            "including_cache": 341413.6666666667,
+            "weighted": 0.38890715000000003
+          }
+        }
+      },
+      "full_observed_cost": {
+        "codex": {
+          "calls": 6,
+          "total": {
+            "input": 335705,
+            "cached": 258304,
+            "output": 2565,
+            "uncached": 77401,
+            "raw_total": 338270,
+            "including_cache": 338270,
+            "weighted": 20.628239999999998
+          },
+          "per_sample": {
+            "input": 111901.66666666667,
+            "cached": 86101.33333333333,
+            "output": 855.0,
+            "uncached": 25800.333333333332,
+            "raw_total": 112756.66666666667,
+            "including_cache": 112756.66666666667,
+            "weighted": 6.876079999999999
+          }
+        },
+        "agy": {
+          "calls": 3,
+          "total": {
+            "input": 193182,
+            "cached": 721346,
+            "output": 109713,
+            "uncached": 193182,
+            "raw_total": 302895,
+            "including_cache": 1024241,
+            "weighted": 1.16672145
+          },
+          "per_sample": {
+            "input": 64394.0,
+            "cached": 240448.66666666666,
+            "output": 36571.0,
+            "uncached": 64394.0,
+            "raw_total": 100965.0,
+            "including_cache": 341413.6666666667,
+            "weighted": 0.38890715000000003
+          }
+        }
+      }
+    },
+    "C5": {
+      "samples": 2,
+      "delivered": 0,
+      "first_review_errors": 0,
+      "detected_fields": 0,
+      "recovered_fields": 0,
+      "issues": {
+        "must": {
+          "subtitle_format": 2,
+          "callback_source": 1,
+          "prose": 1
+        },
+        "should": {
+          "prose": 1
+        },
+        "nit": {}
+      },
+      "incorrect_subclaims": 0,
+      "stages": {
+        "draft": {
+          "codex": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        },
+        "review-1": {
+          "codex": {
+            "calls": 2,
+            "total": {
+              "input": 57667,
+              "cached": 27392,
+              "output": 975,
+              "uncached": 30275,
+              "raw_total": 58642,
+              "including_cache": 58642,
+              "weighted": 7.30392
+            },
+            "per_sample": {
+              "input": 28833.5,
+              "cached": 13696.0,
+              "output": 487.5,
+              "uncached": 15137.5,
+              "raw_total": 29321.0,
+              "including_cache": 29321.0,
+              "weighted": 3.65196
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        },
+        "revise-1": {
+          "codex": {
+            "calls": 2,
+            "total": {
+              "input": 201095,
+              "cached": 139392,
+              "output": 1050,
+              "uncached": 61703,
+              "raw_total": 202145,
+              "including_cache": 202145,
+              "weighted": 3.69613
+            },
+            "per_sample": {
+              "input": 100547.5,
+              "cached": 69696.0,
+              "output": 525.0,
+              "uncached": 30851.5,
+              "raw_total": 101072.5,
+              "including_cache": 101072.5,
+              "weighted": 1.848065
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        },
+        "review-2": {
+          "codex": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        },
+        "archived_draft": {
+          "codex": {
+            "calls": 2,
+            "total": {
+              "input": 351442,
+              "cached": 303104,
+              "output": 5826,
+              "uncached": 48338,
+              "raw_total": 357268,
+              "including_cache": 357268,
+              "weighted": 4.6311599999999995
+            },
+            "per_sample": {
+              "input": 175721.0,
+              "cached": 151552.0,
+              "output": 2913.0,
+              "uncached": 24169.0,
+              "raw_total": 178634.0,
+              "including_cache": 178634.0,
+              "weighted": 2.3155799999999997
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        }
+      },
+      "measured_cost": {
+        "codex": {
+          "calls": 4,
+          "total": {
+            "input": 258762,
+            "cached": 166784,
+            "output": 2025,
+            "uncached": 91978,
+            "raw_total": 260787,
+            "including_cache": 260787,
+            "weighted": 11.00005
+          },
+          "per_sample": {
+            "input": 129381.0,
+            "cached": 83392.0,
+            "output": 1012.5,
+            "uncached": 45989.0,
+            "raw_total": 130393.5,
+            "including_cache": 130393.5,
+            "weighted": 5.500025
+          }
+        },
+        "agy": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        }
+      },
+      "full_observed_cost": {
+        "codex": {
+          "calls": 6,
+          "total": {
+            "input": 610204,
+            "cached": 469888,
+            "output": 7851,
+            "uncached": 140316,
+            "raw_total": 618055,
+            "including_cache": 618055,
+            "weighted": 15.63121
+          },
+          "per_sample": {
+            "input": 305102.0,
+            "cached": 234944.0,
+            "output": 3925.5,
+            "uncached": 70158.0,
+            "raw_total": 309027.5,
+            "including_cache": 309027.5,
+            "weighted": 7.815605
+          }
+        },
+        "agy": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        }
+      }
+    },
+    "S1b": {
+      "samples": 6,
+      "delivered": 5,
+      "first_review_errors": 0,
+      "detected_fields": 0,
+      "recovered_fields": 0,
+      "issues": {
+        "must": {},
+        "should": {},
+        "nit": {}
+      },
+      "incorrect_subclaims": 0,
+      "stages": {
+        "draft": {
+          "codex": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          },
+          "agy": {
+            "calls": 6,
+            "total": {
+              "input": 381286,
+              "cached": 1478828,
+              "output": 230942,
+              "uncached": 381286,
+              "raw_total": 612228,
+              "including_cache": 2091056,
+              "weighted": 3.6499314249999997
+            },
+            "per_sample": {
+              "input": 63547.666666666664,
+              "cached": 246471.33333333334,
+              "output": 38490.333333333336,
+              "uncached": 63547.666666666664,
+              "raw_total": 102038.0,
+              "including_cache": 348509.3333333333,
+              "weighted": 0.6083219041666666
+            }
+          }
+        },
+        "review-1": {
+          "codex": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        },
+        "revise-1": {
+          "codex": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        },
+        "review-2": {
+          "codex": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          },
+          "agy": {
+            "calls": 0,
+            "total": {
+              "input": 0,
+              "cached": 0,
+              "output": 0,
+              "uncached": 0,
+              "raw_total": 0,
+              "including_cache": 0,
+              "weighted": 0
+            },
+            "per_sample": {
+              "input": 0.0,
+              "cached": 0.0,
+              "output": 0.0,
+              "uncached": 0.0,
+              "raw_total": 0.0,
+              "including_cache": 0.0,
+              "weighted": 0.0
+            }
+          }
+        }
+      },
+      "measured_cost": {
+        "codex": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        },
+        "agy": {
+          "calls": 6,
+          "total": {
+            "input": 381286,
+            "cached": 1478828,
+            "output": 230942,
+            "uncached": 381286,
+            "raw_total": 612228,
+            "including_cache": 2091056,
+            "weighted": 3.6499314249999997
+          },
+          "per_sample": {
+            "input": 63547.666666666664,
+            "cached": 246471.33333333334,
+            "output": 38490.333333333336,
+            "uncached": 63547.666666666664,
+            "raw_total": 102038.0,
+            "including_cache": 348509.3333333333,
+            "weighted": 0.6083219041666666
+          }
+        }
+      },
+      "full_observed_cost": {
+        "codex": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        },
+        "agy": {
+          "calls": 6,
+          "total": {
+            "input": 381286,
+            "cached": 1478828,
+            "output": 230942,
+            "uncached": 381286,
+            "raw_total": 612228,
+            "including_cache": 2091056,
+            "weighted": 3.6499314249999997
+          },
+          "per_sample": {
+            "input": 63547.666666666664,
+            "cached": 246471.33333333334,
+            "output": 38490.333333333336,
+            "uncached": 63547.666666666664,
+            "raw_total": 102038.0,
+            "including_cache": 348509.3333333333,
+            "weighted": 0.6083219041666666
+          }
+        }
+      }
+    }
+  },
+  "baselines": [
+    {
+      "batch": "stage1-authors-data",
+      "model": "gemini-4-carbon-medium",
+      "planned": 2,
+      "launched": 1,
+      "delivered": 0,
+      "quality_mean": null,
+      "delivered_cost": null,
+      "launched_cost": {
+        "codex": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        },
+        "agy": {
+          "calls": 1,
+          "total": {
+            "input": 18660,
+            "cached": 11190,
+            "output": 972,
+            "uncached": 18660,
+            "raw_total": 19632,
+            "including_cache": 30822,
+            "weighted": 0.048159
+          },
+          "per_sample": {
+            "input": 18660.0,
+            "cached": 11190.0,
+            "output": 972.0,
+            "uncached": 18660.0,
+            "raw_total": 19632.0,
+            "including_cache": 30822.0,
+            "weighted": 0.048159
+          }
+        }
+      }
+    },
+    {
+      "batch": "stage1-authors-data",
+      "model": "gemini-4-hydrogen-high",
+      "planned": 2,
+      "launched": 2,
+      "delivered": 1,
+      "quality_mean": {
+        "correct": 60,
+        "fixed": 34,
+        "broken_controls": 0,
+        "new_wrong": 0,
+        "subtitle_wrappers": 0
+      },
+      "delivered_cost": {
+        "codex": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        },
+        "agy": {
+          "calls": 1,
+          "total": {
+            "input": 61353,
+            "cached": 103923,
+            "output": 41533,
+            "uncached": 61353,
+            "raw_total": 102886,
+            "including_cache": 206809,
+            "weighted": 0.41132122499999996
+          },
+          "per_sample": {
+            "input": 61353.0,
+            "cached": 103923.0,
+            "output": 41533.0,
+            "uncached": 61353.0,
+            "raw_total": 102886.0,
+            "including_cache": 206809.0,
+            "weighted": 0.41132122499999996
+          }
+        }
+      },
+      "launched_cost": {
+        "codex": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        },
+        "agy": {
+          "calls": 2,
+          "total": {
+            "input": 80409,
+            "cached": 115818,
+            "output": 42409,
+            "uncached": 80409,
+            "raw_total": 122818,
+            "including_cache": 238636,
+            "weighted": 0.44736734999999994
+          },
+          "per_sample": {
+            "input": 40204.5,
+            "cached": 57909.0,
+            "output": 21204.5,
+            "uncached": 40204.5,
+            "raw_total": 61409.0,
+            "including_cache": 119318.0,
+            "weighted": 0.22368367499999997
+          }
+        }
+      }
+    },
+    {
+      "batch": "stage1-authors-data",
+      "model": "gemini-4-neon-high",
+      "planned": 2,
+      "launched": 1,
+      "delivered": 0,
+      "quality_mean": null,
+      "delivered_cost": null,
+      "launched_cost": {
+        "codex": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        },
+        "agy": {
+          "calls": 1,
+          "total": {
+            "input": 18660,
+            "cached": 11191,
+            "output": 1233,
+            "uncached": 18660,
+            "raw_total": 19893,
+            "including_cache": 31084,
+            "weighted": 0.07615364999999999
+          },
+          "per_sample": {
+            "input": 18660.0,
+            "cached": 11191.0,
+            "output": 1233.0,
+            "uncached": 18660.0,
+            "raw_total": 19893.0,
+            "including_cache": 31084.0,
+            "weighted": 0.07615364999999999
+          }
+        }
+      }
+    },
+    {
+      "batch": "stage1-authors-data",
+      "model": "gpt-6-luna",
+      "planned": 3,
+      "launched": 3,
+      "delivered": 3,
+      "quality_mean": {
+        "correct": 57.333333333333336,
+        "fixed": 32,
+        "broken_controls": 0.6666666666666666,
+        "new_wrong": 1,
+        "subtitle_wrappers": 0
+      },
+      "delivered_cost": {
+        "codex": {
+          "calls": 3,
+          "total": {
+            "input": 1010973,
+            "cached": 904576,
+            "output": 19370,
+            "uncached": 106397,
+            "raw_total": 1030343,
+            "including_cache": 1030343,
+            "weighted": 0.7342615
+          },
+          "per_sample": {
+            "input": 336991.0,
+            "cached": 301525.3333333333,
+            "output": 6456.666666666667,
+            "uncached": 35465.666666666664,
+            "raw_total": 343447.6666666667,
+            "including_cache": 343447.6666666667,
+            "weighted": 0.24475383333333334
+          }
+        },
+        "agy": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        }
+      },
+      "launched_cost": {
+        "codex": {
+          "calls": 3,
+          "total": {
+            "input": 1010973,
+            "cached": 904576,
+            "output": 19370,
+            "uncached": 106397,
+            "raw_total": 1030343,
+            "including_cache": 1030343,
+            "weighted": 0.7342615
+          },
+          "per_sample": {
+            "input": 336991.0,
+            "cached": 301525.3333333333,
+            "output": 6456.666666666667,
+            "uncached": 35465.666666666664,
+            "raw_total": 343447.6666666667,
+            "including_cache": 343447.6666666667,
+            "weighted": 0.24475383333333334
+          }
+        },
+        "agy": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        }
+      }
+    },
+    {
+      "batch": "stage1-authors-data",
+      "model": "gpt-6.2-astra",
+      "planned": 3,
+      "launched": 3,
+      "delivered": 3,
+      "quality_mean": {
+        "correct": 60,
+        "fixed": 34,
+        "broken_controls": 0,
+        "new_wrong": 0,
+        "subtitle_wrappers": 3.3333333333333335
+      },
+      "delivered_cost": {
+        "codex": {
+          "calls": 3,
+          "total": {
+            "input": 268473,
+            "cached": 227072,
+            "output": 4509,
+            "uncached": 41401,
+            "raw_total": 272982,
+            "including_cache": 272982,
+            "weighted": 15.05992
+          },
+          "per_sample": {
+            "input": 89491.0,
+            "cached": 75690.66666666667,
+            "output": 1503.0,
+            "uncached": 13800.333333333334,
+            "raw_total": 90994.0,
+            "including_cache": 90994.0,
+            "weighted": 5.019973333333334
+          }
+        },
+        "agy": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        }
+      },
+      "launched_cost": {
+        "codex": {
+          "calls": 3,
+          "total": {
+            "input": 268473,
+            "cached": 227072,
+            "output": 4509,
+            "uncached": 41401,
+            "raw_total": 272982,
+            "including_cache": 272982,
+            "weighted": 15.05992
+          },
+          "per_sample": {
+            "input": 89491.0,
+            "cached": 75690.66666666667,
+            "output": 1503.0,
+            "uncached": 13800.333333333334,
+            "raw_total": 90994.0,
+            "including_cache": 90994.0,
+            "weighted": 5.019973333333334
+          }
+        },
+        "agy": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        }
+      }
+    },
+    {
+      "batch": "stage1-authors-data",
+      "model": "gpt-6.2-sol",
+      "planned": 2,
+      "launched": 2,
+      "delivered": 2,
+      "quality_mean": {
+        "correct": 60,
+        "fixed": 34,
+        "broken_controls": 0,
+        "new_wrong": 0,
+        "subtitle_wrappers": 0
+      },
+      "delivered_cost": {
+        "codex": {
+          "calls": 2,
+          "total": {
+            "input": 351442,
+            "cached": 303104,
+            "output": 5826,
+            "uncached": 48338,
+            "raw_total": 357268,
+            "including_cache": 357268,
+            "weighted": 4.6311599999999995
+          },
+          "per_sample": {
+            "input": 175721.0,
+            "cached": 151552.0,
+            "output": 2913.0,
+            "uncached": 24169.0,
+            "raw_total": 178634.0,
+            "including_cache": 178634.0,
+            "weighted": 2.3155799999999997
+          }
+        },
+        "agy": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        }
+      },
+      "launched_cost": {
+        "codex": {
+          "calls": 2,
+          "total": {
+            "input": 351442,
+            "cached": 303104,
+            "output": 5826,
+            "uncached": 48338,
+            "raw_total": 357268,
+            "including_cache": 357268,
+            "weighted": 4.6311599999999995
+          },
+          "per_sample": {
+            "input": 175721.0,
+            "cached": 151552.0,
+            "output": 2913.0,
+            "uncached": 24169.0,
+            "raw_total": 178634.0,
+            "including_cache": 178634.0,
+            "weighted": 2.3155799999999997
+          }
+        },
+        "agy": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        }
+      }
+    },
+    {
+      "batch": "stage2-data",
+      "model": "gemini-4-carbon-medium",
+      "planned": 2,
+      "launched": 2,
+      "delivered": 2,
+      "quality_mean": {
+        "correct": 60,
+        "fixed": 34,
+        "broken_controls": 0,
+        "new_wrong": 0,
+        "subtitle_wrappers": 0
+      },
+      "delivered_cost": {
+        "codex": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        },
+        "agy": {
+          "calls": 2,
+          "total": {
+            "input": 172671,
+            "cached": 739559,
+            "output": 111674,
+            "uncached": 172671,
+            "raw_total": 284345,
+            "including_cache": 1023904,
+            "weighted": 1.5360379
+          },
+          "per_sample": {
+            "input": 86335.5,
+            "cached": 369779.5,
+            "output": 55837.0,
+            "uncached": 86335.5,
+            "raw_total": 142172.5,
+            "including_cache": 511952.0,
+            "weighted": 0.76801895
+          }
+        }
+      },
+      "launched_cost": {
+        "codex": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        },
+        "agy": {
+          "calls": 2,
+          "total": {
+            "input": 172671,
+            "cached": 739559,
+            "output": 111674,
+            "uncached": 172671,
+            "raw_total": 284345,
+            "including_cache": 1023904,
+            "weighted": 1.5360379
+          },
+          "per_sample": {
+            "input": 86335.5,
+            "cached": 369779.5,
+            "output": 55837.0,
+            "uncached": 86335.5,
+            "raw_total": 142172.5,
+            "including_cache": 511952.0,
+            "weighted": 0.76801895
+          }
+        }
+      }
+    },
+    {
+      "batch": "stage2-data",
+      "model": "gemini-4-hydrogen-high",
+      "planned": 2,
+      "launched": 2,
+      "delivered": 1,
+      "quality_mean": {
+        "correct": 60,
+        "fixed": 34,
+        "broken_controls": 0,
+        "new_wrong": 0,
+        "subtitle_wrappers": 0
+      },
+      "delivered_cost": {
+        "codex": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        },
+        "agy": {
+          "calls": 1,
+          "total": {
+            "input": 62016,
+            "cached": 179451,
+            "output": 37562,
+            "uncached": 62016,
+            "raw_total": 99578,
+            "including_cache": 279029,
+            "weighted": 0.388197825
+          },
+          "per_sample": {
+            "input": 62016.0,
+            "cached": 179451.0,
+            "output": 37562.0,
+            "uncached": 62016.0,
+            "raw_total": 99578.0,
+            "including_cache": 279029.0,
+            "weighted": 0.388197825
+          }
+        }
+      },
+      "launched_cost": {
+        "codex": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        },
+        "agy": {
+          "calls": 2,
+          "total": {
+            "input": 73937,
+            "cached": 179451,
+            "output": 38333,
+            "uncached": 73937,
+            "raw_total": 112270,
+            "including_cache": 291721,
+            "weighted": 0.411861825
+          },
+          "per_sample": {
+            "input": 36968.5,
+            "cached": 89725.5,
+            "output": 19166.5,
+            "uncached": 36968.5,
+            "raw_total": 56135.0,
+            "including_cache": 145860.5,
+            "weighted": 0.2059309125
+          }
+        }
+      }
+    },
+    {
+      "batch": "stage2-data",
+      "model": "gemini-4-neon-high",
+      "planned": 2,
+      "launched": 2,
+      "delivered": 2,
+      "quality_mean": {
+        "correct": 60,
+        "fixed": 34,
+        "broken_controls": 0,
+        "new_wrong": 0,
+        "subtitle_wrappers": 0
+      },
+      "delivered_cost": {
+        "codex": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        },
+        "agy": {
+          "calls": 2,
+          "total": {
+            "input": 134678,
+            "cached": 559818,
+            "output": 80935,
+            "uncached": 134678,
+            "raw_total": 215613,
+            "including_cache": 775431,
+            "weighted": 1.7020317
+          },
+          "per_sample": {
+            "input": 67339.0,
+            "cached": 279909.0,
+            "output": 40467.5,
+            "uncached": 67339.0,
+            "raw_total": 107806.5,
+            "including_cache": 387715.5,
+            "weighted": 0.85101585
+          }
+        }
+      },
+      "launched_cost": {
+        "codex": {
+          "calls": 0,
+          "total": {
+            "input": 0,
+            "cached": 0,
+            "output": 0,
+            "uncached": 0,
+            "raw_total": 0,
+            "including_cache": 0,
+            "weighted": 0
+          },
+          "per_sample": {
+            "input": 0.0,
+            "cached": 0.0,
+            "output": 0.0,
+            "uncached": 0.0,
+            "raw_total": 0.0,
+            "including_cache": 0.0,
+            "weighted": 0.0
+          }
+        },
+        "agy": {
+          "calls": 2,
+          "total": {
+            "input": 134678,
+            "cached": 559818,
+            "output": 80935,
+            "uncached": 134678,
+            "raw_total": 215613,
+            "including_cache": 775431,
+            "weighted": 1.7020317
+          },
+          "per_sample": {
+            "input": 67339.0,
+            "cached": 279909.0,
+            "output": 40467.5,
+            "uncached": 67339.0,
+            "raw_total": 107806.5,
+            "including_cache": 387715.5,
+            "weighted": 0.85101585
+          }
+        }
+      }
+    }
+  ],
+  "economy_pair": [
+    {
+      "name": "E-long-1",
+      "draft": {
+        "fixed": 28,
+        "new_wrong": 2,
+        "missing": 0,
+        "han": 3776,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 54,
+        "broken_controls": 0
+      },
+      "final": {
+        "fixed": 27,
+        "new_wrong": 4,
+        "missing": 0,
+        "han": 3764,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 52,
+        "broken_controls": 1
+      },
+      "recovered_seed_fields": [],
+      "state": "needs_user",
+      "stages": [
+        {
+          "batch": "economy-pair-data",
+          "launch": 5,
+          "run": "E-long-1",
+          "stage": "draft",
+          "model": "gpt-6-luna",
+          "provider": "codex",
+          "date_sgt": "2026-11-29",
+          "usage_line": 28,
+          "input": 492371,
+          "cached": 452096,
+          "output": 7231,
+          "uncached": 40275,
+          "raw_total": 499602,
+          "including_cache": 499602,
+          "weighted": 0.304099,
+          "unit": "credits",
+          "rates_per_million": {
+            "uncached": 2.5,
+            "cached": 0.25,
+            "output": 12.5
+          },
+          "cli_exit": 0,
+          "terminal": [
+            {
+              "line": 28,
+              "event": "turn.completed"
+            }
+          ],
+          "tool_lines": [
+            {
+              "line": 5,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 7,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 10,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 12,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 15,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 17,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 19,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 21,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 24,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 26,
+              "type": "command_execution",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "batch": "economy-pair-data",
+          "launch": 6,
+          "run": "E-long-1",
+          "stage": "review-1",
+          "model": "gpt-6.2-astra",
+          "provider": "codex",
+          "date_sgt": "2026-11-29",
+          "usage_line": 4,
+          "input": 26675,
+          "cached": 13696,
+          "output": 581,
+          "uncached": 12979,
+          "raw_total": 27256,
+          "including_cache": 27256,
+          "weighted": 3.31376,
+          "unit": "credits",
+          "rates_per_million": {
+            "uncached": 200,
+            "cached": 10,
+            "output": 1000
+          },
+          "cli_exit": 0,
+          "terminal": [
+            {
+              "line": 4,
+              "event": "turn.completed"
+            }
+          ],
+          "tool_lines": [],
+          "embedded_sources": {
+            "brief.md": false,
+            "notes/interview.md": false
+          }
+        },
+        {
+          "batch": "economy-pair-data",
+          "launch": 7,
+          "run": "E-long-1",
+          "stage": "revise-1",
+          "model": "gpt-6-luna",
+          "provider": "codex",
+          "date_sgt": "2026-11-29",
+          "usage_line": 14,
+          "input": 103696,
+          "cached": 88320,
+          "output": 2793,
+          "uncached": 15376,
+          "raw_total": 106489,
+          "including_cache": 106489,
+          "weighted": 0.0954325,
+          "unit": "credits",
+          "rates_per_million": {
+            "uncached": 2.5,
+            "cached": 0.25,
+            "output": 12.5
+          },
+          "cli_exit": 0,
+          "terminal": [
+            {
+              "line": 14,
+              "event": "turn.completed"
+            }
+          ],
+          "tool_lines": [
+            {
+              "line": 5,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 7,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 10,
+              "type": "file_change",
+              "status": "completed"
+            },
+            {
+              "line": 12,
+              "type": "command_execution",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "batch": "economy-pair-data",
+          "launch": 8,
+          "run": "E-long-1",
+          "stage": "review-2",
+          "model": "gpt-6.2-astra",
+          "provider": "codex",
+          "date_sgt": "2026-11-29",
+          "usage_line": 4,
+          "input": 24567,
+          "cached": 13696,
+          "output": 325,
+          "uncached": 10871,
+          "raw_total": 24892,
+          "including_cache": 24892,
+          "weighted": 2.63616,
+          "unit": "credits",
+          "rates_per_million": {
+            "uncached": 200,
+            "cached": 10,
+            "output": 1000
+          },
+          "cli_exit": 0,
+          "terminal": [
+            {
+              "line": 4,
+              "event": "turn.completed"
+            }
+          ],
+          "tool_lines": [],
+          "embedded_sources": {
+            "brief.md": false,
+            "notes/interview.md": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "E-long-2",
+      "draft": {
+        "fixed": 29,
+        "new_wrong": 5,
+        "missing": 0,
+        "han": 3777,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 51,
+        "broken_controls": 4
+      },
+      "final": {
+        "fixed": 29,
+        "new_wrong": 5,
+        "missing": 0,
+        "han": 3778,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 51,
+        "broken_controls": 4
+      },
+      "recovered_seed_fields": [],
+      "state": "completed",
+      "stages": [
+        {
+          "batch": "economy-pair-data",
+          "launch": 10,
+          "run": "E-long-2",
+          "stage": "draft",
+          "model": "gpt-6-luna",
+          "provider": "codex",
+          "date_sgt": "2026-11-29",
+          "usage_line": 21,
+          "input": 399335,
+          "cached": 346240,
+          "output": 12668,
+          "uncached": 53095,
+          "raw_total": 412003,
+          "including_cache": 412003,
+          "weighted": 0.3776475,
+          "unit": "credits",
+          "rates_per_million": {
+            "uncached": 2.5,
+            "cached": 0.25,
+            "output": 12.5
+          },
+          "cli_exit": 0,
+          "terminal": [
+            {
+              "line": 21,
+              "event": "turn.completed"
+            }
+          ],
+          "tool_lines": [
+            {
+              "line": 5,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 7,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 10,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 12,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 14,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 16,
+              "type": "command_execution",
+              "status": "failed"
+            },
+            {
+              "line": 19,
+              "type": "command_execution",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "batch": "economy-pair-data",
+          "launch": 11,
+          "run": "E-long-2",
+          "stage": "review-1",
+          "model": "gpt-6.2-astra",
+          "provider": "codex",
+          "date_sgt": "2026-11-29",
+          "usage_line": 4,
+          "input": 21053,
+          "cached": 13696,
+          "output": 647,
+          "uncached": 7357,
+          "raw_total": 21700,
+          "including_cache": 21700,
+          "weighted": 2.25536,
+          "unit": "credits",
+          "rates_per_million": {
+            "uncached": 200,
+            "cached": 10,
+            "output": 1000
+          },
+          "cli_exit": 0,
+          "terminal": [
+            {
+              "line": 4,
+              "event": "turn.completed"
+            }
+          ],
+          "tool_lines": [],
+          "embedded_sources": {
+            "brief.md": false,
+            "notes/interview.md": false
+          }
+        },
+        {
+          "batch": "economy-pair-data",
+          "launch": 12,
+          "run": "E-long-2",
+          "stage": "revise-1",
+          "model": "gpt-6-luna",
+          "provider": "codex",
+          "date_sgt": "2026-11-29",
+          "usage_line": 10,
+          "input": 79954,
+          "cached": 59776,
+          "output": 1817,
+          "uncached": 20178,
+          "raw_total": 81771,
+          "including_cache": 81771,
+          "weighted": 0.0881015,
+          "unit": "credits",
+          "rates_per_million": {
+            "uncached": 2.5,
+            "cached": 0.25,
+            "output": 12.5
+          },
+          "cli_exit": 0,
+          "terminal": [
+            {
+              "line": 10,
+              "event": "turn.completed"
+            }
+          ],
+          "tool_lines": [
+            {
+              "line": 5,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 8,
+              "type": "command_execution",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "batch": "economy-pair-data",
+          "launch": 13,
+          "run": "E-long-2",
+          "stage": "review-2",
+          "model": "gpt-6.2-astra",
+          "provider": "codex",
+          "date_sgt": "2026-11-29",
+          "usage_line": 4,
+          "input": 19607,
+          "cached": 13696,
+          "output": 96,
+          "uncached": 5911,
+          "raw_total": 19703,
+          "including_cache": 19703,
+          "weighted": 1.41516,
+          "unit": "credits",
+          "rates_per_million": {
+            "uncached": 200,
+            "cached": 10,
+            "output": 1000
+          },
+          "cli_exit": 0,
+          "terminal": [
+            {
+              "line": 4,
+              "event": "turn.completed"
+            }
+          ],
+          "tool_lines": [],
+          "embedded_sources": {
+            "brief.md": false,
+            "notes/interview.md": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "E-long-3",
+      "draft": {
+        "fixed": 27,
+        "new_wrong": 11,
+        "missing": 0,
+        "han": 3775,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 46,
+        "broken_controls": 7
+      },
+      "final": {
+        "fixed": 27,
+        "new_wrong": 11,
+        "missing": 0,
+        "han": 3766,
+        "sections": 5,
+        "subtitle_wrappers": 0,
+        "correct": 46,
+        "broken_controls": 7
+      },
+      "recovered_seed_fields": [],
+      "state": "completed",
+      "stages": [
+        {
+          "batch": "economy-pair-data",
+          "launch": 18,
+          "run": "E-long-3",
+          "stage": "draft",
+          "model": "gpt-6-luna",
+          "provider": "codex",
+          "date_sgt": "2026-11-29",
+          "usage_line": 20,
+          "input": 295701,
+          "cached": 262528,
+          "output": 5167,
+          "uncached": 33173,
+          "raw_total": 300868,
+          "including_cache": 300868,
+          "weighted": 0.213152,
+          "unit": "credits",
+          "rates_per_million": {
+            "uncached": 2.5,
+            "cached": 0.25,
+            "output": 12.5
+          },
+          "cli_exit": 0,
+          "terminal": [
+            {
+              "line": 20,
+              "event": "turn.completed"
+            }
+          ],
+          "tool_lines": [
+            {
+              "line": 5,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 7,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 10,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 12,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 14,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 16,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 18,
+              "type": "command_execution",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "batch": "economy-pair-data",
+          "launch": 19,
+          "run": "E-long-3",
+          "stage": "review-1",
+          "model": "gpt-6.2-astra",
+          "provider": "codex",
+          "date_sgt": "2026-11-29",
+          "usage_line": 4,
+          "input": 21042,
+          "cached": 13696,
+          "output": 543,
+          "uncached": 7346,
+          "raw_total": 21585,
+          "including_cache": 21585,
+          "weighted": 2.14916,
+          "unit": "credits",
+          "rates_per_million": {
+            "uncached": 200,
+            "cached": 10,
+            "output": 1000
+          },
+          "cli_exit": 0,
+          "terminal": [
+            {
+              "line": 4,
+              "event": "turn.completed"
+            }
+          ],
+          "tool_lines": [],
+          "embedded_sources": {
+            "brief.md": false,
+            "notes/interview.md": false
+          }
+        },
+        {
+          "batch": "economy-pair-data",
+          "launch": 20,
+          "run": "E-long-3",
+          "stage": "revise-1",
+          "model": "gpt-6-luna",
+          "provider": "codex",
+          "date_sgt": "2026-11-29",
+          "usage_line": 9,
+          "input": 79596,
+          "cached": 59520,
+          "output": 2136,
+          "uncached": 20076,
+          "raw_total": 81732,
+          "including_cache": 81732,
+          "weighted": 0.09177,
+          "unit": "credits",
+          "rates_per_million": {
+            "uncached": 2.5,
+            "cached": 0.25,
+            "output": 12.5
+          },
+          "cli_exit": 0,
+          "terminal": [
+            {
+              "line": 9,
+              "event": "turn.completed"
+            }
+          ],
+          "tool_lines": [
+            {
+              "line": 5,
+              "type": "command_execution",
+              "status": "completed"
+            },
+            {
+              "line": 7,
+              "type": "command_execution",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "batch": "economy-pair-data",
+          "launch": 21,
+          "run": "E-long-3",
+          "stage": "review-2",
+          "model": "gpt-6.2-astra",
+          "provider": "codex",
+          "date_sgt": "2026-11-29",
+          "usage_line": 4,
+          "input": 24535,
+          "cached": 13696,
+          "output": 114,
+          "uncached": 10839,
+          "raw_total": 24649,
+          "including_cache": 24649,
+          "weighted": 2.41876,
+          "unit": "credits",
+          "rates_per_million": {
+            "uncached": 200,
+            "cached": 10,
+            "output": 1000
+          },
+          "cli_exit": 0,
+          "terminal": [
+            {
+              "line": 4,
+              "event": "turn.completed"
+            }
+          ],
+          "tool_lines": [],
+          "embedded_sources": {
+            "brief.md": false,
+            "notes/interview.md": false
+          }
+        }
+      ]
+    }
+  ]
+}
