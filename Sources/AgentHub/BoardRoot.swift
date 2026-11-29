@@ -125,6 +125,20 @@ struct BoardRoot: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
                 Divider()
+                if !quotaBadges.isEmpty {
+                    // Remaining account quota, one entry per subscription connection.
+                    HStack(spacing: 10) {
+                        ForEach(quotaBadges, id: \.0) { name, quota in
+                            Text("\(name) " + HubPresentation.quotaLeft(quota)).monospacedDigit().lineLimit(1)
+                                .foregroundStyle(quota.limitReached || quota.usedPercent >= 90 ? HubDesign.amber : .secondary)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .font(.caption)
+                    .padding(.horizontal, 14).padding(.top, 8)
+                    .help([ProviderID.codex, .antigravity].compactMap { id in hub.quota(id).map { "\(id.displayName)：" + HubPresentation.quota($0) } }.joined(separator: "\n"))
+                    .accessibilityIdentifier("board.quota")
+                }
                 HStack {
                     SettingsLink { Label("设置", systemImage: "gearshape") }
                         .buttonStyle(.plain).help("设置（⌘,）")
@@ -133,13 +147,9 @@ struct BoardRoot: View {
                         HStack(spacing: 5) {
                             Circle().fill(readyCount > 0 ? HubDesign.green : HubDesign.faint).frame(width: 6, height: 6)
                             Text("已连接 \(readyCount)/3").monospacedDigit()
-                            if let quota = hub.quota(.codex) {
-                                Text("· Codex " + HubPresentation.quotaLeft(quota)).monospacedDigit()
-                                    .foregroundStyle(quota.limitReached || quota.usedPercent >= 90 ? HubDesign.amber : .secondary)
-                            }
                         }
                     }.buttonStyle(.plain)
-                        .help("已配置 \(readyCount) 个编码工具，打开连接设置" + (hub.quota(.codex).map { "\nCodex：" + HubPresentation.quota($0) } ?? ""))
+                        .help("已配置 \(readyCount) 个编码工具，打开连接设置")
                         .accessibilityIdentifier("board.connections")
                 }
                 .font(.callout).foregroundStyle(.secondary)
@@ -193,6 +203,11 @@ struct BoardRoot: View {
     }
 
     private var readyCount: Int { hub.connections.values.filter(\.configured).count }
+
+    /// Remaining quota per subscription connection. Antigravity shows its Gemini group, the one automatic plans use.
+    private var quotaBadges: [(String, ProviderQuota)] {
+        [ProviderID.codex, .antigravity].compactMap { id in hub.quota(id).map { (id.displayName, $0.scoped(toModel: nil)) } }
+    }
 
     private func showConnections() { settingsSection = "connections"; openSettings() }
 

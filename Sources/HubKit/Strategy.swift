@@ -86,7 +86,7 @@ public struct StrategySignals: Equatable, Sendable {
     /// Free (subscription) connections that are signed in, with their model catalogs.
     public var available: [ProviderID: [String]]
     public var usage: [ProviderID: ProviderUsage]
-    /// Account quota the CLIs reported (Codex only today).
+    /// Account quota the CLIs reported: Codex from its session log, Antigravity from `agy -p /usage`.
     public var quota: [ProviderID: ProviderQuota]
     /// The configured lead connection, and whether the user chose it for this task.
     public var leadProvider: ProviderID?
@@ -134,7 +134,7 @@ public enum StrategyRules {
         let failing = Set(s.usage.compactMap { provider, use in
             use.lastQuotaFailure.map { s.now.timeIntervalSince($0) < quotaCooldown } == true ? provider : nil
         })
-        let quota = currentQuota(s)
+        let quota = currentQuota(s, model: { intendedModel($0, s) })
         let full = Set(quota.compactMap { $0.value.limitReached || $0.value.usedPercent >= quotaPressurePercent ? $0.key : nil })
         let cooling = failing.union(full)
         func pressure(_ id: ProviderID) -> String {
@@ -157,15 +157,28 @@ public enum StrategyRules {
             let ready = autoProviders.filter { s.available[$0] != nil }
             let order = s.leadProvider.map { lead in [lead] + ready.filter { $0 != lead } } ?? ready
             let candidates = order.filter { s.available[$0] != nil }
-            if let pick = candidates.first(where: { !cooling.contains($0) }) {
-                provider = pick
-                if let lead = s.leadProvider, s.available[lead] == nil, lead != pick {
+            let open = candidates.filter { !cooling.contains($0) }
+            if var pick = open.first {
+                // Both quotas known and no author model set: use the connection with more quota per day left before
+                // its window resets, so neither subscription goes unused while the other runs down.
+                let rooms = open.map { id in quota[id].flatMap { dailyRoom($0, now: s.now) } }
+                if (s.leadModel ?? "").isEmpty, open.count > 1, let first = rooms[0], rooms.allSatisfy({ $0 != nil }) {
+                    let best = open.indices.max { rooms[$0]!.perDay < rooms[$1]!.perDay }!
+                    let described = open.indices.map { "\(open[$0].displayName) " + roomText(rooms[$0]!) }.joined(separator: "；")
+                    if best != 0, rooms[best]!.perDay >= first.perDay * rotationMargin {
+                        pick = open[best]
+                        reasons.append("两家额度都有余量，按到重置前平均每天可用的额度比较：\(described)。作者用余量更宽的 \(pick.displayName)，另一家留着。")
+                    } else {
+                        reasons.append("两家额度都有余量：\(described)。相差不到 \(Int(((rotationMargin - 1) * 100).rounded()))%，作者用 \(pick.displayName)（\(s.leadProvider == pick ? "设置里的作者连接" : "默认顺序")）。")
+                    }
+                } else if let lead = s.leadProvider, s.available[lead] == nil, lead != pick {
                     reasons.append("设置里的作者连接 \(lead.displayName) 尚未连接，作者改用 \(pick.displayName)。")
                 } else if let skipped = candidates.first, skipped != pick {
                     reasons.append(pressure(skipped) + "，作者改用 \(pick.displayName)。")
                 } else if candidates.count > 1 {
                     reasons.append("两个连接都可用，作者用 \(pick.displayName)（\(s.leadProvider == pick ? "设置里的作者连接" : "默认顺序")）。")
                 }
+                provider = pick
             } else if let first = candidates.first {
                 provider = first
                 reasons.append(candidates.map(pressure).joined(separator: "；") + "。仍按设置使用 \(first.displayName)，可能需要等待额度恢复。")
@@ -247,10 +260,10 @@ public enum StrategyRules {
         let observed = autoProviders.compactMap { id -> String? in
             if let q = quota[id] { return "\(id.displayName) " + HubPresentation.quota(q) }
             guard let use = s.usage[id], use.tokens7d > 0 else { return nil }
-            return "\(id.displayName) 本机近 5 小时 \(tokens(use.tokens5h))、7 天 \(tokens(use.tokens7d)) token（CLI 不提供额度）"
+            return "\(id.displayName) 本机近 5 小时 \(tokens(use.tokens5h))、7 天 \(tokens(use.tokens7d)) token（未读到额度）"
         }
         if !observed.isEmpty {
-            reasons.append("额度：" + observed.joined(separator: "；") + "。用到 \(Int(quotaPressurePercent))% 以上或报额度受限时，作者改用另一家；一次 Sol 代码任务实测不到 1 个百分点。")
+            reasons.append("额度：" + observed.joined(separator: "；") + "。用到 \(Int(quotaPressurePercent))% 以上或报额度受限时，作者改用另一家；两家都读到额度时，按到重置前每天可用的余量轮换。一次 Sol 代码任务实测不到 1 个百分点。")
         }
 
         return HubStrategy(source: manual ? .manual : .auto, workMode: s.workMode, skipsPlanning: skipsPlanning,
@@ -274,12 +287,44 @@ public enum StrategyRules {
         }
     }
 
-    /// Quota readings still inside their window. A reading whose window has reset says nothing about now.
-    static func currentQuota(_ s: StrategySignals) -> [ProviderID: ProviderQuota] {
-        s.quota.filter { _, q in
-            guard let reset = q.tightest?.resetsAt else { return s.now.timeIntervalSince(q.observedAt) < 7 * 86400 }
-            return reset > s.now
+    /// The model an author on this connection would use: the user's model for the lead connection, else the measured tier.
+    static func intendedModel(_ id: ProviderID, _ s: StrategySignals) -> String? {
+        if id == s.leadProvider, let chosen = s.leadModel, !chosen.isEmpty { return chosen }
+        return authorTier[id].flatMap { ModelTiers.model(id, tier: $0, catalog: s.available[id] ?? []) }
+    }
+
+    /// Quota readings still inside their window, narrowed to the model group the author would use.
+    /// A reading whose window has reset says nothing about now.
+    static func currentQuota(_ s: StrategySignals, model: (ProviderID) -> String? = { _ in nil }) -> [ProviderID: ProviderQuota] {
+        var result: [ProviderID: ProviderQuota] = [:]
+        for (id, reading) in s.quota {
+            let q = reading.scoped(toModel: model(id))
+            let current: Bool
+            if let reset = q.tightest?.resetsAt { current = reset > s.now } else { current = s.now.timeIntervalSince(q.observedAt) < 7 * 86400 }
+            if current { result[id] = q }
         }
+        return result
+    }
+
+    /// Another connection takes the author role only when it has this much more quota per day left.
+    public static let rotationMargin = 1.25
+
+    struct Room: Equatable { var left: Double; var days: Double; var perDay: Double }
+
+    /// The binding window's remaining share spread over the days until it resets. A window about to reset counts as
+    /// plenty: what is left would be lost anyway. Windows without a reset time count their full length.
+    static func dailyRoom(_ q: ProviderQuota, now: Date) -> Room? {
+        if q.limitReached { return Room(left: 0, days: 1, perDay: 0) }
+        return q.windows.map { w -> Room in
+            let left = max(0, 100 - w.usedPercent)
+            let days = max(1.0 / 24, w.resetsAt.map { $0.timeIntervalSince(now) / 86400 } ?? Double(w.windowMinutes ?? 7 * 1440) / 1440)
+            return Room(left: left, days: days, perDay: left / days)
+        }.min { $0.perDay < $1.perDay }
+    }
+
+    static func roomText(_ r: Room) -> String {
+        let when = r.days < 1 ? "\(max(1, Int((r.days * 24).rounded()))) 小时后重置" : String(format: "%.1f 天后重置", r.days)
+        return "剩 \(Int(r.left.rounded()))%，\(when)（每天约 \(Int(r.perDay.rounded()))%）"
     }
 
     static func summary(provider: ProviderID?, model: String?, rounds: Int, skipsPlanning: Bool, revises: Bool,

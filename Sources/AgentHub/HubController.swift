@@ -13,9 +13,10 @@ final class HubController: ObservableObject {
     @Published private(set) var projects: [HubProject] = []
     @Published private(set) var tasks: [HubTask] = []
     @Published var connections: [ProviderID: ProviderConnection] = [:]
-    /// Account quota read from the CLIs' own logs. Only Codex reports one today.
+    /// Account quota the CLIs report: Codex's session log, Antigravity's `agy -p /usage`.
     @Published private(set) var reportedQuotas: [ProviderID: ProviderQuota] = [:]
     private var quotaPolling: Task<Void, Never>?
+    private var readingAntigravityQuota = false
     @Published var detectingProviders: Set<ProviderID> = []
     @Published var testingProviders: Set<ProviderID> = []
     @Published var errorMessage: String?
@@ -259,6 +260,15 @@ final class HubController: ObservableObject {
     func refreshQuotas() async {
         let codex = await Task.detached(priority: .utility) { CodexSessionLog.latestQuota() }.value
         if let codex, reportedQuotas[.codex] != codex { reportedQuotas[.codex] = codex }
+        // `agy -p /usage` starts a process and asks the server, so it runs every 5 minutes rather than every minute.
+        // Attempts record their own reading when they finish.
+        let due = reportedQuotas[.antigravity].map { Date().timeIntervalSince($0.observedAt) >= 290 } ?? true
+        if due, !readingAntigravityQuota, let connection = connections[.antigravity], connection.configured,
+           connection.auth == .subscription, let executable = connection.executable {
+            readingAntigravityQuota = true
+            defer { readingAntigravityQuota = false }
+            if let agy = await AntigravityUsage.read(executable: executable) { reportedQuotas[.antigravity] = agy }
+        }
     }
 
     /// The newest quota reading for a connection, from the CLI log or from a finished attempt.

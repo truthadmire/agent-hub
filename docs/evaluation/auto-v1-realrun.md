@@ -36,4 +36,4 @@
 
 - 只有 1 个样本。
 - 额度百分比是整数，一次任务的消耗低于分辨率，只能说“不到 1 个百分点”。要测准，需要连续跑多次，看百分比的跳变。
-- Antigravity 的 CLI 不报告额度，本次也没有用到它。
+- 本次没有用到 Antigravity。（当时写的“Antigravity 的 CLI 不报告额度”有误：`agy -p "/usage" --output-format json` 能读到额度，且精确到小数，见 `docs/architecture/auto-strategy.md`。）

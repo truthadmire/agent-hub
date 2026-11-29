@@ -212,7 +212,7 @@ nohup codex exec -m gpt-6.2-sol -c model_reasoning_effort='"medium"' -C "$PWD" -
 ## 12. 实测、额度与上下文显示、升级（2026-11-29，用户：“跑一次实测，记录额度消耗。接下来做各模型上下文显示和额度显示。然后按照你的计划继续”）
 
 - **实测**：`docs/evaluation/auto-v1-realrun.md`。开发版隔离数据目录（`$TMPDIR/agenthub-ui.strategy.SW4Q`），自动方案选 Sol 单写：1 次调用、约 3.57 credits、14/14、30/30、0 违规；Codex 7 天额度 75% → 75%（不到 1 个百分点）。
-- **额度来源**：Codex 会话日志的 `token_count` 事件（`rate_limits`、`model_context_window`、`last_token_usage`），只读，`Sources/HubProviders/ProviderQuota.swift`。Antigravity CLI 没有额度信息（`agy models`、日志、事件都查过）；它的 `step_update.usage` 可算上下文（input＋cache_read）。
+- **额度来源**：Codex 会话日志的 `token_count` 事件（`rate_limits`、`model_context_window`、`last_token_usage`），只读，`Sources/HubProviders/ProviderQuota.swift`。当时以为 Antigravity CLI 没有额度信息（只查了 `agy models`、日志、事件），**这是错的**，见第 14 节。它的 `step_update.usage` 可算上下文（input＋cache_read）。
 - **新字段**：`HubAttempt.context`、`HubAttempt.quota`；`HubStrategy.escalationProvider/Model`；`StrategySignals.quota`。
 - **引擎修正**：已收到的审查结论即使检查未过也会处理（`reviewWaitsForChecks`）；审查者改定时，最后一轮的 revise 也允许改定（之前会直接报 `review_budget`）。
 - **界面**：侧栏底部 Codex 剩余额度；连接设置“账号额度”；协作页上下文用量条；执行记录里的上下文、token、额度。
@@ -224,4 +224,14 @@ nohup codex exec -m gpt-6.2-sol -c model_reasoning_effort='"medium"' -C "$PWD" -
 - **引擎修正**：审查指令附上失败检查的命令和输出末尾（`ReviewRules.reviewerPrompt(failures:)`）。额度重置时间固定用中文格式（之前随进程区域设置，测试框架里显示成英文）。
 - **隐私**：会话日志含账号 ID，导出只保留 `token_count` 事件（`token-counts.json`）。
 - **未做**：两家都有余量时的作者轮换（仍缺 Antigravity 额度数据）。
+
+## 14. Antigravity 额度接入与作者轮换（2026-11-29，用户：“为什么拿不到antigravity额度数据？”→“接进去”）
+
+- **之前的误判**：只查了 `agy models`、本机日志和事件流。`agy changelog` 写明 1.1.11 起 `agy -p "/usage"`（还有 `/quota`、`/credits`）在非交互模式下直接返回，不启动模型、不耗额度、不留会话。实测返回 `num_turns 0`、token 全 0。
+- **数据形状**：`command.data.groups[].buckets[]`，`id` 形如 `gemini-weekly`、`gemini-5h`、`3p-weekly`、`3p-5h`；`remaining_fraction` 是小数；`reset_time` 为 UTC，没用过的组报 1970。当日读数：Gemini 7 天剩 78.64%（12 月 3 日 15:15 UTC 重置），Claude/GPT 组未使用。
+- **代码**：`AntigravityUsage`（`ProviderQuota.swift`，解析＋在临时目录运行）；`QuotaWindow.group`；`ProviderQuota.scoped(toModel:)` 只留作者模型所在的组。`HubController.refreshQuotas` 每 5 分钟读一次，连接检测后也读；`EngineAttempts` 在每次 Antigravity 尝试结束时记一份（可算单次消耗）。界面：侧栏底部、“已连接”上方单独一行显示两家剩余（同一行放不下会折行），设置里按组列出，百分比非整数时保留一位小数。
+- **轮换规则**（`StrategyRules.decide`）：两家都读到额度、都没到 90%、作者没有指定连接或模型时，比“到重置前平均每天可用的额度”（剩余 ÷ 距重置天数，取最紧窗口；快重置的窗口算作宽裕，因为剩下的本来就会作废）。另一家多 25% 以上才换（`rotationMargin`）。当日读数：Codex 剩 22%、2.7 天（每天约 8%），Gemini 剩 79%、4.0 天（每天约 20%）→ 作者用 Antigravity Hydrogen High，升级仍是 Astra。
+- **测试**：`StrategyRulesTests` 新增 3 个：真实 `/usage` 样本解析与分组、假 `agy` 进程读取、轮换表（今天的读数、快重置、相近不换、用户设模型/指定连接不换、Gemini 满、只有 Claude 组满）。
+- **核对**：开发版（隔离数据目录）底栏显示“Codex 剩 22%　Antigravity 剩 79%”；设置里显示“Gemini 模型：7 天额度已用 21.4%，12月3日 23:15 重置；5 小时额度已用 0%…；Claude 和 GPT 模型：未使用”。新建任务面板里的轮换理由没有在界面上核对，只有单元测试。
+- **未做**：轮换后的真实运行（Hydrogen 单写一次，记录 Gemini 额度前后的小数变化）。
 

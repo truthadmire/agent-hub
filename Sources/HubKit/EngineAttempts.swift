@@ -181,6 +181,9 @@ extension HubEngine {
         // Codex keeps context size and account rate limits in its own session log, not in the exec stream.
         let sessionLog = attempt.provider == .codex && fixtures == nil
             ? journal?.decoder.sessionID.flatMap { CodexSessionLog.snapshot(threadID: $0) } : nil
+        // Antigravity answers a read-only usage query; reading it after each attempt shows what the attempt spent.
+        let agyQuota = attempt.provider == .antigravity && fixtures == nil && journal != nil
+            ? await AntigravityUsage.read(executable: connection.url) : nil
         let fresh = try store.updateTask(t.id, kind: "attempt.finished", detail: failure?.detail ?? "已记录本轮执行结果和检查点。") { current in
             guard let ix = current.attempts.firstIndex(where: { $0.id == id }) else { throw EngineError("找不到本次尝试的记录。") }
             let valid = current.generation == t.generation && current.requirementRevision == t.requirementRevision && current.planRevision == t.planRevision
@@ -202,7 +205,7 @@ extension HubEngine {
                 current.attempts[ix].usageObservedAt = Date()
             }
             if let context = sessionLog?.context ?? journal?.context { current.attempts[ix].context = context }
-            if let quota = sessionLog?.quota { current.attempts[ix].quota = quota }
+            if let quota = sessionLog?.quota ?? agyQuota { current.attempts[ix].quota = quota }
             guard valid, !cancelled else { return }
             if let wi = current.plan?.items.firstIndex(where: { $0.id == item.id }) {
                 current.plan?.items[wi].state = (failure == nil && !interrupt) ? .delivered : .pending

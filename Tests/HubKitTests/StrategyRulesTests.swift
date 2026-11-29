@@ -164,7 +164,7 @@ final class StrategyRulesTests: XCTestCase {
     func testQuotaAndContextTextForTheInterface() {
         let quota = ProviderQuota(provider: .codex, windows: [QuotaWindow(usedPercent: 75, windowMinutes: 10080), QuotaWindow(usedPercent: 12.5, windowMinutes: 300)],
                                   observedAt: now)
-        XCTAssertEqual(HubPresentation.quota(quota), "7 天额度已用 75%；5 小时额度已用 13%")
+        XCTAssertEqual(HubPresentation.quota(quota), "7 天额度已用 75%；5 小时额度已用 12.5%")
         XCTAssertEqual(HubPresentation.quotaLeft(quota), "剩 25%")
         // Chinese dates whatever the process locale (the evaluation driver runs in English).
         let reset = ProviderQuota(provider: .codex, windows: [QuotaWindow(usedPercent: 76, windowMinutes: 10080, resetsAt: now)], observedAt: now)
@@ -173,6 +173,124 @@ final class StrategyRulesTests: XCTestCase {
         XCTAssertEqual(HubPresentation.context(ContextUse(usedTokens: 44369, windowTokens: 475000)), "上下文 4.4 万 / 47.5 万（9%）")
         XCTAssertEqual(HubPresentation.context(ContextUse(usedTokens: 82706)), "上下文 8.3 万（窗口大小未公开）")
         XCTAssertEqual(HubPresentation.windowTitle(minutes: 90), "90 分钟")
+    }
+
+    /// Recorded from `agy -p "/usage" --output-format json` (CLI 1.5.20) on 2026-11-29; no account fields in it.
+    static let agyUsage = """
+    {"conversation_id":"","status":"SUCCESS","response":"","duration_seconds":0,"num_turns":0,"usage":{"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"total_tokens":0},"command":{"name":"usage","data":{"description":"Within each group, models share a weekly limit and a 5-hour limit.","groups":[{"name":"Gemini Models","buckets":[{"id":"gemini-weekly","name":"Weekly Limit Remaining","window":"weekly","remaining_fraction":0.7863839864730835,"reset_time":"2026-12-03T15:15:30Z"},{"id":"gemini-5h","name":"Five Hour Limit Remaining","window":"5h","remaining_fraction":1,"reset_time":"2026-11-29T19:30:19Z"}]},{"name":"Claude and GPT models","buckets":[{"id":"3p-weekly","name":"Weekly Limit Remaining","window":"weekly","remaining_fraction":1,"reset_time":"1970-01-01T00:00:00Z"},{"id":"3p-5h","name":"Five Hour Limit Remaining","window":"5h","remaining_fraction":1,"reset_time":"1970-01-01T00:00:00Z"}]}]}}}
+    """
+
+    func testAntigravityUsageParsesGroupsAndScopesByModel() throws {
+        let quota = try XCTUnwrap(AntigravityUsage.parse(Data(Self.agyUsage.utf8), observedAt: now))
+        XCTAssertEqual(quota.provider, .antigravity)
+        XCTAssertEqual(quota.windows.count, 4)
+        XCTAssertEqual(quota.windows[0].usedPercent, 21.3616, accuracy: 0.001)
+        XCTAssertEqual(quota.windows[0].windowMinutes, 10080)
+        XCTAssertEqual(quota.windows[1].windowMinutes, 300)
+        XCTAssertEqual(quota.windows[0].group, "gemini")
+        XCTAssertEqual(quota.windows[2].group, "3p")
+        XCTAssertNil(quota.windows[2].resetsAt, "an unused group reports the epoch, which means no reset time")
+        XCTAssertEqual(quota.windows[0].resetsAt, ISO8601DateFormatter().date(from: "2026-12-03T15:15:30Z"))
+
+        let gemini = quota.scoped(toModel: "gemini-4-hydrogen-high")
+        XCTAssertEqual(gemini.windows.map(\.group), ["gemini", "gemini"])
+        XCTAssertEqual(quota.scoped(toModel: nil), gemini, "the CLI default model is a Gemini model")
+        XCTAssertEqual(quota.scoped(toModel: "claude-opus-5-5-high").usedPercent, 0)
+        XCTAssertFalse(gemini.limitReached)
+        var drained = quota
+        drained.windows[1].usedPercent = 100
+        XCTAssertTrue(drained.scoped(toModel: nil).limitReached)
+        XCTAssertFalse(drained.scoped(toModel: "claude-sonnet-5-5-low").limitReached, "groups are separate")
+        let codex = ProviderQuota(provider: .codex, windows: [QuotaWindow(usedPercent: 40)], observedAt: now)
+        XCTAssertEqual(codex.scoped(toModel: "gpt-6.2-sol"), codex)
+
+        let text = HubPresentation.quota(quota)
+        XCTAssertTrue(text.hasPrefix("Gemini 模型：7 天额度已用 21.4%，12月"), text)
+        XCTAssertTrue(text.contains("5 小时额度已用 0%"), text)
+        XCTAssertTrue(text.hasSuffix("Claude 和 GPT 模型：未使用"), text)
+        XCTAssertEqual(HubPresentation.quotaLeft(gemini), "剩 79%")
+
+        XCTAssertNil(AntigravityUsage.parse(Data("{\"status\":\"SUCCESS\",\"response\":\"hi\"}".utf8), observedAt: now))
+        XCTAssertNil(AntigravityUsage.parse(Data("not json".utf8), observedAt: now))
+        XCTAssertEqual(AntigravityUsage.minutes("2d"), 2880)
+        XCTAssertNil(AntigravityUsage.minutes("soon"))
+        // The decoded form of older attempts (no group key) still reads.
+        let legacy = try JSONDecoder().decode(QuotaWindow.self, from: Data(#"{"usedPercent":75,"windowMinutes":10080}"#.utf8))
+        XCTAssertNil(legacy.group)
+    }
+
+    func testAntigravityUsageReaderRunsTheReadOnlyCommand() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("agy-usage-\(UUID())")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let payload = dir.appendingPathComponent("usage.json")
+        try Data(Self.agyUsage.utf8).write(to: payload)
+        let fake = dir.appendingPathComponent("agy")
+        try """
+        #!/bin/sh
+        [ "$*" = "-p /usage --output-format json" ] || { echo "unexpected: $*" >&2; exit 3; }
+        cat '\(payload.path)'
+        """.write(to: fake, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: fake.path)
+        let quota = await AntigravityUsage.read(executable: fake)
+        XCTAssertEqual(quota?.windows.count, 4)
+        let broken = dir.appendingPathComponent("agy-broken")
+        try "#!/bin/sh\nexit 2\n".write(to: broken, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: broken.path)
+        let none = await AntigravityUsage.read(executable: broken)
+        XCTAssertNil(none)
+    }
+
+    func testBothQuotasRotateTheAuthorByDailyRoom() {
+        let both: [ProviderID: [String]] = [.codex: codexCatalog, .antigravity: agyCatalog]
+        func codex(_ used: Double, days: Double) -> ProviderQuota {
+            ProviderQuota(provider: .codex, windows: [QuotaWindow(usedPercent: used, windowMinutes: 10080, resetsAt: now.addingTimeInterval(days * 86400))],
+                          observedAt: now.addingTimeInterval(-60))
+        }
+        func agy(gemini used: Double, days: Double, thirdParty: Double = 0) -> ProviderQuota {
+            ProviderQuota(provider: .antigravity, windows: [
+                QuotaWindow(usedPercent: used, windowMinutes: 10080, resetsAt: now.addingTimeInterval(days * 86400), group: "gemini"),
+                QuotaWindow(usedPercent: 0, windowMinutes: 300, resetsAt: now.addingTimeInterval(5 * 3600), group: "gemini"),
+                QuotaWindow(usedPercent: thirdParty, windowMinutes: 10080, group: "3p"),
+            ], observedAt: now.addingTimeInterval(-60))
+        }
+        func plan(_ quota: [ProviderID: ProviderQuota], mode: HubWorkMode = .code, leadModel: String? = nil, pinned: Bool = false) -> HubStrategy {
+            StrategyRules.decide(.init(workMode: mode, hasChecks: true, available: both, quota: quota, leadProvider: .codex,
+                                       leadPinned: pinned, leadModel: leadModel, now: now))
+        }
+
+        // Today's readings: Codex 76% used, about 2 days to reset; Gemini 21% used, 4 days.
+        let today = plan([.codex: codex(76, days: 2), .antigravity: agy(gemini: 21.4, days: 4)])
+        XCTAssertEqual(today.authorProvider, .antigravity)
+        XCTAssertEqual(today.authorModel, "gemini-4-hydrogen-high")
+        XCTAssertEqual(today.escalationModel, "gpt-6.2-astra", "Codex is not under pressure, so it still takes the escalation")
+        XCTAssertTrue(today.reasons.contains { $0.contains("Codex 剩 24%，2.0 天后重置（每天约 12%）") && $0.contains("Antigravity 剩 79%，4.0 天后重置（每天约 20%）")
+            && $0.contains("作者用余量更宽的 Antigravity") }, today.reasons.joined(separator: "\n"))
+
+        // Codex's window resets in 6 hours with a quarter left: use it before it is lost.
+        let expiring = plan([.codex: codex(75, days: 0.25), .antigravity: agy(gemini: 10, days: 6)])
+        XCTAssertEqual(expiring.authorProvider, .codex)
+        XCTAssertTrue(expiring.reasons.contains { $0.contains("6 小时后重置") }, expiring.reasons.joined(separator: "\n"))
+
+        // Close readings keep the configured order (no flapping).
+        let close = plan([.codex: codex(50, days: 3), .antigravity: agy(gemini: 45, days: 3)])
+        XCTAssertEqual(close.authorProvider, .codex)
+        XCTAssertTrue(close.reasons.contains { $0.contains("相差不到 25%") })
+
+        // Only one reading, a user-set model, or a pinned author: no rotation.
+        XCTAssertEqual(plan([.codex: codex(76, days: 2)]).authorProvider, .codex)
+        XCTAssertEqual(plan([.codex: codex(76, days: 2), .antigravity: agy(gemini: 21, days: 4)], leadModel: "gpt-6-luna").authorModel, "gpt-6-luna")
+        XCTAssertEqual(plan([.codex: codex(76, days: 2), .antigravity: agy(gemini: 21, days: 4)], pinned: true).authorProvider, .codex)
+
+        // Gemini nearly used up moves the author back, even though the Claude/GPT group is untouched.
+        let geminiFull = plan([.antigravity: agy(gemini: 95, days: 4)], mode: .text)
+        XCTAssertEqual(geminiFull.authorProvider, .codex)
+        XCTAssertTrue(geminiFull.reasons.contains { $0.contains("Antigravity Gemini 模型：7 天额度已用 95%") }, geminiFull.reasons.joined(separator: "\n"))
+        // The Claude/GPT group being full does not press a Gemini author.
+        XCTAssertEqual(plan([.codex: codex(93, days: 2), .antigravity: agy(gemini: 10, days: 4, thirdParty: 100)]).authorProvider, .antigravity)
+        // Codex under pressure: Antigravity writes and escalates.
+        let pressed = plan([.codex: codex(93, days: 2), .antigravity: agy(gemini: 10, days: 4)])
+        XCTAssertEqual(pressed.escalationModel, "gemini-4-carbon-medium")
     }
 
     func testTierMappingPrefersMeasuredVariantsAndNeverInventsModels() {

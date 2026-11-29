@@ -110,14 +110,40 @@ extension HubPresentation {
         return "\(minutes) 分钟"
     }
 
-    /// "7 天额度已用 75% · 12月3日 重置", one clause per reported window.
+    /// "7 天额度已用 75%，12月3日 23:15 重置", one clause per reported window.
+    /// Antigravity's windows come per model group: "Gemini 模型：7 天额度已用 21.4%…；Claude 和 GPT 模型：未使用".
     public static func quota(_ quota: ProviderQuota) -> String {
-        let windows = quota.windows.map { window -> String in
-            var text = "\(windowTitle(minutes: window.windowMinutes))额度已用 \(Int(window.usedPercent.rounded()))%"
+        func clause(_ window: QuotaWindow) -> String {
+            var text = "\(windowTitle(minutes: window.windowMinutes))额度已用 \(percent(window.usedPercent))"
             if let reset = window.resetsAt { text += "，" + reset.formatted(.dateTime.month().day().hour().minute().locale(Locale(identifier: "zh_Hans"))) + " 重置" }
             return text
         }
-        return ((quota.limitReached ? ["已达上限"] : []) + windows).joined(separator: "；")
+        var clauses: [String] = quota.limitReached ? ["已达上限"] : []
+        var groups: [(String?, [QuotaWindow])] = []
+        for window in quota.windows {
+            if let last = groups.indices.last, groups[last].0 == window.group { groups[last].1.append(window) } else { groups.append((window.group, [window])) }
+        }
+        for (group, windows) in groups {
+            guard let group else { clauses += windows.map(clause); continue }
+            let unused = windows.allSatisfy { $0.usedPercent == 0 && $0.resetsAt == nil }
+            let body = unused ? ["未使用"] : windows.map(clause)
+            clauses.append(quotaGroupTitle(group) + "：" + body[0])
+            clauses += body.dropFirst()
+        }
+        return clauses.joined(separator: "；")
+    }
+
+    public static func quotaGroupTitle(_ group: String) -> String {
+        switch group {
+        case "gemini": "Gemini 模型"
+        case "3p": "Claude 和 GPT 模型"
+        default: group
+        }
+    }
+
+    /// Whole percentages stay whole; Antigravity's fractional readings keep one decimal.
+    static func percent(_ value: Double) -> String {
+        abs(value - value.rounded()) < 0.05 ? "\(Int(value.rounded()))%" : String(format: "%.1f%%", value)
     }
 
     /// Remaining share of the tightest window, e.g. "剩 25%".

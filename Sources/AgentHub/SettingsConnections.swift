@@ -88,7 +88,7 @@ private struct SettingsConnectionRow: View {
             return HubPresentation.quota(quota) + plan + "，读于 " + quota.observedAt.formatted(date: .omitted, time: .shortened)
                 + (local.map { "。" + $0 } ?? "")
         }
-        let missing = id == .antigravity ? "Antigravity CLI 不提供额度信息" : "尚未读到额度，运行一次任务后显示"
+        let missing = id == .antigravity ? "尚未读到额度（agy -p /usage），连接检测完成后显示" : "尚未读到额度，运行一次任务后显示"
         return missing + (local.map { "。" + $0 } ?? "")
     }
 
@@ -107,9 +107,9 @@ private struct SettingsConnectionRow: View {
                         Text(connection?.version ?? (connection == nil ? cachedInspection?.version : nil) ?? id.executableName).font(.caption.monospaced()).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    if let quota = hub.quota(id) {
+                    if let quota = hub.quota(id)?.scoped(toModel: nil) {
                         Text(HubPresentation.quotaLeft(quota)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                            .help(HubPresentation.quota(quota))
+                            .help(HubPresentation.quota(hub.quota(id) ?? quota))
                     }
                     Label(status.label, systemImage: status.icon).font(.caption.weight(.semibold)).foregroundStyle(status.color)
                     Image(systemName: expanded ? "chevron.up" : "chevron.down").font(.caption).foregroundStyle(.secondary)
