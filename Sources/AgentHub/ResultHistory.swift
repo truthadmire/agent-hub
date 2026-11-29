@@ -23,6 +23,11 @@ struct ResultHistory: View {
                                     Text("需求 \(attempt.requirementRevision) · 计划 \(attempt.planRevision)")
                                     Text(attempt.startedAt.formatted(date: .numeric, time: .standard))
                                     if let value = attempt.model { Text("模型  " + value) }
+                                    if let value = attempt.context { Text(HubPresentation.context(value)) }
+                                    if let input = attempt.inputTokens, let output = attempt.outputTokens {
+                                        Text("Token  输入 \(HubPresentation.tokens(input))，输出 \(HubPresentation.tokens(output))")
+                                    }
+                                    if let value = attempt.quota { Text("结束时额度  " + HubPresentation.quota(value)) }
                                     if let value = attempt.providerSessionID { Text("会话  " + value).textSelection(.enabled) }
                                     if let value = attempt.summary { Text(value).textSelection(.enabled) }
                                     if let value = attempt.failure { Text(value).foregroundStyle(HubDesign.amber).textSelection(.enabled) }

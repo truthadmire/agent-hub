@@ -1,5 +1,5 @@
 import XCTest
-import HubProviders
+@testable import HubProviders
 @testable import HubKit
 
 final class StrategyRulesTests: XCTestCase {
@@ -88,10 +88,11 @@ final class StrategyRulesTests: XCTestCase {
     }
 
     func testReasonsCarryEvidenceAndSummaryNamesTheAuthor() {
-        let plan = StrategyRules.decide(.init(workMode: .code, hasChecks: true, available: [.codex: codexCatalog],
+        let plan = StrategyRules.decide(.init(workMode: .code, hasChecks: true, available: [.codex: ["gpt-6-luna", "gpt-6.2-sol"]],
                                               usage: [.codex: ProviderUsage(tokens5h: 120_000, tokens7d: 1_500_000)],
                                               leadProvider: .codex, now: now))
         XCTAssertEqual(plan.summary, "Sol 写（Codex） · 不审查 · 跳过规划")
+        XCTAssertNil(plan.escalationModel, "no strong model in this catalog")
         XCTAssertTrue(plan.boundaryTests)
         XCTAssertTrue(plan.reasons.contains { $0.contains("3.32 credits") })
         XCTAssertTrue(plan.reasons.contains { $0.contains("12.0 万") && $0.contains("150.0 万") })
@@ -100,6 +101,74 @@ final class StrategyRulesTests: XCTestCase {
         XCTAssertEqual(manual.summary, "默认模型写（Codex） · 交叉审查 2 轮，审查者改定")
         XCTAssertFalse(manual.boundaryTests)
         XCTAssertTrue(manual.reviewerRevises)
+    }
+
+    func testReportedQuotaMovesTheAuthorAndPicksTheEscalation() {
+        let both: [ProviderID: [String]] = [.codex: codexCatalog, .antigravity: agyCatalog]
+        func codex(_ used: Double, resets: TimeInterval = 86400, reached: Bool = false) -> ProviderQuota {
+            ProviderQuota(provider: .codex, plan: "prolite", windows: [QuotaWindow(usedPercent: used, windowMinutes: 10080, resetsAt: now.addingTimeInterval(resets))],
+                          limitReached: reached, observedAt: now.addingTimeInterval(-60))
+        }
+        let calm = StrategyRules.decide(.init(workMode: .code, hasChecks: true, available: both, quota: [.codex: codex(75)], leadProvider: .codex, now: now))
+        XCTAssertEqual(calm.authorModel, "gpt-6.2-sol")
+        XCTAssertEqual(calm.escalationModel, "gpt-6.2-astra")
+        XCTAssertEqual(calm.summary, "Sol 写（Codex） · 不审查 · 跳过规划 · 修不好再请 Astra")
+        XCTAssertTrue(calm.reasons.contains { $0.contains("7 天额度已用 75%") })
+
+        let full = StrategyRules.decide(.init(workMode: .code, hasChecks: true, available: both, quota: [.codex: codex(93)], leadProvider: .codex, now: now))
+        XCTAssertEqual(full.authorProvider, .antigravity)
+        XCTAssertEqual(full.authorModel, "gemini-4-hydrogen-high")
+        XCTAssertEqual(full.escalationModel, "gemini-4-carbon-medium", "a pressed connection is not used to escalate either")
+        XCTAssertTrue(full.reasons.contains { $0.contains("已用 93%") && $0.contains("改用 Antigravity") })
+
+        let reached = StrategyRules.decide(.init(workMode: .text, available: both, quota: [.codex: codex(40, reached: true)], leadProvider: .codex, now: now))
+        XCTAssertEqual(reached.authorProvider, .antigravity)
+        XCTAssertNil(reached.escalationModel, "text tasks have no check-driven escalation")
+
+        let stale = StrategyRules.decide(.init(workMode: .code, hasChecks: true, available: both, quota: [.codex: codex(99, resets: -60)], leadProvider: .codex, now: now))
+        XCTAssertEqual(stale.authorProvider, .codex, "a reading from a window that has reset is ignored")
+
+        let noChecks = StrategyRules.decide(.init(workMode: .code, available: both, leadProvider: .codex, now: now))
+        XCTAssertNil(noChecks.escalationModel)
+        let manual = StrategyRules.decide(.init(workMode: .code, hasChecks: true, available: both, leadProvider: .codex, manualReviewRounds: 1, now: now))
+        XCTAssertNil(manual.escalationModel)
+    }
+
+    func testCodexSessionLogParsesContextAndRateLimits() throws {
+        let log = """
+        {"timestamp":"2026-11-29T08:13:53.644Z","type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":{"primary":{"used_percent":74.0,"window_minutes":10080,"resets_at":1796199342},"secondary":null,"plan_type":"prolite","rate_limit_reached_type":null}}}
+        {"timestamp":"2026-11-29T08:14:00Z","type":"event_msg","payload":{"type":"agent_message","message":"token_count is mentioned here"}}
+        {"timestamp":"2026-11-29T08:15:48.910Z","type":"event_msg","payload":{"type":"token_count","info":{"last_token_usage":{"input_tokens":44369,"cached_input_tokens":44000,"output_tokens":512},"model_context_window":475000},"rate_limits":{"primary":{"used_percent":75.0,"window_minutes":10080,"resets_at":1796199342},"secondary":{"used_percent":12.5,"window_minutes":300},"plan_type":"prolite","rate_limit_reached_type":null}}}
+        """
+        let snapshot = try XCTUnwrap(CodexSessionLog.parse(log, observedAt: now))
+        XCTAssertEqual(snapshot.context, ContextUse(usedTokens: 44369, windowTokens: 475000))
+        let quota = try XCTUnwrap(snapshot.quota)
+        XCTAssertEqual(quota.plan, "prolite")
+        XCTAssertEqual(quota.usedPercent, 75)
+        XCTAssertEqual(quota.windows.count, 2)
+        XCTAssertFalse(quota.limitReached)
+        XCTAssertEqual(quota.observedAt.timeIntervalSince1970, ISO8601DateFormatter().date(from: "2026-11-29T08:15:48Z")!.timeIntervalSince1970 + 0.91, accuracy: 0.01)
+        XCTAssertEqual(quota.windows[0].resetsAt, Date(timeIntervalSince1970: 1796199342))
+        XCTAssertNil(CodexSessionLog.parse("{\"type\":\"other\"}", observedAt: now))
+        XCTAssertNil(CodexSessionLog.file(threadID: "../../etc"))
+
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("codex-sessions-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let today = CodexSessionLog.dayFolders(root: root, now: Date(), days: 0)[0]
+        try FileManager.default.createDirectory(at: today, withIntermediateDirectories: true)
+        try Data(log.utf8).write(to: today.appendingPathComponent("rollout-2026-11-29T16-13-01a2265e-0622-7492-943b-68c00355649b.jsonl"))
+        XCTAssertEqual(CodexSessionLog.snapshot(threadID: "01a2265e-0622-7492-943b-68c00355649b", root: root)?.context?.usedTokens, 44369)
+        XCTAssertEqual(CodexSessionLog.latestQuota(root: root)?.usedPercent, 75)
+    }
+
+    func testQuotaAndContextTextForTheInterface() {
+        let quota = ProviderQuota(provider: .codex, windows: [QuotaWindow(usedPercent: 75, windowMinutes: 10080), QuotaWindow(usedPercent: 12.5, windowMinutes: 300)],
+                                  observedAt: now)
+        XCTAssertEqual(HubPresentation.quota(quota), "7 天额度已用 75%；5 小时额度已用 13%")
+        XCTAssertEqual(HubPresentation.quotaLeft(quota), "剩 25%")
+        XCTAssertEqual(HubPresentation.context(ContextUse(usedTokens: 44369, windowTokens: 475000)), "上下文 4.4 万 / 47.5 万（9%）")
+        XCTAssertEqual(HubPresentation.context(ContextUse(usedTokens: 82706)), "上下文 8.3 万（窗口大小未公开）")
+        XCTAssertEqual(HubPresentation.windowTitle(minutes: 90), "90 分钟")
     }
 
     func testTierMappingPrefersMeasuredVariantsAndNeverInventsModels() {

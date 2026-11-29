@@ -67,6 +67,17 @@ final class ProviderTests: XCTestCase {
         XCTAssertEqual(parser.finish(exitCode:0).last?.kind,.completed)
     }
 
+    func testAntigravityStepUsageReportsContextOnlyWhenItChanges() throws {
+        var data = try record(["event":"init","conversation_id":sid])
+        for (input, cached) in [(12041, 0), (2340, 12042), (2340, 12042)] {
+            data += try record(["event":"step_update","step_update":["conversation_id":sid,"step_index":1,"step_type":"planner_response",
+                "state":"DONE","usage":["input_tokens":input,"output_tokens":10,"cache_read_tokens":cached]]])
+        }
+        var parser = ProviderStreamDecoder(.antigravity)
+        let context = parser.feed(data).filter { $0.kind == .context }.compactMap(\.contextTokens)
+        XCTAssertEqual(context, [12041, 14382])
+    }
+
     func testDSHCommitAndReason() throws {
         var parser = ProviderStreamDecoder(.dsh)
         var data = try record(["type":"session","sessionId":"session-" + sid])

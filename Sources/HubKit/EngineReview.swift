@@ -74,7 +74,8 @@ extension HubEngine {
                              detail: "第 \(review.round) 轮审查提出的必改问题与上一轮相同。未结问题：\n" + Self.issueList(review.openMust))
                 return true
             }
-            if review.round >= limit {
+            // A reviewer who finalizes needs no further round, so the last round may still end in its edit.
+            if review.round >= limit && t.reviewerRevises != true {
                 try escalate(t, review: review, code: "review_budget",
                              detail: "已完成 \(review.round) 轮审查，仍有 \(review.openMust.count) 个必改问题：\n" + Self.issueList(review.openMust))
                 return true
@@ -168,6 +169,8 @@ extension HubEngine {
     /// True while the current snapshot has no passing set of command checks yet.
     func reviewWaitsForChecks(_ t: HubTask) -> Bool {
         guard reviewFollowsChecks(t), let snapshot = t.workspace?.snapshot else { return false }
+        // A verdict already given on this version is acted on, e.g. after an escalation on failing checks.
+        if let latest = Self.currentReviews(t).last, latest.snapshot == snapshot, latest.outcome == nil { return false }
         let checks = Self.commandChecks(t, snapshot: snapshot)
         return checks.isEmpty || checks.contains { $0.required && !Self.satisfied($0) }
     }

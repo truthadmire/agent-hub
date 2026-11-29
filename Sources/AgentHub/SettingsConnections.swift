@@ -1,4 +1,5 @@
 import AppKit
+import HubKit
 import HubProviders
 import SwiftUI
 
@@ -78,6 +79,19 @@ private struct SettingsConnectionRow: View {
         }
     }
 
+    /// What the CLI reports about the account's quota, plus this Mac's own record of recent use.
+    private var quotaText: String {
+        let use = StrategyRules.usage(hub.tasks)[id]
+        let local = use.map { "本机近 5 小时 \(HubPresentation.tokens($0.tokens5h))、7 天 \(HubPresentation.tokens($0.tokens7d)) token" }
+        if let quota = hub.quota(id) {
+            let plan = quota.plan.map { "（\($0) 套餐）" } ?? ""
+            return HubPresentation.quota(quota) + plan + "，读于 " + quota.observedAt.formatted(date: .omitted, time: .shortened)
+                + (local.map { "。" + $0 } ?? "")
+        }
+        let missing = id == .antigravity ? "Antigravity CLI 不提供额度信息" : "尚未读到额度，运行一次任务后显示"
+        return missing + (local.map { "。" + $0 } ?? "")
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Button {
@@ -93,6 +107,10 @@ private struct SettingsConnectionRow: View {
                         Text(connection?.version ?? (connection == nil ? cachedInspection?.version : nil) ?? id.executableName).font(.caption.monospaced()).foregroundStyle(.secondary)
                     }
                     Spacer()
+                    if let quota = hub.quota(id) {
+                        Text(HubPresentation.quotaLeft(quota)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                            .help(HubPresentation.quota(quota))
+                    }
                     Label(status.label, systemImage: status.icon).font(.caption.weight(.semibold)).foregroundStyle(status.color)
                     Image(systemName: expanded ? "chevron.up" : "chevron.down").font(.caption).foregroundStyle(.secondary)
                 }.contentShape(Rectangle())
@@ -135,6 +153,7 @@ private struct SettingsConnectionRow: View {
             if let models = connection?.models, !models.isEmpty {
                 detailLine("可用模型", models.joined(separator: "、"), mono: true)
             }
+            if id != .dsh { detailLine("账号额度", quotaText) }
             if lastTestDate > 0 {
                 let date = Date(timeIntervalSince1970: lastTestDate).formatted(date: .abbreviated, time: .shortened)
                 detailLine("上次短请求", "\(lastTest) · \(date)")

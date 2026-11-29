@@ -1,4 +1,5 @@
 import Foundation
+import HubProviders
 
 public enum HubPresentation {
     public static func roleTitle(_ role: String) -> String {
@@ -93,5 +94,40 @@ public enum HubPresentation {
             }
             return name
         }
+    }
+}
+
+extension HubPresentation {
+    /// "1.2 万" style token counts.
+    public static func tokens(_ value: Int) -> String {
+        value >= 10_000 ? String(format: "%.1f 万", Double(value) / 10_000) : "\(value)"
+    }
+
+    public static func windowTitle(minutes: Int?) -> String {
+        guard let minutes, minutes > 0 else { return "额度窗口" }
+        if minutes % 1440 == 0 { return "\(minutes / 1440) 天" }
+        if minutes % 60 == 0 { return "\(minutes / 60) 小时" }
+        return "\(minutes) 分钟"
+    }
+
+    /// "7 天额度已用 75% · 12月3日 重置", one clause per reported window.
+    public static func quota(_ quota: ProviderQuota) -> String {
+        let windows = quota.windows.map { window -> String in
+            var text = "\(windowTitle(minutes: window.windowMinutes))额度已用 \(Int(window.usedPercent.rounded()))%"
+            if let reset = window.resetsAt { text += "，" + reset.formatted(.dateTime.month().day().hour().minute()) + " 重置" }
+            return text
+        }
+        return ((quota.limitReached ? ["已达上限"] : []) + windows).joined(separator: "；")
+    }
+
+    /// Remaining share of the tightest window, e.g. "剩 25%".
+    public static func quotaLeft(_ quota: ProviderQuota) -> String {
+        quota.limitReached ? "已达上限" : "剩 \(max(0, 100 - Int(quota.usedPercent.rounded())))%"
+    }
+
+    /// "上下文 4.4 万 / 47.5 万（9%）", or without a window when the CLI does not report one.
+    public static func context(_ use: ContextUse) -> String {
+        guard let window = use.windowTokens, let fraction = use.fraction else { return "上下文 \(tokens(use.usedTokens))（窗口大小未公开）" }
+        return "上下文 \(tokens(use.usedTokens)) / \(tokens(window))（\(Int((fraction * 100).rounded()))%）"
     }
 }

@@ -133,9 +133,14 @@ struct BoardRoot: View {
                         HStack(spacing: 5) {
                             Circle().fill(readyCount > 0 ? HubDesign.green : HubDesign.faint).frame(width: 6, height: 6)
                             Text("已连接 \(readyCount)/3").monospacedDigit()
+                            if let quota = hub.quota(.codex) {
+                                Text("· Codex " + HubPresentation.quotaLeft(quota)).monospacedDigit()
+                                    .foregroundStyle(quota.limitReached || quota.usedPercent >= 90 ? HubDesign.amber : .secondary)
+                            }
                         }
                     }.buttonStyle(.plain)
-                        .help("已配置 \(readyCount) 个编码工具，打开连接设置")
+                        .help("已配置 \(readyCount) 个编码工具，打开连接设置" + (hub.quota(.codex).map { "\nCodex：" + HubPresentation.quota($0) } ?? ""))
+                        .accessibilityIdentifier("board.connections")
                 }
                 .font(.callout).foregroundStyle(.secondary)
                 .padding(.horizontal, 14).padding(.vertical, 10)

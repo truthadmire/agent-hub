@@ -42,6 +42,9 @@ struct WorkspacePane: View {
                         .font(.caption).foregroundStyle(.secondary).lineLimit(1).help(activeItem?.title ?? "")
                 }
                 Spacer(minLength: 3)
+                if let attempt, attempt.requirementRevision == task.requirementRevision {
+                    AttemptContextGauge(attempt: attempt)
+                }
                 if let attempt {
                     let current = attempt.requirementRevision == task.requirementRevision
                     let trouble = attempt.state == .failed || attempt.state == .interrupted
@@ -183,4 +186,39 @@ private struct WorkspaceComposer: View {
 
 private extension Notification.Name {
     static let workspaceDraftDidChange = Notification.Name("AgentHub.WorkspaceDraftDidChange")
+}
+
+/// How full the model's context is. Codex is read live from its session log; Antigravity reports per step.
+struct AttemptContextGauge: View {
+    let attempt: HubAttempt
+
+    var body: some View {
+        if attempt.state.isActive, attempt.provider == .codex, let session = attempt.providerSessionID {
+            TimelineView(.periodic(from: .now, by: 5)) { _ in
+                gauge(CodexSessionLog.snapshot(threadID: session)?.context ?? attempt.context)
+            }
+        } else {
+            gauge(attempt.context)
+        }
+    }
+
+    @ViewBuilder private func gauge(_ use: ContextUse?) -> some View {
+        if let use {
+            HStack(spacing: 5) {
+                if let fraction = use.fraction {
+                    Capsule().fill(HubDesign.fill).frame(width: 34, height: 4)
+                        .overlay(alignment: .leading) {
+                            Capsule().fill(fraction >= 0.8 ? HubDesign.amber : HubDesign.muted)
+                                .frame(width: max(2, 34 * min(1, fraction)), height: 4)
+                        }
+                }
+                Text(HubPresentation.tokens(use.usedTokens) + (use.windowTokens.map { " / " + HubPresentation.tokens($0) } ?? ""))
+            }
+            .font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+            .help(HubPresentation.context(use))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(HubPresentation.context(use))
+            .accessibilityIdentifier("workspace.context")
+        }
+    }
 }

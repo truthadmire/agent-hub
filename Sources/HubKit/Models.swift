@@ -246,6 +246,9 @@ public struct HubAttempt: Identifiable, Codable, Equatable, Sendable {
     public var inputTokens: Int?
     public var outputTokens: Int?
     public var modelRequestCount: Int?
+    /// Context held on the latest model request, and the account quota the CLI reported afterwards.
+    public var context: ContextUse?
+    public var quota: ProviderQuota?
     public var processIdentity: Data?
     public var pid: Int32?
     public var processGroup: Int32?

@@ -5,13 +5,15 @@ public enum ProviderFailureKind: String, Sendable, Codable {
 }
 
 public struct ProviderEvent: Sendable, Equatable {
-    public enum Kind: String, Sendable, Codable { case session, text, tool, file, usage, permission, diagnostic, failure, completed }
+    public enum Kind: String, Sendable, Codable { case session, text, tool, file, usage, context, permission, diagnostic, failure, completed }
     public let kind: Kind
     public let text: String
     public let itemID: String?
     public let inputTokens: Int?
     public let outputTokens: Int?
     public let failure: ProviderFailureKind?
+    /// Tokens in the model's context on its latest request (`.context` events).
+    public internal(set) var contextTokens: Int? = nil
     public internal(set) var rawType: String? = nil
     init(_ kind: Kind, _ text: String, id: String? = nil, input: Int? = nil, output: Int? = nil,
          failure: ProviderFailureKind? = nil) {
@@ -64,6 +66,7 @@ public struct ProviderStreamDecoder: Sendable {
     private var dshUsageIncomplete = false
     private var openDSHSteps = Set<String>()
     private var lastUsage: [Int?]?
+    private var lastContext: Int?
     private var lastStderr = ""
     public private(set) var sessionID: String?
     public private(set) var finalText = ""
@@ -189,6 +192,16 @@ public struct ProviderStreamDecoder: Sendable {
             guard let step = object[type] as? [String:Any], let category = step["step_type"] as? String,
                   let index = step["step_index"] as? Int else { return fail(.protocolError, "Antigravity 步骤缺少元数据。") }
             var events = session(step["conversation_id"])
+            // Each model step reports its own request: fresh input plus cache reads is what the context held.
+            if let use = step["usage"] as? [String:Any], let input = token(use["input_tokens"]) {
+                let held = input + (token(use["cache_read_tokens"]) ?? 0)
+                if held != lastContext {
+                    lastContext = held
+                    var event = ProviderEvent(.context, "上下文 \(held) token")
+                    event.contextTokens = held
+                    events.append(event)
+                }
+            }
             let key = "step-\(index)"
             if category == "agent_response", let delta = step["text_delta"] as? String {
                 if key != stepID { stepID = key; stepText = "" }

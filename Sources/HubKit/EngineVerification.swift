@@ -265,6 +265,7 @@ extension HubEngine {
         let fingerprint = Self.fingerprint(failed)
         let repeated = earlier.contains { $0.snapshot == failed.snapshot || Self.fingerprint($0) == fingerprint }
         guard t.repairCount < min(cfg.maxRepairs ?? 2, global.maxRepairs ?? 2), !repeated else {
+            if try escalateAfterRepairs(t, failed: failed) { return }
             try attention(t.id, code: repeated ? "no_progress" : "repair_budget", detail: "已尝试修复 \(t.repairCount) 轮，“\(HubPresentation.verificationTitle(failed.name))”仍未通过。更改与失败记录已保存，请检查工作树或修改计划。")
             return
         }
@@ -288,6 +289,26 @@ extension HubEngine {
             task.phase = .repairing
             task.plan?.items.append(item)
         }
+    }
+
+    /// The automatic plan's one escalation: when the author's repairs run out, a strong reviewer reads the
+    /// failing version with the check output and finalizes it itself. Later failures go to the user.
+    func escalateAfterRepairs(_ t: HubTask, failed: HubVerification) throws -> Bool {
+        guard let plan = t.strategy, plan.source == .auto, let provider = plan.escalationProvider,
+              let model = plan.escalationModel, Self.currentReviews(t).isEmpty,
+              let ready = connections[t.id], ready[provider] != nil else { return false }
+        let detail = "检查修复 \(t.repairCount) 轮后“\(HubPresentation.verificationTitle(failed.name))”仍未通过，按自动方案升级：\(ModelTiers.shortName(model))（\(provider.displayName)）审查并改定。"
+        try store.updateTask(t.id, kind: "strategy.escalated", detail: detail) { task in
+            guard task.generation == t.generation, task.planRevision == t.planRevision else { throw CancellationError() }
+            task.reviewRounds = 1
+            task.reviewerRevises = true
+            task.crossReview = true
+            task.runtimeConfig?.roles["review"] = provider
+            task.runtimeConfig?.models["review"] = model
+            if let roles = task.runtimeConfig?.enabledRoles, !roles.contains("review") { task.runtimeConfig?.enabledRoles = roles + ["review"] }
+        }
+        let fresh = try store.task(t.id)
+        return try addReviewRoundIfNeeded(fresh, routes: routes(fresh.runtimeConfig ?? .balanced, ready))
     }
 
     static func fingerprint(_ failed: HubVerification) -> String {

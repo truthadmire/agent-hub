@@ -17,6 +17,7 @@ private final class AttemptJournal: @unchecked Sendable {
     var decoder: ProviderStreamDecoder
     var inputTokens: Int?
     var outputTokens: Int?
+    var context: ContextUse?
     var lastFailure: String?
     var journalError: Error?
     var lastTextAt = Date.distantPast
@@ -38,6 +39,17 @@ private final class AttemptJournal: @unchecked Sendable {
                 inputTokens = event.inputTokens
                 outputTokens = event.outputTokens
                 detail = "Token 用量：输入 \(inputTokens.map(String.init) ?? "?")，输出 \(outputTokens.map(String.init) ?? "?")"
+            case .context:
+                guard let held = event.contextTokens else { continue }
+                context = ContextUse(usedTokens: held)
+                let snapshot = context
+                do {
+                    try store.updateTask(taskID, kind: "attempt.metadata") { task in
+                        guard let ix = task.attempts.firstIndex(where: { $0.id == attempt.id }) else { return }
+                        task.attempts[ix].context = snapshot
+                    }
+                } catch { journalError = error }
+                continue
             case .failure: lastFailure = detail
             case .text:
                 // Snapshots replace one another. Preserve the authoritative final answer separately.
@@ -166,6 +178,9 @@ extension HubEngine {
 
         let answer = String((journal?.decoder.finalText ?? "").prefix(64000))
         let failure = problem
+        // Codex keeps context size and account rate limits in its own session log, not in the exec stream.
+        let sessionLog = attempt.provider == .codex && fixtures == nil
+            ? journal?.decoder.sessionID.flatMap { CodexSessionLog.snapshot(threadID: $0) } : nil
         let fresh = try store.updateTask(t.id, kind: "attempt.finished", detail: failure?.detail ?? "已记录本轮执行结果和检查点。") { current in
             guard let ix = current.attempts.firstIndex(where: { $0.id == id }) else { throw EngineError("找不到本次尝试的记录。") }
             let valid = current.generation == t.generation && current.requirementRevision == t.requirementRevision && current.planRevision == t.planRevision
@@ -186,6 +201,8 @@ extension HubEngine {
                 current.attempts[ix].usageSource = "CLI 报告的 Token 用量"
                 current.attempts[ix].usageObservedAt = Date()
             }
+            if let context = sessionLog?.context ?? journal?.context { current.attempts[ix].context = context }
+            if let quota = sessionLog?.quota { current.attempts[ix].quota = quota }
             guard valid, !cancelled else { return }
             if let wi = current.plan?.items.firstIndex(where: { $0.id == item.id }) {
                 current.plan?.items[wi].state = (failure == nil && !interrupt) ? .delivered : .pending

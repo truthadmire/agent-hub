@@ -13,6 +13,9 @@ final class HubController: ObservableObject {
     @Published private(set) var projects: [HubProject] = []
     @Published private(set) var tasks: [HubTask] = []
     @Published var connections: [ProviderID: ProviderConnection] = [:]
+    /// Account quota read from the CLIs' own logs. Only Codex reports one today.
+    @Published private(set) var reportedQuotas: [ProviderID: ProviderQuota] = [:]
+    private var quotaPolling: Task<Void, Never>?
     @Published var detectingProviders: Set<ProviderID> = []
     @Published var testingProviders: Set<ProviderID> = []
     @Published var errorMessage: String?
@@ -99,6 +102,12 @@ final class HubController: ObservableObject {
                     await self.pollChanges()
                 }
             }
+            quotaPolling = Task { [weak self] in
+                while !Task.isCancelled {
+                    await self?.refreshQuotas()
+                    do { try await Task.sleep(nanoseconds: 60_000_000_000) } catch { return }
+                }
+            }
             wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
                 forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
             ) { [weak self] _ in
@@ -116,6 +125,7 @@ final class HubController: ObservableObject {
 
     deinit {
         polling?.cancel()
+        quotaPolling?.cancel()
         if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
     }
 
@@ -246,6 +256,22 @@ final class HubController: ObservableObject {
         return lines.joined(separator: "\n")
     }
 
+    func refreshQuotas() async {
+        let codex = await Task.detached(priority: .utility) { CodexSessionLog.latestQuota() }.value
+        if let codex, reportedQuotas[.codex] != codex { reportedQuotas[.codex] = codex }
+    }
+
+    /// The newest quota reading for a connection, from the CLI log or from a finished attempt.
+    func quota(_ provider: ProviderID) -> ProviderQuota? {
+        let recorded = tasks.lazy.flatMap(\.attempts).compactMap(\.quota).filter { $0.provider == provider }
+            .max { $0.observedAt < $1.observedAt }
+        return [reportedQuotas[provider], recorded].compactMap { $0 }.max { $0.observedAt < $1.observedAt }
+    }
+
+    var quotas: [ProviderID: ProviderQuota] {
+        Dictionary(uniqueKeysWithValues: ProviderID.allCases.compactMap { id in quota(id).map { (id, $0) } })
+    }
+
     /// Work mode and checks for the automatic plan. Walks the project tree, so it runs off the main thread.
     func repositoryFacts(projectID: String) async -> RepositoryFacts? {
         guard let store, var project = try? store.project(projectID) else { return nil }
@@ -260,7 +286,7 @@ final class HubController: ObservableObject {
     func strategy(for task: HubTask, facts: RepositoryFacts, manualReviewRounds: Int?) -> HubStrategy? {
         guard let store, let project = try? store.project(task.projectID) else { return nil }
         let signals = StrategyRules.signals(task: task, project: project, global: (try? store.globalConfiguration()) ?? .balanced,
-                                            facts: facts, connections: connections, history: tasks,
+                                            facts: facts, connections: connections, history: tasks, quota: quotas,
                                             manualReviewRounds: manualReviewRounds, manualReviewerRevises: project.reviewerRevises == true)
         return StrategyRules.decide(signals)
     }
@@ -378,6 +404,7 @@ final class HubController: ObservableObject {
         guard !shuttingDown else { return }
         shuttingDown = true
         polling?.cancel()
+        quotaPolling?.cancel()
         await startup?.value
         do { try await engine?.shutdown() } catch { showError(error) }
         await PreviewManager.shared.stopAll()

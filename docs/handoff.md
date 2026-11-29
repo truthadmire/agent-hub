@@ -208,3 +208,11 @@ nohup codex exec -m gpt-6.2-sol -c model_reasoning_effort='"medium"' -C "$PWD" -
 - 界面：`BoardNewTask` 的“自动方案 / 手动方案”一行和“为什么这样安排”；`ResultView` 的方案胶囊（悬停看理由与实际 token）。`HubController.createTask(reviewRounds: nil)` 表示自动方案。
 - 测试：`StrategyRulesTests`（17 行决策表＋档位、用量、旧数据解码），`EngineLifecycleTests.testAutomaticPlanSkipsPlanningWithTwoConnectionsAndUsesChosenModel`。
 - 设计稿 `docs/architecture/auto-strategy.md` 已加“v1 实现”一节，列出未实现项（检查修复用尽后的自动升级复核、额度阈值与轮换）。
+
+## 12. 实测、额度与上下文显示、升级（2026-11-29，用户：“跑一次实测，记录额度消耗。接下来做各模型上下文显示和额度显示。然后按照你的计划继续”）
+
+- **实测**：`docs/evaluation/auto-v1-realrun.md`。开发版隔离数据目录（`$TMPDIR/agenthub-ui.strategy.SW4Q`），自动方案选 Sol 单写：1 次调用、约 3.57 credits、14/14、30/30、0 违规；Codex 7 天额度 75% → 75%（不到 1 个百分点）。
+- **额度来源**：Codex 会话日志的 `token_count` 事件（`rate_limits`、`model_context_window`、`last_token_usage`），只读，`Sources/HubProviders/ProviderQuota.swift`。Antigravity CLI 没有额度信息（`agy models`、日志、事件都查过）；它的 `step_update.usage` 可算上下文（input＋cache_read）。
+- **新字段**：`HubAttempt.context`、`HubAttempt.quota`；`HubStrategy.escalationProvider/Model`；`StrategySignals.quota`。
+- **引擎修正**：已收到的审查结论即使检查未过也会处理（`reviewWaitsForChecks`）；审查者改定时，最后一轮的 revise 也允许改定（之前会直接报 `review_budget`）。
+- **界面**：侧栏底部 Codex 剩余额度；连接设置“账号额度”；协作页上下文用量条；执行记录里的上下文、token、额度。

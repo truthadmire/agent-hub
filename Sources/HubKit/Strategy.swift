@@ -70,6 +70,9 @@ public struct HubStrategy: Codable, Equatable, Sendable {
     public var reviewerRevises: Bool
     /// Code tasks: ask the author to turn the specification's key boundaries into tests.
     public var boundaryTests: Bool
+    /// Code tasks: when check repairs run out, one strong reviewer on this connection reviews and finalizes.
+    public var escalationProvider: ProviderID?
+    public var escalationModel: String?
     public var summary: String
     public var reasons: [String]
     public var decidedAt: Date
@@ -83,6 +86,8 @@ public struct StrategySignals: Equatable, Sendable {
     /// Free (subscription) connections that are signed in, with their model catalogs.
     public var available: [ProviderID: [String]]
     public var usage: [ProviderID: ProviderUsage]
+    /// Account quota the CLIs reported (Codex only today).
+    public var quota: [ProviderID: ProviderQuota]
     /// The configured lead connection, and whether the user chose it for this task.
     public var leadProvider: ProviderID?
     public var leadPinned: Bool
@@ -94,13 +99,14 @@ public struct StrategySignals: Equatable, Sendable {
     public var now: Date
     public init(workMode: HubWorkMode, hasChecks: Bool = false, sources: [String] = [],
                 available: [ProviderID: [String]] = [:], usage: [ProviderID: ProviderUsage] = [:],
-                leadProvider: ProviderID? = nil, leadPinned: Bool = false, leadModel: String? = nil,
+                quota: [ProviderID: ProviderQuota] = [:], leadProvider: ProviderID? = nil, leadPinned: Bool = false, leadModel: String? = nil,
                 manualReviewRounds: Int? = nil, manualReviewerRevises: Bool = false, now: Date = Date()) {
         self.workMode = workMode
         self.hasChecks = hasChecks
         self.sources = sources
         self.available = available
         self.usage = usage
+        self.quota = quota
         self.leadProvider = leadProvider
         self.leadPinned = leadPinned
         self.leadModel = leadModel
@@ -114,6 +120,9 @@ public struct StrategySignals: Equatable, Sendable {
 public enum StrategyRules {
     /// A connection that reported a quota failure is not chosen as author during this window.
     public static let quotaCooldown: TimeInterval = 5 * 3600
+    /// A connection whose reported quota is this full is not chosen as author when another is available.
+    /// One automatic Sol code task used under 1 point of Codex's 7-day window (auto-v1-realrun.md); 90% keeps a reserve.
+    public static let quotaPressurePercent = 90.0
     /// The connections automatic plans may choose, in default order. Paid API connections are never chosen.
     static let autoProviders: [ProviderID] = [.codex, .antigravity]
     /// The author tier measured as good enough on each connection: Sol on Codex, Hydrogen High on Antigravity.
@@ -122,9 +131,16 @@ public enum StrategyRules {
     public static func decide(_ s: StrategySignals) -> HubStrategy {
         var reasons: [String] = []
         let manual = s.manualReviewRounds != nil
-        let cooling = Set(s.usage.compactMap { provider, use in
+        let failing = Set(s.usage.compactMap { provider, use in
             use.lastQuotaFailure.map { s.now.timeIntervalSince($0) < quotaCooldown } == true ? provider : nil
         })
+        let quota = currentQuota(s)
+        let full = Set(quota.compactMap { $0.value.limitReached || $0.value.usedPercent >= quotaPressurePercent ? $0.key : nil })
+        let cooling = failing.union(full)
+        func pressure(_ id: ProviderID) -> String {
+            if let q = quota[id], full.contains(id) { return "\(id.displayName) " + HubPresentation.quota(q) }
+            return "\(id.displayName) 近 5 小时报过额度受限"
+        }
 
         // 1. User choices and availability.
         var provider: ProviderID?
@@ -146,13 +162,13 @@ public enum StrategyRules {
                 if let lead = s.leadProvider, s.available[lead] == nil, lead != pick {
                     reasons.append("设置里的作者连接 \(lead.displayName) 尚未连接，作者改用 \(pick.displayName)。")
                 } else if let skipped = candidates.first, skipped != pick {
-                    reasons.append("\(skipped.displayName) 近 5 小时报过额度受限，作者改用 \(pick.displayName)。")
+                    reasons.append(pressure(skipped) + "，作者改用 \(pick.displayName)。")
                 } else if candidates.count > 1 {
                     reasons.append("两个连接都可用，作者用 \(pick.displayName)（\(s.leadProvider == pick ? "设置里的作者连接" : "默认顺序")）。")
                 }
             } else if let first = candidates.first {
                 provider = first
-                reasons.append("所有连接近 5 小时都报过额度受限，仍按设置使用 \(first.displayName)，可能需要等待额度恢复。")
+                reasons.append(candidates.map(pressure).joined(separator: "；") + "。仍按设置使用 \(first.displayName)，可能需要等待额度恢复。")
             } else {
                 provider = s.leadProvider
                 reasons.append("还没有检测到已登录的连接，先按设置使用 \(s.leadProvider?.displayName ?? "默认连接")，开始时再检测。")
@@ -211,22 +227,39 @@ public enum StrategyRules {
         if boundaryTests {
             reasons.append("要求作者把规格里的关键边界写成测试：第 3 阶段 Luna 一篇可见测试全过，仍漏了 06:00 夜班边界。")
         }
+        var escalation: (provider: ProviderID, model: String)?
+        if !manual, s.workMode == .code, s.hasChecks {
+            for candidate in autoProviders where s.available[candidate] != nil && !cooling.contains(candidate) {
+                if let strong = ModelTiers.model(candidate, tier: .strong, catalog: s.available[candidate] ?? []) {
+                    escalation = (candidate, strong)
+                    break
+                }
+            }
+            if let escalation {
+                let name = ModelTiers.shortName(escalation.model)
+                reasons.append(escalation.provider == .codex
+                    ? "检查修复用完仍不通过时，升级一次：\(name) 审查并直接改定。第 3 阶段 K3 用这个办法追回漏项且没有回归，每篇约多 10 credits。"
+                    : "检查修复用完仍不通过时，升级一次：\(name)（\(escalation.provider.displayName)）审查并直接改定。它改定的效果数据不足，保守只升级一次。")
+            }
+        }
 
-        // 4. Observed use, shown but not thresholded.
+        // 4. Quota and observed use.
         let observed = autoProviders.compactMap { id -> String? in
+            if let q = quota[id] { return "\(id.displayName) " + HubPresentation.quota(q) }
             guard let use = s.usage[id], use.tokens7d > 0 else { return nil }
-            return "\(id.displayName) 近 5 小时 \(tokens(use.tokens5h))、7 天 \(tokens(use.tokens7d)) token"
+            return "\(id.displayName) 本机近 5 小时 \(tokens(use.tokens5h))、7 天 \(tokens(use.tokens7d)) token（CLI 不提供额度）"
         }
         if !observed.isEmpty {
-            reasons.append("本机记录：" + observed.joined(separator: "；") + "。套餐余额未知，额度阈值数据不足，暂只展示。")
+            reasons.append("额度：" + observed.joined(separator: "；") + "。用到 \(Int(quotaPressurePercent))% 以上或报额度受限时，作者改用另一家；一次 Sol 代码任务实测不到 1 个百分点。")
         }
 
         return HubStrategy(source: manual ? .manual : .auto, workMode: s.workMode, skipsPlanning: skipsPlanning,
                            authorProvider: provider, authorModel: model, authorTier: tier,
                            reviewRounds: rounds, reviewerRevises: manual && s.manualReviewerRevises,
                            boundaryTests: boundaryTests,
+                           escalationProvider: escalation?.provider, escalationModel: escalation?.model,
                            summary: summary(provider: provider, model: model, rounds: rounds, skipsPlanning: skipsPlanning,
-                                            revises: manual && s.manualReviewerRevises),
+                                            revises: manual && s.manualReviewerRevises, escalation: escalation?.model),
                            reasons: reasons, decidedAt: s.now)
     }
 
@@ -241,17 +274,25 @@ public enum StrategyRules {
         }
     }
 
-    static func summary(provider: ProviderID?, model: String?, rounds: Int, skipsPlanning: Bool, revises: Bool) -> String {
+    /// Quota readings still inside their window. A reading whose window has reset says nothing about now.
+    static func currentQuota(_ s: StrategySignals) -> [ProviderID: ProviderQuota] {
+        s.quota.filter { _, q in
+            guard let reset = q.tightest?.resetsAt else { return s.now.timeIntervalSince(q.observedAt) < 7 * 86400 }
+            return reset > s.now
+        }
+    }
+
+    static func summary(provider: ProviderID?, model: String?, rounds: Int, skipsPlanning: Bool, revises: Bool,
+                        escalation: String? = nil) -> String {
         let author = model.map(ModelTiers.shortName) ?? "默认模型"
         var parts = [author + (model == nil ? "写" : " 写") + (provider.map { "（\($0.displayName)）" } ?? "")]
         parts.append(rounds == 0 ? "不审查" : "交叉审查 \(rounds) 轮" + (revises ? "，审查者改定" : ""))
         if skipsPlanning { parts.append("跳过规划") }
+        if let escalation { parts.append("修不好再请 " + ModelTiers.shortName(escalation)) }
         return parts.joined(separator: " · ")
     }
 
-    static func tokens(_ value: Int) -> String {
-        value >= 10_000 ? String(format: "%.1f 万", Double(value) / 10_000) : "\(value)"
-    }
+    static func tokens(_ value: Int) -> String { HubPresentation.tokens(value) }
 
     /// Tokens and quota failures per connection over the last 5 hours and 7 days.
     public static func usage(_ tasks: [HubTask], now: Date = Date()) -> [ProviderID: ProviderUsage] {
@@ -311,7 +352,7 @@ extension StrategyRules {
     }
 
     public static func signals(task: HubTask, project: HubProject, global: HubConfiguration, facts: RepositoryFacts,
-                               connections: [ProviderID: ProviderConnection], history: [HubTask],
+                               connections: [ProviderID: ProviderConnection], history: [HubTask], quota: [ProviderID: ProviderQuota] = [:],
                                manualReviewRounds: Int?, manualReviewerRevises: Bool, now: Date = Date()) -> StrategySignals {
         let config = configuration(task: task, project: project, global: global)
         let disabled = Set(config.disabledProviders ?? [])
@@ -323,7 +364,7 @@ extension StrategyRules {
         let sources = ReviewRules.referencePaths(in: task, exists: { FileManager.default.fileExists(atPath: root.appendingPathComponent($0).path) },
                                                  excluding: [])
         return StrategySignals(workMode: facts.workMode, hasChecks: facts.hasChecks, sources: sources, available: available,
-                               usage: usage(history, now: now), leadProvider: config.roles["lead"],
+                               usage: usage(history, now: now), quota: quota, leadProvider: config.roles["lead"],
                                leadPinned: task.overrides.roles["lead"] != nil, leadModel: config.models["lead"],
                                manualReviewRounds: manualReviewRounds, manualReviewerRevises: manualReviewerRevises, now: now)
     }

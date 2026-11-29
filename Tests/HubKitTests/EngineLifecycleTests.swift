@@ -309,6 +309,34 @@ final class EngineLifecycleTests: XCTestCase {
         XCTAssertEqual(done.strategy?.source, .auto)
     }
 
+    func testAutomaticPlanEscalatesOnceWhenRepairsRunOut() async throws {
+        let script = #"""
+        prompt=$(cat)
+        printf '%s\n' '{"type":"thread.started","thread_id":"ac013e45-bf70-40ee-b91a-1aaea3ee3dd1"}'
+        case "$prompt" in
+          *"review gate, round 1."*) printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Reviewed.\n\#(revise("result.txt is missing"))"}}' '{"type":"turn.completed"}'; exit 0 ;;
+          *"Agent Hub revision order"*) printf 'fixed\n' > result.txt ;;
+          *) printf 'x = 1\n' > draft.py ;;
+        esac
+        printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Done."}}' '{"type":"turn.completed"}'
+        """#
+        let f = try fixture(script: script, configure: { $0.maxRepairs = 1 }, workMode: .code, prepare: { task in
+            let plan = StrategyRules.decide(.init(workMode: .code, hasChecks: true,
+                                                  available: [.codex: ["gpt-6.2-sol", "gpt-6.2-astra"]], leadProvider: .codex))
+            XCTAssertEqual(plan.escalationModel, "gpt-6.2-astra")
+            StrategyRules.apply(plan, to: &task)
+        })
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        let done = try await wait(f) { [.completed,.needsUser].contains($0.state) }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        XCTAssertEqual(done.reviews?.count, 1)
+        XCTAssertEqual(done.attempts.first { $0.itemID == "review-1" }?.model, "gpt-6.2-astra")
+        XCTAssertEqual(done.attempts.first { $0.itemID == "revise-1" }?.model, "gpt-6.2-astra")
+        XCTAssertEqual(done.attempts.first { $0.itemID == "implementation" }?.model, "gpt-6.2-sol")
+        XCTAssertTrue(try f.store.events(taskID: f.task.id, limit: 2000).contains { $0.kind == "strategy.escalated" })
+    }
+
     func testWritingReviewSkipsPlanningAndKeepsVerdictDespiteRefusedTool() async throws {
         let f = try fixture(script: writes, configure: {
             $0.roles = ["lead": .codex, "review": .antigravity]
