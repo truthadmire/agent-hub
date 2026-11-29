@@ -16,6 +16,61 @@ import HubProviders
         let baseline: String
     }
 
+    struct Stage3: Decodable {
+        struct Route: Decodable {
+            let provider: ProviderID
+            let model: String
+        }
+
+        let roles: [String: Route]
+        let reviewRounds: Int
+        let reviewerRevises: Bool
+        let launchLimit: Int
+        let baseline: String
+        let pairCommit: String?
+        let pairTree: String?
+        let pairPaths: [String]
+        let verificationCommands: [[String]]
+    }
+
+    static func restorePair(_ spec: Stage3, run: URL, git: GitWorkspaceService,
+                            project: GitProject, task: inout HubTask, goal: String) throws {
+        guard let commit = spec.pairCommit, let expectedTree = spec.pairTree,
+              let lead = spec.roles["lead"] else { throw CocoaError(.fileReadCorruptFile) }
+        let work = try git.createTask(project: project, id: UUID(uuidString: task.id)!, baseCommit: spec.baseline)
+        // The source already contains the independently verified pair Git object.
+        // Replacing index and files transfers adds, deletes and executable bits.
+        let restore = Process()
+        restore.executableURL = URL(fileURLWithPath: "/usr/bin/git")
+        restore.currentDirectoryURL = work.path
+        restore.arguments = ["read-tree", "--reset", "-u", commit]
+        try restore.run()
+        restore.waitUntilExit()
+        guard restore.terminationStatus == 0 else { throw CocoaError(.fileReadCorruptFile) }
+        let snapshot = try git.checkpoint(work, message: "Restore archived code delivery")
+        let tree = try git.snapshotID(of: work)
+        guard tree == expectedTree else { throw CocoaError(.fileReadCorruptFile) }
+        try Data(tree.utf8).write(to: run.appendingPathComponent("verified-tree.txt"), options: .atomic)
+        var ref = WorkspaceReference(id: work.id.uuidString, path: work.path.path,
+                                     branch: work.branch, baseCommit: work.baseline)
+        ref.snapshot = snapshot
+        task.workspace = ref
+        var draft = WorkItem(id: "archived-draft", title: "已保存的代码交付", role: "lead", provider: lead.provider)
+        draft.readScope = ["."]
+        draft.writeScope = ["."]
+        draft.state = .integrated
+        task.planRevision = 1
+        task.plan = PlanRevision(revision: 1, requirementRevision: task.requirementRevision, goal: goal, items: [draft])
+        task.phase = .implementing
+        var archived = HubAttempt(id: draft.id, itemID: draft.id, provider: lead.provider, role: draft.role,
+                                  requirementRevision: task.requirementRevision, planRevision: 1, generation: 0)
+        archived.model = lead.model
+        archived.state = .succeeded
+        archived.integratedCommit = snapshot
+        archived.changedPaths = spec.pairPaths
+        task.attempts = [archived]
+    }
+
     static func main() async throws {
         let run = URL(fileURLWithPath: CommandLine.arguments[1]).standardizedFileURL.resolvingSymlinksInPath()
         let lab = run.deletingLastPathComponent()
@@ -27,6 +82,8 @@ import HubProviders
         let stage1 = FileManager.default.fileExists(atPath: lab.appendingPathComponent("stage1-authors").path)
         let stage2 = FileManager.default.fileExists(atPath: lab.appendingPathComponent("stage2-plan.json").path)
             ? try JSONDecoder().decode(Stage2.self, from: Data(contentsOf: run.appendingPathComponent("engine.json"))) : nil
+        let stage3 = FileManager.default.fileExists(atPath: lab.appendingPathComponent("stage3-plan.json").path)
+            ? try JSONDecoder().decode(Stage3.self, from: Data(contentsOf: run.appendingPathComponent("engine.json"))) : nil
         let single = stage1 || run.lastPathComponent.hasPrefix("A-") || (economy && run.lastPathComponent.hasPrefix("L-"))
         let lead: ProviderID = stage1 && !run.lastPathComponent.hasPrefix("S-") ? .antigravity : .codex
         let source = run.appendingPathComponent("seed")
@@ -41,6 +98,12 @@ import HubProviders
         if let stage2 {
             project.reviewRounds = stage2.reviewRounds
             project.reviewerRevises = stage2.reviewerRevises
+        }
+        if let stage3 {
+            project.name = "每周排班计薪"
+            project.workMode = .code
+            project.reviewRounds = stage3.reviewRounds
+            project.reviewerRevises = stage3.reviewerRevises
         }
         project.crossReview = true
         var cfg = HubConfiguration()
@@ -78,10 +141,22 @@ import HubProviders
         }
         cfg.maxSeconds = 1200
         cfg.verificationCommands = [["/bin/test", "-s", "chapters/01.md"]]
+        if let stage3 {
+            cfg.roles = stage3.roles.mapValues(\.provider)
+            cfg.models = stage3.roles.mapValues(\.model)
+            cfg.enabledRoles = cfg.roles.keys.sorted()
+            cfg.disabledProviders = ProviderID.allCases.filter { !cfg.roles.values.contains($0) }
+            cfg.executableOverrides = cfg.executableOverrides.filter { key, _ in
+                cfg.roles.values.contains { $0.rawValue == key }
+            }
+            cfg.maxAttempts = stage3.launchLimit + (stage3.pairCommit == nil ? 0 : 1)
+            cfg.maxRepairs = 2
+            cfg.verificationCommands = stage3.verificationCommands
+        }
         let goal = try String(contentsOf: run.appendingPathComponent("goal.txt"), encoding: .utf8)
         let store = try HubStore(directory: run.appendingPathComponent("db"))
         try store.saveProject(project)
-        var task = HubTask(projectID: project.id, title: "校订雨季市场专栏", goal: goal, overrides: cfg)
+        var task = HubTask(projectID: project.id, title: stage3 == nil ? "校订雨季市场专栏" : "修正排班和计薪", goal: goal, overrides: cfg)
         task.reviewRounds = project.reviewRounds
         task.crossReview = true
         if let stage2 {
@@ -119,6 +194,12 @@ import HubProviders
                 task.attempts = [archived]
             }
         }
+        if let stage3 {
+            task.reviewerRevises = stage3.reviewerRevises
+            if stage3.pairCommit != nil {
+                try restorePair(stage3, run: run, git: git, project: info, task: &task, goal: goal)
+            }
+        }
         if fixed {
             // A separate paired intervention, never part of the natural pilot. Resume the
             // real gate from an identical prepared manuscript and an explicit external issue.
@@ -142,10 +223,13 @@ import HubProviders
         }
         // The evaluation wrappers enforce subscriptions and the registered routes.
         // Inject only those wrappers so engine discovery never needs a CLI probe.
-        let endpoints = stage2.map { _ in cfg.executableOverrides.mapValues { URL(fileURLWithPath: $0) } }
+        let endpoints = (stage2 != nil || stage3 != nil)
+            ? cfg.executableOverrides.mapValues { URL(fileURLWithPath: $0) } : nil
         let engine = HubEngine(store: store, workspaceRoot: managed, availableExecutables: endpoints)
         let id: String
         let stateFile = run.appendingPathComponent("task.json")
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         if CommandLine.arguments.last == "--resume" {
             let data = try Data(contentsOf: stateFile)
             let previous = try JSONDecoder().decode(HubTask.self, from: data)
@@ -162,15 +246,27 @@ import HubProviders
         let deadline = Date().addingTimeInterval(1250)
         while true {
             let current = try store.task(id)
+            if stage3 != nil {
+                try encoder.encode(current).write(to: stateFile, options: .atomic)
+            }
             if [.needsUser, .completed, .cancelled, .paused].contains(current.state) { break }
             if Date() > deadline { try await engine.pause(id); break }
             try await Task.sleep(nanoseconds: 250_000_000)
         }
         try await engine.shutdown()
         let final = try store.task(id)
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         try encoder.encode(final).write(to: stateFile, options: .atomic)
+        if stage3 != nil {
+            var events: [HubEvent] = []
+            var after: Int64 = 0
+            while true {
+                let page = try store.events(taskID: id, after: after, limit: 500)
+                guard let last = page.last else { break }
+                events.append(contentsOf: page)
+                after = last.sequence
+            }
+            try encoder.encode(events).write(to: run.appendingPathComponent("hub-events.json"), options: .atomic)
+        }
         if economy {
             // selfReview is a computed HubReview property and is absent from Codable output.
             let selfReviews = Dictionary(uniqueKeysWithValues: (final.reviews ?? []).map { ($0.attemptID, $0.selfReview) })
@@ -182,7 +278,7 @@ import HubProviders
             let article = URL(fileURLWithPath: path).appendingPathComponent("chapters/01.md")
             try Data(contentsOf: article).write(to: run.appendingPathComponent("draft.md"), options: .atomic)
         }
-        if let workspace = final.workspace {
+        if stage3 == nil, let workspace = final.workspace {
             let article = URL(fileURLWithPath: workspace.path).appendingPathComponent("chapters/01.md")
             try Data(contentsOf: article).write(to: run.appendingPathComponent("final.md"), options: .atomic)
         }

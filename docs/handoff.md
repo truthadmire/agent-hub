@@ -1,0 +1,201 @@
+# 工作交接：交叉审查、省额度与自动方案
+
+> **用途**：上下文被压缩、或新开会话时，先读这份文件，再动手。
+> **维护**：每完成一步（提交、开跑、拿到报告、用户做出决定），就更新“当前状态”和“下一步”两节。只写事实；推测要标成推测。
+> 最后更新：2026-11-29（第 3 阶段完成，报告见 stage3-code.md）
+
+## 1. 用户要什么
+
+- **最终目标**：Agent Hub 自动识别工作场景，自己决定谁写、谁审、用哪个模型、审几轮，并说明理由。最好的情况是 **Codex 和 Antigravity 两份订阅额度都更省，同时交付质量更好**。
+- **证据要求**：凡是声称“省额度”，都要有真实运行的量化证据（token、按官方费率加权的成本、质量分），不能靠推理。
+- **UI 要求**：用户的 “Clarity” 设计系统（蓝色只用于可点击元素、表面分层、胶囊按钮、不用左边框卡片、静态卡片无阴影）。用户明确嫌之前的 UI 丑。
+- **语言**：和用户用中文交流。
+- **评测编排用 Sol**：`gpt-6.2-sol`，reasoning medium。
+
+## 2. 硬性约束
+
+- 在分支 `review-loop-clarity` 上工作。**不要推送**。提交只在完成一个明确步骤时做，提交信息末尾加 Co-Authored-By 行。
+- 不使用付费 API key。不修改 `~/.codex`、Antigravity 或系统的配置与凭据。
+- 实验数据放在 `$TMPDIR` 下新建的目录，不碰用户真实的 Agent Hub 数据目录。
+- **真实 CLI 启动只能从我自己的 shell 发起**：
+  - Codex 在 `codex exec` 沙箱里时，Antigravity 的 `--sandbox` 嵌套 `sandbox-exec` 会失败（`sandbox_apply: Operation not permitted`）；
+  - 所以 Codex 只负责写脚本、做干跑、分析数据，不启动真实 CLI。
+- Codex 只能以 `workspace-write` 运行。`danger-full-access` 会被权限分类器拒绝。
+- 前台 `sleep` 会被拦截。要等待时，用后台的 until 循环或 Monitor。
+- 桌面 UI 测试需要 ABC 输入法；中文拼音输入法会改写键入的文字。
+
+## 3. 怎么调用 Codex
+
+在仓库根目录运行：
+
+```sh
+S=/private/tmp/claude-502/-Users-jasonchen-Movies-Agent-co-op/c187801a-6ee1-44f5-a8ae-b6fe56f8d9da/scratchpad   # 会话草稿目录，重启后可能被清空
+nohup codex exec -m gpt-6.2-sol -c model_reasoning_effort='"medium"' -C "$PWD" -s workspace-write --add-dir "$TMPDIR" - < docs/evaluation/<任务>.md > $S/codex-<名字>.log 2>&1 &
+```
+
+每轮固定三步：
+
+1. 我写 `docs/evaluation/stageN-prepare-prompt.md`，Codex 准备脚本并做干跑；
+2. 我审查脚本，然后在沙箱外运行 `scripts/eval/stageN-run.sh`；
+3. 我写 `stageN-report-prompt.md`，Codex 分析数据，写出 `stageN-*.md`。
+
+我读完报告后再决定下一步。
+
+## 4. 提交记录（都在 `review-loop-clarity` 上，未推送）
+
+| 提交 | 内容 |
+|---|---|
+| `b4516ac` | 引擎交叉审查循环（`EngineReview.swift`、`Review.swift`） |
+| `eb3b9ea` | 按 Clarity 重做桌面 UI |
+| `e2612cb` | 只读审查可用：差异内嵌进工作单，容忍被拒的工具调用；写作审查跳过规划 |
+| `a8da293` | 写作·省额度搭配；按大小选择差异或全文 |
+| `40b9642` | `reviewerRevises`：审查者直接改定 |
+| `403bff7` | 审查工作单内嵌任务点名的来源文件（`.md`/`.txt`，最多 8 个，24k 字符） |
+| `0ae5472` → `283d745` | Antigravity 可信目录同时登记两种路径写法。第一次修复无效，`283d745` 改用 `realpath` 后生效 |
+| `2494c5e` | Codex 中途重连（“Reconnecting N/M”，N < M）只记诊断，不判失败 |
+| `5c478aa` | economy-pair、第 1、2 阶段的评测数据和报告 |
+| `fffd03a` | **代码任务先跑命令检查和修复，通过后才审查**；代码审查工作单附检查结果，允许审查者打开差异之外的文件 |
+| `ffa44ef` | 检查点和 status 忽略解释器缓存（`__pycache__`、`*.pyc` 等），避免作者运行 Python 后被判越界写入 |
+| `02f6aff` | 检查失败后的修复跳过 `review` 角色的工作项，交回最近的作者（审查者改定后，修复由便宜作者做） |
+
+## 5. 关键设计（已实现）
+
+- **审查门的位置**：
+  - 文字任务：所有工作项整合后、补充消息之前进入审查门；
+  - 代码任务（有命令检查时）：先由验证器跑检查，检查失败则安排 `repair-N`，检查通过后由验证器安排审查。实现在 `reviewFollowsChecks` 和 `reviewWaitsForChecks`。
+- **审查与修改的工作项**：
+  - 审查项 `review-N` 只读，`writeScope` 为空；
+  - 结论取审查回复里最后一个 JSON 对象；
+  - 修改项 `revise-N` 交回原作者。开启 `reviewerRevises` 时，由审查者用自己的连接和模型改定，改定后不再复审。
+- **停止码**：
+  - `review_budget`：轮数用完；
+  - `review_no_progress`：必改问题的指纹与上一轮相同；
+  - `review_blocked`：审查者需要补充信息；
+  - `review_protocol`：回复无法解析，先重试一次。
+  - 通过的审查记为验证项 “Review · Round N”。
+- **设置存放位置**：设置放在 `HubProject` 和 `HubTask` 上（`reviewRounds`、`crossReview`、`reviewerRevises`、`workMode`），**不放在 `HubConfiguration`**，因为它的严格解码会让旧版本读不了。
+- **规划规则**：
+  - 只有一个连接时，单作者，不规划；
+  - 写作任务开了审查时，跳过规划；
+  - **代码任务在两个连接下会触发规划者**，一次规划约花 5.3 万到 5.9 万 token。
+- **Antigravity 适配器**：
+  - 写作和修改：`--sandbox --mode accept-edits`，`toolPermission` 设为 `proceed-in-sandbox`；
+  - 只读审查：`plan` 模式，拒绝表加上 `command(*)` 和 `write_file(*)`，仍可用 `read_file`。
+
+## 6. 实测结论
+
+报告都在 `docs/evaluation/`。成本口径：Codex 按 OpenAI 额外 credits 费率，Antigravity 按 Google API 美元单价，两家分开列；套餐内的实际扣减未知。
+
+**模型档位与费率**（每百万 token：未缓存输入 / 缓存输入 / 输出）：
+
+| 连接 | 档位 | 模型 | 费率 |
+|---|---|---|---|
+| Codex | 便宜 | `gpt-6-luna` | 2.5 / 0.25 / 12.5 credits |
+| Codex | 中档（默认） | `gpt-6.2-sol` | 50 / 2.5 / 250 credits |
+| Codex | 强档 | `gpt-6.2-astra` | 200 / 10 / 1000 credits |
+| Antigravity | 便宜 | `gemini-4-hydrogen-high` | 1.5 / 0.075 / 7.5 美元 |
+| Antigravity | 中档 | `gemini-4-neon-high` | 3 / 0.15 / 15 美元 |
+| Antigravity | 旗舰 | `gemini-4-carbon-medium` | 2 / 0.1 / 10 美元；12 月 1 日起 4 / 0.2 / 20 |
+
+**长稿写作**：3,768 字，34 处预置错误，26 个对照字段。
+
+- **单写**：
+  - Astra 34/34，用 9.1 万 token，约 5.02 credits；
+  - Sol 34/34，用 17.9 万 token，约 2.32 credits；
+  - Luna 约 32/34，用 34.3 万 token，约 0.24 credits。它 token 用得多，质量较差；
+  - Hydrogen、Neon、Carbon 都是 34/34，每篇约 0.39、0.85、0.77 美元。
+- **economy-pair**（Luna 写、Astra 审，审查没有拿到来源）：83/102，找回 0/18，5.12 credits。这一组是反例。
+- **第 2 阶段**（`stage2-combos.md`，40 次启动，审查附上了来源）：
+  - 起草稿已经正确时，审查是纯开销：C3（Hydrogen 写、Carbon 审）没有找回任何一处，成本多 65%。
+  - Luna 的有错初稿：
+    - C2（Carbon 审、Luna 改、Carbon 复审）找回 21/21，没有改坏，每篇约 0.34 credits 加 0.45 美元；
+    - C1（Astra 改定）同样 21/21，但要 8.9 credits。
+  - 强审查会在满分稿上挑格式问题（例如引号），作为必改项就会触发整篇修改。这类格式问题应该交给程序检查。
+- **自动方案 v1 草案**，来自第 2 阶段，代码任务待验证：
+  1. 一个便宜但够好的作者单写，Sol 或 Hydrogen；
+  2. 先做不花模型额度的确定性检查；
+  3. 检查通过就不审查；
+  4. 发现问题时，升级为跨家强模型审查，加便宜模型修改；
+  5. 数据不足的场景，保守默认：单作者、不审查。
+
+## 7. 当前状态：第 3 阶段（代码任务）
+
+用户选择了“先测代码任务”，测完再实现自动方案。
+
+- **准备任务**：`docs/evaluation/stage3-prepare-prompt.md`，未提交。
+  - 第一次准备时，Codex 报告阻断：K3 改定后的修复会落到 Astra。已由 `02f6aff` 修复；
+  - 第二次准备合并了原任务和 `stage3-resume-prompt.md`，已完成。种子 8 个模块、1,037 行；校准结果：种子 0/14、对照 30/30，参考解 14/14、对照 30/30；替身干跑 14 篇、30 次启动，退出码 0。
+  - 用户已开启 bypass permission，并允许自由调用 Astra；要求全部跑完再汇报。报告阶段改由 Astra 分析。
+  - 第一批（`agenthub-quota.stage3.83wxua7n`）因合盖休眠作废：S1 完成（14/14，30/30，1.94 credits），S2 和 L1 被中断，H1 和 H2 在唤醒时报 agy 认证超时（0 token）。导出已移到 `$S/stage3-interrupted-data`。
+  - **正式运行（第二批）**：`caffeinate -dimsu ./scripts/eval/stage3-run.sh`，2026-11-29 13:10 左右在后台启动，日志在 `$S/stage3-run.log`。实验目录在日志开头（`$TMPDIR/agenthub-quota.stage3.*`）。中断后可用 `--units` 重跑，并用 `stage3-report.py <实验目录>` 重新导出。
+- **测试题**：一个只用 Python 标准库的小型库，主题建议是排班计薪，1,000 到 1,500 行。
+  - `ISSUE.md` 有 12 条报告加 2 个功能需求，共 14 处缺陷，行为以 `docs/SPEC.md` 为准；
+  - 可见测试只覆盖其中 5 条；
+  - 隐藏计分器在 `scripts/eval/code-scorer/`，不放进实验仓库；
+  - 参考解在 `scripts/eval/code-seed-solution.patch`。
+- **单元**：总启动上限 52 次，顺序为 K0 → K1 → K2 → K3 → K4。
+
+| 单元 | 内容 | 上限 |
+|---|---|---:|
+| K0 | 单写：Sol ×2、Hydrogen ×2、Luna ×2、Astra ×1 | 18 |
+| K1 | 在 K0 的 Luna 终稿上：Carbon 审，Luna 改 | 10 |
+| K2 | 在 K0 的 Hydrogen 终稿上：Astra 审，Hydrogen 改 | 10 |
+| K3 | 在 K0 的 Luna 终稿上：Astra 直接改定 | 6 |
+| K4 | 两个连接，触发规划者拆分：Sol 负责 lead，另一个角色给 Hydrogen | 6 |
+
+- **预期交付物**：
+  - `scripts/eval/stage3-run.sh`，支持 `--units`、`--launch-limit`、`--dry-run`；
+  - `scripts/eval/stage3-report.py`；
+  - `scripts/eval/stage3-plan.json`；
+  - `docs/evaluation/stage3-plan.md`。
+
+## 8. 下一步
+
+1. Codex 完成后：
+   - 读 `stage3-plan.md`；
+   - 审查种子、计分器的校准结果（种子 0/14，参考解满分），以及配对和账本逻辑；
+   - 自己跑一遍干跑和 `test_stage2.py` / stage3 的测试；
+   - 确认隐藏计分器不在实验仓库里。
+2. 在沙箱外运行 `./scripts/eval/stage3-run.sh`，用后台方式等它结束，日志写到 `$S/stage3-run.log`。
+3. 写 `stage3-report-prompt.md`，让 Codex 导出数据并写 `docs/evaluation/stage3-code.md`：质量表、两家分列的成本表、审查找回和误报、规划拆分是否划算，以及对自动方案规则的修正。
+4. 读报告，把结论告诉用户，提交数据和报告。然后问用户是否开始实现自动方案 v1：
+   - `HubTask.strategy` 及理由；
+   - 一个纯函数做决策，配表驱动测试；
+   - 新建任务时显示“自动方案”一行；
+   - 按连接统计额度压力；
+   - 档位映射。
+
+## 9. 已知的坑
+
+- Hydrogen 曾把工作树路径里的 UUID 抄错，读到工作区外的文件后被拒。不要把这类错误当成权限配置问题。
+- `resolvingSymlinksInPath` 会去掉 `/private` 前缀，要用 `realpath`。
+- 构建 `.app` 前要先删掉旧包（`rebuild.sh`），否则会报 “Bundle already exists”。
+- 桌面 UI 测试的 `Capture` 按 “Title – subtitle” 匹配窗口标题。
+- `swift test` 全量要两分钟以上，用后台方式运行。
+
+## 10. 相关文件
+
+- 设计：`docs/architecture/review-loop.md`、`docs/architecture/auto-strategy.md`
+- 评测：`docs/evaluation/`。每阶段有对应的 `*-prompt.md`、报告和 `*-data/`。
+- 驱动：`scripts/eval/`（`stage2_run.py`、`stage2_report.py`、`QuotaEngine.swift`、`quota_capture.py`）
+
+
+## 第 3 阶段进展（2026-11-29 14:00 后）
+
+- **批次 A**（`agenthub-quota.stage3.3_gw7vog`，导出在 `docs/evaluation/stage3-data/`）：20 次启动，退出码 2。
+  - K0：Sol ×2、Luna L1、Astra 都是 14/14，Luna L2 13/14，Hydrogen H2 14/14。
+  - H1 失败：Hydrogen 把绝对路径抄错（漏了 `T/agenthub-quota…` 一段），写入被拒。
+  - K1：Carbon 审查两轮后停在 `review_budget`。L2 从 13 升到 14，L1 保持 14。
+  - K2-H2：修改时 Hydrogen 运行了 python，生成 `.pyc`，被判 `write_scope`。已由 `ffa44ef` 修复。
+  - K3：Astra 改定，L2 从 13 升到 14，每篇约 10 credits。
+  - K4：规划出的只读 contract 项被测试脚本拒绝（“unexpected Codex sandbox”）。脚本已修。
+  - 多数作者改了 `tests/test_ledger.py`，计分器标为 `visible_test_changed`。要在报告里区分“新增测试”和“改弱测试”。
+- **批次 B**（`--runs K0-H1,K0-H2,K2-H1,K2-H2,K4-S1`，导出在 `docs/evaluation/stage3b-data/`）：12 次启动。Hydrogen 两篇都是 14/14；K2 两篇 14 → 14，没有增益，Astra 审查每篇约 4.9 到 11 credits；K4 拆成 5 项，0 冲突，14/14，但用了 6.61 credits 加 1.10 美元，约为 Sol 单写的 2 倍，最后停在 `manual_acceptance`。
+- **报告已完成**：`docs/evaluation/stage3-code.md`（由 Astra 分析），末尾有“自动方案规则 v1（文字＋代码）”决策表。
+- **结论**：
+  - 代码任务上，好的单作者（Sol、Hydrogen、Astra）一次就满分；
+  - 审查只在漏项稿（Luna L2 的 06:00 夜班边界）上找回 1 项。K1 找回的同时引入了一处双 BOM 回归；K3 找回且完整，但每篇约 10 credits；
+  - 16 条审查意见只有 2 条命中，14 条是测试缺口或计分外的问题；
+  - 规划拆分不划算；
+  - 原测试 0 次被删除或改弱，`visible_test_changed` 是误报（新增导入或类也会触发）。
+- **下一步**：问用户是否开始实现自动方案 v1，以 stage3-code.md 末尾的决策表为准。

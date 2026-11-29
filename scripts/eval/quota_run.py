@@ -52,7 +52,7 @@ def build(lab, compile_package=True):
     bindir = (package/".build/debug").resolve(strict=True)
     objects = ["HubKit", "HubGit", "HubProviders", "HubProcess", "CProcessSupport"]
     command = ["xcrun", "swiftc", "-parse-as-library", "-I", str(package/"Sources/CSQLite")]
-    if stage1 or (lab / "economy-pair").is_file() or (lab / "stage2-plan.json").is_file():
+    if stage1 or (lab / "economy-pair").is_file() or any((lab / name).is_file() for name in ("stage2-plan.json", "stage3-plan.json")):
         command += ["-module-cache-path", str(lab/"swift-module-cache")]
     if (bindir/"HubKit.o").exists():
         maps = next((package/".build").rglob("GeneratedModuleMaps/CProcessSupport.modulemap"))

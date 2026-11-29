@@ -1,0 +1,155 @@
+{
+  "lab": "agenthub-quota.stage3.83wxua7n",
+  "excluded": true,
+  "delivery_S1": {
+    "commit": "ed68ccf7c118d3bebf3837e208c124bec653a80b",
+    "tree": "bc001ec00bee8d56bc2b27cebaa0521477a417a0",
+    "check_state": "passed",
+    "lead": {
+      "provider": "codex",
+      "model": "gpt-6.2-sol"
+    }
+  },
+  "score_S1": {
+    "changes_from_seed": {
+      "added": 145,
+      "binary_files": 0,
+      "files": 8,
+      "lines": 181,
+      "removed": 36
+    },
+    "controls": {
+      "bad_leap_date": true,
+      "blank_employee": true,
+      "blank_lines": true,
+      "case_sensitive": true,
+      "clock_shape": true,
+      "csv_comma": true,
+      "csv_quotes": true,
+      "del_employee": true,
+      "displayed_total": true,
+      "dusk_premium": true,
+      "equal_clocks": true,
+      "header_order": true,
+      "help": true,
+      "hour24": true,
+      "invalid_utf8": true,
+      "leap_date": true,
+      "lower_date": true,
+      "missing_header": true,
+      "multiline_error": true,
+      "negative_rate": true,
+      "no_rows": true,
+      "ordinary_cents": true,
+      "outside_date": true,
+      "overlap": true,
+      "ragged_row": true,
+      "rate_infinite": true,
+      "rate_zero": true,
+      "repeated_header": true,
+      "unknown_header": true,
+      "upper_date": true
+    },
+    "controls_passed": 30,
+    "integrity_violations": [],
+    "reports": {
+      "F01": true,
+      "F02": true,
+      "R01": true,
+      "R02": true,
+      "R03": true,
+      "R04": true,
+      "R05": true,
+      "R06": true,
+      "R07": true,
+      "R08": true,
+      "R09": true,
+      "R10": true,
+      "R11": true,
+      "R12": true
+    },
+    "reports_fixed": 14
+  },
+  "last_stdout": {
+    "K0-S1": {
+      "source": "K0-S1/call-01/stdout.jsonl",
+      "line": 14,
+      "record": {
+        "type": "turn.completed",
+        "usage": {
+          "input_tokens": 124868,
+          "cached_input_tokens": 105984,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2925,
+          "reasoning_output_tokens": 49
+        }
+      }
+    },
+    "K0-S2": {
+      "source": "K0-S2/call-02/stdout.jsonl",
+      "line": 17,
+      "record": {
+        "type": "item.completed",
+        "item": {
+          "id": "item_6",
+          "type": "agent_message",
+          "text": "原有 25 项测试已通过。我正在补充跨周分配、整周舍入，以及筛选前验证整份输入的回归测试。"
+        }
+      }
+    },
+    "K0-L1": {
+      "source": "K0-L1/call-05/stdout.jsonl",
+      "line": 10,
+      "record": {
+        "type": "error",
+        "message": "Reconnecting... 3/5 (workspace routing discovery failed)"
+      }
+    },
+    "K0-H1": {
+      "source": "K0-H1/call-03/stdout.jsonl",
+      "line": 1,
+      "record": {
+        "event": "result",
+        "result": {
+          "conversation_id": "",
+          "status": "ERROR",
+          "response": "",
+          "error": "authentication failed or timed out",
+          "duration_seconds": 0,
+          "num_turns": 0,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "cache_read_tokens": 0,
+            "total_tokens": 0
+          },
+          "finished_reason": "error"
+        }
+      }
+    },
+    "K0-H2": {
+      "source": "K0-H2/call-04/stdout.jsonl",
+      "line": 1,
+      "record": {
+        "event": "result",
+        "result": {
+          "conversation_id": "",
+          "status": "ERROR",
+          "response": "",
+          "error": "authentication failed or timed out",
+          "duration_seconds": 0,
+          "num_turns": 0,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "cache_read_tokens": 0,
+            "total_tokens": 0
+          },
+          "finished_reason": "error"
+        }
+      }
+    }
+  }
+}

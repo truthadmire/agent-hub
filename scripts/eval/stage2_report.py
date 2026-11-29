@@ -42,10 +42,10 @@ def tokens(receipts, provider, rate, unit):
                 unit=unit)
 
 
-def embedded_sources(order, source):
+def embedded_sources(order, source, paths=SOURCES):
     if order is None:
         return None
-    return {p: f"=== {p} (reference) ===\n{(source / p).read_text()}\n" in order for p in SOURCES}
+    return {p: f"=== {p} (reference) ===\n{(source / p).read_text()}\n" in order for p in paths}
 
 
 def score_article(article):
@@ -79,7 +79,7 @@ def file_text(path):
     return path.read_text(errors="replace") if path.is_file() else None
 
 
-def call_receipt(lab, row, task, rates):
+def call_receipt(lab, row, task, rates, source_paths=SOURCES):
     run = lab / row["run"]
     folder = run / f"call-{row['launch']:02}"
     meta = read(folder / "meta.json", {})
@@ -100,7 +100,7 @@ def call_receipt(lab, row, task, rates):
     if date >= "2026-12-01":
         rate = rate.get("from_2026_12_01", rate)
     usage = tokens(parsed["usage_events"], provider, rate, rates[provider]["unit"])
-    sources = embedded_sources(order, run / "seed") if row["stage"].startswith("review-") else None
+    sources = embedded_sources(order, run / "seed", source_paths) if source_paths and row["stage"].startswith("review-") else None
     keep = {event["line"] for key in ("usage_events", "tool_events", "terminal") for event in parsed[key]}
     keep.update(step["line"] for step in agy_steps)
     raw = [dict(launch=row["launch"], line=line, record=obj) for line, obj in stream if line in keep]

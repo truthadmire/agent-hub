@@ -1,0 +1,9 @@
+{
+  "registered_unix": 1795932368.035035,
+  "simulated": false,
+  "scorer_sha256": {
+    "score.py": "8b0d135f1aa5091c4f7b9395790b9929388fe1e1de390b60b287f4588cd67550",
+    "locations.json": "328043bcd2fd89da2e67f3e35b87a210b35124a41401d6e36e1fe2b2369c13c2"
+  },
+  "seed_tree": "9b6555c98a8628da7454750130f0742c3263297a"
+}

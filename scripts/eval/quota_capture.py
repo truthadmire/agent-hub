@@ -16,6 +16,8 @@ LIMIT = 30
 
 
 def launch_limit(lab):
+    if (lab / "stage3-plan.json").is_file():
+        return min(52, json.loads((lab / "stage3-plan.json").read_text())["launch_limit"])
     if (lab / "stage2-plan.json").is_file():
         return min(50, json.loads((lab / "stage2-plan.json").read_text())["launch_limit"])
     if (lab / "stage1-authors").is_file():
@@ -44,15 +46,17 @@ def reserve(lab, record):
         limit = launch_limit(lab)
         if len(rows) >= limit:
             raise RuntimeError(f"{limit} CLI starts already reserved")
-        if (lab / "stage2-plan.json").is_file():
-            plan = json.loads((lab / "stage2-plan.json").read_text())
+        registration = next((lab / name for name in ("stage3-plan.json", "stage2-plan.json")
+                             if (lab / name).is_file()), None)
+        if registration:
+            plan = json.loads(registration.read_text())
             run = record.get("run")
             unit = next((u for u in plan["units"] if any(r["id"] == run for r in u["runs"])), None)
             if unit is None:
-                raise ValueError("CLI start is outside the registered Stage 2 runs")
-            if (sum(row.get("run") == run for row in rows) >= unit["per_run_limit"]
+                raise ValueError("CLI start is outside the registered evaluation runs")
+            if (sum(row.get("run") == run for row in rows) >= min(unit["per_run_limit"], record.get("run_cap", unit["per_run_limit"]))
                     or sum(row.get("unit") == unit["id"] for row in rows) >= unit["launch_limit"]):
-                raise RuntimeError(f"Stage 2 reservation exhausted for {run}")
+                raise RuntimeError(f"Evaluation reservation exhausted for {run}")
             record["unit"] = unit["id"]
         record.update(launch=len(rows) + 1, started_unix=time.time())
         ledger.write(json.dumps(record, ensure_ascii=False) + "\n")
@@ -119,8 +123,8 @@ def executable_args(provider, binary, args, lab):
 
 
 def probe(lab, provider, args):
-    if (lab / "stage2-plan.json").is_file():
-        raise ValueError("Stage 2 does not run CLI probes")
+    if any((lab / name).is_file() for name in ("stage2-plan.json", "stage3-plan.json")):
+        raise ValueError("This evaluation does not run CLI probes")
     if (lab / "economy-pair").is_file() and provider != "codex":
         raise ValueError("the economy experiment permits only the Codex subscription")
     cache = lab / "probes"
@@ -202,11 +206,12 @@ def rerun_full_context(prompt, stage, run, cwd):
 
 def run_cli(lab, run, provider, args):
     stage2 = (lab / "stage2-plan.json").is_file()
+    stage3 = (lab / "stage3-plan.json").is_file()
     if (lab / "economy-pair").is_file() and provider != "codex":
         raise ValueError("the economy experiment permits only the Codex subscription")
     if args in PROBES[provider]:
-        if stage2:
-            raise ValueError("Stage 2 does not run CLI probes")
+        if stage2 or stage3:
+            raise ValueError("This evaluation does not run CLI probes")
         name = provider + "_" + "_".join(a.strip("-") for a in args)
         saved = json.loads((lab/"probes"/(name+".json")).read_text())
         sys.stdout.write(saved["stdout"])
@@ -246,6 +251,9 @@ def run_cli(lab, run, provider, args):
         spec = json.loads((run / "input.json").read_text())
         if stage != "draft" or provider != spec["provider"] or args[args.index("--model") + 1] != spec["model"]:
             raise ValueError("expected the registered single-author draft")
+    if stage3:
+        from stage3_capture import validate_order
+        stage, role, cap = validate_order(run, provider, args, prompt, stage)
     original = prompt
     if run.name.split("-")[0] == "C":
         forward = rerun_full_context if (lab / "review-loop-rerun").is_file() else expanded
@@ -257,12 +265,14 @@ def run_cli(lab, run, provider, args):
         raw = prompt.encode()
     settings = json.loads((lab/"settings.json").read_text())
     binary = settings["executables"][provider]
-    simulated = stage2 and settings["simulated"]
+    simulated = (stage2 or stage3) and settings["simulated"]
     env = ({"PATH": os.defpath, "TMPDIR": str(lab.parent), "STAGE2_FIXTURE": settings["fixture"]}
            if simulated else isolated_env(lab, provider))
     record = dict(provider=provider, stage=stage, run=run.name)
-    if stage2:
+    if stage2 or stage3:
         record.update(model=role["model"], simulated=simulated)
+    if stage3:
+        record["run_cap"] = cap
     n = reserve(lab, record)
     folder = run / ("call-%02d" % n)
     folder.mkdir()
@@ -270,12 +280,15 @@ def run_cli(lab, run, provider, args):
     if original != prompt:
         (folder/"engine-order.txt").write_text(original)
     meta = dict(launch=n, stage=stage, provider=provider, argv=args, cwd=str(cwd), run=run.name, started_unix=time.time())
+    if stage3:
+        meta["input_commit"] = subprocess.check_output(
+            ["/usr/bin/git", "rev-parse", "HEAD"], cwd=cwd, text=True).strip()
     jsonfile(folder/"meta.json", meta)
     begin = time.monotonic()
     # Hub receives the original bytes. The supervisor controls this process group.
     if simulated:
         command = [sys.executable, "-B", binary, provider, *args]
-    elif stage2 and provider == "agy":
+    elif (stage2 or stage3) and provider == "agy":
         command = [binary, *args]
     else:
         command = executable_args(provider, binary, args, lab)
@@ -301,7 +314,7 @@ def run_cli(lab, run, provider, args):
     for thread in threads:
         thread.join()
     meta.update(exit=code, seconds=time.monotonic()-begin)
-    if stage2:
+    if stage2 or stage3:
         jsonfile(folder/"meta.pending", meta)
         (folder/"meta.pending").replace(folder/"meta.json")
     else:
