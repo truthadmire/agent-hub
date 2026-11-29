@@ -215,12 +215,15 @@ extension HubEngine {
                   let text = String(data: data, encoding: .utf8) else { return nil }
             return (path, text)
         }
-        let checks = Self.commandChecks(t, snapshot: snapshot).map {
-            (name: HubPresentation.verificationTitle($0.name), passed: Self.satisfied($0))
+        let commands = Self.commandChecks(t, snapshot: snapshot)
+        let checks = commands.map { (name: HubPresentation.verificationTitle($0.name), passed: Self.satisfied($0)) }
+        let failures = commands.filter { !Self.satisfied($0) }.map {
+            (name: HubPresentation.verificationTitle($0.name), command: $0.command.joined(separator: " "),
+             output: String(($0.evidence ?? $0.reason ?? "").suffix(3000)))
         }
         return ReviewRules.reviewerPrompt(task: t, item: item, round: round, mode: workMode(t, changed: changed),
                                           previous: previous, evidence: evidence, changed: changed, correction: correction,
-                                          sources: sources, checks: checks)
+                                          sources: sources, checks: checks, failures: failures)
     }
 
     /// Writing with a review gate needs no planning call: one author drafts, another connection reviews.

@@ -31,6 +31,9 @@ import HubProviders
         let pairTree: String?
         let pairPaths: [String]
         let verificationCommands: [[String]]
+        /// Escalation run only: the repair budget and whether the task carries the automatic plan.
+        let maxRepairs: Int?
+        let autoPlan: Bool?
     }
 
     static func restorePair(_ spec: Stage3, run: URL, git: GitWorkspaceService,
@@ -150,7 +153,7 @@ import HubProviders
                 cfg.roles.values.contains { $0.rawValue == key }
             }
             cfg.maxAttempts = stage3.launchLimit + (stage3.pairCommit == nil ? 0 : 1)
-            cfg.maxRepairs = 2
+            cfg.maxRepairs = stage3.maxRepairs ?? 2
             cfg.verificationCommands = stage3.verificationCommands
         }
         let goal = try String(contentsOf: run.appendingPathComponent("goal.txt"), encoding: .utf8)
@@ -198,6 +201,18 @@ import HubProviders
             task.reviewerRevises = stage3.reviewerRevises
             if stage3.pairCommit != nil {
                 try restorePair(stage3, run: run, git: git, project: info, task: &task, goal: goal)
+            }
+            if stage3.autoPlan == true, let lead = stage3.roles["lead"] {
+                // The real decision, with the user's lead model kept and the Codex quota the CLI last reported.
+                let catalog = ["gpt-6-luna", "gpt-6.2-sol", "gpt-6.2-astra"]
+                let quota = CodexSessionLog.latestQuota().map { [ProviderID.codex: $0] } ?? [:]
+                let signals = StrategySignals(workMode: .code, hasChecks: true, sources: ["ISSUE.md", "docs/SPEC.md"],
+                                              available: [lead.provider: catalog], quota: quota,
+                                              leadProvider: lead.provider, leadModel: lead.model)
+                task.strategy = StrategyRules.decide(signals)
+                let encoder = JSONEncoder()
+                encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+                try encoder.encode(task.strategy).write(to: run.appendingPathComponent("strategy.json"), options: .atomic)
             }
         }
         if fixed {

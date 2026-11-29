@@ -304,7 +304,8 @@ public enum ReviewRules {
     static func reviewerPrompt(task: HubTask, item: WorkItem, round: Int, mode: HubWorkMode, previous: HubReview?,
                                evidence: Evidence, changed: [String], correction: String?,
                                sources: [(path: String, text: String)] = [],
-                               checks: [(name: String, passed: Bool)] = []) -> String {
+                               checks: [(name: String, passed: Bool)] = [],
+                               failures: [(name: String, command: String, output: String)] = []) -> String {
         let acceptance = (task.plan?.acceptance ?? task.acceptance)
         let dismissed = (task.reviews ?? []).flatMap(\.issues).filter(\.isDismissed)
         var lines: [String] = []
@@ -316,6 +317,11 @@ public enum ReviewRules {
             lines.append("Your tools are read-only. Do not run git, tests, builds, or anything that writes; Agent Hub runs the project's checks itself. The change is below. To judge code it does not show, such as callers, unchanged modules, or a requirement nobody touched yet, open those files with your read tools (or a read-only command such as cat, sed -n, rg, or ls where your tools allow one).")
             if !checks.isEmpty {
                 lines.append("Project checks on this version, run by Agent Hub: " + checks.map { $0.name + " " + ($0.passed ? "passed" : "did not pass") }.joined(separator: "; ") + ". Passing checks do not prove the goal is met; look for what they do not cover.")
+            }
+            // A reviewer called after the author's repairs ran out needs to see what still fails.
+            for failure in failures.prefix(2) {
+                let command = failure.command.count > 400 ? String(failure.command.prefix(400)) + " …" : failure.command
+                lines.append("\(failure.name) did not pass. The command is fixed; the change has to make it pass. Command: \(command)\nLast lines of its output:\n```\n\(failure.output)\n```")
             }
         }
         lines.append("User goal (revision \(task.requirementRevision)): \(task.goal)")

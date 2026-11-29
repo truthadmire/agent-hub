@@ -314,7 +314,7 @@ final class EngineLifecycleTests: XCTestCase {
         prompt=$(cat)
         printf '%s\n' '{"type":"thread.started","thread_id":"ac013e45-bf70-40ee-b91a-1aaea3ee3dd1"}'
         case "$prompt" in
-          *"review gate, round 1."*) printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Reviewed.\n\#(revise("result.txt is missing"))"}}' '{"type":"turn.completed"}'; exit 0 ;;
+          *"review gate, round 1."*"did not pass. The command is fixed"*) printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Reviewed.\n\#(revise("result.txt is missing"))"}}' '{"type":"turn.completed"}'; exit 0 ;;
           *"Agent Hub revision order"*) printf 'fixed\n' > result.txt ;;
           *) printf 'x = 1\n' > draft.py ;;
         esac
