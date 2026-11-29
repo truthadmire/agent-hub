@@ -303,12 +303,21 @@ public enum ReviewRules {
 
     static func reviewerPrompt(task: HubTask, item: WorkItem, round: Int, mode: HubWorkMode, previous: HubReview?,
                                evidence: Evidence, changed: [String], correction: String?,
-                               sources: [(path: String, text: String)] = []) -> String {
+                               sources: [(path: String, text: String)] = [],
+                               checks: [(name: String, passed: Bool)] = []) -> String {
         let acceptance = (task.plan?.acceptance ?? task.acceptance)
         let dismissed = (task.reviews ?? []).flatMap(\.issues).filter(\.isDismissed)
         var lines: [String] = []
         lines.append("Agent Hub review gate, round \(round). You are a read-only reviewer. Do not modify files, switch branches, or rewrite the work yourself.")
-        lines.append("Your tools are read-only and shell commands are refused, so do not run git or any other command. Agent Hub has put what you need to judge below, so you do not need to open the changed files again.")
+        switch mode {
+        case .text:
+            lines.append("Your tools are read-only and shell commands are refused, so do not run git or any other command. Agent Hub has put what you need to judge below, so you do not need to open the changed files again.")
+        default:
+            lines.append("Your tools are read-only. Do not run git, tests, builds, or anything that writes; Agent Hub runs the project's checks itself. The change is below. To judge code it does not show, such as callers, unchanged modules, or a requirement nobody touched yet, open those files with your read tools (or a read-only command such as cat, sed -n, rg, or ls where your tools allow one).")
+            if !checks.isEmpty {
+                lines.append("Project checks on this version, run by Agent Hub: " + checks.map { $0.name + " " + ($0.passed ? "passed" : "did not pass") }.joined(separator: "; ") + ". Passing checks do not prove the goal is met; look for what they do not cover.")
+            }
+        }
         lines.append("User goal (revision \(task.requirementRevision)): \(task.goal)")
         if !acceptance.isEmpty { lines.append("Acceptance items to check one by one:\n" + acceptance.map { "- " + $0 }.joined(separator: "\n")) }
         if !task.decisions.isEmpty { lines.append("Shared decisions (binding):\n" + task.decisions.suffix(12).joined(separator: "\n")) }

@@ -127,7 +127,8 @@ extension HubEngine {
         let integrated = Set(plan.items.filter { $0.state == .integrated }.map(\.id))
         if integrated.count == plan.items.count {
             guard active.isEmpty else { return false }
-            if try addReviewRoundIfNeeded(t, routes: assignments) { return true }
+            // Code with command checks verifies first; the verifier schedules the review once they pass.
+            if !reviewWaitsForChecks(t), try addReviewRoundIfNeeded(t, routes: assignments) { return true }
             if try addFollowUpIfNeeded(t, routes: assignments) { return true }
             launch(taskID: t.id, key: "verify/" + t.id) { try await self.verify(t, work: work, baseline: false) }
             return false

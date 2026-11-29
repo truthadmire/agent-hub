@@ -157,6 +157,27 @@ extension HubEngine {
         return scored.max { ($0.1, $0.2) < ($1.1, $1.2) }?.0
     }
 
+    /// Code with command checks runs them before the review: a reviewer should not spend tokens on what a test already catches.
+    func reviewFollowsChecks(_ t: HubTask) -> Bool {
+        guard Self.reviewLimit(t) > 0 else { return false }
+        let commands = t.runtimeConfig?.verificationCommands?.isEmpty == false
+            || t.verifications.contains { $0.name.hasPrefix("Baseline · ") && !$0.command.isEmpty }
+        return commands && workMode(t, changed: Array(Set(t.attempts.flatMap(\.changedPaths)))) == .code
+    }
+
+    /// True while the current snapshot has no passing set of command checks yet.
+    func reviewWaitsForChecks(_ t: HubTask) -> Bool {
+        guard reviewFollowsChecks(t), let snapshot = t.workspace?.snapshot else { return false }
+        let checks = Self.commandChecks(t, snapshot: snapshot)
+        return checks.isEmpty || checks.contains { $0.required && !Self.satisfied($0) }
+    }
+
+    static func commandChecks(_ t: HubTask, snapshot: String) -> [HubVerification] {
+        currentChecks(t, snapshot: snapshot).values
+            .filter { !$0.command.isEmpty && !$0.name.hasPrefix("Human · ") && !$0.name.hasPrefix("Review · ") }
+            .sorted { $0.name < $1.name }
+    }
+
     func workMode(_ t: HubTask, changed: [String]) -> HubWorkMode {
         let setting = (try? store.project(t.projectID).workMode) ?? nil
         return (setting ?? .auto).resolved(changedFiles: changed)
@@ -191,9 +212,12 @@ extension HubEngine {
                   let text = String(data: data, encoding: .utf8) else { return nil }
             return (path, text)
         }
+        let checks = Self.commandChecks(t, snapshot: snapshot).map {
+            (name: HubPresentation.verificationTitle($0.name), passed: Self.satisfied($0))
+        }
         return ReviewRules.reviewerPrompt(task: t, item: item, round: round, mode: workMode(t, changed: changed),
                                           previous: previous, evidence: evidence, changed: changed, correction: correction,
-                                          sources: sources)
+                                          sources: sources, checks: checks)
     }
 
     /// Writing with a review gate needs no planning call: one author drafts, another connection reviews.

@@ -317,5 +317,35 @@ final class EngineLifecycleTests: XCTestCase {
         XCTAssertEqual(done.reviews?.count, 1)
         XCTAssertEqual(try String(contentsOfFile: try XCTUnwrap(done.workspace?.path) + "/result.txt"), "amended\n")
     }
+
+    /// Code with command checks: the free checks and their repairs run before the paid review sees the work.
+    func testCodeReviewWaitsForChecksAndCanReadUnchangedFiles() async throws {
+        let script = #"""
+        prompt=$(cat)
+        printf '%s\n' '{"type":"thread.started","thread_id":"ac013e45-bf70-40ee-b91a-1aaea3ee3dd1"}'
+        case "$prompt" in
+          *"review gate, round 1."*)
+            printf '%s' "$prompt" > "$(dirname "$0")/review-prompt.txt"
+            printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Reviewed.\n{\"verdict\":\"pass\",\"summary\":\"Good\",\"issues\":[]}"}}' '{"type":"turn.completed"}'; exit 0 ;;
+          *"失败的命令"*) printf 'wanted\n' > result.txt ;;
+          *) printf 'initial\n' > result.txt ;;
+        esac
+        printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Done."}}' '{"type":"turn.completed"}'
+        """#
+        let f = try fixture(script: script, configure: { $0.verificationCommands = [["/usr/bin/grep","wanted","result.txt"]] },
+                            reviewRounds: 1, workMode: .code)
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        let done = try await wait(f) { [.completed,.needsUser].contains($0.state) }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        XCTAssertEqual(done.plan?.items.map(\.id), ["implementation","repair-1","review-1"])
+        XCTAssertEqual(done.reviews?.first?.verdict, .pass)
+        let prompt = try String(contentsOf: f.root.appendingPathComponent("review-prompt.txt"))
+        XCTAssertTrue(prompt.contains("Project checks on this version"), prompt)
+        XCTAssertTrue(prompt.contains("passed"), prompt)
+        XCTAssertTrue(prompt.contains("open those files with your read tools"), prompt)
+        XCTAssertFalse(prompt.contains("shell commands are refused"), prompt)
+        XCTAssertTrue(done.verifications.contains { $0.name == "Review · Round 1" && $0.state == .passed && $0.snapshot == done.workspace?.snapshot })
+    }
 }
 

@@ -212,6 +212,9 @@ extension HubEngine {
         let pending = names.sorted().compactMap { current[$0] }.filter { $0.required && !Self.satisfied($0) }
         if let failed = pending.first(where: { $0.state == .failed }) {
             try repair(task, failed: failed, work: work)
+        } else if !pending.contains(where: { !$0.name.hasPrefix("Human · ") }), reviewFollowsChecks(task),
+                  let ready = connections[t.id], try addReviewRoundIfNeeded(task, routes: routes(task.runtimeConfig ?? .balanced, ready)) {
+            return
         } else if !pending.isEmpty {
             let blocked = pending.contains { $0.state == .blocked }
             let description = pending.map { check in
