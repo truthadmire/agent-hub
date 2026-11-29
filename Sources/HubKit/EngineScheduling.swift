@@ -103,9 +103,11 @@ extension HubEngine {
         if t.plan == nil {
             let primaryRole = assignments["lead"] != nil ? "lead" : assignments.keys.sorted()[0]
             let solo = Set(assignments.values).count == 1
-            if solo || plansSingleAuthor(t, work: work) {
+            let automatic = t.strategy?.skipsPlanning == true
+            if solo || automatic || plansSingleAuthor(t, work: work) {
                 let draft = PlanRules.single(task: t, role: primaryRole, provider: assignments[primaryRole]!)
                 let detail = solo ? "当前只有一个可用连接，将在独立工作树中完成一项实现任务。"
+                    : automatic ? "自动方案：跳过规划，由\(HubPresentation.roleTitle(primaryRole))（\(assignments[primaryRole]!.displayName)）一人完成。"
                     : "写作任务开启了交叉审查：跳过规划，由\(HubPresentation.roleTitle(primaryRole))直接撰写，完成后由另一个连接审查。"
                 try store.updateTask(t.id, kind: "plan.created", detail: detail) {
                     $0.plan = draft
@@ -198,6 +200,11 @@ extension HubEngine {
         var attempt = HubAttempt(itemID: item.id, provider: provider, role: item.role, requirementRevision: t.requirementRevision,
                                  planRevision: t.planRevision, generation: t.generation)
         attempt.model = config.models[item.role] ?? config.models[provider.rawValue]
+        // The automatic plan picked its model for one connection; a fallback connection uses its own default.
+        if let plan = t.strategy, plan.source == .auto, let author = plan.authorProvider, author != provider,
+           attempt.model != nil, attempt.model == plan.authorModel {
+            attempt.model = config.models[provider.rawValue]
+        }
         attempt.configuration = config
         attempt.previousID = previous?.id
         let git = try service()

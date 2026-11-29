@@ -227,16 +227,7 @@ extension HubEngine {
         switch setting {
         case .text: return true
         case .code: return false
-        case .auto:
-            var files: [String] = []
-            let root = work.path.standardizedFileURL.path
-            let walker = FileManager.default.enumerator(at: work.path, includingPropertiesForKeys: [.isRegularFileKey],
-                                                        options: [.skipsHiddenFiles])
-            while let url = walker?.nextObject() as? URL, files.count <= 2000 {
-                guard (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true else { continue }
-                files.append(String(url.standardizedFileURL.path.dropFirst(root.count + 1)))
-            }
-            return files.count <= 2000 && HubWorkMode.auto.resolved(changedFiles: files) == .text
+        case .auto: return HubWorkMode.detect(root: work.path) == .text
         }
     }
 

@@ -2,7 +2,7 @@
 
 > **用途**：上下文被压缩、或新开会话时，先读这份文件，再动手。
 > **维护**：每完成一步（提交、开跑、拿到报告、用户做出决定），就更新“当前状态”和“下一步”两节。只写事实；推测要标成推测。
-> 最后更新：2026-11-29（第 3 阶段完成，报告见 stage3-code.md）
+> 最后更新：2026-11-29（自动方案 v1 已实现，见第 11 节）
 
 ## 1. 用户要什么
 
@@ -199,3 +199,12 @@ nohup codex exec -m gpt-6.2-sol -c model_reasoning_effort='"medium"' -C "$PWD" -
   - 规划拆分不划算；
   - 原测试 0 次被删除或改弱，`visible_test_changed` 是误报（新增导入或类也会触发）。
 - **下一步**：问用户是否开始实现自动方案 v1，以 stage3-code.md 末尾的决策表为准。
+
+
+## 11. 自动方案 v1（2026-11-29，用户选择“开始实现”）
+
+- 代码：`Sources/HubKit/Strategy.swift`（档位映射 `ModelTiers`、用量 `StrategyRules.usage`、纯函数 `StrategyRules.decide`、`RepositoryFacts`、`StrategyRules.signals/apply`）。`HubTask.strategy` 为可选字段。
+- 引擎：`EngineScheduling.advance` 在 `strategy.skipsPlanning` 时跳过规划；`dispatch` 在作者回退到别的连接时不沿用为原连接挑的模型；`PlanRules.single` 在 `boundaryTests` 时要求补边界测试。`plansSingleAuthor` 改用 `HubWorkMode.detect`。
+- 界面：`BoardNewTask` 的“自动方案 / 手动方案”一行和“为什么这样安排”；`ResultView` 的方案胶囊（悬停看理由与实际 token）。`HubController.createTask(reviewRounds: nil)` 表示自动方案。
+- 测试：`StrategyRulesTests`（17 行决策表＋档位、用量、旧数据解码），`EngineLifecycleTests.testAutomaticPlanSkipsPlanningWithTwoConnectionsAndUsesChosenModel`。
+- 设计稿 `docs/architecture/auto-strategy.md` 已加“v1 实现”一节，列出未实现项（检查修复用尽后的自动升级复核、额度阈值与轮换）。

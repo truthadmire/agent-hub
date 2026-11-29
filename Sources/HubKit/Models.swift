@@ -374,6 +374,8 @@ public struct HubTask: Identifiable, Codable, Equatable, Sendable {
     public var crossReview: Bool?
     public var reviewerRevises: Bool?
     public var reviews: [HubReview]?
+    /// The plan chosen at creation (automatic or manual) and its reasons. Nil for tasks from earlier versions.
+    public var strategy: HubStrategy?
     public var workspace: WorkspaceReference?
     public var retryCount = 0
     public var repairCount = 0

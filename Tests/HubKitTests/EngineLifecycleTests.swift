@@ -15,7 +15,8 @@ final class EngineLifecycleTests: XCTestCase {
 
     private func fixture(script: String, configure: (inout HubConfiguration) -> Void = { _ in },
                          acceptance: [String] = [], reviewRounds: Int? = nil,
-                         workMode: HubWorkMode? = nil, reviewer: String? = nil, reviewerRevises: Bool? = nil) throws -> Fixture {
+                         workMode: HubWorkMode? = nil, reviewer: String? = nil, reviewerRevises: Bool? = nil,
+                         prepare: (inout HubTask) -> Void = { _ in }) throws -> Fixture {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("hub-engine-\(UUID())")
         let work = root.appendingPathComponent("work")
         let source = root.appendingPathComponent("original")
@@ -33,6 +34,7 @@ final class EngineLifecycleTests: XCTestCase {
         var draft = HubTask(projectID:p.id,title:"Write result",goal:"Write result.txt.",acceptance:acceptance,overrides:cfg)
         draft.reviewRounds = reviewRounds
         draft.reviewerRevises = reviewerRevises
+        prepare(&draft)
         let task = try store.createTask(draft)
         try Data(("#!/bin/sh\nset -eu\n" + script).utf8).write(to: cli)
         try FileManager.default.setAttributes([.posixPermissions:0o700], ofItemAtPath: cli.path)
@@ -283,6 +285,29 @@ final class EngineLifecycleTests: XCTestCase {
     emit({"event": "result", "result": {"conversation_id": "c-1", "status": "SUCCESS",
           "response": "Done.\n" + json.dumps(verdict), "usage": {"input_tokens": 5, "output_tokens": 2}}})
     """#
+
+    func testAutomaticPlanSkipsPlanningWithTwoConnectionsAndUsesChosenModel() async throws {
+        let f = try fixture(script: writes, configure: {
+            $0.roles = ["lead": .codex, "frontend": .antigravity]
+            $0.enabledRoles = ["lead", "frontend"]
+        }, workMode: .code, reviewer: refusedReviewer, prepare: { task in
+            let plan = StrategyRules.decide(.init(workMode: .code, hasChecks: true,
+                                                  available: [.codex: ["gpt-6.2-sol"], .antigravity: ["gemini-4-hydrogen-high"]],
+                                                  leadProvider: .codex))
+            StrategyRules.apply(plan, to: &task)
+        })
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        let done = try await wait(f) { [.completed,.needsUser].contains($0.state) }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        XCTAssertFalse(done.attempts.contains { $0.itemID == "@plan" }, "The automatic plan needs no planning call")
+        XCTAssertEqual(done.plan?.items.map(\.id), ["implementation"])
+        XCTAssertEqual(done.attempts.first?.provider, .codex)
+        XCTAssertEqual(done.attempts.first?.model, "gpt-6.2-sol")
+        XCTAssertTrue(done.plan?.items.first?.deliverables.contains { $0.contains("关键边界") } == true)
+        XCTAssertNil(done.reviews)
+        XCTAssertEqual(done.strategy?.source, .auto)
+    }
 
     func testWritingReviewSkipsPlanningAndKeepsVerdictDespiteRefusedTool() async throws {
         let f = try fixture(script: writes, configure: {

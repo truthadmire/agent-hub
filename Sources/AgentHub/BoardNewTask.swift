@@ -25,6 +25,9 @@ struct BoardNewTask: View {
     @State private var creating = false
     @State private var error = ""
     @State private var reviewRounds: Int?
+    @State private var manualPlan = false
+    @State private var facts: RepositoryFacts?
+    @State private var showReasons = false
     @FocusState private var goalFocused: Bool
 
     private var budgetError: String? {
@@ -82,7 +85,7 @@ struct BoardNewTask: View {
                                 .buttonStyle(.plain).accessibilityLabel("移除参考文件 " + item)
                         }
                     }
-                    reviewControl
+                    strategyControl
                     Divider()
                     DisclosureGroup(isExpanded: $baseline) {
                         VStack(alignment: .leading, spacing: 8) {
@@ -161,11 +164,76 @@ struct BoardNewTask: View {
             }.padding(16)
         }
         .frame(minWidth: 440, idealWidth: 535, maxWidth: 650, minHeight: 410, idealHeight: 535, maxHeight: 760)
-        .onAppear { goalFocused = true }
+        .onAppear {
+            goalFocused = true
+            manualPlan = hub.usesManualPlan(projectID: project.id)
+        }
+        .task { facts = await hub.repositoryFacts(projectID: project.id) }
         .interactiveDismissDisabled(creating)
     }
 
     private var rounds: Int { reviewRounds ?? project.reviewRounds ?? 0 }
+
+    private var overrides: HubConfiguration {
+        var config = HubConfiguration()
+        for (role, raw) in selectedRoles { config.roles[role] = ProviderID(rawValue: raw) }
+        return config
+    }
+
+    private var fullGoal: String {
+        var text = goal.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !references.isEmpty { text += "\n\n参考文件（项目相对路径）\n" + references.joined(separator: "\n") }
+        return text
+    }
+
+    /// The plan this task would get right now; it follows the goal, references and role choices as they change.
+    private var plan: HubStrategy? {
+        guard let facts else { return nil }
+        let draft = HubTask(projectID: project.id, title: "", goal: fullGoal, overrides: overrides)
+        return hub.strategy(for: draft, facts: facts, manualReviewRounds: manualPlan ? rounds : nil)
+    }
+
+    /// Automatic plan: who writes, whether anyone reviews, and why. Manual keeps the project's review setup.
+    private var strategyControl: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: manualPlan ? "slider.horizontal.3" : "wand.and.stars")
+                    .foregroundStyle(HubDesign.muted).frame(width: 18).padding(.top, 2)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(manualPlan ? "手动方案" : "自动方案").font(.callout.weight(.semibold))
+                    Text(plan?.summary ?? "正在读取项目…")
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("task.strategy.summary")
+                }
+                Spacer()
+                Picker("方案", selection: $manualPlan) {
+                    Text("自动").tag(false)
+                    Text("手动").tag(true)
+                }
+                .pickerStyle(.segmented).labelsHidden().fixedSize()
+                .accessibilityIdentifier("task.strategy.mode")
+            }
+            if manualPlan { reviewControl }
+            if let plan, !plan.reasons.isEmpty {
+                DisclosureGroup(isExpanded: $showReasons) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        ForEach(Array(plan.reasons.enumerated()), id: \.offset) { _, reason in
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                Text("•").foregroundStyle(HubDesign.muted)
+                                Text(reason).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                    .font(.caption).foregroundStyle(.secondary).padding(.top, 5)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } label: {
+                    Text("为什么这样安排").font(.caption.weight(.semibold))
+                }
+            }
+        }
+        .padding(12)
+        .background(HubDesign.canvas, in: RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous))
+    }
 
     /// Cross review: another connection reads the result and the author revises, within a round limit.
     private var reviewControl: some View {
@@ -185,8 +253,8 @@ struct BoardNewTask: View {
                 Stepper("\(rounds) 轮", value: Binding(get: { rounds }, set: { reviewRounds = $0 }), in: 1...4).fixedSize()
             }
         }
-        .padding(12)
-        .background(HubDesign.canvas, in: RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous))
+        .padding(10)
+        .background(HubDesign.fill, in: RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous))
     }
 
     private func loadChanges() {
@@ -221,21 +289,19 @@ struct BoardNewTask: View {
     private func submit(start: Bool) {
         guard valid else { return }
         creating = true; error = ""
-        var config = HubConfiguration()
-        for (role, raw) in selectedRoles { config.roles[role] = ProviderID(rawValue: raw) }
+        var config = overrides
         if concurrency > 0 { config.maxConcurrent = concurrency }
         if attempts > 0 { config.maxAttempts = attempts }
         config.maxCostUSD = Double(budget)
         config.reservedCostUSD = Double(reservation)
-        var fullGoal = goal.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !references.isEmpty { fullGoal += "\n\n参考文件（项目相对路径）\n" + references.joined(separator: "\n") }
+        let fullGoal = fullGoal
         let acceptance = criteria.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         Task {
             defer { creating = false }
             do {
                 let task = try await hub.createTask(projectID: project.id, goal: fullGoal, acceptance: acceptance,
                                                     priority: priority, overrides: config, includeUncommitted: includeChanges,
-                                                    reviewRounds: rounds)
+                                                    reviewRounds: manualPlan ? rounds : nil)
                 created(task, start)
             } catch { self.error = error.localizedDescription }
         }

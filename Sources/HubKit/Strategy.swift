@@ -1,0 +1,340 @@
+import Foundation
+import HubProviders
+
+/// Model tiers per connection. The defaults come from the stage 1–3 measurements in docs/evaluation.
+public enum ModelTier: String, Codable, CaseIterable, Sendable {
+    case economy, standard, strong
+
+    public var title: String {
+        switch self {
+        case .economy: "便宜档"
+        case .standard: "中档"
+        case .strong: "强档"
+        }
+    }
+}
+
+public enum ModelTiers {
+    /// Model families by connection and tier. A family matches the exact ID or the ID followed by a variant suffix.
+    static let families: [ProviderID: [ModelTier: String]] = [
+        .codex: [.economy: "gpt-6-luna", .standard: "gpt-6.2-sol", .strong: "gpt-6.2-astra"],
+        .antigravity: [.economy: "gemini-4-hydrogen", .standard: "gemini-4-neon", .strong: "gemini-4-carbon"],
+    ]
+    /// Variants tried first, in order. Hydrogen was measured at `-high`; Carbon at `-medium`.
+    static let preferredVariants = ["high", "medium", "low"]
+
+    /// The catalog model for a tier, or nil when the catalog does not list it. Unknown models are never chosen.
+    public static func model(_ provider: ProviderID, tier: ModelTier, catalog: [String]) -> String? {
+        guard let family = families[provider]?[tier] else { return nil }
+        if catalog.contains(family) { return family }
+        for variant in preferredVariants where catalog.contains(family + "-" + variant) { return family + "-" + variant }
+        return catalog.filter { $0.hasPrefix(family + "-") }.sorted().first
+    }
+
+    public static func tier(of model: String, provider: ProviderID) -> ModelTier? {
+        families[provider]?.first { model == $0.value || model.hasPrefix($0.value + "-") }?.key
+    }
+
+    /// A short name for summaries: "gpt-6.2-sol" → "Sol", "gemini-4-hydrogen-high" → "Hydrogen High".
+    public static func shortName(_ model: String) -> String {
+        let parts = model.split(separator: "-").map(String.init)
+        guard parts.count >= 3, ["gpt", "gemini"].contains(parts[0]) else { return model }
+        return parts.dropFirst(2).map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ")
+    }
+}
+
+/// Recent use of one connection, from this machine's attempt records. Subscription balances are unknown.
+public struct ProviderUsage: Codable, Equatable, Sendable {
+    public var tokens5h = 0
+    public var tokens7d = 0
+    public var lastQuotaFailure: Date?
+    public init(tokens5h: Int = 0, tokens7d: Int = 0, lastQuotaFailure: Date? = nil) {
+        self.tokens5h = tokens5h
+        self.tokens7d = tokens7d
+        self.lastQuotaFailure = lastQuotaFailure
+    }
+}
+
+/// The plan chosen for one task when it was created, with the reason for each decision.
+/// Stored on the task so the result page can compare plan and spend afterwards.
+public struct HubStrategy: Codable, Equatable, Sendable {
+    public enum Source: String, Codable, Sendable { case auto, manual }
+    public var source: Source
+    public var workMode: HubWorkMode
+    /// Auto plans skip the planner and hand the whole task to one author.
+    public var skipsPlanning: Bool
+    public var authorProvider: ProviderID?
+    public var authorModel: String?
+    public var authorTier: ModelTier?
+    public var reviewRounds: Int
+    public var reviewerRevises: Bool
+    /// Code tasks: ask the author to turn the specification's key boundaries into tests.
+    public var boundaryTests: Bool
+    public var summary: String
+    public var reasons: [String]
+    public var decidedAt: Date
+}
+
+/// Everything the decision reads. Built at task creation; the decision itself is a pure function.
+public struct StrategySignals: Equatable, Sendable {
+    public var workMode: HubWorkMode
+    public var hasChecks: Bool
+    public var sources: [String]
+    /// Free (subscription) connections that are signed in, with their model catalogs.
+    public var available: [ProviderID: [String]]
+    public var usage: [ProviderID: ProviderUsage]
+    /// The configured lead connection, and whether the user chose it for this task.
+    public var leadProvider: ProviderID?
+    public var leadPinned: Bool
+    /// A model the user set for the lead role (task, project or global settings).
+    public var leadModel: String?
+    /// Manual plan: review rounds chosen by the user. Nil lets the automatic plan decide.
+    public var manualReviewRounds: Int?
+    public var manualReviewerRevises: Bool
+    public var now: Date
+    public init(workMode: HubWorkMode, hasChecks: Bool = false, sources: [String] = [],
+                available: [ProviderID: [String]] = [:], usage: [ProviderID: ProviderUsage] = [:],
+                leadProvider: ProviderID? = nil, leadPinned: Bool = false, leadModel: String? = nil,
+                manualReviewRounds: Int? = nil, manualReviewerRevises: Bool = false, now: Date = Date()) {
+        self.workMode = workMode
+        self.hasChecks = hasChecks
+        self.sources = sources
+        self.available = available
+        self.usage = usage
+        self.leadProvider = leadProvider
+        self.leadPinned = leadPinned
+        self.leadModel = leadModel
+        self.manualReviewRounds = manualReviewRounds
+        self.manualReviewerRevises = manualReviewerRevises
+        self.now = now
+    }
+}
+
+/// Automatic plan v1. The rules and their evidence are in docs/evaluation/stage3-code.md, last section.
+public enum StrategyRules {
+    /// A connection that reported a quota failure is not chosen as author during this window.
+    public static let quotaCooldown: TimeInterval = 5 * 3600
+    /// The connections automatic plans may choose, in default order. Paid API connections are never chosen.
+    static let autoProviders: [ProviderID] = [.codex, .antigravity]
+    /// The author tier measured as good enough on each connection: Sol on Codex, Hydrogen High on Antigravity.
+    static let authorTier: [ProviderID: ModelTier] = [.codex: .standard, .antigravity: .economy]
+
+    public static func decide(_ s: StrategySignals) -> HubStrategy {
+        var reasons: [String] = []
+        let manual = s.manualReviewRounds != nil
+        let cooling = Set(s.usage.compactMap { provider, use in
+            use.lastQuotaFailure.map { s.now.timeIntervalSince($0) < quotaCooldown } == true ? provider : nil
+        })
+
+        // 1. User choices and availability.
+        var provider: ProviderID?
+        var model: String?
+        if manual {
+            provider = s.leadProvider
+        } else if s.leadPinned, let lead = s.leadProvider {
+            provider = lead
+            reasons.append("你为这个任务指定了 \(lead.displayName) 作为作者连接。")
+        } else if let lead = s.leadProvider, !autoProviders.contains(lead) {
+            provider = lead
+            reasons.append("设置里的作者连接是 \(lead.displayName)，自动方案不替你改用其他连接。")
+        } else {
+            let ready = autoProviders.filter { s.available[$0] != nil }
+            let order = s.leadProvider.map { lead in [lead] + ready.filter { $0 != lead } } ?? ready
+            let candidates = order.filter { s.available[$0] != nil }
+            if let pick = candidates.first(where: { !cooling.contains($0) }) {
+                provider = pick
+                if let lead = s.leadProvider, s.available[lead] == nil, lead != pick {
+                    reasons.append("设置里的作者连接 \(lead.displayName) 尚未连接，作者改用 \(pick.displayName)。")
+                } else if let skipped = candidates.first, skipped != pick {
+                    reasons.append("\(skipped.displayName) 近 5 小时报过额度受限，作者改用 \(pick.displayName)。")
+                } else if candidates.count > 1 {
+                    reasons.append("两个连接都可用，作者用 \(pick.displayName)（\(s.leadProvider == pick ? "设置里的作者连接" : "默认顺序")）。")
+                }
+            } else if let first = candidates.first {
+                provider = first
+                reasons.append("所有连接近 5 小时都报过额度受限，仍按设置使用 \(first.displayName)，可能需要等待额度恢复。")
+            } else {
+                provider = s.leadProvider
+                reasons.append("还没有检测到已登录的连接，先按设置使用 \(s.leadProvider?.displayName ?? "默认连接")，开始时再检测。")
+            }
+        }
+        var tier: ModelTier?
+        if let chosen = s.leadModel, !chosen.isEmpty, provider == s.leadProvider {
+            model = chosen
+            tier = provider.flatMap { ModelTiers.tier(of: chosen, provider: $0) }
+            reasons.append("作者模型沿用你的设置：\(chosen)。")
+        } else if manual {
+            // Said after the manual-plan line below.
+        } else if let provider, let wanted = authorTier[provider] {
+            let catalog = s.available[provider] ?? []
+            model = ModelTiers.model(provider, tier: wanted, catalog: catalog)
+            tier = model == nil ? nil : wanted
+            if let model {
+                reasons.append(authorEvidence(provider: provider, mode: s.workMode, model: model))
+            } else {
+                reasons.append("\(provider.displayName) 的模型目录里没有\(wanted.title)模型，使用 CLI 默认模型。")
+            }
+        }
+
+        // 2. Drafting and planning.
+        let skipsPlanning = !manual
+        if skipsPlanning {
+            reasons.append(s.workMode == .text
+                ? "跳过规划，一人写完：文字任务拆分没有收益，规划每次约 5.3 万到 5.9 万 token。"
+                : "跳过规划，一人写完：第 3 阶段规划拆成 5 项，得分与 Sol 单写相同（14/14），成本约为 2 倍，还要人工验收。")
+        }
+
+        // 3. Checks and review.
+        let rounds: Int
+        if manual, let chosen = s.manualReviewRounds {
+            rounds = min(HubEngine.reviewRoundCap, max(0, chosen))
+            reasons.insert(rounds == 0 ? "你选择了手动方案：不审查。"
+                : "你选择了手动方案：交叉审查最多 \(rounds) 轮" + (s.manualReviewerRevises ? "，审查者直接改定。" : "，必改问题交回作者修改。"), at: 0)
+            if model == nil { reasons.append("作者使用设置里的连接和 CLI 默认模型。") }
+            reasons.append("手动方案沿用原有规划规则：只有一个连接或写作开了审查时一人完成，代码任务在两个连接下先规划再分工。")
+        } else {
+            rounds = 0
+            switch s.workMode {
+            case .code where s.hasChecks:
+                reasons.append("不做模型审查：项目有命令检查，失败时交回作者修复。第 3 阶段 Hydrogen 满分稿再加 Astra 审查，每篇多花 4.9 到 11 credits，得分不变。")
+            case .code:
+                reasons.append("不做模型审查。没有检测到项目检查命令，数据不足，保守默认；建议在项目设置里配置检查命令。")
+            case .text:
+                reasons.append(s.sources.isEmpty
+                    ? "不做模型审查：没有附来源文件，审查缺少核对依据（无来源的强审查实测找回 0/18）。"
+                    : "不做模型审查：第 2 阶段满分初稿再审查没有找回任何一处，成本多约 65%。需要逐条核对来源时，可改为手动方案开启审查。")
+            case .auto:
+                reasons.append("工作类型未定，数据不足，保守默认：不审查。")
+            }
+        }
+        let boundaryTests = s.workMode == .code && !manual
+        if boundaryTests {
+            reasons.append("要求作者把规格里的关键边界写成测试：第 3 阶段 Luna 一篇可见测试全过，仍漏了 06:00 夜班边界。")
+        }
+
+        // 4. Observed use, shown but not thresholded.
+        let observed = autoProviders.compactMap { id -> String? in
+            guard let use = s.usage[id], use.tokens7d > 0 else { return nil }
+            return "\(id.displayName) 近 5 小时 \(tokens(use.tokens5h))、7 天 \(tokens(use.tokens7d)) token"
+        }
+        if !observed.isEmpty {
+            reasons.append("本机记录：" + observed.joined(separator: "；") + "。套餐余额未知，额度阈值数据不足，暂只展示。")
+        }
+
+        return HubStrategy(source: manual ? .manual : .auto, workMode: s.workMode, skipsPlanning: skipsPlanning,
+                           authorProvider: provider, authorModel: model, authorTier: tier,
+                           reviewRounds: rounds, reviewerRevises: manual && s.manualReviewerRevises,
+                           boundaryTests: boundaryTests,
+                           summary: summary(provider: provider, model: model, rounds: rounds, skipsPlanning: skipsPlanning,
+                                            revises: manual && s.manualReviewerRevises),
+                           reasons: reasons, decidedAt: s.now)
+    }
+
+    static func authorEvidence(provider: ProviderID, mode: HubWorkMode, model: String) -> String {
+        let name = ModelTiers.shortName(model)
+        switch (provider, mode) {
+        case (.codex, .text): return "作者用 \(name)：第 2 阶段长稿 2 篇满分，约 2.32 credits/篇，比 Astra 便宜一半以上。"
+        case (.codex, _): return "作者用 \(name)：第 3 阶段代码任务 2 篇都是 14/14，约 3.32 credits/篇；Astra 同分要 11.37 credits。"
+        case (.antigravity, .text): return "作者用 \(name)：第 2 阶段长稿满分，约 0.39 美元/篇。"
+        case (.antigravity, _): return "作者用 \(name)：第 3 阶段代码任务 2 篇都是 14/14，约 0.53 美元/篇。"
+        default: return "作者用 \(name)。"
+        }
+    }
+
+    static func summary(provider: ProviderID?, model: String?, rounds: Int, skipsPlanning: Bool, revises: Bool) -> String {
+        let author = model.map(ModelTiers.shortName) ?? "默认模型"
+        var parts = [author + (model == nil ? "写" : " 写") + (provider.map { "（\($0.displayName)）" } ?? "")]
+        parts.append(rounds == 0 ? "不审查" : "交叉审查 \(rounds) 轮" + (revises ? "，审查者改定" : ""))
+        if skipsPlanning { parts.append("跳过规划") }
+        return parts.joined(separator: " · ")
+    }
+
+    static func tokens(_ value: Int) -> String {
+        value >= 10_000 ? String(format: "%.1f 万", Double(value) / 10_000) : "\(value)"
+    }
+
+    /// Tokens and quota failures per connection over the last 5 hours and 7 days.
+    public static func usage(_ tasks: [HubTask], now: Date = Date()) -> [ProviderID: ProviderUsage] {
+        var result: [ProviderID: ProviderUsage] = [:]
+        for attempt in tasks.flatMap(\.attempts) {
+            let at = attempt.endedAt ?? attempt.startedAt
+            let age = now.timeIntervalSince(at)
+            guard age >= 0, age < 7 * 86400 else { continue }
+            var use = result[attempt.provider] ?? ProviderUsage()
+            let spent = (attempt.inputTokens ?? 0) + (attempt.outputTokens ?? 0)
+            use.tokens7d += spent
+            if age < 5 * 3600 { use.tokens5h += spent }
+            if attempt.failureKind == "quota", use.lastQuotaFailure.map({ $0 < at }) ?? true { use.lastQuotaFailure = at }
+            result[attempt.provider] = use
+        }
+        return result
+    }
+}
+
+extension HubWorkMode {
+    /// Resolves `auto` from the repository's files: all prose means writing. Large trees count as code.
+    public static func detect(root: URL, limit: Int = 2000) -> HubWorkMode {
+        var files: [String] = []
+        let base = root.standardizedFileURL.path
+        let walker = FileManager.default.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles])
+        while let url = walker?.nextObject() as? URL {
+            guard (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true else { continue }
+            files.append(String(url.standardizedFileURL.path.dropFirst(base.count + 1)))
+            if files.count > limit { return .code }
+        }
+        return HubWorkMode.auto.resolved(changedFiles: files)
+    }
+}
+
+/// Repository facts the decision needs. Reading them walks the tree, so callers compute them off the main thread.
+public struct RepositoryFacts: Equatable, Sendable {
+    public var workMode: HubWorkMode
+    public var hasChecks: Bool
+    public init(workMode: HubWorkMode, hasChecks: Bool) {
+        self.workMode = workMode
+        self.hasChecks = hasChecks
+    }
+
+    public static func read(project: HubProject, configuration: HubConfiguration) -> RepositoryFacts {
+        let root = URL(fileURLWithPath: project.path)
+        let setting = project.workMode ?? .auto
+        let mode = setting == .auto ? HubWorkMode.detect(root: root) : setting
+        let configured = !(configuration.verificationCommands ?? []).isEmpty
+        return RepositoryFacts(workMode: mode, hasChecks: configured || !ProjectTools.detect(in: root).checks.isEmpty)
+    }
+}
+
+extension StrategyRules {
+    /// The configuration a task will run with before it starts: defaults, global, project, then task overrides.
+    public static func configuration(task: HubTask, project: HubProject, global: HubConfiguration) -> HubConfiguration {
+        HubConfiguration.balanced.overriding(with: global).overriding(with: project.configuration).overriding(with: task.overrides)
+    }
+
+    public static func signals(task: HubTask, project: HubProject, global: HubConfiguration, facts: RepositoryFacts,
+                               connections: [ProviderID: ProviderConnection], history: [HubTask],
+                               manualReviewRounds: Int?, manualReviewerRevises: Bool, now: Date = Date()) -> StrategySignals {
+        let config = configuration(task: task, project: project, global: global)
+        let disabled = Set(config.disabledProviders ?? [])
+        var available: [ProviderID: [String]] = [:]
+        for (id, connection) in connections where connection.configured && connection.auth == .subscription && !disabled.contains(id) {
+            available[id] = connection.models
+        }
+        let root = URL(fileURLWithPath: project.path)
+        let sources = ReviewRules.referencePaths(in: task, exists: { FileManager.default.fileExists(atPath: root.appendingPathComponent($0).path) },
+                                                 excluding: [])
+        return StrategySignals(workMode: facts.workMode, hasChecks: facts.hasChecks, sources: sources, available: available,
+                               usage: usage(history, now: now), leadProvider: config.roles["lead"],
+                               leadPinned: task.overrides.roles["lead"] != nil, leadModel: config.models["lead"],
+                               manualReviewRounds: manualReviewRounds, manualReviewerRevises: manualReviewerRevises, now: now)
+    }
+
+    /// Records the plan on the task and, for automatic plans, routes the author role to the chosen connection and model.
+    public static func apply(_ plan: HubStrategy, to task: inout HubTask) {
+        task.strategy = plan
+        task.reviewRounds = plan.reviewRounds
+        task.reviewerRevises = plan.reviewerRevises
+        guard plan.source == .auto, let provider = plan.authorProvider else { return }
+        task.overrides.roles["lead"] = provider
+        if let model = plan.authorModel { task.overrides.models["lead"] = model }
+    }
+}

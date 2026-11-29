@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import HubKit
+import HubProviders
 import HubGit
 
 struct ResultView: View {
@@ -188,6 +189,26 @@ struct ResultView: View {
                 .background(HubDesign.verdictColor(last.effective).opacity(0.1), in: Capsule())
             }.buttonStyle(.plain).help("查看交叉审查")
         }
+        if let plan = task.strategy {
+            HubPill(text: (plan.source == .auto ? "自动方案" : "手动方案") + " · " + plan.summary, color: HubDesign.muted)
+                .help(strategyDetail(plan))
+                .accessibilityIdentifier("result.strategy")
+        }
+    }
+
+    /// The plan's reasons next to what the task actually spent, for calibrating the rules afterwards.
+    private func strategyDetail(_ plan: HubStrategy) -> String {
+        var spent: [ProviderID: (tokens: Int, runs: Int)] = [:]
+        for attempt in task.attempts {
+            let used = (attempt.inputTokens ?? 0) + (attempt.outputTokens ?? 0)
+            spent[attempt.provider, default: (0, 0)].tokens += used
+            spent[attempt.provider, default: (0, 0)].runs += 1
+        }
+        let actual = spent.keys.sorted { $0.rawValue < $1.rawValue }.map { id in
+            "\(id.displayName) \(spent[id]!.runs) 次调用，\(spent[id]!.tokens.formatted()) token"
+        }
+        return (plan.reasons.map { "• " + $0 } + ["", "实际花费：" + (actual.isEmpty ? "尚未调用" : actual.joined(separator: "；"))])
+            .joined(separator: "\n")
     }
 
     @ViewBuilder private func adoption(_ value: ResultSnapshot) -> some View {

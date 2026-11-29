@@ -1,0 +1,145 @@
+import XCTest
+import HubProviders
+@testable import HubKit
+
+final class StrategyRulesTests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 2_000_000_000)
+    private let codexCatalog = ["gpt-6-luna", "gpt-6.2-sol", "gpt-6.2-astra"]
+    private let agyCatalog = ["gemini-4-hydrogen-low", "gemini-4-hydrogen-high", "gemini-4-neon-high", "gemini-4-carbon-medium"]
+
+    private struct Row {
+        let name: String
+        let signals: StrategySignals
+        let provider: ProviderID?
+        let model: String?
+        let rounds: Int
+        let skipsPlanning: Bool
+        let source: HubStrategy.Source
+    }
+
+    func testDecisionTable() {
+        let both: [ProviderID: [String]] = [.codex: codexCatalog, .antigravity: agyCatalog]
+        let recentQuota = ProviderUsage(tokens5h: 10, tokens7d: 10, lastQuotaFailure: now.addingTimeInterval(-3600))
+        let oldQuota = ProviderUsage(tokens5h: 0, tokens7d: 10, lastQuotaFailure: now.addingTimeInterval(-6 * 3600))
+        let rows: [Row] = [
+            Row(name: "code, checks, both connections → Sol alone",
+                signals: .init(workMode: .code, hasChecks: true, available: both, leadProvider: .codex, now: now),
+                provider: .codex, model: "gpt-6.2-sol", rounds: 0, skipsPlanning: true, source: .auto),
+            Row(name: "code without checks → conservative, no review",
+                signals: .init(workMode: .code, available: both, leadProvider: .codex, now: now),
+                provider: .codex, model: "gpt-6.2-sol", rounds: 0, skipsPlanning: true, source: .auto),
+            Row(name: "text with sources → Sol alone, no review",
+                signals: .init(workMode: .text, sources: ["notes/interview.md"], available: both, leadProvider: .codex, now: now),
+                provider: .codex, model: "gpt-6.2-sol", rounds: 0, skipsPlanning: true, source: .auto),
+            Row(name: "only Antigravity → Hydrogen High",
+                signals: .init(workMode: .code, hasChecks: true, available: [.antigravity: agyCatalog], leadProvider: .codex, now: now),
+                provider: .antigravity, model: "gemini-4-hydrogen-high", rounds: 0, skipsPlanning: true, source: .auto),
+            Row(name: "Codex in quota cooldown → Antigravity",
+                signals: .init(workMode: .code, hasChecks: true, available: both, usage: [.codex: recentQuota], leadProvider: .codex, now: now),
+                provider: .antigravity, model: "gemini-4-hydrogen-high", rounds: 0, skipsPlanning: true, source: .auto),
+            Row(name: "quota failure older than the cooldown is ignored",
+                signals: .init(workMode: .code, hasChecks: true, available: both, usage: [.codex: oldQuota], leadProvider: .codex, now: now),
+                provider: .codex, model: "gpt-6.2-sol", rounds: 0, skipsPlanning: true, source: .auto),
+            Row(name: "both cooling → stay on the configured connection",
+                signals: .init(workMode: .text, available: both, usage: [.codex: recentQuota, .antigravity: recentQuota], leadProvider: .codex, now: now),
+                provider: .codex, model: "gpt-6.2-sol", rounds: 0, skipsPlanning: true, source: .auto),
+            Row(name: "configured lead Antigravity is respected",
+                signals: .init(workMode: .text, available: both, leadProvider: .antigravity, now: now),
+                provider: .antigravity, model: "gemini-4-hydrogen-high", rounds: 0, skipsPlanning: true, source: .auto),
+            Row(name: "pinned lead wins over cooldown",
+                signals: .init(workMode: .code, available: both, usage: [.codex: recentQuota], leadProvider: .codex, leadPinned: true, now: now),
+                provider: .codex, model: "gpt-6.2-sol", rounds: 0, skipsPlanning: true, source: .auto),
+            Row(name: "user model wins over tier mapping",
+                signals: .init(workMode: .code, available: both, leadProvider: .codex, leadModel: "gpt-6-luna", now: now),
+                provider: .codex, model: "gpt-6-luna", rounds: 0, skipsPlanning: true, source: .auto),
+            Row(name: "user model for another connection is dropped when the author moves",
+                signals: .init(workMode: .code, available: [.antigravity: agyCatalog], leadProvider: .codex, leadModel: "gpt-6-luna", now: now),
+                provider: .antigravity, model: "gemini-4-hydrogen-high", rounds: 0, skipsPlanning: true, source: .auto),
+            Row(name: "tier missing from catalog → CLI default model",
+                signals: .init(workMode: .code, available: [.codex: ["gpt-5"]], leadProvider: .codex, now: now),
+                provider: .codex, model: nil, rounds: 0, skipsPlanning: true, source: .auto),
+            Row(name: "paid DSH lead is never swapped",
+                signals: .init(workMode: .code, available: both, leadProvider: .dsh, now: now),
+                provider: .dsh, model: nil, rounds: 0, skipsPlanning: true, source: .auto),
+            Row(name: "nothing detected yet → configured lead",
+                signals: .init(workMode: .code, leadProvider: .codex, now: now),
+                provider: .codex, model: nil, rounds: 0, skipsPlanning: true, source: .auto),
+            Row(name: "manual review rounds keep the engine's own planning",
+                signals: .init(workMode: .text, available: both, leadProvider: .codex, leadModel: "gpt-6-luna",
+                               manualReviewRounds: 2, manualReviewerRevises: true, now: now),
+                provider: .codex, model: "gpt-6-luna", rounds: 2, skipsPlanning: false, source: .manual),
+            Row(name: "manual review is capped",
+                signals: .init(workMode: .code, available: both, leadProvider: .codex, manualReviewRounds: 9, now: now),
+                provider: .codex, model: nil, rounds: HubEngine.reviewRoundCap, skipsPlanning: false, source: .manual),
+            Row(name: "manual plan without review keeps the engine's planning",
+                signals: .init(workMode: .code, hasChecks: true, available: both, leadProvider: .codex, manualReviewRounds: 0, now: now),
+                provider: .codex, model: nil, rounds: 0, skipsPlanning: false, source: .manual),
+        ]
+        for row in rows {
+            let plan = StrategyRules.decide(row.signals)
+            XCTAssertEqual(plan.authorProvider, row.provider, row.name)
+            XCTAssertEqual(plan.authorModel, row.model, row.name)
+            XCTAssertEqual(plan.reviewRounds, row.rounds, row.name)
+            XCTAssertEqual(plan.skipsPlanning, row.skipsPlanning, row.name)
+            XCTAssertEqual(plan.source, row.source, row.name)
+            XCTAssertFalse(plan.reasons.isEmpty, row.name)
+            XCTAssertEqual(plan, StrategyRules.decide(row.signals), "deterministic: " + row.name)
+        }
+    }
+
+    func testReasonsCarryEvidenceAndSummaryNamesTheAuthor() {
+        let plan = StrategyRules.decide(.init(workMode: .code, hasChecks: true, available: [.codex: codexCatalog],
+                                              usage: [.codex: ProviderUsage(tokens5h: 120_000, tokens7d: 1_500_000)],
+                                              leadProvider: .codex, now: now))
+        XCTAssertEqual(plan.summary, "Sol 写（Codex） · 不审查 · 跳过规划")
+        XCTAssertTrue(plan.boundaryTests)
+        XCTAssertTrue(plan.reasons.contains { $0.contains("3.32 credits") })
+        XCTAssertTrue(plan.reasons.contains { $0.contains("12.0 万") && $0.contains("150.0 万") })
+        let manual = StrategyRules.decide(.init(workMode: .text, available: [.codex: codexCatalog], leadProvider: .codex,
+                                                manualReviewRounds: 2, manualReviewerRevises: true, now: now))
+        XCTAssertEqual(manual.summary, "默认模型写（Codex） · 交叉审查 2 轮，审查者改定")
+        XCTAssertFalse(manual.boundaryTests)
+        XCTAssertTrue(manual.reviewerRevises)
+    }
+
+    func testTierMappingPrefersMeasuredVariantsAndNeverInventsModels() {
+        XCTAssertEqual(ModelTiers.model(.antigravity, tier: .economy, catalog: agyCatalog), "gemini-4-hydrogen-high")
+        XCTAssertEqual(ModelTiers.model(.antigravity, tier: .strong, catalog: agyCatalog), "gemini-4-carbon-medium")
+        XCTAssertEqual(ModelTiers.model(.codex, tier: .strong, catalog: codexCatalog), "gpt-6.2-astra")
+        XCTAssertNil(ModelTiers.model(.codex, tier: .economy, catalog: []))
+        XCTAssertNil(ModelTiers.model(.dsh, tier: .standard, catalog: ["deepseek"]))
+        XCTAssertEqual(ModelTiers.tier(of: "gemini-4-hydrogen-high", provider: .antigravity), .economy)
+        XCTAssertNil(ModelTiers.tier(of: "gpt-6.2-solar", provider: .codex))
+        XCTAssertEqual(ModelTiers.shortName("gemini-4-hydrogen-high"), "Hydrogen High")
+        XCTAssertEqual(ModelTiers.shortName("custom-model"), "custom-model")
+    }
+
+    func testUsageWindowsAndQuotaFailures() {
+        func attempt(_ provider: ProviderID, hoursAgo: Double, tokens: Int, kind: String? = nil) -> HubAttempt {
+            var a = HubAttempt(itemID: "implementation", provider: provider, role: "lead", requirementRevision: 1, planRevision: 1, generation: 1)
+            a.startedAt = now.addingTimeInterval(-hoursAgo * 3600)
+            a.endedAt = a.startedAt
+            a.inputTokens = tokens
+            a.outputTokens = tokens / 10
+            a.failureKind = kind
+            return a
+        }
+        var task = HubTask(projectID: "p", title: "t", goal: "g")
+        task.attempts = [attempt(.codex, hoursAgo: 1, tokens: 1000), attempt(.codex, hoursAgo: 30, tokens: 2000, kind: "quota"),
+                         attempt(.codex, hoursAgo: 200, tokens: 9000), attempt(.antigravity, hoursAgo: 2, tokens: 500, kind: "quota")]
+        let usage = StrategyRules.usage([task], now: now)
+        XCTAssertEqual(usage[.codex]?.tokens5h, 1100)
+        XCTAssertEqual(usage[.codex]?.tokens7d, 3300)
+        XCTAssertEqual(usage[.codex]?.lastQuotaFailure, now.addingTimeInterval(-30 * 3600))
+        XCTAssertEqual(usage[.antigravity]?.lastQuotaFailure, now.addingTimeInterval(-2 * 3600))
+    }
+
+    func testOlderTasksWithoutStrategyStillDecode() throws {
+        let legacy = HubTask(projectID: "p", title: "t", goal: "g")
+        var data = try JSONEncoder().encode(legacy)
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        object.removeValue(forKey: "strategy")
+        data = try JSONSerialization.data(withJSONObject: object)
+        XCTAssertNil(try JSONDecoder().decode(HubTask.self, from: data).strategy)
+    }
+}

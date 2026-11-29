@@ -246,6 +246,31 @@ final class HubController: ObservableObject {
         return lines.joined(separator: "\n")
     }
 
+    /// Work mode and checks for the automatic plan. Walks the project tree, so it runs off the main thread.
+    func repositoryFacts(projectID: String) async -> RepositoryFacts? {
+        guard let store, var project = try? store.project(projectID) else { return nil }
+        project.workMode = workMode(projectID: projectID)
+        let config = StrategyRules.configuration(task: HubTask(projectID: projectID, title: "", goal: ""), project: project,
+                                                 global: (try? store.globalConfiguration()) ?? .balanced)
+        let snapshot = project
+        return await Task.detached(priority: .userInitiated) { RepositoryFacts.read(project: snapshot, configuration: config) }.value
+    }
+
+    /// The plan a new task would get. `manualReviewRounds` nil means automatic.
+    func strategy(for task: HubTask, facts: RepositoryFacts, manualReviewRounds: Int?) -> HubStrategy? {
+        guard let store, let project = try? store.project(task.projectID) else { return nil }
+        let signals = StrategyRules.signals(task: task, project: project, global: (try? store.globalConfiguration()) ?? .balanced,
+                                            facts: facts, connections: connections, history: tasks,
+                                            manualReviewRounds: manualReviewRounds, manualReviewerRevises: project.reviewerRevises == true)
+        return StrategyRules.decide(signals)
+    }
+
+    /// New tasks follow the automatic plan unless the project keeps a manual review setup.
+    func usesManualPlan(projectID: String) -> Bool {
+        (projects.first { $0.id == projectID }?.reviewRounds ?? 0) > 0
+    }
+
+    /// `reviewRounds` nil asks for the automatic plan; a number is the user's manual choice.
     @discardableResult
     func createTask(projectID: String, goal: String, acceptance: [String], priority: Int,
                     overrides: HubConfiguration, includeUncommitted: Bool = false, reviewRounds: Int? = nil) async throws -> HubTask {
@@ -259,9 +284,14 @@ final class HubController: ObservableObject {
         let title = requested.split(separator: "\n", maxSplits: 1).first.map(String.init) ?? requested
         var task = HubTask(projectID: projectID, title: title, goal: requested,
                            acceptance: acceptance, priority: priority, overrides: overrides)
-        task.reviewRounds = reviewRounds ?? project.reviewRounds
         task.crossReview = project.crossReview ?? true
-        task.reviewerRevises = project.reviewerRevises
+        if let facts = await repositoryFacts(projectID: projectID),
+           let plan = strategy(for: task, facts: facts, manualReviewRounds: reviewRounds) {
+            StrategyRules.apply(plan, to: &task)
+        } else {
+            task.reviewRounds = reviewRounds ?? 0
+            task.reviewerRevises = project.reviewerRevises
+        }
         task.includeUncommitted = includeUncommitted
         task.selectedBaseCommit = source.head
         if includeUncommitted {

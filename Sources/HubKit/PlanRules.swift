@@ -114,6 +114,9 @@ public enum PlanRules {
         var item = WorkItem(id: "implementation", title: task.title, role: role, provider: provider)
         item.inputs = [task.goal]
         item.deliverables = ["在任务工作树中完成所需更改，列出实际修改的文件和执行的检查。"]
+        if task.strategy?.boundaryTests == true {
+            item.deliverables.append("把规格或验收标准里的关键边界（区间开闭、跨日、舍入、编码与空输入等）写成可判定的测试，只新增，不删除或改弱已有测试。")
+        }
         item.readScope = ["."]
         item.writeScope = ["."]
         var revision = PlanRevision(revision: task.planRevision, requirementRevision: task.requirementRevision, goal: task.goal, items: [item])
