@@ -268,7 +268,10 @@ extension HubEngine {
             try attention(t.id, code: repeated ? "no_progress" : "repair_budget", detail: "已尝试修复 \(t.repairCount) 轮，“\(HubPresentation.verificationTitle(failed.name))”仍未通过。更改与失败记录已保存，请检查工作树或修改计划。")
             return
         }
-        guard let prior = t.plan?.items.last, let ready = connections[t.id] else { throw EngineError("没有可执行修复的角色或连接。") }
+        // Reviews and reviewer finalizations do not own repairs: a failed check goes back to the latest author,
+        // which is usually the cheaper model, and the check output tells it exactly what broke.
+        guard let prior = t.plan?.items.last(where: { $0.role != "review" }) ?? t.plan?.items.last,
+              let ready = connections[t.id] else { throw EngineError("没有可执行修复的角色或连接。") }
         let assignment = routes(cfg, ready)
         let role = assignment[prior.role] != nil ? prior.role : (assignment.keys.sorted().first ?? prior.role)
         guard let provider = assignment[role] else { throw EngineError("没有已授权的连接可以修复此项检查。") }

@@ -347,5 +347,34 @@ final class EngineLifecycleTests: XCTestCase {
         XCTAssertFalse(prompt.contains("shell commands are refused"), prompt)
         XCTAssertTrue(done.verifications.contains { $0.name == "Review · Round 1" && $0.state == .passed && $0.snapshot == done.workspace?.snapshot })
     }
+
+    /// A check that the reviewer's finalization broke is repaired by the author, not by the reviewer.
+    func testCheckBrokenByReviewerFinalizationGoesBackToAuthor() async throws {
+        let script = #"""
+        prompt=$(cat)
+        printf '%s\n' '{"type":"thread.started","thread_id":"ac013e45-bf70-40ee-b91a-1aaea3ee3dd1"}'
+        case "$prompt" in
+          *"review gate, round 1."*)
+            printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Reviewed.\n{\"verdict\":\"revise\",\"summary\":\"Needs work\",\"issues\":[{\"id\":\"R1\",\"severity\":\"must\",\"path\":\"result.txt\",\"anchor\":\"wanted\",\"problem\":\"Rename it\"}]}"}}' '{"type":"turn.completed"}'; exit 0 ;;
+          *"失败的命令"*) printf 'wanted again\n' > result.txt ;;
+          *"Agent Hub revision order"*) printf 'broken\n' > result.txt ;;
+          *) printf 'wanted\n' > result.txt ;;
+        esac
+        printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Done."}}' '{"type":"turn.completed"}'
+        """#
+        let f = try fixture(script: script, configure: {
+            $0.verificationCommands = [["/usr/bin/grep","wanted","result.txt"]]
+            $0.models = ["lead": "cheap", "review": "strong"]
+        }, reviewRounds: 2, workMode: .code, reviewerRevises: true)
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        let done = try await wait(f) { [.completed,.needsUser].contains($0.state) }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        XCTAssertEqual(done.plan?.items.map(\.id), ["implementation","review-1","revise-1","repair-1"])
+        XCTAssertEqual(done.plan?.items.first { $0.id == "repair-1" }?.role, "lead")
+        XCTAssertEqual(done.attempts.first { $0.itemID == "revise-1" }?.model, "strong")
+        XCTAssertEqual(done.attempts.first { $0.itemID == "repair-1" }?.model, "cheap")
+        XCTAssertEqual(done.reviews?.count, 1)
+    }
 }
 
