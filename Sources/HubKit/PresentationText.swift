@@ -114,7 +114,7 @@ extension HubPresentation {
     public static func quota(_ quota: ProviderQuota) -> String {
         let windows = quota.windows.map { window -> String in
             var text = "\(windowTitle(minutes: window.windowMinutes))额度已用 \(Int(window.usedPercent.rounded()))%"
-            if let reset = window.resetsAt { text += "，" + reset.formatted(.dateTime.month().day().hour().minute()) + " 重置" }
+            if let reset = window.resetsAt { text += "，" + reset.formatted(.dateTime.month().day().hour().minute().locale(Locale(identifier: "zh_Hans"))) + " 重置" }
             return text
         }
         return ((quota.limitReached ? ["已达上限"] : []) + windows).joined(separator: "；")

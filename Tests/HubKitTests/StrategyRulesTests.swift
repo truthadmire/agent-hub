@@ -166,6 +166,10 @@ final class StrategyRulesTests: XCTestCase {
                                   observedAt: now)
         XCTAssertEqual(HubPresentation.quota(quota), "7 天额度已用 75%；5 小时额度已用 13%")
         XCTAssertEqual(HubPresentation.quotaLeft(quota), "剩 25%")
+        // Chinese dates whatever the process locale (the evaluation driver runs in English).
+        let reset = ProviderQuota(provider: .codex, windows: [QuotaWindow(usedPercent: 76, windowMinutes: 10080, resetsAt: now)], observedAt: now)
+        XCTAssertTrue(HubPresentation.quota(reset).contains("月"), HubPresentation.quota(reset))
+        XCTAssertFalse(HubPresentation.quota(reset).contains(" PM") || HubPresentation.quota(reset).contains(" AM"), HubPresentation.quota(reset))
         XCTAssertEqual(HubPresentation.context(ContextUse(usedTokens: 44369, windowTokens: 475000)), "上下文 4.4 万 / 47.5 万（9%）")
         XCTAssertEqual(HubPresentation.context(ContextUse(usedTokens: 82706)), "上下文 8.3 万（窗口大小未公开）")
         XCTAssertEqual(HubPresentation.windowTitle(minutes: 90), "90 分钟")

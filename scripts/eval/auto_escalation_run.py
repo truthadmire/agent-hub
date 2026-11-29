@@ -5,6 +5,7 @@ misses the 06:00 night boundary. The project adds an acceptance command for that
 allows no author repairs, so the failed check goes straight to the escalation the automatic plan
 chose. Codex only; Antigravity stays off."""
 import argparse
+import json
 import os
 import shlex
 import shutil
@@ -102,9 +103,14 @@ def export(lab, run, output, exit_code):
         for name in ("meta.json", "order.txt", "stdout.jsonl", "stderr.txt", "result.json"):
             if (call / name).is_file():
                 shutil.copyfile(call / name, target / name)
-    sessions = sorted((lab / "private" / "codex" / ".codex" / "sessions").rglob("rollout-*.jsonl"))
-    for session in sessions:
-        shutil.copyfile(session, output / ("session-" + session.name))
+    # Session logs carry account IDs and the CLI's own instructions: keep only the token_count events.
+    counts = {}
+    for session in sorted((lab / "private" / "codex" / ".codex" / "sessions").rglob("rollout-*.jsonl")):
+        events = [json.loads(line) for line in session.read_text().splitlines() if line.strip()]
+        counts[session.name] = [dict(timestamp=e.get("timestamp"), info=e["payload"].get("info"),
+                                     rate_limits=e["payload"].get("rate_limits"))
+                                for e in events if e.get("payload", {}).get("type") == "token_count"]
+    jsonfile(output / "token-counts.json", counts)
 
 
 def main():

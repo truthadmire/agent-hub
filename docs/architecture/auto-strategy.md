@@ -17,7 +17,7 @@
 - **额度**：Codex 在自己的会话日志（`$CODEX_HOME/sessions/…/rollout-…-<会话 ID>.jsonl`）里记录账号额度（`rate_limits`：已用百分比、窗口、重置时间、套餐）和模型上下文窗口。Agent Hub 只读这些文件（`CodexSessionLog`），每分钟刷新一次，每次尝试结束时也记一份。Antigravity 的 CLI 不提供额度，只能看本机记录的 token 和额度报错。
   - 某家额度用到 90% 以上，或已达上限、或近 5 小时报过额度受限时，有另一家可用就换作者。实测一次 Sol 代码任务不到 1 个百分点（[auto-v1-realrun.md](../evaluation/auto-v1-realrun.md)），90% 是留出余量的保守默认。
   - 窗口已重置的旧读数不算。
-- **升级**：代码任务有检查时，方案里预先选好一个升级对象：Codex 可用且额度不紧时是 Astra，否则是 Antigravity 的 Carbon。作者的检查修复用完仍不通过时，升级一次：该模型审查失败的版本并直接改定；之后检查再失败的修复仍交回作者，用完就交给你。实现在 `escalateAfterRepairs`。
+- **升级**：代码任务有检查时，方案里预先选好一个升级对象：Codex 可用且额度不紧时是 Astra，否则是 Antigravity 的 Carbon。作者的检查修复用完仍不通过时，升级一次：该模型审查失败的版本并直接改定；之后检查再失败的修复仍交回作者，用完就交给你。实现在 `escalateAfterRepairs`。审查者会拿到失败的命令和输出末尾。真实运行一次：Luna 稿漏 06:00 边界，Astra 审查并改定，13 → 14/14，约 8.67 credits，额度读数不变（[auto-v1-escalation.md](../evaluation/auto-v1-escalation.md)）。
 - **上下文显示**：协作页每个角色的标题栏显示当前上下文用量（Codex 运行中每 5 秒读一次会话日志；Antigravity 按步骤更新，窗口大小 CLI 不公开）；执行记录里每次尝试列出上下文、token 和结束时的额度。
 - **额度显示**：侧栏底部“已连接”旁显示 Codex 剩余额度；连接设置里每家显示额度或本机用量。
 - **未实现**：两家都有余量时的作者轮换（还没有 Antigravity 额度数据）。

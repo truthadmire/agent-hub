@@ -216,3 +216,12 @@ nohup codex exec -m gpt-6.2-sol -c model_reasoning_effort='"medium"' -C "$PWD" -
 - **新字段**：`HubAttempt.context`、`HubAttempt.quota`；`HubStrategy.escalationProvider/Model`；`StrategySignals.quota`。
 - **引擎修正**：已收到的审查结论即使检查未过也会处理（`reviewWaitsForChecks`）；审查者改定时，最后一轮的 revise 也允许改定（之前会直接报 `review_budget`）。
 - **界面**：侧栏底部 Codex 剩余额度；连接设置“账号额度”；协作页上下文用量条；执行记录里的上下文、token、额度。
+
+## 13. 升级路径真实运行（2026-11-29，用户：“继续”）
+
+- **脚本**：`scripts/eval/auto_escalation_run.py`（`--dry-run` 用 `escalation_fixture.py` 替身）。从第 3 阶段 A 批 K0-L2 的 Luna 稿开始，加内联验收命令（`escalation_acceptance.py`，06:00 边界），自动修复 0 次。`QuotaEngine.swift` 新增可选的 `maxRepairs`、`autoPlan`。
+- **结果**：`docs/evaluation/auto-v1-escalation.md`。Astra 审查＋改定 2 次调用，约 8.67 credits，13 → 14/14、30/30，Codex 7 天额度 76% → 76%。
+- **引擎修正**：审查指令附上失败检查的命令和输出末尾（`ReviewRules.reviewerPrompt(failures:)`）。额度重置时间固定用中文格式（之前随进程区域设置，测试框架里显示成英文）。
+- **隐私**：会话日志含账号 ID，导出只保留 `token_count` 事件（`token-counts.json`）。
+- **未做**：两家都有余量时的作者轮换（仍缺 Antigravity 额度数据）。
+
