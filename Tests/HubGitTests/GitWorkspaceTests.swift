@@ -56,6 +56,17 @@ private final class Fixture {
 }
 
 final class GitWorkspaceTests: XCTestCase {
+    func testInterpreterCachesStayOutOfCheckpoints() throws {
+        let f = try Fixture(), s = f.service
+        let task = try f.task()
+        try f.fm.createDirectory(at: task.path.appendingPathComponent("pkg/__pycache__"), withIntermediateDirectories: true)
+        try f.write("print(1)\n", to: "pkg/tool.py", at: task.path)
+        try f.write("compiled", to: "pkg/__pycache__/tool.cpython-314.pyc", at: task.path)
+        let head = try s.checkpoint(task, message: "Add tool")
+        XCTAssertEqual(try s.changedPaths(of: task, expectedHead: head), ["pkg/tool.py"])
+        XCTAssertTrue(try s.status(of: task).isEmpty)
+    }
+
     func testDirtySourceIndexBytesAndInspectableSnapshot() throws {
         let f = try Fixture(), s = f.service
         try f.write("staged\n",to:"shared.txt",at:f.source)

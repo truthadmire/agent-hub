@@ -45,6 +45,8 @@ struct GitCommand {
     let fm = FileManager.default
     let scratch: URL
     let outputLimit = 32 * 1024 * 1024
+    /// Interpreter and tool caches, ignored in every workspace as if listed in the user's global excludes.
+    static let generatedCaches = ["__pycache__/", "*.py[cod]", ".pytest_cache/", ".mypy_cache/", ".ruff_cache/"]
 
     func run(_ cwd: URL, _ args: [String], index: URL? = nil, check: Bool = true,
              exportTo: URL? = nil, input: Data? = nil, readUserExcludes: Bool = false) throws -> GitOutput {
@@ -64,11 +66,22 @@ struct GitCommand {
         if ["status", "add", "merge"].contains(args.first ?? "") {
             let ignore = try run(cwd, ["config","--path","--get","core.excludesFile"],
                                  check: false, readUserExcludes: true)
+            var user: URL?
             if ignore.status == 0 {
-                ignoreOverride = ["-c", "core.excludesFile=" + (try ignore.line())]
+                user = URL(fileURLWithPath: try ignore.line())
             } else if ignore.status != 1 {
                 _ = try ignore.checked()
+            } else {
+                // Git's default location when core.excludesFile is unset.
+                let xdg = ProcessInfo.processInfo.environment["XDG_CONFIG_HOME"].flatMap { $0.hasPrefix("/") ? $0 : nil }
+                    ?? NSHomeDirectory() + "/.config"
+                user = URL(fileURLWithPath: xdg + "/git/ignore")
             }
+            // Agents run interpreters that leave caches behind; those are never part of the work.
+            let inherited = user.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+            let combined = temp.appendingPathComponent("exclude")
+            try Data((inherited + "\n" + Self.generatedCaches.joined(separator: "\n") + "\n").utf8).write(to: combined)
+            ignoreOverride = ["-c", "core.excludesFile=" + combined.path]
         }
         process.arguments = ["--no-pager", "--no-replace-objects", "-c", "core.hooksPath=/dev/null",
                              "-c", "core.fsmonitor=false", "-c", "core.untrackedCache=false",
