@@ -577,6 +577,39 @@ final class EngineLifecycleTests: XCTestCase {
                        "A cancelled review's verdict must not schedule a revision")
     }
 
+    /// A user follow-up queued during a passing review edits the reviewed work, so it is reviewed again.
+    func testFollowUpAfterPassingReviewIsReviewedAgain() async throws {
+        let script = #"""
+        prompt=$(cat)
+        dir=$(dirname "$0")
+        printf '%s\n' '{"type":"thread.started","thread_id":"ac013e45-bf70-40ee-b91a-1aaea3ee3dd1"}'
+        case "$prompt" in
+          *"review gate, round "*)
+            : > "$dir/review-running"
+            sleep 1
+            printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Reviewed.\n{\"verdict\":\"pass\",\"summary\":\"Good\",\"issues\":[]}"}}' '{"type":"turn.completed"}'; exit 0 ;;
+          *FOLLOWUP_REQUEST*) printf 'amended\n' > result.txt ;;
+          *) printf 'initial\n' > result.txt ;;
+        esac
+        printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Done."}}' '{"type":"turn.completed"}'
+        """#
+        let f = try fixture(script: script, reviewRounds: 2)
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        let marker = f.root.appendingPathComponent("review-running").path
+        _ = try await wait(f) { _ in FileManager.default.fileExists(atPath: marker) }
+        try f.store.saveMessage(HubMessage(taskID:f.task.id,sender:"user",recipient:"task",text:"FOLLOWUP_REQUEST",requirementRevision:1))
+        let done = try await wait(f) { [.completed,.needsUser].contains($0.state) }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        let ids = done.plan?.items.map(\.id) ?? []
+        XCTAssertEqual(ids.first, "implementation")
+        XCTAssertEqual(ids.last, "review-2", "\(ids)")
+        XCTAssertTrue(ids.contains { $0.hasPrefix("followup-") }, "\(ids)")
+        XCTAssertEqual(done.reviews?.map(\.verdict), [.pass, .pass])
+        XCTAssertEqual(done.reviews?.last?.snapshot, done.workspace?.snapshot)
+        XCTAssertEqual(try String(contentsOfFile: try XCTUnwrap(done.workspace?.path) + "/result.txt"), "amended\n")
+    }
+
     func testRequirementChangeDuringReviewDropsTheOldVerdict() async throws {
         let f = try fixture(script: streamedVerdictThenHang, reviewRounds: 2)
         defer { try? FileManager.default.removeItem(at:f.root) }

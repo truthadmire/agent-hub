@@ -31,10 +31,12 @@ extension HubEngine {
             }
         }
         // A passed review stays valid across command-check repairs; those are judged by the checks.
-        if let latest = reviews.last, latest.effective == .pass { return false }
+        // Other later edits, such as a user follow-up, are reviewed again while rounds remain.
+        if let latest = reviews.last, latest.effective == .pass, Self.onlyRepairsSince(t, itemID: latest.itemID) { return false }
         // The reviewer finalized the text itself; re-reviewing its own edit would be self-review.
         if t.reviewerRevises == true, let latest = reviews.last, latest.outcome == .revising,
-           t.plan?.items.contains(where: { $0.id == "revise-\(latest.round)" && $0.state == .integrated }) == true { return false }
+           t.plan?.items.contains(where: { $0.id == "revise-\(latest.round)" && $0.state == .integrated }) == true,
+           Self.onlyRepairsSince(t, itemID: "revise-\(latest.round)") { return false }
         guard reviews.count < limit else { return false }
         let round = reviews.count + 1
         let id = "review-\(round)"
@@ -89,9 +91,9 @@ extension HubEngine {
                                 title: finalizes ? "审查者按第 \(review.round) 轮意见改定" : "按第 \(review.round) 轮审查意见修改",
                                 role: role, provider: provider)
             item.dependencies = t.plan?.items.map(\.id) ?? []
-            item.readScope = author.readScope.isEmpty ? ["."] : author.readScope
-            let touched = Set(review.openMust.compactMap(\.path)).filter { path in author.writeScope.contains { PlanRules.covers($0, path) } }
-            item.writeScope = touched.isEmpty ? author.writeScope : touched.sorted()
+            let scope = Self.revisionScope(t, review: review, author: author)
+            item.readScope = scope.read
+            item.writeScope = scope.write
             item.inputs = review.openMust.map(ReviewRules.describe)
             item.deliverables = ["逐条处理第 \(review.round) 轮审查的必改问题，并按问题 ID 说明处理方式。"]
             try store.updateTask(t.id, kind: "review.revision_scheduled", detail: "\(item.id) · \(review.openMust.count) 个必改问题") { task in
@@ -156,6 +158,34 @@ extension HubEngine {
             (item, paths.filter { path in item.writeScope.contains { PlanRules.covers($0, path) } }.count, offset)
         }
         return scored.max { ($0.1, $0.2) < ($1.1, $1.2) }?.0
+    }
+
+    /// The revision is assigned every open must-fix issue, so it may write wherever one of them lies within an
+    /// author's scope, even when the issues span several authors. Issues without a path, or outside every
+    /// author's scope, fall back to the union of the authors' scopes.
+    static func revisionScope(_ t: HubTask, review: HubReview, author: WorkItem) -> (read: [String], write: [String]) {
+        let authors = authorItems(t)
+        var write = Set<String>(), owners = [WorkItem](), broad = false
+        for issue in review.openMust {
+            guard let path = issue.path,
+                  let owner = authors.first(where: { $0.writeScope.contains { PlanRules.covers($0, path) } }) else { broad = true; continue }
+            write.insert(path)
+            if !owners.contains(where: { $0.id == owner.id }) { owners.append(owner) }
+        }
+        if broad || write.isEmpty {
+            owners = authors.isEmpty ? [author] : authors
+            write.formUnion(owners.flatMap(\.writeScope))
+        }
+        if owners.isEmpty { owners = [author] }
+        let read = Set(owners.flatMap(\.readScope))
+        return (read.isEmpty ? ["."] : read.sorted(), write.sorted())
+    }
+
+    /// True when every item added after `itemID` is a command-check repair. Those are judged by the checks;
+    /// any other later edit, such as a user follow-up, changes the reviewed work and needs another review.
+    static func onlyRepairsSince(_ t: HubTask, itemID: String) -> Bool {
+        guard let items = t.plan?.items, let index = items.firstIndex(where: { $0.id == itemID }) else { return false }
+        return items[(index + 1)...].allSatisfy { $0.id.hasPrefix("repair-") }
     }
 
     /// Code with command checks runs them before the review: a reviewer should not spend tokens on what a test already catches.

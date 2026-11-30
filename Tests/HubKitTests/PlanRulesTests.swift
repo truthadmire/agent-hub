@@ -60,6 +60,42 @@ final class PlanRulesTests: XCTestCase {
         XCTAssertNil(destinations["lead"])
     }
 
+    func testRevisionMayWriteEveryMustFixPathAcrossAuthors() {
+        func author(_ id: String, _ role: String, _ scope: String) -> WorkItem {
+            var item = WorkItem(id: id, title: id, role: role, provider: .codex)
+            item.readScope = [scope]
+            item.writeScope = [scope]
+            item.state = .integrated
+            return item
+        }
+        var task = HubTask(projectID: "p", title: "t", goal: "g", acceptance: [], overrides: HubConfiguration())
+        let frontend = author("frontend", "frontend", "Sources/Frontend")
+        let backend = author("backend", "backend", "Sources/Backend")
+        task.plan = PlanRevision(revision: 1, requirementRevision: 1, goal: "g", items: [frontend, backend])
+        func review(_ paths: [String?]) -> HubReview {
+            var r = HubReview(round: 1, itemID: "review-1", attemptID: "a", requirementRevision: 1, snapshot: "s",
+                              verdict: .revise, summary: "", fingerprint: "f", reviewerProvider: .antigravity)
+            r.issues = paths.enumerated().map { index, path in
+                var issue = HubReviewIssue(id: "R\(index)", severity: .must, problem: "p\(index)")
+                issue.path = path
+                return issue
+            }
+            return r
+        }
+
+        let split = HubEngine.revisionScope(task, review: review(["Sources/Frontend/View.swift", "Sources/Backend/API.swift"]), author: frontend)
+        XCTAssertEqual(split.write, ["Sources/Backend/API.swift", "Sources/Frontend/View.swift"])
+        XCTAssertEqual(split.read, ["Sources/Backend", "Sources/Frontend"])
+
+        let one = HubEngine.revisionScope(task, review: review(["Sources/Backend/API.swift"]), author: backend)
+        XCTAssertEqual(one.write, ["Sources/Backend/API.swift"])
+        XCTAssertEqual(one.read, ["Sources/Backend"])
+
+        // An issue without a path may need any author's files.
+        let loose = HubEngine.revisionScope(task, review: review(["Sources/Backend/API.swift", nil]), author: backend)
+        XCTAssertEqual(loose.write, ["Sources/Backend", "Sources/Backend/API.swift", "Sources/Frontend"])
+    }
+
     func testReviewVerdictUsesLastObjectAndNormalizesSeverity() throws {
         let answer = """
         I first drafted {"verdict":"pass","summary":"draft"} but then looked closer.

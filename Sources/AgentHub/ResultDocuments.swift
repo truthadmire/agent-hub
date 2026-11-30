@@ -311,9 +311,12 @@ private struct DocumentPage: View {
                 }
             }
         }
-        .task {
-            if file.status == "D" { problem = "这篇文稿在任务中被删除"; return }
-            if file.binary { problem = "二进制文件无法在此阅读"; return }
+        // Keyed by the snapshot and the file's diff: a later revision or a reverified edit keeps the same
+        // path, and the page must rebuild its text instead of showing the previous version.
+        .task(id: LoadKey(head: snapshot.head, file: file)) {
+            problem = nil
+            if file.status == "D" { blocks = nil; problem = "这篇文稿在任务中被删除"; return }
+            if file.binary { blocks = nil; problem = "二进制文件无法在此阅读"; return }
             let url = snapshot.workspace.path.appendingPathComponent(file.path)
             let file = file, markdown = markdown
             let loaded = await Task.detached(priority: .userInitiated) { () -> ([DocBlock], Int)? in
@@ -321,8 +324,14 @@ private struct DocumentPage: View {
                       let text = String(data: data, encoding: .utf8) else { return nil }
                 return (DocModel.build(text: text, diff: file, markdown: markdown), ProseCount.characters(text))
             }.value
-            if let loaded { blocks = loaded.0; characters = loaded.1 } else { problem = "无法读取，文件可能过大或不是 UTF-8 文本" }
+            guard !Task.isCancelled else { return }
+            if let loaded { blocks = loaded.0; characters = loaded.1 } else { blocks = nil; problem = "无法读取，文件可能过大或不是 UTF-8 文本" }
         }
+    }
+
+    private struct LoadKey: Equatable {
+        let head: String
+        let file: FileDiff
     }
 
     // MARK: Layout
