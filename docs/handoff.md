@@ -246,3 +246,5 @@ nohup codex exec -m gpt-6.2-sol -c model_reasoning_effort='"medium"' -C "$PWD" -
 - 用户选“改引擎”：`b187c14` 解析器记录被拒路径（`deniedPaths`）；`HubEngine.mistypedWorkspacePaths` 认出“工作区外但含本工作树 UUID 的路径”，记 `path_mistyped`，保留检查点，带上 realpath 工作区路径让作者续写，每项最多 2 次、不占重试。3 个新测试；两次真实失败的原始输出重放都判为抄错路径。
 - 第 3 次真实运行（修复后）：Hydrogen 没抄错，一次完成 14/14，144,752 token、296 秒；Gemini 7 天 1.3151 点、5 小时 3.2602 点（任务后读数因网络失败晚 8 分钟补读；两个窗口都是滚动的，读数会回升）。续写路径还没在真实 CLI 上触发过。
 - 用户选“改成 Medium”：`ModelTiers.measuredVariants`，各系列先选实测变体（Hydrogen High、Neon High、Carbon Medium），再按 high、medium、low。测试用真实 `agy models` 列表核对。
+- 应用内真实运行（用户：“继续”）：Codex 7 天额度提前重置为 0%，所以面板按轮换规则选 Hydrogen High，升级 Astra。面板理由已核对（Codex 每天约 14%，Antigravity 每天约 22%）。运行 14/14，289 秒，141,492 token。应用记录的单次额度和 shell 读数一致：Gemini 7 天 0.45 点、5 小时 1.80 点。和第 3 次（1.32 / 3.26 点）相差较大，因为窗口是滚动的。
+- 新发现的界面问题（未修）：任务完成后侧栏卡片仍显示“待开始”，切换一次“历史归档”后才正确。推测是 `BoardTaskList` 的 `LazyVStack` 嵌套 `ForEach` 在分组之间移动卡片时沿用了旧视图。
