@@ -60,6 +60,39 @@ final class PlanRulesTests: XCTestCase {
         XCTAssertNil(destinations["lead"])
     }
 
+    func testIndependentFinalReviewerDiffersFromTheFinalChangesAuthor() {
+        var task = HubTask(projectID: "p", title: "t", goal: "g", acceptance: [], overrides: HubConfiguration())
+        task.finalReview = HubFinalReviewRule(required: true, independent: true)
+        task.reviewRounds = 2
+        var config = HubConfiguration()
+        config.models = ["lead": "cheap", "review": "strong"]
+        task.runtimeConfig = config
+        var draft = WorkItem(id: "implementation", title: "d", role: "lead", provider: .codex)
+        draft.writeScope = ["."]; draft.state = .integrated
+        var review = WorkItem(id: "review-1", title: "r", role: "review", provider: .codex)
+        review.state = .integrated
+        var finalize = WorkItem(id: "revise-1", title: "f", role: "review", provider: .codex)
+        finalize.writeScope = ["."]; finalize.state = .integrated
+        task.plan = PlanRevision(revision: 1, requirementRevision: 1, goal: "g", items: [draft, review, finalize])
+        func attempt(_ item: String, _ model: String) -> HubAttempt {
+            var a = HubAttempt(itemID: item, provider: .codex, role: "x", requirementRevision: 1, planRevision: 1, generation: 1)
+            a.model = model; a.integratedCommit = "c"
+            return a
+        }
+        task.attempts = [attempt("implementation", "cheap"), attempt("revise-1", "strong")]
+        task.reviews = [HubReview(round: 1, itemID: "review-1", attemptID: "a", requirementRevision: 1, snapshot: "s1",
+                                  verdict: .revise, summary: "", fingerprint: "f", reviewerProvider: .codex)]
+        XCTAssertEqual(HubEngine.changeAuthors(task).map(\.model), ["strong"])
+        // Only Codex, and the configured review model wrote the final change: no independent reviewer.
+        XCTAssertNil(HubEngine.nextReviewer(task, routes: ["lead": .codex, "review": .codex]))
+        // Another connection can check it.
+        let other = HubEngine.nextReviewer(task, routes: ["lead": .codex, "review": .codex, "frontend": .antigravity])
+        XCTAssertEqual(other?.provider, .antigravity)
+        // Without the independence rule the configured reviewer is kept.
+        task.finalReview?.independent = false
+        XCTAssertEqual(HubEngine.nextReviewer(task, routes: ["lead": .codex, "review": .codex])?.provider, .codex)
+    }
+
     func testRevisionMayWriteEveryMustFixPathAcrossAuthors() {
         func author(_ id: String, _ role: String, _ scope: String) -> WorkItem {
             var item = WorkItem(id: id, title: id, role: role, provider: .codex)

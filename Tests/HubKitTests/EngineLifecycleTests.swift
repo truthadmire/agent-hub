@@ -610,6 +610,89 @@ final class EngineLifecycleTests: XCTestCase {
         XCTAssertEqual(try String(contentsOfFile: try XCTUnwrap(done.workspace?.path) + "/result.txt"), "amended\n")
     }
 
+    // MARK: Final review bound to the delivered snapshot
+
+    /// Reviews pass after a short wait; a FOLLOWUP_REQUEST rewrites the draft; a repair writes "wanted".
+    private let passingReviewerWithFollowUp = #"""
+    prompt=$(cat)
+    dir=$(dirname "$0")
+    printf '%s\n' '{"type":"thread.started","thread_id":"ac013e45-bf70-40ee-b91a-1aaea3ee3dd1"}'
+    case "$prompt" in
+      *"review gate, round "*)
+        : > "$dir/review-running"
+        sleep 1
+        printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Reviewed.\n{\"verdict\":\"pass\",\"summary\":\"Good\",\"issues\":[]}"}}' '{"type":"turn.completed"}'; exit 0 ;;
+      *FOLLOWUP_REQUEST*) printf 'amended\n' > result.txt ;;
+      *"失败的命令"*) printf 'wanted\n' > result.txt ;;
+      *) printf 'initial\n' > result.txt ;;
+    esac
+    printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Done."}}' '{"type":"turn.completed"}'
+    """#
+
+    private func runFollowUpDuringFirstReview(rounds: Int) async throws -> (Fixture, HubTask) {
+        let f = try fixture(script: passingReviewerWithFollowUp, reviewRounds: rounds, prepare: { $0.finalReview = HubFinalReviewRule() })
+        try await f.engine.start(f.task.id)
+        let marker = f.root.appendingPathComponent("review-running").path
+        _ = try await wait(f) { _ in FileManager.default.fileExists(atPath: marker) }
+        try f.store.saveMessage(HubMessage(taskID:f.task.id,sender:"user",recipient:"task",text:"FOLLOWUP_REQUEST",requirementRevision:1))
+        return (f, try await wait(f) { [.completed,.needsUser].contains($0.state) })
+    }
+
+    func testFinalReviewWithRoundsLeftReviewsTheLastCommit() async throws {
+        let (f, done) = try await runFollowUpDuringFirstReview(rounds: 2)
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        XCTAssertEqual(done.reviews?.map(\.verdict), [.pass, .pass])
+        XCTAssertNotEqual(done.reviews?.first?.snapshot, done.workspace?.snapshot, "Round 1 passed the old draft")
+        XCTAssertEqual(done.reviews?.last?.snapshot, done.workspace?.snapshot, "Round 2 must review the final commit")
+        XCTAssertFalse(done.verifications.contains { $0.name == "Human · 终稿确认" })
+        XCTAssertEqual(try String(contentsOfFile: try XCTUnwrap(done.workspace?.path) + "/result.txt"), "amended\n")
+    }
+
+    func testFinalReviewOutOfRoundsWaitsForConfirmationOnTheNewSnapshot() async throws {
+        let (f, stopped) = try await runFollowUpDuringFirstReview(rounds: 1)
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        XCTAssertEqual(stopped.state, .needsUser, stopped.summary)
+        XCTAssertEqual(stopped.attentionReason, "final_review_unconfirmed", stopped.summary)
+        XCTAssertTrue(stopped.summary.hasPrefix("终稿待确认"), stopped.summary)
+        let review = try XCTUnwrap(stopped.reviews?.first)
+        XCTAssertEqual(stopped.reviews?.count, 1)
+        XCTAssertNotEqual(review.snapshot, stopped.workspace?.snapshot)
+        let confirm = try XCTUnwrap(stopped.verifications.first { $0.name == "Human · 终稿确认" })
+        XCTAssertEqual(confirm.snapshot, stopped.workspace?.snapshot)
+        XCTAssertTrue(confirm.reason?.contains(String(review.snapshot.prefix(12))) == true, confirm.reason ?? "")
+
+        try await f.engine.recordHumanCheck(f.task.id, verificationID: confirm.id, reason: "Read the amended result")
+        let done = try await wait(f) { $0.state == .completed || ($0.state == .needsUser && $0.verifications.contains { $0.name == "Human · 终稿确认" && $0.state == .passed }) }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        XCTAssertTrue(done.verifications.contains { $0.name == "Human · 终稿确认" && $0.state == .passed && $0.snapshot == done.workspace?.snapshot })
+        XCTAssertEqual(done.reviews?.count, 1, "No extra review beyond the configured round")
+    }
+
+    func testCheckRepairAfterAPassingFinalReviewIsReviewedAgain() async throws {
+        let f = try fixture(script: passingReviewerWithFollowUp,
+                            configure: { $0.verificationCommands = [["/usr/bin/grep","wanted","result.txt"]] },
+                            reviewRounds: 2, workMode: .text, prepare: { $0.finalReview = HubFinalReviewRule() })
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        let done = try await wait(f) { [.completed,.needsUser].contains($0.state) }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        let ids = done.plan?.items.map(\.id) ?? []
+        XCTAssertEqual(ids, ["implementation","review-1","repair-1","review-2"], "\(ids)")
+        XCTAssertEqual(done.reviews?.last?.snapshot, done.workspace?.snapshot)
+    }
+
+    func testUnchangedDeliveryAfterAPassingFinalReviewCompletesDirectly() async throws {
+        let f = try fixture(script: passingReviewerWithFollowUp, reviewRounds: 1, prepare: { $0.finalReview = HubFinalReviewRule() })
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        let done = try await wait(f) { [.completed,.needsUser].contains($0.state) }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        XCTAssertEqual(done.plan?.items.map(\.id), ["implementation","review-1"])
+        XCTAssertEqual(done.reviews?.first?.snapshot, done.workspace?.snapshot)
+        XCTAssertFalse(done.verifications.contains { $0.name == "Human · 终稿确认" })
+    }
+
     func testRequirementChangeDuringReviewDropsTheOldVerdict() async throws {
         let f = try fixture(script: streamedVerdictThenHang, reviewRounds: 2)
         defer { try? FileManager.default.removeItem(at:f.root) }

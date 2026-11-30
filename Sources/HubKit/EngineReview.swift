@@ -30,29 +30,41 @@ extension HubEngine {
             case nil: return try decide(t, review: latest, previous: reviews.dropLast().last, limit: limit, routes: routes)
             }
         }
-        // A passed review stays valid across command-check repairs; those are judged by the checks.
-        // Other later edits, such as a user follow-up, are reviewed again while rounds remain.
-        if let latest = reviews.last, latest.effective == .pass, Self.onlyRepairsSince(t, itemID: latest.itemID) { return false }
-        // The reviewer finalized the text itself; re-reviewing its own edit would be self-review.
-        if t.reviewerRevises == true, let latest = reviews.last, latest.outcome == .revising,
-           t.plan?.items.contains(where: { $0.id == "revise-\(latest.round)" && $0.state == .integrated }) == true,
-           Self.onlyRepairsSince(t, itemID: "revise-\(latest.round)") { return false }
+        // A task that requires a final review re-checks every changed delivery; the shortcuts below are the
+        // earlier behaviour for tasks without that rule.
+        let binding = t.finalReview?.required == true
+        if !binding {
+            // A passed review stays valid across command-check repairs; those are judged by the checks.
+            // Other later edits, such as a user follow-up, are reviewed again while rounds remain.
+            if let latest = reviews.last, latest.effective == .pass, Self.onlyRepairsSince(t, itemID: latest.itemID) { return false }
+            // The reviewer finalized the text itself; re-reviewing its own edit would be self-review.
+            if t.reviewerRevises == true, let latest = reviews.last, latest.outcome == .revising,
+               t.plan?.items.contains(where: { $0.id == "revise-\(latest.round)" && $0.state == .integrated }) == true,
+               Self.onlyRepairsSince(t, itemID: "revise-\(latest.round)") { return false }
+        } else if let latest = reviews.last, latest.outcome == .escalated {
+            // The user already has this verdict; completion asks them to confirm the final version.
+            return false
+        }
         guard reviews.count < limit else { return false }
         let round = reviews.count + 1
         let id = "review-\(round)"
         guard !plan.items.contains(where: { $0.id == id }) else { throw EngineError("第 \(round) 轮审查已安排，但没有找到它的结论记录。") }
         let authors = Self.authorProviders(t)
         let config = t.runtimeConfig ?? .balanced
-        let reviewer = Self.reviewer(routes: routes, authors: authors, cross: t.crossReview ?? true,
-                                     reviewModel: config.models["review"], authorModels: Self.authorModels(t))
-        guard let reviewer else { throw EngineError("没有可以执行审查的连接。") }
+        guard let choice = Self.nextReviewer(t, routes: routes) else {
+            if binding, t.finalReview?.independent == true { return false }
+            throw EngineError("没有可以执行审查的连接。")
+        }
+        let reviewer = choice.provider
         var item = WorkItem(id: id, title: round == 1 ? "审查成果" : "第 \(round) 轮复审", role: "review", provider: reviewer)
+        item.model = choice.model
         item.dependencies = plan.items.map(\.id)
         item.readScope = ["."]
         item.writeScope = []
         item.deliverables = ["按审查协议给出结论与问题清单。"]
-        let differentModel = config.models["review"].map { !Self.authorModels(t).contains($0) } ?? false
-        let note = authors.contains(reviewer) ? (differentModel ? "（同一连接，换用 \(config.models["review"] ?? "")）" : "（同一连接自审）") : ""
+        let reviewModel = choice.model.map { $0.isEmpty ? nil : $0 } ?? config.models["review"]
+        let differentModel = reviewModel.map { !Self.authorModels(t).contains($0) } ?? false
+        let note = authors.contains(reviewer) ? (differentModel ? "（同一连接，换用 \(reviewModel ?? "")）" : "（同一连接自审）") : ""
         try store.updateTask(t.id, kind: "review.scheduled", detail: "\(item.title) · \(reviewer.displayName)\(note)") { task in
             guard task.generation == t.generation, task.planRevision == t.planRevision,
                   task.requirementRevision == t.requirementRevision else { throw CancellationError() }
@@ -158,6 +170,53 @@ extension HubEngine {
             (item, paths.filter { path in item.writeScope.contains { PlanRules.covers($0, path) } }.count, offset)
         }
         return scored.max { ($0.1, $0.2) < ($1.1, $1.2) }?.0
+    }
+
+    /// The connection and model that wrote what the next review will see: every integrated writer since the
+    /// latest review (all writers before the first one). A model of nil means the CLI default.
+    static func changeAuthors(_ t: HubTask) -> [(provider: ProviderID, model: String?)] {
+        let items = t.plan?.items ?? []
+        let start = currentReviews(t).last.flatMap { review in items.firstIndex { $0.id == review.itemID } }.map { $0 + 1 } ?? 0
+        let ids = Set(items[min(start, items.count)...].filter { !$0.id.hasPrefix("review-") && !$0.writeScope.isEmpty }.map(\.id))
+        var result: [(provider: ProviderID, model: String?)] = []
+        for attempt in t.attempts where ids.contains(attempt.itemID) && attempt.integratedCommit != nil
+            && attempt.requirementRevision == t.requirementRevision {
+            if !result.contains(where: { $0.provider == attempt.provider && $0.model == attempt.model }) {
+                result.append((attempt.provider, attempt.model))
+            }
+        }
+        return result
+    }
+
+    /// The reviewer for the next round. A required independent final review must not share both connection and
+    /// model with any author of the change it reviews; nil then means no such reviewer is available.
+    /// Otherwise the configured reviewer is used, moved to another connection when it would review its own work.
+    /// `model` is set only when the choice leaves the configured review connection ("" = that CLI's default).
+    static func nextReviewer(_ t: HubTask, routes: [String:ProviderID]) -> (provider: ProviderID, model: String?)? {
+        let config = t.runtimeConfig ?? .balanced
+        let authors = authorProviders(t)
+        guard let preferred = reviewer(routes: routes, authors: authors, cross: t.crossReview ?? true,
+                                       reviewModel: config.models["review"], authorModels: authorModels(t)) else { return nil }
+        let configured = routes["review"] ?? routes["lead"]
+        let modelFor: (ProviderID) -> String? = { provider in
+            provider == configured ? config.models["review"] : (config.models[provider.rawValue] ?? "")
+        }
+        let override: (ProviderID) -> String? = { provider in provider == configured ? nil : (config.models[provider.rawValue] ?? "") }
+        guard t.finalReview?.required == true, t.finalReview?.independent == true else { return (preferred, override(preferred)) }
+        let writers = changeAuthors(t)
+        func independent(_ provider: ProviderID) -> Bool {
+            let model = modelFor(provider).flatMap { $0.isEmpty ? nil : $0 }
+            return !writers.contains { $0.provider == provider && ($0.model == model || $0.model == nil || model == nil) }
+        }
+        if independent(preferred) { return (preferred, override(preferred)) }
+        let others = Set(routes.values).sorted { $0.rawValue < $1.rawValue }
+        guard let other = others.first(where: independent) else { return nil }
+        return (other, override(other))
+    }
+
+    /// True when a passing review covers exactly this snapshot of the current requirement.
+    static func reviewBound(_ t: HubTask, snapshot: String) -> Bool {
+        currentReviews(t).contains { $0.snapshot == snapshot && $0.effective == .pass }
     }
 
     /// The revision is assigned every open must-fix issue, so it may write wherever one of them lies within an

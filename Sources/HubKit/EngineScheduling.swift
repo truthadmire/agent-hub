@@ -205,6 +205,11 @@ extension HubEngine {
            attempt.model != nil, attempt.model == plan.authorModel {
             attempt.model = config.models[provider.rawValue]
         }
+        // A model fixed on the item (preset stage, or a reviewer moved to another connection) wins, unless a
+        // fallback connection replaced the item's own provider.
+        if let fixed = item.model, provider == item.provider { attempt.model = fixed.isEmpty ? nil : fixed }
+        else if item.model != nil, provider != item.provider { attempt.model = config.models[provider.rawValue] }
+        attempt.effort = provider == .codex ? item.effort : nil
         attempt.configuration = config
         attempt.previousID = previous?.id
         let git = try service()

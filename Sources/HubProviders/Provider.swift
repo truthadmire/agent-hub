@@ -84,7 +84,7 @@ public struct ProviderAdapter: Sendable {
     }
 
     public func command(executable: URL, workspace: URL, prompt: String, model: String? = nil,
-                        sessionID: String? = nil, readOnly: Bool = false) throws -> ProviderCommand {
+                        sessionID: String? = nil, readOnly: Bool = false, effort: String? = nil) throws -> ProviderCommand {
         guard executable.isFileURL, workspace.isFileURL, !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw ProviderError.message("需要有效的 CLI 路径、工作区和任务内容。")
         }
@@ -93,6 +93,7 @@ public struct ProviderAdapter: Sendable {
             guard UUID(uuidString: bare) != nil else { throw ProviderError.message("会话 ID 格式无效。") }
         }
         if let model, !Self.validModel(model) { throw ProviderError.message("模型标识格式无效。") }
+        if let effort, !Self.reasoningEfforts.contains(effort) { throw ProviderError.message("推理强度无效。") }
         var env = Self.environment(for: executable)
         var arguments: [String]
         var input = Data(prompt.utf8)
@@ -105,6 +106,8 @@ public struct ProviderAdapter: Sendable {
             if let sessionID { arguments += ["resume", sessionID] }
             arguments += ["--json", "--skip-git-repo-check"]
             if let model { arguments += ["--model", model] }
+            // Only Codex takes a separate reasoning effort; Antigravity encodes it in the model variant.
+            if let effort { arguments += ["-c", "model_reasoning_effort=\"\(effort)\""] }
             arguments += ["-"]
         case .antigravity:
             let settings: [String:Any]
@@ -195,6 +198,8 @@ public struct ProviderAdapter: Sendable {
     }
 
     static let deepSeekModels = ["deepseek-flash", "deepseek-v4-pro"]
+    public static let reasoningEfforts: Set<String> = ["minimal", "low", "medium", "high", "xhigh"]
+
     static func validModel(_ value: String) -> Bool {
         value.range(of: #"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,126}$"#, options: .regularExpression) != nil
     }

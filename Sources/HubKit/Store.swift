@@ -291,6 +291,21 @@ public final class HubStore: @unchecked Sendable {
         }
     }
 
+    /// A named record in the `config` table other than the global configuration.
+    func configRecord<T: Decodable>(_ type: T.Type, id: String) throws -> T? {
+        try synchronized {
+            try query("SELECT payload FROM config WHERE id=?", [.text(id)]) { try decoded(T.self, $0) }.first
+        }
+    }
+
+    func saveConfigRecord<T: Encodable>(_ value: T, id: String) throws {
+        precondition(id != "global")
+        try transaction {
+            try write("INSERT INTO config(id,payload) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload",
+                      [.text(id), try encoded(value)])
+        }
+    }
+
     public func effectiveConfiguration(for task: HubTask) throws -> HubConfiguration {
         try synchronized {
             if let snapshot = task.runtimeConfig { return snapshot }

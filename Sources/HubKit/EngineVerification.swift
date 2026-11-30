@@ -43,6 +43,8 @@ extension HubEngine {
         return latest
     }
 
+    static let finalConfirmationName = "Human · 终稿确认"
+
     static func satisfied(_ check: HubVerification) -> Bool {
         check.state == .passed || check.state == .waived || check.state == .notApplicable
     }
@@ -206,24 +208,52 @@ extension HubEngine {
                 try store.updateTask(t.id, kind: "verification.manual_requested", detail: text) { $0.verifications.append(check) }
             }
         }
-        let task = try store.task(t.id)
+        var task = try store.task(t.id)
         if let ready = connections[t.id], try addFollowUpIfNeeded(task, routes: routes(task.runtimeConfig ?? .balanced, ready)) { return }
-        let current = Self.currentChecks(task, snapshot: expected)
-        let pending = names.sorted().compactMap { current[$0] }.filter { $0.required && !Self.satisfied($0) }
+        var current = Self.currentChecks(task, snapshot: expected)
+        var pending = names.sorted().compactMap { current[$0] }.filter { $0.required && !Self.satisfied($0) }
         if let failed = pending.first(where: { $0.state == .failed }) {
             try repair(task, failed: failed, work: work)
-        } else if !pending.contains(where: { !$0.name.hasPrefix("Human · ") }), reviewFollowsChecks(task),
-                  let ready = connections[t.id], try addReviewRoundIfNeeded(task, routes: routes(task.runtimeConfig ?? .balanced, ready)) {
             return
-        } else if !pending.isEmpty {
+        }
+        if !pending.contains(where: { !$0.name.hasPrefix("Human · ") }), reviewFollowsChecks(task),
+           let ready = connections[t.id], try addReviewRoundIfNeeded(task, routes: routes(task.runtimeConfig ?? .balanced, ready)) {
+            return
+        }
+        // A required final review must cover this exact snapshot. When no further round can run (rounds used up,
+        // the last verdict already handed to the user, or no independent reviewer), the user confirms it.
+        if task.finalReview?.required == true, Self.reviewLimit(task) > 0, !Self.reviewBound(task, snapshot: expected) {
+            let name = Self.finalConfirmationName
+            names.insert(name)
+            if current[name] == nil {
+                let last = Self.currentReviews(task).last
+                var reason = last.map { "最后一次审查（第 \($0.round) 轮，\($0.effective == .pass ? "通过" : "未通过")）针对提交 \($0.snapshot.prefix(12))，当前交付为 \(expected.prefix(12))。" }
+                    ?? "当前交付 \(expected.prefix(12)) 没有审查记录。"
+                if Self.currentReviews(task).count >= Self.reviewLimit(task) { reason += "审查轮数已用完。" }
+                else if task.finalReview?.independent == true { reason += "没有与终稿作者分离的审查者。" }
+                reason += "请核对最终内容后确认。"
+                var check = HubVerification(name: name, state: .notRun, requirementRevision: t.requirementRevision, snapshot: expected)
+                check.actor = "manual"
+                check.reason = reason
+                check.directory = work.path.path
+                try store.updateTask(t.id, kind: "review.final_unconfirmed", detail: reason) { $0.verifications.append(check) }
+                task = try store.task(t.id)
+                current = Self.currentChecks(task, snapshot: expected)
+            }
+            pending = names.sorted().compactMap { current[$0] }.filter { $0.required && !Self.satisfied($0) }
+        }
+        if !pending.isEmpty {
             let blocked = pending.contains { $0.state == .blocked }
             let description = pending.map { check in
                 let title = HubPresentation.verificationTitle(check.name)
                 guard let reason = check.reason, check.name != "Human · " + reason else { return "• " + title }
                 return "• " + title + " — " + reason
             }.joined(separator: "\n")
-            try attention(t.id, code: blocked ? "verification_blocked" : "manual_acceptance",
-                          detail: "更改已保存在 \(work.branch) 分支。以下验收项仍需处理：\n\(description)")
+            let finalOnly = pending.allSatisfy { $0.name == Self.finalConfirmationName }
+            let code = blocked ? "verification_blocked" : (finalOnly ? "final_review_unconfirmed" : "manual_acceptance")
+            let lead = finalOnly ? "终稿待确认。" : ""
+            try attention(t.id, code: code,
+                          detail: lead + "更改已保存在 \(work.branch) 分支。以下验收项仍需处理：\n\(description)")
         } else {
             guard !names.isEmpty, names.allSatisfy({ current[$0] != nil }), task.plan?.items.allSatisfy({ $0.state == .integrated }) == true,
                   let patch = task.artifacts.last(where: { $0.kind == "patch" && $0.snapshot == expected }),

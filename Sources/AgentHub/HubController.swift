@@ -328,6 +328,10 @@ final class HubController: ObservableObject {
             task.reviewRounds = reviewRounds ?? 0
             task.reviewerRevises = project.reviewerRevises
         }
+        // A review gate the user set up is a required final review: the delivered snapshot must be the one reviewed.
+        if task.strategy?.source != .auto, (task.reviewRounds ?? 0) > 0 {
+            task.finalReview = HubFinalReviewRule(required: true, independent: false)
+        }
         task.includeUncommitted = includeUncommitted
         task.selectedBaseCommit = source.head
         if includeUncommitted {

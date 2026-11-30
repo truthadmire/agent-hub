@@ -109,7 +109,8 @@ extension HubEngine {
             } else {
                 adapter = ProviderAdapter(attempt.provider, stateDirectory: store.directory.appendingPathComponent("Providers", isDirectory: true))
             }
-            let cmd = try adapter.command(executable: connection.url, workspace: work.path, prompt: prompt, model: attempt.model, readOnly: item.writeScope.isEmpty)
+            let cmd = try adapter.command(executable: connection.url, workspace: work.path, prompt: prompt, model: attempt.model, readOnly: item.writeScope.isEmpty,
+                                          effort: adapter.id == .codex ? attempt.effort : nil)
             let sink = AttemptJournal(store: store, taskID: t.id, attempt: attempt, secrets: [cmd.environment["DEEPSEEK_API_KEY"]].compactMap { $0 })
             journal = sink
             let timeout = max(1, Double(t.runtimeConfig?.maxSeconds ?? 3600) - Self.elapsed(t))

@@ -192,6 +192,12 @@ public struct WorkItem: Identifiable, Codable, Equatable, Sendable {
     public var writeScope: [String] = []
     public var state: WorkItemState = .pending
     public var workspace: WorkspaceReference?
+    /// Fixed model for this item, e.g. from a preset stage. "" means the CLI's default; nil uses the role's model.
+    public var model: String?
+    /// Reasoning effort for CLIs that accept one (Codex). Nil uses the CLI's default.
+    public var effort: String?
+    /// Step acceptance commands run in the item's worktree on its delivered snapshot, before integration.
+    public var checks: [[String]]?
     public init(id: String = UUID().uuidString, title: String, role: String, provider: ProviderID) {
         self.id = id
         self.title = title
@@ -223,6 +229,7 @@ public struct HubAttempt: Identifiable, Codable, Equatable, Sendable {
     public var provider: ProviderID
     public var role: String
     public var model: String?
+    public var effort: String?
     public var requirementRevision: Int
     public var planRevision: Int
     public var generation: Int
@@ -377,6 +384,13 @@ public struct HubTask: Identifiable, Codable, Equatable, Sendable {
     public var crossReview: Bool?
     public var reviewerRevises: Bool?
     public var reviews: [HubReview]?
+    /// Set when the task requires a final review: completion then needs a passing review, or an explicit
+    /// human confirmation, on the exact delivered snapshot. Nil keeps the earlier behaviour.
+    public var finalReview: HubFinalReviewRule?
+    /// The workflow preset this task was created from, frozen at creation.
+    public var preset: HubWorkflowPreset?
+    /// The external conversation that dispatched this task, if any.
+    public var origin: HubTaskOrigin?
     /// The plan chosen at creation (automatic or manual) and its reasons. Nil for tasks from earlier versions.
     public var strategy: HubStrategy?
     public var workspace: WorkspaceReference?
