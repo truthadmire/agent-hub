@@ -91,7 +91,7 @@
 
 ## 其他发现
 
-- **Carbon 的档位**：`ModelTiers.preferredVariants` 让 Carbon 选到了 High，但实测数据来自 Medium。应该让各模型系列按自己实测过的变体优先。尚未修改。
+- **Carbon 的档位（已改）**：这几次运行升级对象是 Carbon High，因为旧的 `ModelTiers.preferredVariants` 一律 high 优先，但实测数据来自 Medium。现在 `ModelTiers.measuredVariants` 让每个模型系列先选实测过的变体：Hydrogen High、Neon High、Carbon Medium，没有时再按 high、medium、low 的顺序选。按今天 `agy models` 的完整列表，升级对象是 Carbon Medium。
 - **框架的局限**：注入替身 CLI 路径会让引擎进入替身模式，单次任务后的额度读取和 Codex 会话日志都取不到。要验证应用里每次任务后记录的额度，需要在应用里真实跑一次。
 - **读额度会失败**：`/usage` 今天失败了 2 回，一回 TLS 握手超时，一回 `loadCodeAssist` EOF，各自重试后才读到。应用里读不到时额度显示为空，这一次就不做轮换，不会出错。
 

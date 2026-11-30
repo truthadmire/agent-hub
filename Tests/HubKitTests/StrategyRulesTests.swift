@@ -296,6 +296,15 @@ final class StrategyRulesTests: XCTestCase {
     func testTierMappingPrefersMeasuredVariantsAndNeverInventsModels() {
         XCTAssertEqual(ModelTiers.model(.antigravity, tier: .economy, catalog: agyCatalog), "gemini-4-hydrogen-high")
         XCTAssertEqual(ModelTiers.model(.antigravity, tier: .strong, catalog: agyCatalog), "gemini-4-carbon-medium")
+        // The real `agy models` list on 2026-11-30 offers High too; the measured variant still wins.
+        let listed = ["gemini-4-neon-high", "gemini-4-neon-xhigh", "gemini-4-neon-medium", "gemini-4-neon-low",
+                      "gemini-4-carbon-medium", "gemini-4-carbon-high", "gemini-4-carbon-low",
+                      "gemini-4-hydrogen-high", "gemini-4-hydrogen-xhigh", "gemini-4-hydrogen-medium", "gemini-4-hydrogen-low"]
+        XCTAssertEqual(ModelTiers.model(.antigravity, tier: .strong, catalog: listed), "gemini-4-carbon-medium")
+        XCTAssertEqual(ModelTiers.model(.antigravity, tier: .standard, catalog: listed), "gemini-4-neon-high")
+        XCTAssertEqual(ModelTiers.model(.antigravity, tier: .economy, catalog: listed), "gemini-4-hydrogen-high")
+        // Without the measured variant, fall back to the general order.
+        XCTAssertEqual(ModelTiers.model(.antigravity, tier: .strong, catalog: ["gemini-4-carbon-low", "gemini-4-carbon-high"]), "gemini-4-carbon-high")
         XCTAssertEqual(ModelTiers.model(.codex, tier: .strong, catalog: codexCatalog), "gpt-6.2-astra")
         XCTAssertNil(ModelTiers.model(.codex, tier: .economy, catalog: []))
         XCTAssertNil(ModelTiers.model(.dsh, tier: .standard, catalog: ["deepseek"]))

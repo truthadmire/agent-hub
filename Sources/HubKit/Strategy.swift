@@ -20,14 +20,17 @@ public enum ModelTiers {
         .codex: [.economy: "gpt-6-luna", .standard: "gpt-6.2-sol", .strong: "gpt-6.2-astra"],
         .antigravity: [.economy: "gemini-4-hydrogen", .standard: "gemini-4-neon", .strong: "gemini-4-carbon"],
     ]
-    /// Variants tried first, in order. Hydrogen was measured at `-high`; Carbon at `-medium`.
+    /// The variant each family was measured at in docs/evaluation (stages 1–3); tried before the others.
+    static let measuredVariants = ["gemini-4-hydrogen": "high", "gemini-4-neon": "high", "gemini-4-carbon": "medium"]
+    /// Variants tried after the measured one, in order.
     static let preferredVariants = ["high", "medium", "low"]
 
     /// The catalog model for a tier, or nil when the catalog does not list it. Unknown models are never chosen.
     public static func model(_ provider: ProviderID, tier: ModelTier, catalog: [String]) -> String? {
         guard let family = families[provider]?[tier] else { return nil }
         if catalog.contains(family) { return family }
-        for variant in preferredVariants where catalog.contains(family + "-" + variant) { return family + "-" + variant }
+        let order = [measuredVariants[family]].compactMap { $0 } + preferredVariants
+        for variant in order where catalog.contains(family + "-" + variant) { return family + "-" + variant }
         return catalog.filter { $0.hasPrefix(family + "-") }.sorted().first
     }
 
