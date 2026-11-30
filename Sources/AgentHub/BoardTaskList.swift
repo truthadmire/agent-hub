@@ -86,10 +86,12 @@ struct BoardTaskList: View {
                         if history {
                             ForEach(items.sorted { $0.updatedAt > $1.updatedAt }) { card($0) }
                         } else {
-                            ForEach(BoardGroup.allCases) { group in
-                                let members = sorted(items.filter { group.includes($0.state) }, in: group)
-                                if !members.isEmpty {
-                                    Section { ForEach(members) { card($0) } } header: { header(group, members) }
+                            // One flat ForEach: a card that changes group moves within it. With a nested
+                            // ForEach per group, LazyVStack kept the card it had built under the old group.
+                            ForEach(rows(items)) { row in
+                                switch row {
+                                case .header(let group, let members): header(group, members)
+                                case .card(let task): card(task)
                                 }
                             }
                         }
@@ -100,6 +102,24 @@ struct BoardTaskList: View {
         .onAppear { checkDirectory() }
         .onChange(of: project.path) { _, _ in checkDirectory() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in checkDirectory() }
+    }
+
+    enum Row: Identifiable {
+        case header(BoardGroup, [HubTask])
+        case card(HubTask)
+        var id: String {
+            switch self {
+            case .header(let group, _): return "group/" + group.rawValue
+            case .card(let task): return task.id
+            }
+        }
+    }
+
+    private func rows(_ items: [HubTask]) -> [Row] {
+        BoardGroup.allCases.flatMap { group -> [Row] in
+            let members = sorted(items.filter { group.includes($0.state) }, in: group)
+            return members.isEmpty ? [] : [.header(group, members)] + members.map(Row.card)
+        }
     }
 
     private func card(_ task: HubTask) -> some View {
