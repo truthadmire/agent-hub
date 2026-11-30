@@ -131,6 +131,12 @@ public final class HubBridgeServer: @unchecked Sendable {
         let folder = socketURL.deletingLastPathComponent()
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         var info = stat()
+        // A folder this user owns but left open to others (for example a data directory made with the default
+        // umask) is narrowed to 0700. A folder owned by someone else, or a symbolic link, is still refused.
+        if lstat(folder.path, &info) == 0, info.st_uid == getuid(), (info.st_mode & S_IFMT) == S_IFDIR,
+           (info.st_mode & 0o077) != 0, !folder.path.hasPrefix(NSHomeDirectory()) {
+            _ = chmod(folder.path, 0o700)
+        }
         guard lstat(folder.path, &info) == 0, info.st_uid == getuid(), (info.st_mode & 0o077) == 0 || folder.path.hasPrefix(NSHomeDirectory()) else {
             throw HubStoreError.invalid("派单入口的目录权限不安全：\(folder.path)")
         }

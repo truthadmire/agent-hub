@@ -361,17 +361,26 @@ public enum StrategyRules {
 }
 
 extension HubWorkMode {
-    /// Resolves `auto` from the repository's files: all prose means writing. Large trees count as code.
+    /// Build manifests at the repository root: their presence means a software project, whatever else it holds.
+    static let codeManifests: Set<String> = ["Package.swift", "package.json", "pyproject.toml", "setup.py", "setup.cfg",
+                                             "Cargo.toml", "go.mod", "pom.xml", "build.gradle", "build.gradle.kts",
+                                             "Gemfile", "composer.json", "CMakeLists.txt", "requirements.txt"]
+
+    /// Resolves `auto` from the repository's files. A tree that is mostly prose (a paper with its bibliography,
+    /// data tables and a helper script or two) is writing; a build manifest or mostly source files means code.
+    /// Large trees count as code.
     public static func detect(root: URL, limit: Int = 2000) -> HubWorkMode {
-        var files: [String] = []
-        let base = root.standardizedFileURL.path
+        var prose = 0, source = 0, files = 0
         let walker = FileManager.default.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles])
         while let url = walker?.nextObject() as? URL {
             guard (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true else { continue }
-            files.append(String(url.standardizedFileURL.path.dropFirst(base.count + 1)))
-            if files.count > limit { return .code }
+            files += 1
+            if files > limit { return .code }
+            let path = url.path
+            if walker?.level == 1, codeManifests.contains(url.lastPathComponent) { return .code }
+            if isProse(path) { prose += 1 } else if !isWritingSupport(path) { source += 1 }
         }
-        return HubWorkMode.auto.resolved(changedFiles: files)
+        return prose > 0 && source * 4 <= prose ? .text : .code
     }
 }
 

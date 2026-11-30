@@ -121,6 +121,9 @@ public enum ProjectTools {
                 add("Python syntax", [python, "-B", "-I", "-c", PythonChecks.syntax])
             }
         }
+        for check in documentedChecks(in: root) where !result.checks.contains(where: { $0.argv == check.argv }) {
+            result.checks.append(check)
+        }
         if let site = ["dist", "build", "public", "."].first(where: { exists($0 + "/index.html") }) {
             if result.preview == nil { result.preview = .staticSite(directory: site) }
             if result.stack.isEmpty {
@@ -132,6 +135,32 @@ public enum ProjectTools {
             }
         }
         return result
+    }
+
+    /// Check scripts the project's own instructions tell contributors to run, such as
+    /// "Run `python3 tools/check_paper.py` before submitting". Only a backticked command that runs an existing
+    /// script in the repository through a known interpreter, whose file name says it checks, tests, lints,
+    /// verifies or validates, and carries no shell syntax is taken, so a documented server or deploy line is not.
+    static func documentedChecks(in root: URL) -> [ProjectCheckCommand] {
+        let interpreters: Set<String> = ["python3", "python", "sh", "bash", "node"]
+        let purposes = ["check", "test", "lint", "verify", "validate"]
+        let shell = CharacterSet(charactersIn: ";|&$`<>(){}*?!~\\\"'")
+        var found: [ProjectCheckCommand] = []
+        for name in ["README.md", "CONTRIBUTING.md", "AGENTS.md"] {
+            let text = source(in: root, name: name)
+            let spans = text.components(separatedBy: "`").enumerated().filter { $0.offset % 2 == 1 }.map(\.element)
+            for span in spans {
+                let argv = span.split(whereSeparator: \.isWhitespace).map(String.init)
+                guard argv.count >= 2, argv.count <= 8, interpreters.contains(argv[0]),
+                      span.rangeOfCharacter(from: shell) == nil,
+                      let script = argv.dropFirst().first(where: { !$0.hasPrefix("-") }),
+                      !script.hasPrefix("/"), !script.contains(".."), file(in: root, relative: script) != nil,
+                      purposes.contains(where: { (script as NSString).lastPathComponent.lowercased().contains($0) }),
+                      !found.contains(where: { $0.argv == argv }) else { continue }
+                found.append(ProjectCheckCommand(name: "\(name) · \(script)", argv: argv))
+            }
+        }
+        return found
     }
 
     /// Discover real deliverables in conventional output directories. Keep the paths to

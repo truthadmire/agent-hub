@@ -236,6 +236,7 @@ struct TaskPackSheet: View {
                     row("预设", preview.preset.map { "\($0) v\(preview.presetVersion ?? 1)" } ?? "未指定")
                     if let planner = preview.planner { row("Planner", agent(planner)) }
                     if let note = preview.stepsNote { row("步骤", note) }
+                    if let reasons = preview.planReasons, !reasons.isEmpty { row("为什么这样安排", reasons.joined(separator: "\n")) }
                     ForEach(Array(preview.steps.enumerated()), id: \.offset) { index, step in stepView(index, step) }
                     row("整体验收命令", preview.checks.isEmpty ? "无可执行检查，完成时需人工确认" : preview.checks.joined(separator: "\n"))
                     row("终审", preview.finalReview + (preview.reviewer.map { " · " + agent($0) } ?? ""))

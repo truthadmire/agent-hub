@@ -110,6 +110,8 @@ public struct TaskPackPreview: Codable, Equatable, Sendable {
     public var checkNetwork: String = "检查不可联网"
     /// Fields only known after the planner runs.
     public var runtimeDecided: [String]
+    /// Why the automatic plan chose this author, model and review setup. Nil for presets and manual plans.
+    public var planReasons: [String]?
     /// A digest of the static configuration; dispatching with it fails if the configuration changed since.
     public var digest: String
 
@@ -126,6 +128,8 @@ public struct TaskPackPreview: Codable, Equatable, Sendable {
         var note: String?
         var planner: Agent?
         var reviewer: Agent?
+        var reasons: [String]?
+        var escalation: String?
         if let preset = task.preset {
             if let p = preset.planner {
                 planner = agent("lead", p.provider, model: p.model, effort: p.effort)
@@ -141,6 +145,23 @@ public struct TaskPackPreview: Codable, Equatable, Sendable {
                             deliverables: stage.deliverables)
             }
             if let r = preset.reviewer, preset.reviewRounds > 0 { reviewer = agent("review", r.provider, model: r.model, effort: r.effort) }
+        } else if let plan = task.strategy, plan.source == .auto, let author = plan.authorProvider {
+            // The automatic plan is decided before dispatch, so show it rather than a planner that will not run.
+            note = "自动方案：" + plan.summary
+            reasons = plan.reasons
+            if plan.skipsPlanning {
+                steps = [Step(id: "implementation", title: "一人完成全部工作", role: "lead", provider: author.displayName,
+                              model: plan.authorModel ?? config.models["lead"] ?? "CLI 默认",
+                              effort: author == .codex ? "CLI 默认" : "不适用（由模型决定）", dependencies: [],
+                              readScope: ["."], writeScope: ["."], checks: [], deliverables: [])]
+            } else {
+                planner = agent("lead", author, model: plan.authorModel, effort: nil)
+                runtime += ["步骤、分工、依赖与写入范围"]
+            }
+            if plan.reviewRounds > 0, let r = config.roles["review"] { reviewer = agent("review", r, model: nil, effort: nil) }
+            if let up = plan.escalationProvider {
+                escalation = "检查修复用完仍不通过时，升级一次：\(up.displayName) \(plan.escalationModel ?? "CLI 默认") 审查并改定"
+            }
         } else {
             note = "未指定预设：由 Hub 按自动方案或 Planner 决定步骤。"
             runtime += ["步骤、分工、依赖与写入范围"]
@@ -149,7 +170,7 @@ public struct TaskPackPreview: Codable, Equatable, Sendable {
         }
         let rounds = task.reviewRounds ?? 0
         let final: String
-        if rounds == 0 { final = "不审查" }
+        if rounds == 0 { final = "不审查" + (escalation.map { "；" + $0 } ?? "") }
         else {
             final = "终审最多 \(rounds) 轮" + (task.finalReview?.required == true ? "，须审到最终提交" : "")
                 + (task.finalReview?.independent == true ? "，审查者须与终稿作者分离" : "")
@@ -161,6 +182,7 @@ public struct TaskPackPreview: Codable, Equatable, Sendable {
                          planner: planner, steps: steps, stepsNote: note,
                          checks: checks.isEmpty ? detectedChecks : checks,
                          finalReview: final, reviewer: reviewer, runtimeDecided: runtime, digest: "")
+        value.planReasons = reasons
         if task.loopbackChecks == true { value.checkNetwork = "检查只可访问本机回环地址（localhost）" }
         value.digest = value.computeDigest()
         return value
@@ -171,6 +193,8 @@ public struct TaskPackPreview: Codable, Equatable, Sendable {
     func computeDigest() -> String {
         var copy = self
         copy.digest = ""
+        // Reasons quote live quota readings; they explain the plan but are not part of what runs.
+        copy.planReasons = nil
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
         let data = (try? encoder.encode(copy)) ?? Data()

@@ -254,5 +254,5 @@ nohup codex exec -m gpt-6.2-sol -c model_reasoning_effort='"medium"' -C "$PWD" -
 - 报告 [real-acceptance.md](evaluation/real-acceptance.md)，种子与隐藏评分器在 `scripts/eval/acceptance-real/`（`academic-seed` + `academic_score.py` 19 项；`code-seed` + `code_score.py` 17 项）。
 - 方法：从 HEAD `45eaffd` 构建隔离应用（bundle `org.agenthub.desktop.acceptance2`，数据目录在 `$TMPDIR/agenthub-accept.*`，必须是 0700），通过 `AgentHubMCP` 派单，不用预设；基线为直接 `codex exec`（用户默认 Astra max）；对照为直接 `agy` Hydrogen。
 - 结果：Hub 自动方案两次都选 Hydrogen High 单写（轮换），学术 19/19 ×2，代码 17/17 ×2，每次 1 次启动、约 4 分钟、9–10 万输入 token；基线学术 18/19（凭记忆加了 3 篇材料外文献）、代码 17/17，分别用了 106 和 56 credits，耗时 20 和 17 分钟。直接 agy 两项都失败（headless 下命令权限被自动拒绝）。
-- 发现的问题（未修）：自动方案任务的预览不显示实际方案；LaTeX 仓库被判为 code；`tools/check_paper.py` 未被识别为检查；数据目录 755 时派单入口不启动；方案理由的额度读数略旧。
+- 发现的问题：自动方案任务的预览不显示实际方案；LaTeX 仓库被判为 code；`tools/check_paper.py` 未被识别为检查；数据目录 755 时派单入口不启动（这四项已修，用户：“Fix them here”，见报告“修复与复验”）；方案理由的额度读数略旧（未改）。
 - Codex 百分比读数受账号上其他会话干扰，以 token 为准。

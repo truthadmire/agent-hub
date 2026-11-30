@@ -15,9 +15,18 @@ public enum HubWorkMode: String, Codable, CaseIterable, Sendable {
         proseExtensions.contains((path as NSString).pathExtension.lowercased())
     }
 
+    /// Files that travel with writing without making it code: bibliographies, LaTeX styles, figures and data tables.
+    public static let writingSupportExtensions: Set<String> = ["bib", "bst", "bbl", "cls", "sty", "csv", "tsv",
+                                                               "png", "jpg", "jpeg", "gif", "svg", "pdf", "eps"]
+
+    public static func isWritingSupport(_ path: String) -> Bool {
+        writingSupportExtensions.contains((path as NSString).pathExtension.lowercased())
+    }
+
     public func resolved(changedFiles: [String]) -> HubWorkMode {
         guard self == .auto else { return self }
-        return !changedFiles.isEmpty && changedFiles.allSatisfy(Self.isProse) ? .text : .code
+        let prose = changedFiles.filter(Self.isProse)
+        return !prose.isEmpty && changedFiles.allSatisfy({ Self.isProse($0) || Self.isWritingSupport($0) }) ? .text : .code
     }
 }
 
