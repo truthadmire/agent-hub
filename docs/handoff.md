@@ -233,5 +233,14 @@ nohup codex exec -m gpt-6.2-sol -c model_reasoning_effort='"medium"' -C "$PWD" -
 - **轮换规则**（`StrategyRules.decide`）：两家都读到额度、都没到 90%、作者没有指定连接或模型时，比“到重置前平均每天可用的额度”（剩余 ÷ 距重置天数，取最紧窗口；快重置的窗口算作宽裕，因为剩下的本来就会作废）。另一家多 25% 以上才换（`rotationMargin`）。当日读数：Codex 剩 22%、2.7 天（每天约 8%），Gemini 剩 79%、4.0 天（每天约 20%）→ 作者用 Antigravity Hydrogen High，升级仍是 Astra。
 - **测试**：`StrategyRulesTests` 新增 3 个：真实 `/usage` 样本解析与分组、假 `agy` 进程读取、轮换表（今天的读数、快重置、相近不换、用户设模型/指定连接不换、Gemini 满、只有 Claude 组满）。
 - **核对**：开发版（隔离数据目录）底栏显示“Codex 剩 22%　Antigravity 剩 79%”；设置里显示“Gemini 模型：7 天额度已用 21.4%，12月3日 23:15 重置；5 小时额度已用 0%…；Claude 和 GPT 模型：未使用”。新建任务面板里的轮换理由没有在界面上核对，只有单元测试。
-- **未做**：轮换后的真实运行（Hydrogen 单写一次，记录 Gemini 额度前后的小数变化）。
+- **未做**：轮换后的真实运行（Hydrogen 单写一次，记录 Gemini 额度前后的小数变化）。已在第 15 节完成。
 
+
+## 15. 轮换后的真实运行（2026-11-30，用户：“跑一次实测”）
+
+- 报告 [auto-v1-rotation.md](evaluation/auto-v1-rotation.md)，脚本 `scripts/eval/rotation_run.py`，`QuotaEngine` 新增 rotation 模式（`--decide` 只算方案）。
+- 方案：Codex 7 天已用 91%（压力规则，不是轮换），作者 Hydrogen High，升级 Carbon High。
+- 2 次运行都在作者一轮停下：Hydrogen 把工作区绝对路径漏抄 `T/agenthub-quota.rotation.<随机>` 两段，被拒后 agy 结束整轮，引擎记 `permission`。Hydrogen 代码累计 6 次启动 3 次因此未交付。
+- 额度：第 2 次（90,327 token，153 秒）Gemini 7 天 0.9745 点、5 小时 1.8982 点；第 1 次（15,873 token）0.0271 / 0.1085 点。完整任务外推约 1.5 / 3 点。
+- 框架注入替身 CLI 路径会让 `HubEngine` 进入替身模式，单次任务后的额度读取不会执行。
+- 待用户决定：引擎把“工作区外的漏抄路径被拒”当作可续写的问题，而不是权限故障；以及 Carbon 应优先选 Medium。

@@ -34,6 +34,33 @@ import HubProviders
         /// Escalation run only: the repair budget and whether the task carries the automatic plan.
         let maxRepairs: Int?
         let autoPlan: Bool?
+        /// Rotation run only: both connections stay on, and the author comes from the live quota of both.
+        let rotation: Bool?
+        let agyUsage: String?
+        let catalogs: [String: [String]]?
+    }
+
+    /// The decision a new task would get in the app: lead connection Codex by default, no model set,
+    /// Codex quota from the CLI's last session log and the Antigravity reading the harness just saved.
+    static func decideRotation(_ spec: Stage3, run: URL) throws {
+        guard let usage = spec.agyUsage, let catalogs = spec.catalogs else { throw CocoaError(.fileReadCorruptFile) }
+        let file = URL(fileURLWithPath: usage)
+        let observed = (try file.resourceValues(forKeys: [.contentModificationDateKey])).contentModificationDate ?? Date()
+        var quota: [ProviderID: ProviderQuota] = [:]
+        quota[.codex] = CodexSessionLog.latestQuota()
+        quota[.antigravity] = AntigravityUsage.parse(try Data(contentsOf: file), observedAt: observed)
+        var available: [ProviderID: [String]] = [:]
+        for (key, models) in catalogs { if let id = ProviderID(rawValue: key) { available[id] = models } }
+        let signals = StrategySignals(workMode: .code, hasChecks: true, sources: ["ISSUE.md", "docs/SPEC.md"],
+                                      available: available, quota: quota, leadProvider: .codex)
+        let plan = StrategyRules.decide(signals)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        encoder.dateEncodingStrategy = .iso8601
+        try encoder.encode(plan).write(to: run.appendingPathComponent("strategy.json"), options: .atomic)
+        try encoder.encode(Dictionary(uniqueKeysWithValues: quota.map { ($0.key.rawValue, $0.value) })).write(to: run.appendingPathComponent("decision-quota.json"), options: .atomic)
+        print(plan.summary)
+        plan.reasons.forEach { print("· " + $0) }
     }
 
     static func restorePair(_ spec: Stage3, run: URL, git: GitWorkspaceService,
@@ -87,6 +114,10 @@ import HubProviders
             ? try JSONDecoder().decode(Stage2.self, from: Data(contentsOf: run.appendingPathComponent("engine.json"))) : nil
         let stage3 = FileManager.default.fileExists(atPath: lab.appendingPathComponent("stage3-plan.json").path)
             ? try JSONDecoder().decode(Stage3.self, from: Data(contentsOf: run.appendingPathComponent("engine.json"))) : nil
+        if let stage3, stage3.rotation == true, CommandLine.arguments.last == "--decide" {
+            try decideRotation(stage3, run: run)
+            return
+        }
         let single = stage1 || run.lastPathComponent.hasPrefix("A-") || (economy && run.lastPathComponent.hasPrefix("L-"))
         let lead: ProviderID = stage1 && !run.lastPathComponent.hasPrefix("S-") ? .antigravity : .codex
         let source = run.appendingPathComponent("seed")
@@ -155,6 +186,12 @@ import HubProviders
             cfg.maxAttempts = stage3.launchLimit + (stage3.pairCommit == nil ? 0 : 1)
             cfg.maxRepairs = stage3.maxRepairs ?? 2
             cfg.verificationCommands = stage3.verificationCommands
+            if stage3.rotation == true {
+                // Both connections stay available so the automatic escalation can reach the other one.
+                cfg.disabledProviders = [.dsh]
+                cfg.executableOverrides = ["codex": run.appendingPathComponent("bin/codex").path,
+                                           "antigravity": run.appendingPathComponent("bin/agy").path]
+            }
         }
         let goal = try String(contentsOf: run.appendingPathComponent("goal.txt"), encoding: .utf8)
         let store = try HubStore(directory: run.appendingPathComponent("db"))
@@ -202,7 +239,16 @@ import HubProviders
             if stage3.pairCommit != nil {
                 try restorePair(stage3, run: run, git: git, project: info, task: &task, goal: goal)
             }
-            if stage3.autoPlan == true, let lead = stage3.roles["lead"] {
+            if stage3.rotation == true {
+                // Apply the plan the --decide pass recorded, exactly as the new-task panel would.
+                let decoder = JSONDecoder()
+                decoder.dateDecodingStrategy = .iso8601
+                let plan = try decoder.decode(HubStrategy.self, from: Data(contentsOf: run.appendingPathComponent("strategy.json")))
+                guard plan.authorProvider == stage3.roles["lead"]?.provider, plan.authorModel == stage3.roles["lead"]?.model else {
+                    throw CocoaError(.fileReadCorruptFile)
+                }
+                StrategyRules.apply(plan, to: &task)
+            } else if stage3.autoPlan == true, let lead = stage3.roles["lead"] {
                 // The real decision, with the user's lead model kept and the Codex quota the CLI last reported.
                 let catalog = ["gpt-6-luna", "gpt-6.2-sol", "gpt-6.2-astra"]
                 let quota = CodexSessionLog.latestQuota().map { [ProviderID.codex: $0] } ?? [:]
