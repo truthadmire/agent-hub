@@ -58,6 +58,8 @@ extension HubEngine {
         let reviewer = choice.provider
         var item = WorkItem(id: id, title: round == 1 ? "审查成果" : "第 \(round) 轮复审", role: "review", provider: reviewer)
         item.model = choice.model
+        // A preset's reviewer effort applies when the review runs on the preset's reviewer connection.
+        if let agent = t.preset?.reviewer, agent.provider == reviewer { item.effort = agent.effort }
         item.dependencies = plan.items.map(\.id)
         item.readScope = ["."]
         item.writeScope = []

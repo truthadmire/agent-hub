@@ -110,6 +110,9 @@ public final class HubDispatchService: Sendable {
                 result = try .from(try await preview(try await spec(request)))
             case "status":
                 result = try .from(try status(request))
+            case "workorders":
+                guard let task = request.string("task_id"), let step = request.string("step_id") else { throw HubStoreError.invalid("请提供任务 ID 和步骤 ID。") }
+                result = try .from(try await engine.compareWorkOrders(taskID: task, stepID: step))
             case "wait":
                 result = try .from(try await wait(request))
             default:

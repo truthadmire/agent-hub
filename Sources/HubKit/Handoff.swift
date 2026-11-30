@@ -44,3 +44,35 @@ extension HubEngine {
         return lines.joined(separator: "\n")
     }
 }
+
+/// Both work orders for one step, built from the same task state, for measuring the slim order against the full one.
+public struct WorkOrderComparison: Codable, Sendable {
+    public var taskID: String
+    public var stepID: String
+    public var attemptID: String
+    public var baseline: String
+    public var slim: String
+    public var full: String
+}
+
+extension HubEngine {
+    /// Rebuilds the work orders the given step's first attempt would get in each mode. Starts nothing.
+    public func compareWorkOrders(taskID: String, stepID: String) throws -> WorkOrderComparison {
+        let t = try store.task(taskID)
+        guard let item = t.plan?.items.first(where: { $0.id == stepID }),
+              let attempt = t.attempts.first(where: { $0.itemID == stepID }) else { throw EngineError("找不到该步骤或其尝试记录。") }
+        let work = try attemptWorkspace(attempt, task: t)
+        // The task as it was when the step was first dispatched: only attempts and checks that existed then.
+        var before = t
+        before.attempts = t.attempts.filter { $0.startedAt < attempt.startedAt }
+        before.verifications = t.verifications.filter { $0.startedAt < attempt.startedAt }
+        before.handoffs = t.handoffs.filter { $0.createdAt < attempt.startedAt }
+        before.artifacts = t.artifacts
+        let source = before.attempts.last(where: { item.dependencies.contains($0.itemID) && $0.integratedCommit != nil })
+        var handoff = Self.handoff(before, from: source, next: item.title)
+        handoff.workspace = attempt.workspace
+        return WorkOrderComparison(taskID: taskID, stepID: stepID, attemptID: attempt.id, baseline: work.baseline,
+                                   slim: Self.slimBrief(before, item: item, work: work, handoff: handoff, previous: nil),
+                                   full: Self.brief(before, item: item, work: work, handoff: handoff))
+    }
+}

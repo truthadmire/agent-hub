@@ -1,0 +1,46 @@
+Agent Hub work order. Work only in the current managed repository. Do not switch branches, push, publish, install credentials, or modify other worktrees. Preserve repository instructions that fit this scope.
+User goal: 在指定仓库实现 GET /api/message，返回 JSON {"message":"ready"}。前端通过该接口读取 message，并在打开页面时显示 ready。
+Requirement revision 1, plan 2. Role: backend.
+Assignment: 验证首页和消息接口联调
+Baseline: 5797a6cddda606b165e82db2f65f62e9f474eee7; managed workspace: /tmp/claude-502/-Users-jasonchen-Movies-Agent-co-op/cf883b92-0ace-4267-8276-4ae8518dadc0/scratchpad/hubdata/Managed/worktrees/55c1d9c2-05c8-4938-a54d-d48d116e1352.
+Inputs: 在指定仓库实现 GET /api/message，返回 JSON {"message":"ready"}。前端通过该接口读取 message，并在打开页面时显示 ready。
+已集成的 server/app.py、server/check.py 和 web/index.html。
+tests/e2e.py 中现有的接口响应和首页静态接线检查。
+同源接口路径 /api/message、JSON 字段 message 和页面元素 #message。
+Read scope: .. Write scope: server, web.
+Upstream decisions and interfaces: 后端与前端共同遵循 GET /api/message 契约。成功响应为 HTTP 200，JSON 对象包含字符串字段 message，当前值为 ready。
+首页由 server/app.py 提供，前端使用相对路径 /api/message 发起同源请求，并将解析出的 message 写入 web/index.html 的 #message。
+Completed: backend, frontend, integration, review-1. Outstanding: .
+Deliverables: 确认前端请求的接口与后端一致，补齐联调所需的改动。
+核对前端请求路径和字段与后端契约一致，按需在 server 或 web 内修正联调问题。
+验证现有后端和端到端检查，并在浏览器确认打开首页时接口请求成功、页面实际显示 ready。
+Acceptance: GET /api/message 返回 HTTP 200 和 JSON {"message":"ready"}。
+打开前端页面，能看到从接口读取并显示的 ready。
+GET /api/message 返回 HTTP 200，Content-Type 为 application/json，解析后的响应为 {"message":"ready"}。
+打开服务提供的首页时，页面请求同源接口 GET /api/message，并将响应中的 message 值显示在 #message 中，用户可见 ready。
+Checks: python3 tests/e2e.py
+后端接口：python3 server/check.py
+Next action: 验证首页和消息接口联调
+Prior changed paths: web/index.html
+Known issues: 
+Saved artifact references: 整合差异 · 2 个文件 · /private/tmp/claude-502/-Users-jasonchen-Movies-Agent-co-op/cf883b92-0ace-4267-8276-4ae8518dadc0/scratchpad/hubdata/Managed/results/FAE720C5-1326-42E1-B34C-61207E74DA58/d873987e38bb323863a6a94a23ea79260f519a1d.patch
+整合差异 · 3 个文件 · /private/tmp/claude-502/-Users-jasonchen-Movies-Agent-co-op/cf883b92-0ace-4267-8276-4ae8518dadc0/scratchpad/hubdata/Managed/results/FAE720C5-1326-42E1-B34C-61207E74DA58/5797a6cddda606b165e82db2f65f62e9f474eee7.patch
+Verification evidence: CF777D84-4B80-4246-8BDE-E06DFA2B62B7 · Baseline · Check 1 · python3 · failed · rameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 493, in open
+    response = meth(req, response)
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 501: Not Implemented
+
+36CF242C-6F1A-4359-89E0-7B7280F5F9CF · Step · backend · 1 · python3 · passed · GET /api/message -> ready
+
+
+Last failure: none
+Work within the configured time and provider limits. Report blocking information immediately. At the end summarize actual changed files, checks, and remaining issues. Agent Hub independently checks the resulting diff and runs the configured verification.

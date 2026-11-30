@@ -696,6 +696,7 @@ final class EngineLifecycleTests: XCTestCase {
         // Independent final review on a model that wrote none of the steps.
         XCTAssertEqual(done.reviews?.first?.snapshot, done.workspace?.snapshot)
         XCTAssertEqual(done.attempts.first { $0.itemID == "review-1" }?.model, "review-model")
+        XCTAssertEqual(done.attempts.first { $0.itemID == "review-1" }?.effort, "high")
         let path = try XCTUnwrap(done.workspace?.path)
         XCTAssertEqual(try String(contentsOfFile: path + "/server/message.json"), "{\"message\":\"ready\"}\n")
     }
