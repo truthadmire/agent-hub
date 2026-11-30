@@ -45,6 +45,8 @@ public enum HubPresentation {
         case "review_budget": return "审查轮数已用完，仍有必改问题"
         case "review_no_progress": return "修改后审查意见没有变化"
         case "review_protocol": return "审查结论无法解析"
+        case "final_review_unconfirmed": return "终稿待确认"
+        case "step_check_failed": return "步骤验收未通过"
         case "write_scope": return "有更改超出了分配的写入范围"
         case "checkpoint": return "无法保存工作树检查点"
         case "process_incomplete": return "子进程输出未收齐，请检查本次执行"

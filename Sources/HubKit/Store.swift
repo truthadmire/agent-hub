@@ -366,6 +366,11 @@ public final class HubStore: @unchecked Sendable {
         return previous.0
     }
 
+    /// The task an idempotent create request already produced, if any.
+    public func taskID(forCreateRequest id: String) throws -> String? {
+        try synchronized { try priorRequest(id, operation: "create") }
+    }
+
     private func recordRequest(_ id: String?, taskID: String, operation: String) throws {
         if let id { try write("INSERT INTO requests(id,task_id,operation) VALUES (?,?,?)", [.text(id), .text(taskID), .text(operation)]) }
     }

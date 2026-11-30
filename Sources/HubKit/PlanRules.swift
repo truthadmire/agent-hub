@@ -30,15 +30,18 @@ public enum PlanRules {
         }
     }
 
-    public static func decode(_ answer: String, task: HubTask, routes: [String: ProviderID]) throws -> PlanRevision {
+    static func draft(_ answer: String) throws -> Draft {
         var json = answer.trimmingCharacters(in: .whitespacesAndNewlines)
         if json.hasPrefix("```"), json.hasSuffix("```"), let newline = json.firstIndex(of: "\n") {
             json = String(json[json.index(after: newline)...].dropLast(3))
         }
         guard json.utf8.count <= 131072 else { throw PlanIssue.invalid("计划超过 128 KiB，请精简后重试。") }
-        let draft: Draft
-        do { draft = try JSONDecoder().decode(Draft.self, from: Data(json.utf8)) }
+        do { return try JSONDecoder().decode(Draft.self, from: Data(json.utf8)) }
         catch { throw PlanIssue.invalid("计划 JSON 不符合规定格式：\(error.localizedDescription)") }
+    }
+
+    public static func decode(_ answer: String, task: HubTask, routes: [String: ProviderID]) throws -> PlanRevision {
+        let draft = try draft(answer)
         var plan = PlanRevision(revision: task.planRevision, requirementRevision: task.requirementRevision, goal: draft.goal,
                                 items: try draft.items.map { item in
             guard let provider = routes[item.role] else { throw PlanIssue.invalid("角色不可用：\(item.role)") }

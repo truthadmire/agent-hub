@@ -48,6 +48,9 @@ final class HubController: ObservableObject {
     private var startup: Task<Void, Never>?
     private var wakeObserver: NSObjectProtocol?
     private var shuttingDown = false
+    private var bridge: HubBridgeServer?
+    /// The path of the local dispatch entry other agents reach through `AgentHubMCP`.
+    @Published private(set) var bridgeSocket: String?
 
     nonisolated static var settingsDefaults: UserDefaults {
         guard let path = ProcessInfo.processInfo.environment["AGENTHUB_DATA_DIR"], !path.isEmpty else {
@@ -122,6 +125,63 @@ final class HubController: ObservableObject {
             showError(error)
         }
         if store != nil { Task { [weak self] in await self?.refreshConnections() } }
+        startBridge()
+    }
+
+    /// Opens the local dispatch entry. Requests run on this app's engine with its accounts and budgets.
+    private func startBridge() {
+        guard let store, let engine, let data = try? Self.dataDirectory() else { return }
+        let service = HubDispatchService(store: store, engine: engine,
+            resolve: { [weak self] key in
+                guard let self else { throw HubStoreError.invalid("Agent Hub 正在退出。") }
+                return try await self.resolveProject(key)
+            },
+            create: { [weak self] spec in
+                guard let self else { throw HubStoreError.invalid("Agent Hub 正在退出。") }
+                await self.startup?.value
+                return try await self.createTask(projectID: spec.project.id, goal: spec.goal, acceptance: spec.acceptance, priority: 0,
+                                                 overrides: HubConfiguration(), preset: spec.preset, origin: spec.origin, requestID: spec.requestID)
+            },
+            preview: { [weak self] spec in
+                guard let self else { throw HubStoreError.invalid("Agent Hub 正在退出。") }
+                return try await self.previewTask(projectID: spec.project.id, goal: spec.goal, acceptance: spec.acceptance,
+                                                  overrides: HubConfiguration(), preset: spec.preset)
+            })
+        let server = HubBridgeServer(socketURL: HubPaths.bridgeSocket(dataDirectory: data)) { await service.handle($0) }
+        do {
+            try server.start()
+            bridge = server
+            bridgeSocket = server.socketURL.path
+        } catch { showError(error) }
+    }
+
+    /// A project by ID, name or path. A Git repository path that is not registered yet is imported.
+    func resolveProject(_ key: String) async throws -> HubProject {
+        let (store, _) = try dataServices()
+        let all = try store.projects()
+        let lower = key.lowercased()
+        if let found = all.first(where: { $0.id == key || $0.name.lowercased() == lower }) { return found }
+        if key.hasPrefix("/") || key.hasPrefix("~") {
+            let url = URL(fileURLWithPath: (key as NSString).expandingTildeInPath).standardizedFileURL.resolvingSymlinksInPath()
+            if let found = all.first(where: { $0.path == url.path }) { return found }
+            return try await importProject(at: url, initialize: false)
+        }
+        throw HubStoreError.invalid("找不到项目“\(key)”。已登记：" + all.map(\.name).joined(separator: "、"))
+    }
+
+    /// What a dispatch would run, without starting anything.
+    func previewTask(projectID: String, goal: String, acceptance: [String], overrides: HubConfiguration,
+                     reviewRounds: Int? = nil, preset: HubWorkflowPreset? = nil) async throws -> TaskPackPreview {
+        let (store, _) = try dataServices()
+        let task = try await makeTask(projectID: projectID, goal: goal, acceptance: acceptance, priority: 0, overrides: overrides,
+                                      reviewRounds: reviewRounds, preset: preset)
+        let project = try store.project(projectID)
+        let detected = await Task.detached(priority: .userInitiated) {
+            ProjectTools.detect(in: URL(fileURLWithPath: project.path)).checks.map { $0.argv.joined(separator: " ") }
+        }.value
+        var configured = task
+        configured.overrides = (try? store.effectiveConfiguration(for: task)) ?? task.overrides
+        return TaskPackPreview.build(task: configured, project: project, detectedChecks: detected)
     }
 
     deinit {
@@ -309,7 +369,21 @@ final class HubController: ObservableObject {
     /// `reviewRounds` nil asks for the automatic plan; a number is the user's manual choice.
     @discardableResult
     func createTask(projectID: String, goal: String, acceptance: [String], priority: Int,
-                    overrides: HubConfiguration, includeUncommitted: Bool = false, reviewRounds: Int? = nil) async throws -> HubTask {
+                    overrides: HubConfiguration, includeUncommitted: Bool = false, reviewRounds: Int? = nil,
+                    preset: HubWorkflowPreset? = nil, origin: HubTaskOrigin? = nil, requestID: String? = nil) async throws -> HubTask {
+        let (store, _) = try dataServices()
+        let task = try await makeTask(projectID: projectID, goal: goal, acceptance: acceptance, priority: priority, overrides: overrides,
+                                      includeUncommitted: includeUncommitted, reviewRounds: reviewRounds, preset: preset, origin: origin)
+        let created = try store.createTask(task, requestID: requestID ?? task.id)
+        refresh()
+        return created
+    }
+
+    /// The task a create would store, built without storing it. Desktop creation, external dispatch and the
+    /// task-pack preview all use this, so a preview shows exactly what a dispatch will run.
+    func makeTask(projectID: String, goal: String, acceptance: [String], priority: Int, overrides: HubConfiguration,
+                  includeUncommitted: Bool = false, reviewRounds: Int? = nil,
+                  preset: HubWorkflowPreset? = nil, origin: HubTaskOrigin? = nil) async throws -> HubTask {
         let (store, git) = try dataServices()
         let requested = goal.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !requested.isEmpty else { throw HubStoreError.invalid("请填写本次开发目标。") }
@@ -321,7 +395,11 @@ final class HubController: ObservableObject {
         var task = HubTask(projectID: projectID, title: title, goal: requested,
                            acceptance: acceptance, priority: priority, overrides: overrides)
         task.crossReview = project.crossReview ?? true
-        if let facts = await repositoryFacts(projectID: projectID),
+        task.origin = origin
+        if let preset {
+            // An explicitly chosen preset runs as written: its planner, steps and final review.
+            PresetRules.apply(preset, to: &task)
+        } else if let facts = await repositoryFacts(projectID: projectID),
            let plan = strategy(for: task, facts: facts, manualReviewRounds: reviewRounds) {
             StrategyRules.apply(plan, to: &task)
         } else {
@@ -329,7 +407,7 @@ final class HubController: ObservableObject {
             task.reviewerRevises = project.reviewerRevises
         }
         // A review gate the user set up is a required final review: the delivered snapshot must be the one reviewed.
-        if task.strategy?.source != .auto, (task.reviewRounds ?? 0) > 0 {
+        if task.preset == nil, task.strategy?.source != .auto, (task.reviewRounds ?? 0) > 0 {
             task.finalReview = HubFinalReviewRule(required: true, independent: false)
         }
         task.includeUncommitted = includeUncommitted
@@ -338,9 +416,7 @@ final class HubController: ObservableObject {
             guard let tree = previewTrees[projectID] else { throw HubStoreError.invalid("请先预览要纳入的未提交修改。") }
             task.expectedSnapshotID = tree
         }
-        let created = try store.createTask(task, requestID: task.id)
-        refresh()
-        return created
+        return task
     }
 
     func perform(_ action: TaskAction, taskID: String) async throws {
@@ -420,6 +496,7 @@ final class HubController: ObservableObject {
         polling?.cancel()
         quotaPolling?.cancel()
         await startup?.value
+        bridge?.stop()
         do { try await engine?.shutdown() } catch { showError(error) }
         await PreviewManager.shared.stopAll()
         refresh()

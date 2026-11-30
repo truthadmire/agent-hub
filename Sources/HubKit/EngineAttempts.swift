@@ -154,7 +154,10 @@ extension HubEngine {
                 throw AttemptProblem(kind: sink.decoder.failure?.rawValue ?? "execution", detail: sink.lastFailure ?? "CLI 已退出，但未返回成功结束事件。")
             }
             if item.id == "@plan" {
-                do { plan = try PlanRules.decode(sink.decoder.finalText, task: t, routes: routes) }
+                do {
+                    plan = try t.preset.map { try PresetRules.decode(sink.decoder.finalText, task: t, preset: $0, routes: routes) }
+                        ?? PlanRules.decode(sink.decoder.finalText, task: t, routes: routes)
+                }
                 catch { throw AttemptProblem(kind: "invalid_plan", detail: error.localizedDescription) }
             }
             if item.id.hasPrefix("review-") {

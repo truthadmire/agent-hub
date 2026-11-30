@@ -100,6 +100,23 @@ extension HubEngine {
             return false
         }
         let active = jobs.values.filter { $0.taskID == t.id }
+        if t.plan == nil, let preset = t.preset {
+            // A preset fixes the steps. Its planner, when it has one, only refines them.
+            guard let planner = preset.planner else {
+                let draft = try PresetRules.plan(task: t, preset: preset, routes: assignments)
+                try store.updateTask(t.id, kind: "plan.created", detail: "按预设“\(preset.name)” v\(preset.version) 生成 \(draft.items.count) 个步骤，未调用 Planner。") {
+                    $0.plan = draft
+                    $0.phase = .implementing
+                }
+                return true
+            }
+            guard active.isEmpty else { return false }
+            var item = WorkItem(id: "@plan", title: "按预设“\(preset.name)”制定计划", role: "lead", provider: planner.provider)
+            item.readScope = ["."]
+            item.model = planner.model
+            item.effort = planner.effort
+            return try dispatch(t, item: item, config: config, ready: ready, routes: assignments, work: work)
+        }
         if t.plan == nil {
             let primaryRole = assignments["lead"] != nil ? "lead" : assignments.keys.sorted()[0]
             let solo = Set(assignments.values).count == 1
@@ -229,7 +246,8 @@ extension HubEngine {
         let messages = try pendingMessages(t, item: item, solo: Set(routes.values).count == 1)
         let prompt: String
         if planned {
-            prompt = PlanRules.plannerPrompt(task: t, routes: routes, correction: previous?.failure) + Self.instructions(messages)
+            prompt = (t.preset.map { PresetRules.plannerPrompt(task: t, preset: $0, routes: routes, correction: previous?.failure) }
+                      ?? PlanRules.plannerPrompt(task: t, routes: routes, correction: previous?.failure)) + Self.instructions(messages)
         } else if item.id.hasPrefix("review-") {
             let correction = previous?.failureKind == "review_protocol" ? previous?.failure : nil
             prompt = try reviewPrompt(t, item: item, correction: correction) + Self.instructions(messages)
