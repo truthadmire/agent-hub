@@ -16,7 +16,9 @@ final class HubController: ObservableObject {
     /// Account quota the CLIs report: Codex's session log, Antigravity's `agy -p /usage`.
     @Published private(set) var reportedQuotas: [ProviderID: ProviderQuota] = [:]
     private var quotaPolling: Task<Void, Never>?
-    private var readingAntigravityQuota = false
+    private var antigravityQuotaRead: Task<Void, Never>?
+    /// The first connection detection after launch. Plans decided before it finishes wait for it.
+    private var initialDetection: Task<Void, Never>?
     @Published var detectingProviders: Set<ProviderID> = []
     @Published var testingProviders: Set<ProviderID> = []
     @Published var errorMessage: String?
@@ -124,7 +126,7 @@ final class HubController: ObservableObject {
         } catch {
             showError(error)
         }
-        if store != nil { Task { [weak self] in await self?.refreshConnections() } }
+        if store != nil { initialDetection = Task { [weak self] in await self?.refreshConnections() } }
         startBridge()
     }
 
@@ -337,19 +339,30 @@ final class HubController: ObservableObject {
         return lines.joined(separator: "\n")
     }
 
-    func refreshQuotas() async {
+    /// Reads both connections' quota. `agy -p /usage` starts a process and asks the server, so by default it runs
+    /// every 5 minutes rather than every minute; a plan about to be decided asks for a reading at most `maxAge` old.
+    /// A read already in flight is awaited rather than repeated. Attempts record their own reading when they finish.
+    func refreshQuotas(antigravityMaxAge maxAge: TimeInterval = 290) async {
         let codex = await Task.detached(priority: .utility) { CodexSessionLog.latestQuota() }.value
         if let codex, reportedQuotas[.codex] != codex { reportedQuotas[.codex] = codex }
-        // `agy -p /usage` starts a process and asks the server, so it runs every 5 minutes rather than every minute.
-        // Attempts record their own reading when they finish.
-        let due = reportedQuotas[.antigravity].map { Date().timeIntervalSince($0.observedAt) >= 290 } ?? true
-        if due, !readingAntigravityQuota, let connection = connections[.antigravity], connection.configured,
-           connection.auth == .subscription, let executable = connection.executable {
-            readingAntigravityQuota = true
-            defer { readingAntigravityQuota = false }
-            if let agy = await AntigravityUsage.read(executable: executable) { reportedQuotas[.antigravity] = agy }
+        if let running = antigravityQuotaRead {
+            await running.value
+            return
         }
+        let due = quota(.antigravity).map { Date().timeIntervalSince($0.observedAt) >= maxAge } ?? true
+        guard due, let connection = connections[.antigravity], connection.configured,
+              connection.auth == .subscription, let executable = connection.executable else { return }
+        let read = Task { [weak self] in
+            let agy = await AntigravityUsage.read(executable: executable)
+            if let agy { self?.reportedQuotas[.antigravity] = agy }
+        }
+        antigravityQuotaRead = read
+        await read.value
+        antigravityQuotaRead = nil
     }
+
+    /// The automatic plan compares both quotas, so a stale or missing reading can pick the wrong author.
+    static let planQuotaMaxAge: TimeInterval = 60
 
     /// The newest quota reading for a connection, from the CLI log or from a finished attempt.
     func quota(_ provider: ProviderID) -> ProviderQuota? {
@@ -416,6 +429,12 @@ final class HubController: ObservableObject {
                            acceptance: acceptance, priority: priority, overrides: overrides)
         task.crossReview = project.crossReview ?? true
         task.origin = origin
+        if preset == nil {
+            // The plan reads which connections are signed in and how much quota each has left. Right after launch
+            // neither is known yet, so wait for the first detection, then make sure the readings are recent.
+            await initialDetection?.value
+            await refreshQuotas(antigravityMaxAge: Self.planQuotaMaxAge)
+        }
         if let preset {
             // An explicitly chosen preset runs as written: its planner, steps and final review.
             PresetRules.apply(preset, to: &task)
