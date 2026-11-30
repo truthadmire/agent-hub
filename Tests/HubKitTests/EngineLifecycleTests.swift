@@ -500,5 +500,97 @@ final class EngineLifecycleTests: XCTestCase {
         XCTAssertEqual(done.attempts.first { $0.itemID == "repair-1" }?.model, "cheap")
         XCTAssertEqual(done.reviews?.count, 1)
     }
+
+    // MARK: Review round interrupted
+
+    /// The first round-1 review streams a must-fix verdict, then hangs before its turn completes, so the
+    /// verdict text already exists when the review is paused, cancelled or superseded. Any later round-1 review passes.
+    private let streamedVerdictThenHang = #"""
+    prompt=$(cat)
+    dir=$(dirname "$0")
+    printf '%s\n' '{"type":"thread.started","thread_id":"ac013e45-bf70-40ee-b91a-1aaea3ee3dd1"}'
+    case "$prompt" in
+      *"review gate, round 1."*)
+        if [ ! -f "$dir/reviewed-once" ]; then
+          : > "$dir/reviewed-once"
+          printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Reviewed.\n{\"verdict\":\"revise\",\"summary\":\"Needs work\",\"issues\":[{\"id\":\"R1\",\"severity\":\"must\",\"path\":\"result.txt\",\"anchor\":\"initial\",\"problem\":\"Stale verdict\"}]}"}}'
+          : > "$dir/verdict-streamed"
+          sleep 15
+        else
+          printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Reviewed.\n{\"verdict\":\"pass\",\"summary\":\"Good\",\"issues\":[]}"}}'
+        fi
+        printf '%s\n' '{"type":"turn.completed"}'; exit 0 ;;
+      *"Agent Hub revision order"*) printf 'amended\n' > result.txt ;;
+      *NEW_REQUIREMENT*) printf 'new\n' > result.txt ;;
+      *) printf 'initial\n' > result.txt ;;
+    esac
+    printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Done."}}' '{"type":"turn.completed"}'
+    """#
+
+    private func waitForStreamedVerdict(_ f: Fixture) async throws {
+        let marker = f.root.appendingPathComponent("verdict-streamed").path
+        _ = try await wait(f) { task in
+            FileManager.default.fileExists(atPath: marker) &&
+                task.attempts.contains { $0.itemID == "review-1" && $0.state == .running }
+        }
+    }
+
+    func testPausedReviewDiscardsItsStreamedVerdictAndReviewsAgainOnResume() async throws {
+        let f = try fixture(script: streamedVerdictThenHang, reviewRounds: 2)
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        try await waitForStreamedVerdict(f)
+        try await f.engine.pause(f.task.id)
+        let paused = try f.store.task(f.task.id)
+        XCTAssertEqual(paused.state, .paused, paused.summary)
+        XCTAssertEqual(paused.attempts.first { $0.itemID == "review-1" }?.state, .interrupted)
+        XCTAssertNil(paused.reviews, "A verdict from an interrupted review must not be recorded")
+        XCTAssertFalse(paused.plan?.items.contains { $0.id == "revise-1" } ?? true)
+        XCTAssertFalse(paused.verifications.contains { $0.actor == "review" })
+
+        try await f.engine.resume(f.task.id)
+        let done = try await wait(f) { [.completed,.needsUser].contains($0.state) }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        XCTAssertEqual(done.plan?.items.map(\.id), ["implementation","review-1"])
+        XCTAssertEqual(done.reviews?.map(\.verdict), [.pass])
+        XCTAssertEqual(done.attempts.filter { $0.itemID == "review-1" }.map(\.state), [.interrupted, .succeeded])
+        XCTAssertEqual(done.reviews?.first?.attemptID, done.attempts.last { $0.itemID == "review-1" }?.id)
+        XCTAssertTrue(done.verifications.contains { $0.name == "Review · Round 1" && $0.state == .passed && $0.snapshot == done.workspace?.snapshot })
+        XCTAssertEqual(try String(contentsOfFile: try XCTUnwrap(done.workspace?.path) + "/result.txt"), "initial\n")
+    }
+
+    func testCancelledReviewSchedulesNoRevisionAndStaysCancelled() async throws {
+        let f = try fixture(script: streamedVerdictThenHang, reviewRounds: 2)
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        try await waitForStreamedVerdict(f)
+        try await f.engine.cancel(f.task.id)
+        try await f.engine.start(f.task.id)
+        try await Task.sleep(nanoseconds: 500_000_000)
+        let result = try f.store.task(f.task.id)
+        XCTAssertEqual(result.state, .cancelled)
+        XCTAssertEqual(result.attempts.filter { $0.itemID == "review-1" }.map(\.state), [.cancelled])
+        XCTAssertNil(result.reviews)
+        XCTAssertFalse(result.plan?.items.contains { $0.id == "revise-1" } ?? true)
+        XCTAssertFalse(result.verifications.contains { $0.actor == "review" })
+        XCTAssertFalse(try f.store.events(taskID: f.task.id, limit: 2000).contains { $0.kind == "review.revision_scheduled" },
+                       "A cancelled review's verdict must not schedule a revision")
+    }
+
+    func testRequirementChangeDuringReviewDropsTheOldVerdict() async throws {
+        let f = try fixture(script: streamedVerdictThenHang, reviewRounds: 2)
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        try await waitForStreamedVerdict(f)
+        try await f.engine.changeRequirements(f.task.id, goal: "NEW_REQUIREMENT: write result.txt", acceptance: [])
+        let done = try await wait(f) { [.completed,.needsUser].contains($0.state) && $0.requirementRevision == 2 }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        XCTAssertEqual(done.attempts.first { $0.itemID == "review-1" }?.state, .interrupted)
+        XCTAssertEqual(done.reviews?.map(\.verdict), [.pass])
+        XCTAssertEqual(done.reviews?.map(\.requirementRevision), [2])
+        XCTAssertFalse(done.plan?.items.contains { $0.id == "revise-1" } ?? true)
+        XCTAssertFalse(done.verifications.contains { $0.actor == "review" && $0.requirementRevision == 1 })
+        XCTAssertEqual(try String(contentsOfFile: try XCTUnwrap(done.workspace?.path) + "/result.txt"), "new\n")
+    }
 }
 
