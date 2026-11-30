@@ -72,6 +72,8 @@ private struct WorkspaceDetail: View {
               }
                 if tab == "results" {
                     ResultView(task: task)
+                } else if tab == "flow" {
+                    WorkflowFlowTab(task: task)
                 } else {
                   HStack(spacing: 0) {
                     if progress {
@@ -115,7 +117,7 @@ private struct WorkspaceDetail: View {
     }
 
     private func header(narrow: Bool, progressFits: Bool, progress: Bool, both: Bool, paneArea: CGFloat) -> some View {
-        let tabs = HubSegments(items: [("collaboration", "协作"), ("results", "成果与验证")], selection: tab) { tab = $0 }
+        let tabs = HubSegments(items: [("collaboration", "协作"), ("flow", "流程"), ("results", "成果与验证")], selection: tab) { tab = $0 }
         let tools = HStack(spacing: 12) {
             if tab == "collaboration" { viewTools(progressFits: progressFits, progress: progress, both: both, paneArea: paneArea) }
             controls

@@ -72,7 +72,16 @@ private final class AttemptJournal: @unchecked Sendable {
                 do {
                     try store.updateTask(taskID, kind: "attempt.metadata") { task in
                         guard let ix = task.attempts.firstIndex(where: { $0.id == attempt.id }) else { return }
-                        if event.kind == .session { task.attempts[ix].providerSessionID = event.text }
+                        if event.kind == .session {
+                            task.attempts[ix].providerSessionID = event.text
+                            if !(task.receipts ?? []).contains(where: { $0.kind == .ack && $0.attemptID == attempt.id }) {
+                                let a = task.attempts[ix]
+                                task.addReceipt(HubReceipt(kind: .ack, sender: "\(HubPresentation.roleTitle(a.role)) · \(a.provider.displayName)",
+                                                           receiver: "Hub", stepID: a.itemID,
+                                                           correlationID: "\(task.id)/\(a.itemID)/r\(a.requirementRevision)", attemptID: a.id,
+                                                           reason: "CLI 已开始会话 \(event.text.prefix(12))"))
+                            }
+                        }
                         if event.kind == .usage {
                             task.attempts[ix].inputTokens = inputTokens
                             task.attempts[ix].outputTokens = outputTokens
@@ -216,6 +225,16 @@ extension HubEngine {
             }
             if let context = sessionLog?.context ?? journal?.context { current.attempts[ix].context = context }
             if let quota = sessionLog?.quota ?? agyQuota { current.attempts[ix].quota = quota }
+            let finished = current.attempts[ix]
+            let party = "\(HubPresentation.roleTitle(finished.role)) · \(finished.provider.displayName)"
+            let correlation = "\(current.id)/\(finished.itemID)/r\(finished.requirementRevision)"
+            if finished.state == .succeeded {
+                current.addReceipt(HubReceipt(kind: .done, sender: party, receiver: "Hub", stepID: finished.itemID, correlationID: correlation,
+                                              attemptID: finished.id, reason: finished.changedPaths.isEmpty ? "已交付，无文件改动" : "已交付 \(finished.changedPaths.count) 个文件"))
+            } else if let reason = Self.nackReason(kind: finished.failureKind, detail: finished.failure) {
+                current.addReceipt(HubReceipt(kind: .nack, sender: party, receiver: "Hub", stepID: finished.itemID, correlationID: correlation,
+                                              attemptID: finished.id, reason: reason))
+            }
             guard valid, !cancelled else { return }
             if let wi = current.plan?.items.firstIndex(where: { $0.id == item.id }) {
                 current.plan?.items[wi].state = (failure == nil && !interrupt) ? .delivered : .pending

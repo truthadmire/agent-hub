@@ -271,6 +271,9 @@ extension HubEngine {
             guard task.state == .running, task.generation == t.generation, task.planRevision == t.planRevision,
                   task.requirementRevision == t.requirementRevision else { throw CancellationError() }
             if let previous, previous.provider != provider { task.switchCount += 1 }
+            task.addReceipt(HubReceipt(kind: .syn, sender: Self.sender(task, item: item), receiver: Self.receiver(item, provider: provider),
+                                       stepID: item.id, correlationID: Self.correlation(task, item: item), attemptID: snapshot.id,
+                                       reason: previous.map { "重试，接替尝试 \($0.id.prefix(8))" }))
             if source != nil || !task.decisions.isEmpty { task.handoffs.append(handoff) }
             task.phase = planned ? .planning : (repairing ? .repairing : .implementing)
             if let ix = task.plan?.items.firstIndex(where: { $0.id == item.id }) {

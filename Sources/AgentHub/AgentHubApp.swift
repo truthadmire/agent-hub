@@ -29,6 +29,15 @@ struct AgentHubApp: App {
         .windowResizability(.contentMinSize)
         .commands { BoardCommands() }
 
+        Window("跨任务用量", id: "usage") {
+            UsageOverviewView()
+                .modifier(ClarityControls())
+                .environmentObject(hub)
+                .preferredColorScheme(scheme)
+                .environment(\.locale, Locale(identifier: "zh-Hans"))
+        }
+        .defaultSize(width: 900, height: 620)
+
         Settings {
             HubSettingsView()
                 .modifier(ClarityControls())
@@ -91,6 +100,7 @@ extension FocusedValues {
 
 private struct BoardCommands: Commands {
     @FocusedValue(\.boardMenu) private var actions
+    @Environment(\.openWindow) private var openWindow
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
             Button("新建任务…") { actions?.newTask() }
@@ -101,6 +111,8 @@ private struct BoardCommands: Commands {
         CommandMenu("导航") {
             Button("快速跳转…") { actions?.quickJump() }
                 .keyboardShortcut("k").disabled(actions == nil)
+            Button("跨任务用量") { openWindow(id: "usage") }
+                .keyboardShortcut("u", modifiers: [.command, .shift])
         }
         SidebarCommands()
     }

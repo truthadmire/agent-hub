@@ -150,7 +150,13 @@ public final class HubDispatchService: Sendable {
 
     func dispatch(_ request: BridgeRequest) async throws -> DispatchStatus {
         let spec = try await spec(request)
+        let caller = spec.origin.client + (spec.origin.conversation.map { " · " + $0 } ?? "")
         if let existing = try store.taskID(forCreateRequest: spec.requestID) {
+            try store.updateTask(existing, kind: "dispatch.duplicate", detail: spec.origin.requestKey) { task in
+                task.addReceipt(HubReceipt(kind: .syn, sender: caller, receiver: "Hub", stepID: nil, correlationID: spec.requestID))
+                task.addReceipt(HubReceipt(kind: .ack, sender: "Hub", receiver: caller, stepID: nil, correlationID: spec.requestID,
+                                           reason: "重复投递：返回原任务"))
+            }
             var status = DispatchStatus.of(try store.task(existing), project: spec.project)
             status.deduplicated = true
             return status
@@ -164,6 +170,10 @@ public final class HubDispatchService: Sendable {
             }
         }
         let task = try await create(spec)
+        try store.updateTask(task.id, kind: "dispatch.received", detail: caller) { t in
+            t.addReceipt(HubReceipt(kind: .syn, sender: caller, receiver: "Hub", stepID: nil, correlationID: spec.requestID, at: spec.origin.receivedAt))
+            t.addReceipt(HubReceipt(kind: .ack, sender: "Hub", receiver: caller, stepID: nil, correlationID: spec.requestID, reason: "已创建任务 \(t.id)"))
+        }
         try await engine.start(task.id)
         return DispatchStatus.of(try store.task(task.id), project: spec.project)
     }

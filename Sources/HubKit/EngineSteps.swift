@@ -95,6 +95,9 @@ extension HubEngine {
                   let a = task.attempts.firstIndex(where: { $0.id == attempt.id }),
                   let i = task.plan?.items.firstIndex(where: { $0.id == item.id }) else { throw CancellationError() }
             // The attempt delivered, but its step was not accepted: the next attempt continues its worktree.
+            task.addReceipt(HubReceipt(kind: .nack, sender: "验收", receiver: Self.receiver(item, provider: attempt.provider), stepID: item.id,
+                                       correlationID: Self.correlation(task, item: item), attemptID: attempt.id,
+                                       reason: "退回：" + String(detail.prefix(600))))
             task.attempts[a].state = .failed
             task.attempts[a].failureKind = "step_check"
             task.attempts[a].failure = detail + "\n请修复上述问题，使该命令在你的工作树中通过。"
