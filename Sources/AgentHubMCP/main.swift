@@ -58,6 +58,17 @@ let tools: [[String: Any]] = [
         "task_id": ["type": "string"], "timeout_seconds": ["type": "number"]]]],
 ]
 
+/// MCP tool annotations: everything except dispatch only reads, so clients that auto-approve read-only tools
+/// need the user's approval only for starting work.
+let annotatedTools: [[String: Any]] = tools.map { tool in
+    var copy = tool
+    let name = tool["name"] as? String ?? ""
+    copy["annotations"] = name == "agenthub_dispatch_task"
+        ? ["readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false]
+        : ["readOnlyHint": true, "openWorldHint": false]
+    return copy
+}
+
 func bridgeParams(_ arguments: [String: Any]) -> [String: BridgeValue] {
     var result: [String: BridgeValue] = [:]
     for (key, value) in arguments {
@@ -126,7 +137,7 @@ while let line = readLine(strippingNewline: true) {
                "serverInfo": ["name": "agenthub", "version": "0.2.0"],
                "instructions": "Agent Hub 派单入口：用 agenthub_dispatch_task 在桌面端启动任务，再用 agenthub_wait_task 取回进度、阻塞原因和最终结果。"])
     case "ping": reply([:])
-    case "tools/list": reply(["tools": tools])
+    case "tools/list": reply(["tools": annotatedTools])
     case "tools/call":
         let name = params["name"] as? String ?? ""
         let (text, isError) = callTool(name, params["arguments"] as? [String: Any] ?? [:])

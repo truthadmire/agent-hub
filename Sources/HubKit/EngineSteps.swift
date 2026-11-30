@@ -54,7 +54,8 @@ extension HubEngine {
             if let done = Self.stepRecords(try store.task(t.id), item: item, snapshot: snapshot)[name], Self.satisfied(done) { continue }
             let remaining = max(1, Double(cfg.maxSeconds ?? 3600) - Self.elapsed(try store.task(t.id)))
             let command = ProjectCheckCommand(name: name, argv: argv, workingDirectory: cfg.commandWorkingDirectory ?? ".",
-                                              timeout: min(300, remaining), environment: cfg.commandEnvironment ?? [:])
+                                              timeout: min(300, remaining), environment: cfg.commandEnvironment ?? [:],
+                                              loopback: t.loopbackChecks == true)
             let output = try await ProjectTools.run(command, in: scratch.path, onStart: { _ in })
             var record = HubVerification(name: name, state: output.status, requirementRevision: t.requirementRevision, snapshot: snapshot)
             record.actor = "step"

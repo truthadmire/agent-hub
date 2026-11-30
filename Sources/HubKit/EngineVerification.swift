@@ -14,20 +14,20 @@ extension HubEngine {
             return try commands.enumerated().map { index, argv in
                 guard let name = argv.first, !name.isEmpty else { throw EngineError("验证命令不能为空。") }
                 return ProjectCheckCommand(name: "Check \(index + 1) · \(name)", argv: argv, workingDirectory: cwd,
-                                           timeout: timeout, environment: cfg.commandEnvironment ?? [:])
+                                           timeout: timeout, environment: cfg.commandEnvironment ?? [:], loopback: t.loopbackChecks == true)
             }
         }
         var result = ProjectTools.detect(in: directory).checks.map { check in
             let subdir = [cwd,check.workingDirectory].filter { $0 != "." }.joined(separator: "/")
             return ProjectCheckCommand(name: check.name, argv: check.argv, required: check.required,
                                        workingDirectory: subdir.isEmpty ? "." : subdir,
-                                       timeout: timeout, environment: cfg.commandEnvironment ?? [:])
+                                       timeout: timeout, environment: cfg.commandEnvironment ?? [:], loopback: t.loopbackChecks == true)
         }
         // Removing a manifest or test suite must not silently erase the original checks.
         for baseline in t.verifications where baseline.name.hasPrefix("Baseline · ") {
             let name = String(baseline.name.dropFirst("Baseline · ".count))
             if !result.contains(where: { $0.name == name }), !baseline.command.isEmpty {
-                result.append(ProjectCheckCommand(name: name, argv: baseline.command, workingDirectory: cwd, timeout: timeout, environment: cfg.commandEnvironment ?? [:]))
+                result.append(ProjectCheckCommand(name: name, argv: baseline.command, workingDirectory: cwd, timeout: timeout, environment: cfg.commandEnvironment ?? [:], loopback: t.loopbackChecks == true))
             }
         }
         return result
@@ -146,7 +146,7 @@ extension HubEngine {
             let remaining = max(1, Double(current.runtimeConfig?.maxSeconds ?? 3600) - Self.elapsed(current))
             let bounded = ProjectCheckCommand(name: check.name, argv: check.argv, required: check.required,
                                               workingDirectory: check.workingDirectory, timeout: min(remaining, check.timeout),
-                                              environment: check.environment)
+                                              environment: check.environment, loopback: check.loopback)
             let output = try await ProjectTools.run(bounded, in: work.path, onStart: { identity in
                 guard let active = try? store.task(t.id), active.state == .running && active.generation == t.generation else { throw CancellationError() }
                 try store.appendEvent(taskID: t.id, kind: "verification.process", detail: "\(recordID) · PID \(identity.pid) · \(identity.workingDirectory)")

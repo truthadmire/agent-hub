@@ -7,9 +7,14 @@ public struct ProjectCheckCommand: Equatable, Sendable {
     public let workingDirectory: String
     public let environment: [String: String]
     public let timeout: TimeInterval
+    /// Lets the check bind and reach localhost (a web check that starts its own server). Off by default:
+    /// loopback also reaches other local services, such as a local proxy.
+    public let loopback: Bool
 
     public init(name: String, argv: [String], required: Bool = true,
-                workingDirectory: String = ".", timeout: TimeInterval = 300, environment: [String: String] = [:]) {
+                workingDirectory: String = ".", timeout: TimeInterval = 300, environment: [String: String] = [:],
+                loopback: Bool = false) {
+        self.loopback = loopback
         self.name = name
         self.argv = argv
         self.required = required

@@ -82,6 +82,9 @@ public struct HubWorkflowPreset: Codable, Equatable, Identifiable, Sendable {
     public var independentReview = true
     public var reviewerRevises = false
     public var maxConcurrent: Int?
+    /// Step and whole checks may bind and reach localhost, e.g. to start the app under test and request it.
+    /// Optional so presets saved before this field still decode.
+    public var loopbackChecks: Bool?
     public init(id: String = UUID().uuidString, name: String) {
         self.id = id
         self.name = name
@@ -171,22 +174,31 @@ public struct HubWorkflowPreset: Codable, Equatable, Identifiable, Sendable {
     /// and an independent final review.
     public static var webFullstack: Self {
         var preset = Self(id: "web-fullstack", name: "Web Fullstack")
-        preset.planner = HubPresetAgent(provider: .codex, model: nil, effort: "medium")
+        // Authors and reviewer use different models so the independent final review is possible on Codex.
+        preset.planner = HubPresetAgent(provider: .codex, model: "gpt-6.2-sol", effort: "medium")
         var backend = HubPresetStage(id: "backend", title: "后端接口", role: "backend")
         backend.provider = .codex
+        backend.model = "gpt-6.2-sol"
+        backend.effort = "medium"
         backend.writeScope = ["server"]
+        backend.checks = [["python3", "server/check.py"]]
         backend.deliverables = ["实现服务端接口及其测试。"]
         var frontend = HubPresetStage(id: "frontend", title: "前端页面", role: "frontend")
         frontend.provider = .antigravity
+        frontend.model = "gemini-4-hydrogen-high"
         frontend.writeScope = ["web"]
         frontend.deliverables = ["实现从接口读取并展示数据的页面。"]
         var integration = HubPresetStage(id: "integration", title: "前后端联调", role: "backend")
         integration.provider = .codex
+        integration.model = "gpt-6.2-sol"
+        integration.effort = "medium"
         integration.dependencies = ["backend", "frontend"]
         integration.writeScope = ["server", "web"]
         integration.deliverables = ["确认前端请求的接口与后端一致，补齐联调所需的改动。"]
         preset.stages = [backend, frontend, integration]
-        preset.reviewer = HubPresetAgent(provider: .codex, model: nil, effort: "high")
+        preset.reviewer = HubPresetAgent(provider: .codex, model: "gpt-6.2-astra", effort: "high")
+        preset.checks = [["python3", "tests/e2e.py"]]
+        preset.loopbackChecks = true
         preset.reviewRounds = 2
         preset.independentReview = true
         return preset

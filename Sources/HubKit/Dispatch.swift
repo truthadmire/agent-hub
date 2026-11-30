@@ -56,7 +56,7 @@ public struct DispatchStatus: Codable, Equatable, Sendable {
             taskID: t.id, title: t.title, project: project?.name ?? t.projectID,
             state: t.state.rawValue, phase: t.phase.rawValue,
             finished: [.completed, .cancelled].contains(t.state), blocked: attention,
-            blockedReason: attention ? t.summary : nil,
+            blockedReason: attention ? (t.summary.isEmpty ? t.attentionReason.map(HubPresentation.attentionTitle) ?? "需要你处理" : t.summary) : nil,
             blockedCode: attention ? t.attentionReason.map { "\($0) · \(HubPresentation.attentionTitle($0))" } : nil,
             summary: t.summary, preset: t.preset?.name, presetVersion: t.preset?.version,
             steps: (t.plan?.items ?? []).map { Step(id: $0.id, title: $0.title, role: $0.role, provider: $0.provider.rawValue,

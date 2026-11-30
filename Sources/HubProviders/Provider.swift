@@ -179,11 +179,15 @@ public struct ProviderAdapter: Sendable {
         }
         let captured = saved["toolPermission"] as? String
         let policy = captured == "strict" ? "strict" : (readOnly ? "request-review" : "proceed-in-sandbox")
+        // Antigravity resolves symlinks (/var → /private/var) before checking trust; list both spellings.
+        let trusted = Array(NSOrderedSet(array: [workspace.path, Self.realPath(workspace.path)])) as? [String] ?? [workspace.path]
+        // Once any read_file rule is listed, reads must match one, so the workspace is listed with the skills.
+        let skills = Self.antigravitySkillReads()
+        let allow = skills.isEmpty ? [] : trusted.map { "read_file(\($0))" } + skills
         let settings: [String:Any] = [
-            // Antigravity resolves symlinks (/var → /private/var) before checking trust; list both spellings.
             "modelProvider": "", "toolPermission": policy,
-            "trustedWorkspaces": Array(NSOrderedSet(array: [workspace.path, Self.realPath(workspace.path)])) as? [String] ?? [workspace.path],
-            "permissions": ["allow": [String](), "ask": permissions?["ask"] as? [String] ?? [], "deny": denied.sorted()]
+            "trustedWorkspaces": trusted,
+            "permissions": ["allow": allow, "ask": permissions?["ask"] as? [String] ?? [], "deny": denied.sorted()]
         ]
         let json = try JSONSerialization.data(withJSONObject: settings, options: [.sortedKeys])
         return String(decoding: json, as: UTF8.self)
@@ -191,6 +195,16 @@ public struct ProviderAdapter: Sendable {
 
     /// The kernel's canonical path. Foundation's `resolvingSymlinksInPath` drops a leading /private
     /// instead of adding it, so it cannot produce the spelling Antigravity checks against.
+    /// Antigravity loads the user's own global skills (SKILL.md files) on its own initiative. Headless mode
+    /// auto-denies reads outside the workspace, which stopped a frontend step in a real run, so the user-level
+    /// skill folders that exist are granted read-only. Nothing else outside the workspace is.
+    static func antigravitySkillReads(home: String = NSHomeDirectory()) -> [String] {
+        [".agents/skills", ".gemini/antigravity/skills", ".gemini/skills"]
+            .map { (home as NSString).appendingPathComponent($0) }
+            .filter { FileManager.default.fileExists(atPath: $0) }
+            .map { "read_file(\($0))" }
+    }
+
     static func realPath(_ path: String) -> String {
         guard let resolved = realpath(path, nil) else { return path }
         defer { free(resolved) }

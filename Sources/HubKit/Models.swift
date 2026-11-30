@@ -394,6 +394,8 @@ public struct HubTask: Identifiable, Codable, Equatable, Sendable {
     /// True sends the earlier full work order (all evidence, artifacts and lists) instead of the default
     /// slim one. Kept for measuring the difference.
     public var fullHandoff: Bool?
+    /// Checks may use localhost networking (set by a preset that needs it, e.g. web checks).
+    public var loopbackChecks: Bool?
     /// SYN / ACK / NACK / done records of every hand-over in this task.
     public var receipts: [HubReceipt]?
     /// The external conversation that dispatched this task, if any.

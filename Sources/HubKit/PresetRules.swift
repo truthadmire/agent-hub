@@ -13,6 +13,7 @@ public enum PresetRules {
         task.crossReview = true
         task.finalReview = preset.reviewRounds > 0 ? HubFinalReviewRule(required: true, independent: preset.independentReview) : nil
         task.strategy = nil
+        task.loopbackChecks = preset.loopbackChecks == true ? true : nil
     }
 
     /// The plan the preset fixes. Planner output, when given, refines each step's title, inputs and
@@ -105,6 +106,8 @@ public struct TaskPackPreview: Codable, Equatable, Sendable {
     public var checks: [String]
     public var finalReview: String
     public var reviewer: Agent?
+    /// What checks may reach over the network: nothing, or localhost only.
+    public var checkNetwork: String = "检查不可联网"
     /// Fields only known after the planner runs.
     public var runtimeDecided: [String]
     /// A digest of the static configuration; dispatching with it fails if the configuration changed since.
@@ -158,6 +161,7 @@ public struct TaskPackPreview: Codable, Equatable, Sendable {
                          planner: planner, steps: steps, stepsNote: note,
                          checks: checks.isEmpty ? detectedChecks : checks,
                          finalReview: final, reviewer: reviewer, runtimeDecided: runtime, digest: "")
+        if task.loopbackChecks == true { value.checkNetwork = "检查只可访问本机回环地址（localhost）" }
         value.digest = value.computeDigest()
         return value
     }
@@ -193,6 +197,7 @@ public struct TaskPackPreview: Codable, Equatable, Sendable {
         }
         for id in before.keys where !steps.contains(where: { $0.id == id }) { result.append("移除步骤：\(before[id]!.title)") }
         if old.checks != checks { result.append("整体验收命令已修改") }
+        if old.checkNetwork != checkNetwork { result.append("检查网络：\(old.checkNetwork) → \(checkNetwork)") }
         if old.finalReview != finalReview || old.reviewer != reviewer { result.append("终审规则：\(old.finalReview) → \(finalReview)") }
         return result
     }
