@@ -1,0 +1,4 @@
+comparison,dataset,test,p_value
+GatedLoRA vs LoRA,sw,paired bootstrap (10k resamples),0.004
+GatedLoRA vs LoRA,ta,paired bootstrap (10k resamples),0.021
+GatedLoRA vs LoRA,qu,paired bootstrap (10k resamples),0.180

@@ -1,0 +1,31 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Background: low-rank adaptation}
+Let $W_0 \in \mathbb{R}^{d \times k}$ be a frozen weight matrix of the encoder. LoRA~\cite{hu2022lora} replaces the forward computation $h = W_0 x$ with
+\begin{equation}
+h = W_0 x + \frac{\alpha}{r} B A x,
+\label{eq:lora}
+\end{equation}
+where $A \in \mathbb{R}^{r \times k}$ and $B \in \mathbb{R}^{d \times r}$ are trainable, $r \ll \min(d, k)$ is the rank and $\alpha$ is a fixed scaling constant. $B$ is initialized to zero so that training starts from the pre-trained model.
+
+\subsection{Gated updates}
+GatedLoRA multiplies each low-rank update by a learned scalar gate $g = \sigma(\gamma)$, where $\gamma$ is a trainable logit and $\sigma$ is the logistic function:
+\begin{equation}
+h = W_0 x + g \cdot \frac{\alpha}{r} B A x.
+\label{eq:gated}
+\end{equation}
+We initialize $\gamma = 0$, so every gate starts half open. To encourage gates to close where adaptation is not needed, we add an $L_1$ penalty $\lambda \sum_\ell g_\ell$ over all gated updates to the connectionist temporal classification (CTC) loss. After training, updates whose gate falls below a threshold $\tau = 0.05$ are removed, and the remaining updates are merged into the frozen weights as in standard LoRA, so inference has no additional cost.
+
+\subsection{Rank annealing}
+A large rank early in training lets the update explore a wider subspace, while a small final rank reduces storage. We start every update at rank $r_0 = 16$ and, at fixed points in training, truncate $BA$ to its top singular directions until the rank reaches $r_T = 8$. Truncation happens three times, at 25\%, 50\% and 75\% of the training steps. The singular value decomposition is computed only at these points, so its cost is negligible.
+
+\subsection{Where to adapt}
+Following common practice for speech encoders~\cite{thomas2022efficient}, we adapt the query and value projections of every self-attention block and the two matrices of every feed-forward block. With 24 transformer layers this gives 96 gated updates. The CTC output layer is trained from scratch for each language and is counted among the trainable parameters of every method.
+
+\subsection{Training objective}
+The full objective for a language is
+\begin{equation}
+\mathcal{L} = \mathcal{L}_{\text{CTC}} + \lambda \sum_{\ell=1}^{96} g_\ell,
+\end{equation}
+with $\lambda = 10^{-3}$ in all experiments. We found results to be stable for $\lambda$ between $10^{-4}$ and $10^{-2}$; larger values close too many gates and hurt accuracy.

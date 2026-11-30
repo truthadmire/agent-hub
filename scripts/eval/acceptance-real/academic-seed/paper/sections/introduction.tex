@@ -1,0 +1,17 @@
+\section{Introduction}
+\label{sec:intro}
+
+Automatic speech recognition (ASR) for low-resource languages has improved quickly since large encoders pre-trained with self-supervision became widely available~\cite{baevski2020wav2vec,hsu2021hubert}. A practitioner who wants a recognizer for a new language typically takes such an encoder and fine-tunes all of its weights on a few hours of transcribed speech~\cite{conneau2021xlsr}. This recipe works, but it has two costs that grow with the number of languages. First, each fine-tuned model is a full copy of a 300-million-parameter network, which makes serving many languages from one device or one server awkward. Second, full fine-tuning on a few hours of data is unstable: results vary across random seeds, and the model can forget useful representations learned during pre-training~\cite{pasad2021layerwise}.
+
+Parameter-efficient fine-tuning addresses both costs by freezing the encoder and training a small number of new parameters. Bottleneck adapters insert small feed-forward modules between layers~\cite{houlsby2019adapter}, and low-rank adaptation (LoRA) adds a trainable low-rank update to existing weight matrices~\cite{hu2022lora}. Both have been applied to speech with encouraging results~\cite{thomas2022efficient,wang2022adapter}. LoRA in particular is attractive because its update can be merged into the frozen weights after training, so inference costs nothing extra.
+
+A limitation of LoRA is that it applies the same rank to every adapted matrix. Analyses of self-supervised speech encoders show that layers differ sharply in how much they change during fine-tuning: lower layers encode acoustic detail that transfers well across languages, while upper layers encode more language-specific information~\cite{pasad2021layerwise,chang2022layerwise}. A uniform rank therefore spends parameters where they are not needed and limits adaptation where it matters.
+
+In this paper we propose G-LoRA, a simple extension that lets each layer decide how much to change. Each low-rank update is multiplied by a learned scalar gate, and the rank of every update is annealed from a large initial value to a smaller final one during training. Layers whose gates close contribute nothing and can be dropped after training; layers whose gates stay open keep the capacity they need.
+
+Our contributions are as follows:
+\begin{itemize}
+  \item We introduce GatedLoRA, a gated, rank-annealed variant of LoRA for adapting speech encoders, which trains with only 0.6\% of the trainable parameters of full fine-tuning.
+  \item We evaluate it on three low-resource languages and compare it with full fine-tuning, LoRA, bottleneck adapters and prompt tuning.
+  \item We analyze which layers keep open gates and show that the pattern is consistent with prior layer-wise analyses of speech encoders.
+\end{itemize}

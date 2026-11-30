@@ -1,0 +1,6 @@
+method,trainable_params_M
+FullFT,315.0
+LoRA,2.4
+Adapter,3.1
+PromptTune,0.8
+GatedLoRA,2.6

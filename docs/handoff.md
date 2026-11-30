@@ -248,3 +248,11 @@ nohup codex exec -m gpt-6.2-sol -c model_reasoning_effort='"medium"' -C "$PWD" -
 - 用户选“改成 Medium”：`ModelTiers.measuredVariants`，各系列先选实测变体（Hydrogen High、Neon High、Carbon Medium），再按 high、medium、low。测试用真实 `agy models` 列表核对。
 - 应用内真实运行（用户：“继续”）：Codex 7 天额度提前重置为 0%，所以面板按轮换规则选 Hydrogen High，升级 Astra。面板理由已核对（Codex 每天约 14%，Antigravity 每天约 22%）。运行 14/14，289 秒，141,492 token。应用记录的单次额度和 shell 读数一致：Gemini 7 天 0.45 点、5 小时 1.80 点。和第 3 次（1.32 / 3.26 点）相差较大，因为窗口是滚动的。
 - 侧栏卡片不刷新（用户：“修卡片”）：用替身 Codex 复现后确认，原因是 `LazyVStack` 里每个分组各有一个 `ForEach`，任务换组时沿用了旧卡片视图。`BoardTaskList` 改为一个扁平的 `ForEach`，标题和卡片同列，任务换组只是移动位置。开发版复验：运行中显示“进行中 · 开发”，完成后立即显示“已完成”。
+
+## 16. 真实流程验收：学术写作与软件工程（2026-11-30，用户：“采用真实的学术写作流程和软件工程流程进行验收……减少额度使用的情况下，交付更好的结果”）
+
+- 报告 [real-acceptance.md](evaluation/real-acceptance.md)，种子与隐藏评分器在 `scripts/eval/acceptance-real/`（`academic-seed` + `academic_score.py` 19 项；`code-seed` + `code_score.py` 17 项）。
+- 方法：从 HEAD `45eaffd` 构建隔离应用（bundle `org.agenthub.desktop.acceptance2`，数据目录在 `$TMPDIR/agenthub-accept.*`，必须是 0700），通过 `AgentHubMCP` 派单，不用预设；基线为直接 `codex exec`（用户默认 Astra max）；对照为直接 `agy` Hydrogen。
+- 结果：Hub 自动方案两次都选 Hydrogen High 单写（轮换），学术 19/19 ×2，代码 17/17 ×2，每次 1 次启动、约 4 分钟、9–10 万输入 token；基线学术 18/19（凭记忆加了 3 篇材料外文献）、代码 17/17，分别用了 106 和 56 credits，耗时 20 和 17 分钟。直接 agy 两项都失败（headless 下命令权限被自动拒绝）。
+- 发现的问题（未修）：自动方案任务的预览不显示实际方案；LaTeX 仓库被判为 code；`tools/check_paper.py` 未被识别为检查；数据目录 755 时派单入口不启动；方案理由的额度读数略旧。
+- Codex 百分比读数受账号上其他会话干扰，以 token 为准。
