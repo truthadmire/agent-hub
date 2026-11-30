@@ -72,6 +72,9 @@ public struct ProviderStreamDecoder: Sendable {
     public private(set) var finalText = ""
     public private(set) var failure: ProviderFailureKind?
     public private(set) var succeeded = false
+    /// Paths named by Antigravity tool calls that were refused, in order. The engine uses them to tell a
+    /// mistyped workspace path from a real permission problem.
+    public private(set) var deniedPaths: [String] = []
     /// The CLI delivered its final answer, even if a tool call along the way was refused.
     public var answered: Bool { terminal }
 
@@ -215,6 +218,9 @@ public struct ProviderStreamDecoder: Sendable {
                 let error = info?["error"] as? [String:Any]
                 let reason = [error?["type"] as? String, error?["message"] as? String].compactMap { $0 }.joined(separator: " ")
                 if Self.denied(reason) || Self.denied(info?["output"] as? String ?? "") {
+                    let parameters = info?["parameters"] as? [String:Any] ?? [:]
+                    deniedPaths += parameters.keys.sorted().filter { $0.lowercased().contains("path") || $0.lowercased().contains("file") }
+                        .compactMap { parameters[$0] as? String }.filter { $0.hasPrefix("/") }
                     events += fail(.permission, "\(name) 需要权限。\(reason)")
                 } else if !reason.isEmpty {
                     events.append(ProviderEvent(.diagnostic, redact(reason), id:key))

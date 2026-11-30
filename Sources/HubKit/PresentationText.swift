@@ -52,6 +52,7 @@ public enum HubPresentation {
         case "quota": return "服务额度受限"
         case "network": return "网络连接失败"
         case "permission": return "操作权限不足"
+        case "path_mistyped": return "作者抄错了工作区路径"
         case "protocolError": return "CLI 返回了无法识别的事件"
         case "incompatible": return "CLI 版本不兼容"
         case "waiting": return "CLI 正在等待输入"

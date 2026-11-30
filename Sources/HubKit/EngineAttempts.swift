@@ -144,6 +144,12 @@ extension HubEngine {
                 try? store.appendEvent(taskID: t.id, kind: "review.tool_denied",
                                        detail: "审查者的部分工具调用被拒绝（只读审查），已采用其完整结论。\n" + (sink.lastFailure ?? ""), attemptID: id)
             } else if !sink.decoder.succeeded {
+                // Antigravity ends the whole turn on one refused tool call. When every refused path is this
+                // workspace's path with part of the prefix mistyped, the author meant a file here: continue it.
+                if attempt.provider == .antigravity, sink.decoder.failure == .permission,
+                   let slips = Self.mistypedWorkspacePaths(sink.decoder.deniedPaths, workspace: work.path) {
+                    throw AttemptProblem(kind: "path_mistyped", detail: Self.pathSlipDetail(slips))
+                }
                 throw AttemptProblem(kind: sink.decoder.failure?.rawValue ?? "execution", detail: sink.lastFailure ?? "CLI 已退出，但未返回成功结束事件。")
             }
             if item.id == "@plan" {
@@ -242,7 +248,16 @@ extension HubEngine {
         // An unreadable review verdict is retried once with the parse error, outside the retry budget.
         let protocolRetry = failureKind == "review_protocol" &&
             t.attempts.filter { $0.itemID == item.id && $0.failureKind == "review_protocol" && $0.requirementRevision == t.requirementRevision }.count <= 1
-        if protocolRetry {
+        // A mistyped workspace path is the author's slip, not a setting the user can fix: continue from the
+        // checkpoint, at most twice per work item, outside the retry budget.
+        let pathRetry = failureKind == "path_mistyped" &&
+            t.attempts.filter { $0.itemID == item.id && $0.failureKind == "path_mistyped" && $0.requirementRevision == t.requirementRevision }.count <= Self.pathSlipContinuations
+        if pathRetry {
+            try store.updateTask(t.id, kind: "retry.scheduled", detail: "\(detail)\n将保留已完成的修改，带上正确路径让作者继续。") { task in
+                guard let ix = task.attempts.firstIndex(where: { $0.id == attemptID }) else { return }
+                task.attempts[ix].retryAfter = Date()
+            }
+        } else if protocolRetry {
             try store.updateTask(t.id, kind: "retry.scheduled", detail: "\(detail)\n将带上错误说明重新审查一次。") { task in
                 guard let ix = task.attempts.firstIndex(where: { $0.id == attemptID }) else { return }
                 task.attempts[ix].retryAfter = Date()
@@ -309,5 +324,46 @@ extension HubEngine {
             if !task.artifacts.contains(where: { $0.kind == "patch" && $0.snapshot == head }) { task.artifacts.append(artifact) }
             task.handoffs.append(Self.handoff(task, from: task.attempts[a], next: "执行后续依赖项，或验证已整合的结果。"))
         }
+    }
+}
+
+extension HubEngine {
+    static let pathSlipContinuations = 2
+
+    /// For each refused path: the workspace-relative file it most likely meant. Nil unless every refused path
+    /// lies outside the workspace yet names this worktree's own folder, with a plain relative tail after it.
+    static func mistypedWorkspacePaths(_ denied: [String], workspace: URL) -> [(denied: String, intended: String)]? {
+        guard !denied.isEmpty else { return nil }
+        let root = workspace.standardizedFileURL.path
+        var roots = [root]
+        if root.hasPrefix("/private/var/") { roots.append(String(root.dropFirst("/private".count))) }
+        if root.hasPrefix("/var/") { roots.append("/private" + root) }
+        let folder = workspace.lastPathComponent
+        var slips: [(denied: String, intended: String)] = []
+        for path in denied {
+            let parts = path.split(separator: "/").map(String.init)
+            guard !parts.contains(".."), !parts.contains("."),
+                  !roots.contains(where: { path == $0 || path.hasPrefix($0 + "/") }),
+                  let index = parts.lastIndex(of: folder), index < parts.count - 1 else { return nil }
+            slips.append((path, parts[(index + 1)...].joined(separator: "/")))
+        }
+        return slips
+    }
+
+    static func pathSlipDetail(_ slips: [(denied: String, intended: String)]) -> String {
+        let named = slips.map { "\($0.denied)（应为工作区内的 \($0.intended)）" }
+        return "Antigravity 拒绝了工作区以外的路径，这一轮随之结束：" + named.joined(separator: "；")
+            + "。路径的其余部分与工作区一致，是作者抄错了工作区路径，权限设置没有问题。"
+    }
+
+    /// Added to the next work order after a path slip, with this attempt's own workspace path.
+    static func pathSlipCorrection(_ previous: HubAttempt?, work: GitWorkspace) -> String {
+        guard previous?.failureKind == "path_mistyped" else { return "" }
+        // Give the spelling the author's tools report (/private/var on macOS), not Foundation's /var.
+        let path = realpath(work.path.path, nil).map { pointer in defer { free(pointer) }; return String(cString: pointer) } ?? work.path.path
+        return """
+
+        Your previous turn on this assignment ended because a tool call named a path outside the workspace (see Last failure): part of the workspace path was mistyped. The edits made before that are kept in this workspace. Re-read the files you already changed, then finish the remaining work. The workspace is now \(path); copy that prefix exactly for every absolute path, or use paths relative to it.
+        """
     }
 }

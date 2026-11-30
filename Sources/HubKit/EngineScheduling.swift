@@ -231,7 +231,8 @@ extension HubEngine {
         } else if item.id.hasPrefix("revise-"), let order = revisePrompt(t, item: item) {
             prompt = order + Self.instructions(messages)
         } else {
-            prompt = Self.brief(t, item: item, work: attemptWork, handoff: handoff) + Self.instructions(messages)
+            prompt = Self.brief(t, item: item, work: attemptWork, handoff: handoff) + Self.pathSlipCorrection(previous, work: attemptWork)
+                + Self.instructions(messages)
         }
         let snapshot = attempt
         try store.updateTask(t.id, kind: previous?.provider != nil && previous?.provider != provider ? "provider.switched" : "attempt.prepared", detail: "\(HubPresentation.roleTitle(item.role)) → \(provider.displayName) · \(item.title)") { task in

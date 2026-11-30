@@ -286,6 +286,77 @@ final class EngineLifecycleTests: XCTestCase {
           "response": "Done.\n" + json.dumps(verdict), "usage": {"input_tokens": 5, "output_tokens": 2}}})
     """#
 
+    func testMistypedWorkspacePathsNeedTheWorktreeFolderAndAnOutsidePrefix() {
+        let work = URL(fileURLWithPath: "/private/var/folders/hz/T/lab.abc/R1/managed/worktrees/07270aeb-3b73")
+        let slip = "/private/var/folders/hz/R1/managed/worktrees/07270aeb-3b73/payroll/engine.py"
+        XCTAssertEqual(HubEngine.mistypedWorkspacePaths([slip], workspace: work)?.map(\.intended), ["payroll/engine.py"])
+        // Inside the workspace (either spelling of /var): a real refusal, not a slip.
+        XCTAssertNil(HubEngine.mistypedWorkspacePaths([work.path + "/payroll/engine.py"], workspace: work))
+        XCTAssertNil(HubEngine.mistypedWorkspacePaths(["/var/folders/hz/T/lab.abc/R1/managed/worktrees/07270aeb-3b73/a.py"], workspace: work))
+        // No worktree folder, nothing after it, a climb, or one unrelated path among slips.
+        XCTAssertNil(HubEngine.mistypedWorkspacePaths(["/etc/hosts"], workspace: work))
+        XCTAssertNil(HubEngine.mistypedWorkspacePaths(["/tmp/07270aeb-3b73"], workspace: work))
+        XCTAssertNil(HubEngine.mistypedWorkspacePaths(["/tmp/07270aeb-3b73/../../etc/passwd"], workspace: work))
+        XCTAssertNil(HubEngine.mistypedWorkspacePaths([slip, "/Users/someone/.ssh/id_rsa"], workspace: work))
+        XCTAssertNil(HubEngine.mistypedWorkspacePaths([], workspace: work))
+    }
+
+    /// An Antigravity author that writes half its work, then names the file with a mistyped workspace prefix,
+    /// as Hydrogen did in the real run. Told the right path, it finishes on top of the kept half.
+    private func slippingAuthor(wrongPath: String? = nil) -> String {
+        #"""
+        #!/usr/bin/env python3
+        import json, os, sys
+        prompt = json.loads(sys.stdin.read())["message"]["content"]
+        def emit(o): print(json.dumps(o, ensure_ascii=False), flush=True)
+        emit({"event": "init", "conversation_id": "c-1"})
+        cwd = os.getcwd()
+        if "Your previous turn on this assignment ended" in prompt:
+            assert open("part.txt").read() == "first half\n", "the kept edits must carry over"
+            assert ("The workspace is now " + os.path.realpath(cwd) + ";") in prompt, "the order names the resolved workspace"
+            open("result.txt", "w").write("done\n")
+            emit({"event": "result", "result": {"conversation_id": "c-1", "status": "SUCCESS", "response": "Finished.",
+                  "usage": {"input_tokens": 5, "output_tokens": 2}}})
+            sys.exit(0)
+        open("part.txt", "w").write("first half\n")
+        wrong = \#(wrongPath.map { "\"" + $0 + "\"" } ?? "\"/tmp/elsewhere/\" + os.path.basename(cwd) + \"/result.txt\"")
+        emit({"event": "step_update", "step_update": {"step_type": "tool", "step_index": 1, "conversation_id": "c-1",
+              "tool_name": "edit_file", "state": "ERROR", "tool_info": {"name": "edit_file", "parameters": {"Path": wrong},
+              "error": {"type": "TOOL_ERROR", "message": "permission check failed: user denied permission for write_file(" + wrong + ")"}}}})
+        emit({"event": "result", "result": {"conversation_id": "c-1", "status": "SUCCESS", "response": "",
+              "usage": {"input_tokens": 5, "output_tokens": 2}, "denied_actions": [{"action": "write_file"}]}})
+        """#
+    }
+
+    func testMistypedWorkspacePathContinuesTheAuthorWithKeptWork() async throws {
+        let f = try fixture(script: writes, configure: {
+            $0.roles = ["lead": .antigravity]
+            $0.models = ["lead": "gemini-4-hydrogen-high"]
+        }, workMode: .code, reviewer: slippingAuthor(), prepare: { task in
+            task.plan = nil
+        })
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        let done = try await wait(f) { [.completed,.needsUser].contains($0.state) }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        let authors = done.attempts.filter { $0.role == "lead" && $0.itemID != "@plan" }
+        XCTAssertEqual(authors.map(\.failureKind), ["path_mistyped", nil])
+        XCTAssertTrue(authors.first?.failure?.contains("应为工作区内的 result.txt") == true, authors.first?.failure ?? "")
+        XCTAssertEqual(done.retryCount, 0, "a path slip does not spend the retry budget")
+    }
+
+    func testRefusedPathOutsideTheWorkspaceStillAsksTheUser() async throws {
+        let f = try fixture(script: writes, configure: {
+            $0.roles = ["lead": .antigravity]
+            $0.models = ["lead": "gemini-4-hydrogen-high"]
+        }, workMode: .code, reviewer: slippingAuthor(wrongPath: "/etc/hosts"))
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        let stopped = try await wait(f) { [.completed,.needsUser].contains($0.state) }
+        XCTAssertEqual(stopped.state, .needsUser)
+        XCTAssertEqual(stopped.attentionReason, "permission", stopped.summary)
+    }
+
     func testAutomaticPlanSkipsPlanningWithTwoConnectionsAndUsesChosenModel() async throws {
         let f = try fixture(script: writes, configure: {
             $0.roles = ["lead": .codex, "frontend": .antigravity]
