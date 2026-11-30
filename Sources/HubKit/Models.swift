@@ -230,6 +230,8 @@ public struct HubAttempt: Identifiable, Codable, Equatable, Sendable {
     public var role: String
     public var model: String?
     public var effort: String?
+    /// Size of the work order sent to the CLI, in UTF-8 bytes.
+    public var promptBytes: Int?
     public var requirementRevision: Int
     public var planRevision: Int
     public var generation: Int
@@ -389,6 +391,9 @@ public struct HubTask: Identifiable, Codable, Equatable, Sendable {
     public var finalReview: HubFinalReviewRule?
     /// The workflow preset this task was created from, frozen at creation.
     public var preset: HubWorkflowPreset?
+    /// True sends the earlier full work order (all evidence, artifacts and lists) instead of the default
+    /// slim one. Kept for measuring the difference.
+    public var fullHandoff: Bool?
     /// The external conversation that dispatched this task, if any.
     public var origin: HubTaskOrigin?
     /// The plan chosen at creation (automatic or manual) and its reasons. Nil for tasks from earlier versions.

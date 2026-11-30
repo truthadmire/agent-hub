@@ -260,9 +260,12 @@ extension HubEngine {
         } else if item.id.hasPrefix("revise-"), let order = revisePrompt(t, item: item) {
             prompt = order + Self.instructions(messages)
         } else {
-            prompt = Self.brief(t, item: item, work: attemptWork, handoff: handoff) + Self.pathSlipCorrection(previous, work: attemptWork)
+            let order = t.fullHandoff == true ? Self.brief(t, item: item, work: attemptWork, handoff: handoff)
+                : Self.slimBrief(t, item: item, work: attemptWork, handoff: handoff, previous: previous)
+            prompt = order + Self.pathSlipCorrection(previous, work: attemptWork)
                 + Self.instructions(messages)
         }
+        attempt.promptBytes = prompt.utf8.count
         let snapshot = attempt
         try store.updateTask(t.id, kind: previous?.provider != nil && previous?.provider != provider ? "provider.switched" : "attempt.prepared", detail: "\(HubPresentation.roleTitle(item.role)) → \(provider.displayName) · \(item.title)") { task in
             guard task.state == .running, task.generation == t.generation, task.planRevision == t.planRevision,
@@ -302,7 +305,10 @@ extension HubEngine {
 
     static func instructions(_ messages: [HubMessage]) -> String {
         guard !messages.isEmpty else { return "" }
-        return "\nUser follow-ups queued for this role:\n" + messages.map { String($0.text.prefix(3000)) }.joined(separator: "\n")
+        // Each follow-up keeps its number and recipient, so the step's summary can say how each was handled.
+        return "\nUser follow-ups for this step (answer each by number):\n" + messages.map {
+            "#\($0.sequence) → \($0.recipient == "task" ? "task" : HubPresentation.roleTitle($0.recipient)): " + String($0.text.prefix(3000))
+        }.joined(separator: "\n")
     }
 
     static func brief(_ task: HubTask, item: WorkItem, work: GitWorkspace, handoff: HubHandoff) -> String {

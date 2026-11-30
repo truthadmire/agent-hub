@@ -700,6 +700,71 @@ final class EngineLifecycleTests: XCTestCase {
         XCTAssertEqual(try String(contentsOfFile: path + "/server/message.json"), "{\"message\":\"ready\"}\n")
     }
 
+    // MARK: Slim handoffs
+
+    private let sameFileDouble = #"""
+    prompt=$(cat)
+    dir=$(dirname "$0")
+    printf '%s\n' '{"type":"thread.started","thread_id":"ac013e45-bf70-40ee-b91a-1aaea3ee3dd1"}'
+    case "$prompt" in
+      *"Assignment: 第一稿"*) printf '%s' "$prompt" > "$dir/order-first.txt"; printf 'first\n' > shared.txt ;;
+      *"Assignment: 第二稿"*) printf '%s' "$prompt" > "$dir/order-second.txt"; printf 'second\n' >> shared.txt ;;
+    esac
+    printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Done. Handled the numbered follow-up."}}' '{"type":"turn.completed","usage":{"input_tokens":5,"output_tokens":1}}'
+    """#
+
+    private func sameFilePreset() -> HubWorkflowPreset {
+        var preset = HubWorkflowPreset(id: "same-file", name: "Same file")
+        var first = HubPresetStage(id: "first", title: "第一稿", role: "backend")
+        first.provider = .codex; first.writeScope = ["shared.txt"]
+        var second = HubPresetStage(id: "second", title: "第二稿", role: "frontend")
+        second.provider = .codex; second.writeScope = ["shared.txt"]; second.dependencies = ["first"]
+        preset.stages = [first, second]
+        preset.reviewRounds = 0
+        return preset
+    }
+
+    func testEachWorkOrderCarriesOnlyItsStepsFollowUpsAndUpstreamReferences() async throws {
+        let preset = sameFilePreset()
+        let f = try fixture(script: sameFileDouble, configure: { $0.verificationCommands = [["/usr/bin/grep", "second", "shared.txt"]] },
+                            prepare: { PresetRules.apply(preset, to: &$0) })
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try f.store.saveMessage(HubMessage(taskID: f.task.id, sender: "user", recipient: "backend", text: "BACKEND_NOTE keep it short", requirementRevision: 1))
+        try f.store.saveMessage(HubMessage(taskID: f.task.id, sender: "user", recipient: "frontend", text: "FRONTEND_NOTE add a heading", requirementRevision: 1))
+        try await f.engine.start(f.task.id)
+        let done = try await wait(f) { [.completed,.needsUser].contains($0.state) }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        let first = try String(contentsOf: f.root.appendingPathComponent("order-first.txt"))
+        let second = try String(contentsOf: f.root.appendingPathComponent("order-second.txt"))
+        XCTAssertTrue(first.contains("BACKEND_NOTE") && !first.contains("FRONTEND_NOTE"), first)
+        XCTAssertTrue(second.contains("FRONTEND_NOTE") && !second.contains("BACKEND_NOTE"), second)
+        XCTAssertTrue(second.contains("→ 前端:") || second.contains("→ frontend:"), second)
+        // The receiver can find the authoritative task, revision and the upstream delivery it builds on.
+        let upstream = try XCTUnwrap(done.attempts.first { $0.itemID == "first" }?.integratedCommit)
+        XCTAssertTrue(second.contains("Task \(f.task.id)") && second.contains("Requirement revision 1"), second)
+        XCTAssertTrue(second.contains("first (第一稿) at \(upstream.prefix(12)): shared.txt"), second)
+        XCTAssertFalse(second.contains("Verification evidence:"), "Evidence dumps are left out by default")
+        // Every follow-up was handled.
+        let messages = try f.store.messages(taskID: f.task.id, after: 0, limit: 50).filter { $0.sender == "user" }
+        XCTAssertEqual(messages.map(\.delivery), [.processed, .processed])
+        XCTAssertEqual(try String(contentsOfFile: try XCTUnwrap(done.workspace?.path) + "/shared.txt"), "first\nsecond\n")
+        // The recorded size is the size actually sent; the earlier full order for the same step is larger.
+        let sent = try XCTUnwrap(done.attempts.first { $0.itemID == "second" }?.promptBytes)
+        XCTAssertEqual(sent, second.utf8.count)
+    }
+
+    func testFullHandoffStaysAvailableForComparison() async throws {
+        let preset = sameFilePreset()
+        let f = try fixture(script: sameFileDouble, configure: { $0.verificationCommands = [["/usr/bin/grep", "second", "shared.txt"]] },
+                            prepare: { PresetRules.apply(preset, to: &$0); $0.fullHandoff = true })
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        let done = try await wait(f) { [.completed,.needsUser].contains($0.state) }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        let second = try String(contentsOf: f.root.appendingPathComponent("order-second.txt"))
+        XCTAssertTrue(second.contains("Verification evidence:") && second.contains("Saved artifact references:"), second)
+    }
+
     // MARK: Final review bound to the delivered snapshot
 
     /// Reviews pass after a short wait; a FOLLOWUP_REQUEST rewrites the draft; a repair writes "wanted".
