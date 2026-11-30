@@ -243,4 +243,6 @@ nohup codex exec -m gpt-6.2-sol -c model_reasoning_effort='"medium"' -C "$PWD" -
 - 2 次运行都在作者一轮停下：Hydrogen 把工作区绝对路径漏抄 `T/agenthub-quota.rotation.<随机>` 两段，被拒后 agy 结束整轮，引擎记 `permission`。Hydrogen 代码累计 6 次启动 3 次因此未交付。
 - 额度：第 2 次（90,327 token，153 秒）Gemini 7 天 0.9745 点、5 小时 1.8982 点；第 1 次（15,873 token）0.0271 / 0.1085 点。完整任务外推约 1.5 / 3 点。
 - 框架注入替身 CLI 路径会让 `HubEngine` 进入替身模式，单次任务后的额度读取不会执行。
-- 待用户决定：引擎把“工作区外的漏抄路径被拒”当作可续写的问题，而不是权限故障；以及 Carbon 应优先选 Medium。
+- 用户选“改引擎”：`b187c14` 解析器记录被拒路径（`deniedPaths`）；`HubEngine.mistypedWorkspacePaths` 认出“工作区外但含本工作树 UUID 的路径”，记 `path_mistyped`，保留检查点，带上 realpath 工作区路径让作者续写，每项最多 2 次、不占重试。3 个新测试；两次真实失败的原始输出重放都判为抄错路径。
+- 第 3 次真实运行（修复后）：Hydrogen 没抄错，一次完成 14/14，144,752 token、296 秒；Gemini 7 天 1.3151 点、5 小时 3.2602 点（任务后读数因网络失败晚 8 分钟补读；两个窗口都是滚动的，读数会回升）。续写路径还没在真实 CLI 上触发过。
+- 未做：Carbon 应优先选实测过的 Medium（`ModelTiers.preferredVariants`）。

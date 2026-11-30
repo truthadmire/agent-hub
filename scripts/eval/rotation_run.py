@@ -24,7 +24,7 @@ from stage3_common import CHECK, HERE, PLAN, RATES, REPO, SEED, git, snapshot_sc
 from stage3_run import GOAL, save_delivery
 
 RUN = "R1"
-LAUNCH_CAP = 5  # author, two repairs, escalation review and finalization
+LAUNCH_CAP = 7  # author, two path-slip continuations, two repairs, escalation review and finalization
 USAGE = ["-p", "/usage", "--output-format", "json"]
 CODEX_MODELS = ["gpt-6-luna", "gpt-6.2-sol", "gpt-6.2-astra"]
 DEFAULT_OUTPUT = REPO / "docs/evaluation/auto-v1-rotation-data"
