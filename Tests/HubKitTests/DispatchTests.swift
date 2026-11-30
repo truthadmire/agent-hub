@@ -122,6 +122,87 @@ final class DispatchTests: XCTestCase {
         }
     }
 
+    private func soloPreset(scope: [String] = ["."]) -> HubWorkflowPreset {
+        var preset = HubWorkflowPreset(id: "solo", name: "Solo")
+        var step = HubPresetStage(id: "write", title: "写结果", role: "lead")
+        step.provider = .codex
+        step.model = "author-model"
+        step.effort = "low"
+        step.writeScope = scope
+        step.checks = [["/bin/test", "-f", "result.txt"]]
+        preset.stages = [step]
+        preset.reviewRounds = 0
+        return preset
+    }
+
+    func testPresetVersionsAndStartedTasksKeepTheirVersion() throws {
+        let e = try env()
+        defer { e.server.stop(); try? FileManager.default.removeItem(at: e.root) }
+        let first = try e.store.savePreset(soloPreset())
+        XCTAssertEqual(first.version, 1)
+        XCTAssertEqual(try e.store.savePreset(soloPreset()).version, 1, "An unchanged save keeps the version")
+        var task = HubTask(projectID: e.project.id, title: "t", goal: "g")
+        PresetRules.apply(first, to: &task)
+        let started = try e.store.createTask(task)
+        let second = try e.store.savePreset(soloPreset(scope: ["out"]))
+        XCTAssertEqual(second.version, 2)
+        XCTAssertEqual(try e.store.task(started.id).preset?.version, 1, "A started task keeps the version it used")
+        XCTAssertEqual(try e.store.task(started.id).preset?.stages.first?.writeScope, ["."])
+        XCTAssertEqual(try e.store.preset(named: "solo")?.stages.first?.writeScope, ["out"])
+    }
+
+    func testPreviewStartsNothingAndDispatchRunsWhatItShowed() throws {
+        let e = try env()
+        defer { e.server.stop(); try? FileManager.default.removeItem(at: e.root) }
+        try e.store.savePreset(soloPreset())
+        let params: [String: BridgeValue] = ["project": .string("demo"), "goal": .string("Write result.txt"), "preset": .string("Solo")]
+        let preview = try call(e, "preview", params)
+        XCTAssertTrue(try e.store.tasks().isEmpty, "Preview creates no task")
+        let status = try GitWorkspaceService(managedRoot: e.root.appendingPathComponent("work"))
+            .inspectProject(at: URL(fileURLWithPath: e.project.path))
+        XCTAssertTrue(status.changes.isEmpty, "Preview leaves the project untouched")
+        let steps = try XCTUnwrap(preview["steps"] as? [[String: Any]])
+        XCTAssertEqual(steps.first?["writeScope"] as? [String], ["."])
+        XCTAssertEqual(steps.first?["checks"] as? [String], ["/bin/test -f result.txt"])
+        let digest = try XCTUnwrap(preview["digest"] as? String)
+
+        // Changing a write scope changes the preview, shows up as a difference, and invalidates the old digest.
+        try e.store.savePreset(soloPreset(scope: ["result.txt"]))
+        let changed = try call(e, "preview", params)
+        let decoder = JSONDecoder()
+        let a = try decoder.decode(TaskPackPreview.self, from: JSONSerialization.data(withJSONObject: preview))
+        let b = try decoder.decode(TaskPackPreview.self, from: JSONSerialization.data(withJSONObject: changed))
+        XCTAssertEqual(b.changes(from: a), ["预设：Solo v1 → Solo v2", "写结果 写入范围：. → result.txt"])
+        var stale = params
+        stale["preview_digest"] = .string(digest)
+        XCTAssertThrowsError(try call(e, "dispatch", stale)) { XCTAssertTrue($0.localizedDescription.contains("重新预览")) }
+        XCTAssertTrue(try e.store.tasks().isEmpty)
+
+        var fresh = params
+        fresh["preview_digest"] = .string(b.digest)
+        let dispatched = try call(e, "dispatch", fresh)
+        let id = try XCTUnwrap(dispatched["taskID"] as? String)
+        var done = try call(e, "wait", ["task_id": .string(id), "timeout_seconds": .number(90)])
+        if done["finished"] as? Bool != true { done = try call(e, "wait", ["task_id": .string(id), "timeout_seconds": .number(90)]) }
+        XCTAssertEqual(done["state"] as? String, "completed", "\(done)")
+        // Field by field, the run used the previewed static configuration.
+        let task = try e.store.task(id)
+        let item = try XCTUnwrap(task.plan?.items.first)
+        let step = try XCTUnwrap(b.steps.first)
+        XCTAssertEqual(item.id, step.id)
+        XCTAssertEqual(item.role, step.role)
+        XCTAssertEqual(item.provider.displayName, step.provider)
+        XCTAssertEqual(item.writeScope, step.writeScope)
+        XCTAssertEqual(item.readScope, step.readScope)
+        XCTAssertEqual(item.dependencies, step.dependencies)
+        XCTAssertEqual(item.checks?.map { $0.joined(separator: " ") }, step.checks)
+        let attempt = try XCTUnwrap(task.attempts.first { $0.itemID == item.id })
+        XCTAssertEqual(attempt.model, step.model)
+        XCTAssertEqual(attempt.effort, step.effort)
+        XCTAssertEqual(task.preset?.version, b.presetVersion)
+        XCTAssertTrue(task.verifications.contains { $0.actor == "step" && $0.state == .passed })
+    }
+
     /// The MCP binary as a client would run it: JSON-RPC over stdio, forwarding to the bridge.
     func testMCPServerDispatchesAndWaitsThroughTheBridge() throws {
         let e = try env()

@@ -610,6 +610,96 @@ final class EngineLifecycleTests: XCTestCase {
         XCTAssertEqual(try String(contentsOfFile: try XCTUnwrap(done.workspace?.path) + "/result.txt"), "amended\n")
     }
 
+    // MARK: Workflow presets and step acceptance
+
+    /// Planner, backend, frontend and integration doubles keyed on the work order. The backend first returns
+    /// the wrong message; once its step check sends it back, it returns "ready".
+    private let fullstackDouble = #"""
+    prompt=$(cat)
+    dir=$(dirname "$0")
+    printf '%s\n' '{"type":"thread.started","thread_id":"ac013e45-bf70-40ee-b91a-1aaea3ee3dd1"}'
+    say() { printf '%s\n' "{\"type\":\"item.completed\",\"item\":{\"id\":\"m\",\"type\":\"agent_message\",\"text\":\"$1\"}}" '{"type":"turn.completed"}'; }
+    case "$prompt" in
+      *"You are the planning lead"*)
+        printf '%s' "$prompt" > "$dir/planner-prompt.txt"
+        printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"{\"goal\":\"Serve and show ready\",\"acceptance\":[],\"interfaces\":[\"GET /api/message returns {\\\"message\\\":\\\"ready\\\"}\"],\"checks\":[],\"questions\":[],\"items\":[{\"id\":\"backend\",\"title\":\"实现 GET /api/message\",\"role\":\"backend\",\"dependencies\":[],\"inputs\":[\"返回 JSON\"],\"deliverables\":[\"server/message.json\"],\"readScope\":[\".\"],\"writeScope\":[\"server\"]},{\"id\":\"frontend\",\"title\":\"页面显示 message\",\"role\":\"frontend\",\"dependencies\":[],\"inputs\":[],\"deliverables\":[\"web/index.html\"],\"readScope\":[\".\"],\"writeScope\":[\"web\"]},{\"id\":\"integration\",\"title\":\"联调\",\"role\":\"backend\",\"dependencies\":[\"backend\",\"frontend\"],\"inputs\":[],\"deliverables\":[\"web/app.js\"],\"readScope\":[\".\"],\"writeScope\":[\"server\",\"web\"]}]}"}}' '{"type":"turn.completed"}'; exit 0 ;;
+      *"review gate, round "*)
+        printf '%s\n' '{"type":"item.completed","item":{"id":"m","type":"agent_message","text":"Reviewed.\n{\"verdict\":\"pass\",\"summary\":\"Matches the interface\",\"issues\":[]}"}}' '{"type":"turn.completed"}'; exit 0 ;;
+      *"Assignment: 实现 GET /api/message"*)
+        mkdir -p server
+        case "$prompt" in
+          *"的验收未通过"*) printf '{"message":"ready"}\n' > server/message.json ;;
+          *) printf '{"message":"wrong"}\n' > server/message.json ;;
+        esac
+        ;;
+      *"Assignment: 页面显示 message"*) mkdir -p web; printf '<p id="m"></p>\n' > web/index.html ;;
+      *"Assignment: 联调"*)
+        test -f server/message.json && grep -q ready server/message.json || exit 3
+        mkdir -p web; printf 'fetch("/api/message")\n' > web/app.js ;;
+    esac
+    say "Done."
+    """#
+
+    private var fullstackPreset: HubWorkflowPreset {
+        var preset = HubWorkflowPreset(id: "fs-test", name: "Web Fullstack Test")
+        preset.planner = HubPresetAgent(provider: .codex, model: "planner-model", effort: "medium")
+        var backend = HubPresetStage(id: "backend", title: "后端接口", role: "backend")
+        backend.provider = .codex; backend.model = "author-model"; backend.writeScope = ["server"]
+        backend.checks = [["/usr/bin/grep", "-q", "\"message\":\"ready\"", "server/message.json"]]
+        var frontend = HubPresetStage(id: "frontend", title: "前端页面", role: "frontend")
+        frontend.provider = .codex; frontend.model = "author-model"; frontend.writeScope = ["web"]
+        var integration = HubPresetStage(id: "integration", title: "联调", role: "backend")
+        integration.provider = .codex; integration.model = "author-model"
+        integration.dependencies = ["backend", "frontend"]; integration.writeScope = ["server", "web"]
+        preset.stages = [backend, frontend, integration]
+        preset.reviewer = HubPresetAgent(provider: .codex, model: "review-model", effort: "high")
+        preset.reviewRounds = 1
+        preset.independentReview = true
+        return preset
+    }
+
+    func testPresetRunsPlannerParallelStepsAndHoldsIntegrationUntilTheBackendCheckPasses() async throws {
+        let preset = fullstackPreset
+        try preset.validate()
+        let f = try fixture(script: fullstackDouble, configure: {
+            $0.verificationCommands = [["/bin/test", "-f", "web/app.js"]]
+            $0.maxConcurrent = 2
+        }, prepare: { PresetRules.apply(preset, to: &$0) })
+        defer { try? FileManager.default.removeItem(at:f.root) }
+        try await f.engine.start(f.task.id)
+        let done = try await wait(f) { [.completed,.needsUser].contains($0.state) }
+        XCTAssertEqual(done.state, .completed, done.summary)
+        XCTAssertEqual(done.preset?.name, "Web Fullstack Test")
+        XCTAssertEqual(done.plan?.items.map(\.id), ["backend","frontend","integration","review-1"])
+        XCTAssertEqual(done.plan?.items.first?.title, "实现 GET /api/message", "The planner refined the step title")
+        XCTAssertEqual(done.plan?.items.first?.writeScope, ["server"], "Scopes stay as the preset wrote them")
+        XCTAssertEqual(done.attempts.first { $0.itemID == "@plan" }?.model, "planner-model")
+        XCTAssertEqual(done.attempts.first { $0.itemID == "@plan" }?.effort, "medium")
+        let prompt = try String(contentsOf: f.root.appendingPathComponent("planner-prompt.txt"))
+        XCTAssertTrue(prompt.contains("workflow preset \"Web Fullstack Test\""), prompt)
+
+        // The backend failed its step check, went back to the backend, and passed on a new commit.
+        let backend = done.attempts.filter { $0.itemID == "backend" }
+        XCTAssertEqual(backend.map(\.state), [.failed, .succeeded], backend.map { "\($0.failureKind ?? "-") \($0.failure ?? "") \($0.workspace?.snapshot ?? "")" }.joined(separator: "\n"))
+        XCTAssertEqual(backend.first?.failureKind, "step_check")
+        let steps = done.verifications.filter { $0.actor == "step" }
+        XCTAssertEqual(steps.map(\.state), [.failed, .passed])
+        XCTAssertEqual(steps.first?.exitCode, 1)
+        XCTAssertEqual(steps.first?.snapshot, backend.first?.workspace?.snapshot)
+        XCTAssertEqual(steps.last?.snapshot, backend.last?.workspace?.snapshot)
+        XCTAssertNotEqual(steps.first?.snapshot, steps.last?.snapshot)
+        // Integration started only after the passing check; the frontend's work was kept, not redone.
+        let integration = try XCTUnwrap(done.attempts.first { $0.itemID == "integration" })
+        XCTAssertGreaterThanOrEqual(integration.startedAt, try XCTUnwrap(steps.last?.endedAt))
+        XCTAssertEqual(done.attempts.filter { $0.itemID == "frontend" }.count, 1)
+        XCTAssertEqual(done.attempts.first { $0.itemID == "integration" }?.state, .succeeded)
+        // Independent final review on a model that wrote none of the steps.
+        XCTAssertEqual(done.reviews?.first?.snapshot, done.workspace?.snapshot)
+        XCTAssertEqual(done.attempts.first { $0.itemID == "review-1" }?.model, "review-model")
+        let path = try XCTUnwrap(done.workspace?.path)
+        XCTAssertEqual(try String(contentsOfFile: path + "/server/message.json"), "{\"message\":\"ready\"}\n")
+    }
+
     // MARK: Final review bound to the delivered snapshot
 
     /// Reviews pass after a short wait; a FOLLOWUP_REQUEST rewrites the draft; a repair writes "wanted".

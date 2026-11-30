@@ -169,6 +169,26 @@ final class HubController: ObservableObject {
         throw HubStoreError.invalid("找不到项目“\(key)”。已登记：" + all.map(\.name).joined(separator: "、"))
     }
 
+    /// Saved workflow presets plus the built-in Web Fullstack example when it is not overridden.
+    func presets() -> [HubWorkflowPreset] {
+        var all = (try? store?.presets()) ?? []
+        if !all.contains(where: { $0.id == HubWorkflowPreset.webFullstack.id || $0.name == HubWorkflowPreset.webFullstack.name }) {
+            all.insert(.webFullstack, at: 0)
+        }
+        return all
+    }
+
+    @discardableResult
+    func savePreset(_ preset: HubWorkflowPreset) throws -> HubWorkflowPreset {
+        let (store, _) = try dataServices()
+        return try store.savePreset(preset)
+    }
+
+    func deletePreset(_ id: String) throws {
+        let (store, _) = try dataServices()
+        try store.deletePreset(id: id)
+    }
+
     /// What a dispatch would run, without starting anything.
     func previewTask(projectID: String, goal: String, acceptance: [String], overrides: HubConfiguration,
                      reviewRounds: Int? = nil, preset: HubWorkflowPreset? = nil) async throws -> TaskPackPreview {

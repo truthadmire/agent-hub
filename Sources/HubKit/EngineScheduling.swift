@@ -139,9 +139,15 @@ extension HubEngine {
         }
         guard let plan = t.plan else { return false }
         // Integrate delivered siblings serially, and dispatch dependents only after integration settles.
-        if let delivered = plan.items.first(where: { $0.state == .delivered }) {
-            try integrate(t, item: delivered, work: work)
-            return true
+        // A step with its own checks is accepted first; while they run, other delivered steps still integrate.
+        for delivered in plan.items where delivered.state == .delivered {
+            if Self.stepAccepted(t, item: delivered) {
+                try integrate(t, item: delivered, work: work)
+                return true
+            }
+            guard let attempt = Self.deliveredAttempt(t, item: delivered) else { continue }
+            let key = "step/" + attempt.id
+            if jobs[key] == nil { launch(taskID: t.id, key: key) { try await self.runStepChecks(t, item: delivered) } }
         }
         let integrated = Set(plan.items.filter { $0.state == .integrated }.map(\.id))
         if integrated.count == plan.items.count {

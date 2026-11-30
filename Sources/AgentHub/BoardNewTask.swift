@@ -29,6 +29,13 @@ struct BoardNewTask: View {
     @State private var facts: RepositoryFacts?
     @State private var showReasons = false
     @FocusState private var goalFocused: Bool
+    @State private var presets: [HubWorkflowPreset] = []
+    @State private var presetID = ""
+    /// The chosen preset as this task will run it; the preview sheet may adjust its write scopes.
+    @State private var working: HubWorkflowPreset?
+    @State private var pack: TaskPackPreview?
+    @State private var lastPack: TaskPackPreview?
+    @State private var packChanges: [String] = []
 
     private var budgetError: String? {
         for text in [budget, reservation] where !text.isEmpty {
@@ -85,7 +92,8 @@ struct BoardNewTask: View {
                                 .buttonStyle(.plain).accessibilityLabel("移除参考文件 " + item)
                         }
                     }
-                    strategyControl
+                    presetControl
+                    if working == nil { strategyControl }
                     Divider()
                     DisclosureGroup(isExpanded: $baseline) {
                         VStack(alignment: .leading, spacing: 8) {
@@ -158,6 +166,7 @@ struct BoardNewTask: View {
             HStack {
                 if creating { ProgressView().controlSize(.small); Text("正在创建…").font(.caption) }
                 Spacer()
+                Button("预览任务包") { previewPack() }.disabled(!valid).accessibilityIdentifier("task.preview")
                 Button("创建并待开始") { submit(start: false) }.disabled(!valid).accessibilityIdentifier("task.create")
                 Button("创建并开始") { submit(start: true) }.buttonStyle(.borderedProminent)
                     .keyboardShortcut(.return, modifiers: .command).disabled(!valid).accessibilityIdentifier("task.start")
@@ -169,6 +178,11 @@ struct BoardNewTask: View {
             manualPlan = hub.usesManualPlan(projectID: project.id)
         }
         .task { facts = await hub.repositoryFacts(projectID: project.id) }
+        .onAppear { presets = hub.presets() }
+        .sheet(item: $pack) { current in
+            TaskPackSheet(preview: current, changes: packChanges, preset: $working, repreview: previewPack,
+                          dispatch: { pack = nil; submit(start: true) })
+        }
         .interactiveDismissDisabled(creating)
     }
 
@@ -233,6 +247,42 @@ struct BoardNewTask: View {
         }
         .padding(12)
         .background(HubDesign.canvas, in: RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous))
+    }
+
+    /// An explicitly chosen workflow preset runs its own planner, steps and final review.
+    private var presetControl: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "point.3.connected.trianglepath.dotted").foregroundStyle(HubDesign.muted).frame(width: 18).padding(.top, 2)
+            VStack(alignment: .leading, spacing: 3) {
+                Picker("工作流预设", selection: Binding(get: { presetID }, set: { id in
+                    presetID = id
+                    working = presets.first { $0.id == id }
+                    lastPack = nil
+                })) {
+                    Text("不使用预设").tag("")
+                    ForEach(presets) { Text("\($0.name) · v\($0.version)").tag($0.id) }
+                }.accessibilityIdentifier("task.preset")
+                if let working {
+                    Text(PresetSummary.line(working)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(12)
+        .background(HubDesign.canvas, in: RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous))
+    }
+
+    private func previewPack() {
+        error = ""
+        let acceptance = criteria.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        Task {
+            do {
+                let next = try await hub.previewTask(projectID: project.id, goal: fullGoal, acceptance: acceptance, overrides: overrides,
+                                                     reviewRounds: manualPlan ? rounds : nil, preset: working)
+                packChanges = lastPack.map { next.changes(from: $0) } ?? []
+                lastPack = next
+                pack = next
+            } catch { self.error = error.localizedDescription }
+        }
     }
 
     /// Cross review: another connection reads the result and the author revises, within a round limit.
@@ -301,7 +351,7 @@ struct BoardNewTask: View {
             do {
                 let task = try await hub.createTask(projectID: project.id, goal: fullGoal, acceptance: acceptance,
                                                     priority: priority, overrides: config, includeUncommitted: includeChanges,
-                                                    reviewRounds: manualPlan ? rounds : nil)
+                                                    reviewRounds: manualPlan ? rounds : nil, preset: working)
                 created(task, start)
             } catch { self.error = error.localizedDescription }
         }
