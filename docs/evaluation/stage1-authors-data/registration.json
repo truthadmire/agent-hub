@@ -1,0 +1,17 @@
+{
+  "registered_unix": 1795886206.758494,
+  "limit": 16,
+  "budget": {
+    "tasks": 8,
+    "probes": 6,
+    "reserve": 2
+  },
+  "models": [
+    "gpt-6.2-sol",
+    "gemini-4-hydrogen-high",
+    "gemini-4-neon-high",
+    "gemini-4-carbon-medium"
+  ],
+  "replicates": 2,
+  "reviews": 0
+}

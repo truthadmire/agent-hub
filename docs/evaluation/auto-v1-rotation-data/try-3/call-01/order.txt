@@ -1,0 +1,39 @@
+Agent Hub work order. Work only in the current managed repository. Do not switch branches, push, publish, install credentials, or modify other worktrees. Preserve repository instructions that fit this scope.
+User goal: 修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。
+Requirement revision 1, plan 1. Role: lead.
+Assignment: 修正排班和计薪
+Baseline: aad39e1e7ab6145468b89fdd240d1aa487c68345; managed workspace: /var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/c1e48fb5-cb18-4b00-804b-8a3940e4c866.
+Inputs: 修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。
+Read scope: .. Write scope: ..
+Upstream decisions and interfaces: 
+Completed: . Outstanding: implementation.
+Deliverables: 在任务工作树中完成所需更改，列出实际修改的文件和执行的检查。
+把规格或验收标准里的关键边界（区间开闭、跨日、舍入、编码与空输入等）写成可判定的测试，只新增，不删除或改弱已有测试。
+Acceptance: 
+Checks: 在整合后的工作树中运行已配置或自动识别的项目检查。
+Next action: 修正排班和计薪
+Prior changed paths: none
+Known issues: 
+Saved artifact references: 
+Verification evidence: E5B23471-224B-4395-A465-49957370E979 · Baseline · Check 1 · python3 · failed · ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '  Lee  ' != 'Lee'
+-   Lee  
++ Lee
+
+
+======================================================================
+FAIL: test_week_label (test_ledger.PublicReports.test_week_label)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/00f71785-0a60-450b-ba5a-aed88f2e3f36/tests/test_ledger.py", line 32, in test_week_label
+    self.assertEqual(make_report(shift).rows[0].week, date(2026, 11, 23))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: datetime.date(2026, 11, 22) != datetime.date(2026, 11, 23)
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.003s
+
+FAILED (failures=3, errors=2)
+
+Last failure: none
+Work within the configured time and provider limits. Report blocking information immediately. At the end summarize actual changed files, checks, and remaining issues. Agent Hub independently checks the resulting diff and runs the configured verification.

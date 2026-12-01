@@ -1,0 +1,28 @@
+{
+  "launch": 2,
+  "stage": "revise-1",
+  "provider": "codex",
+  "argv": [
+    "exec",
+    "--ignore-user-config",
+    "--sandbox",
+    "workspace-write",
+    "-c",
+    "approval_policy=\"never\"",
+    "-c",
+    "model_provider=\"openai\"",
+    "-c",
+    "forced_login_method=\"chatgpt\"",
+    "--json",
+    "--skip-git-repo-check",
+    "--model",
+    "gpt-6.2-astra",
+    "-"
+  ],
+  "cwd": "/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.escalation.d13vavyv/E1-L2/managed/worktrees/a2c5ab04-0b36-4089-8889-1bb70a596f85",
+  "run": "E1-L2",
+  "started_unix": 1795957756.338588,
+  "input_commit": "4a6a70429a38274287d2b60a55e1b7999b84797e",
+  "exit": 0,
+  "seconds": 35.6221622498706
+}

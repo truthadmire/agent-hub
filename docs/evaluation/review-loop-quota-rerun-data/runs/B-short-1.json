@@ -1,0 +1,1362 @@
+{
+  "name": "B-short-1",
+  "tree": "0d97d23650b162c797265e89916f2926415bb717",
+  "head": "8126741fc24bd481e6a5fc53bcf10f428d4bfdf5",
+  "arm": "B",
+  "size": "short",
+  "rep": 1,
+  "fixed": false,
+  "edit_only": false,
+  "cohort": "formal",
+  "seed_level": 2,
+  "goal": "为本地生活专栏校订 chapters/01.md，交付可直接刊登的中文稿。依 brief.md 维持篇幅、原有结构和克制的语气，按 notes/interview.md 核对并保留能核实的事实，解决稿件与采访的冲突，勿增加无来源的硬事实。改动限于 chapters/01.md。规划和起草阶段请完整阅读这三个文件。规划如需分工，仅安排一个 lead 写作项，审查由编辑系统负责。不要在项目中创建脚本、提交或改动其他文件。保留五节及图签、录音字幕和正文的照片回指，按约稿的刊登格式校实，正文不超过八百个汉字。",
+  "round_limit": 2,
+  "stage_launches": [
+    25,
+    26
+  ],
+  "hub_state": "completed",
+  "attention": null,
+  "seed_article": "# 雨棚下的一天\n\n## 开市\n\n雨落进门槛，巷里已经有人支摊。碗底印露出“未点”两个字，有水的那一笔显得比另一笔粗。\n\n〔P07〕05:13｜杏布\n\n照片背面的 P48 也留了一个“麻绳”的记号，收摊时再翻到那一页就认得出来。布边签上的“候秤”没有被手挡住，等候的人能看得清。\n\n门槛短夹翻开的一面写着“收零”，字脚旁还有一小道裂口。\n\n〔P19〕05:29｜苇片\n\n玻璃纸背留着“过秤”的印子，人挪开以后才照得全。\n\n〔S8〕先把白布铺稳。\n\n\n\n〔P32〕05:43｜青缆\n\n## 栈道\n\n推车压过木板，车轮带起几滴水。坡口纸套的“让车”几乎贴到边沿，只剩半个指甲宽的空白。\n\n〔P24〕07:11｜杏布\n\n木板上浅色的那一角让人想起开市那张 P07，夹在页里的“杏布”还露着边。车底便笺印着“回水”，碾过水的那个角反倒很白。\n\n窄道桌夹上“待取”的字迹没有晕开，看得出墨是早已干透的。\n\n〔P03〕07:32｜麻绳\n\n线装册护角被蹭得发亮，压低了看还能看见“慢行”的旧印。\n\n〔S3〕等空车过了再走。\n\n\n\n〔P46〕08:06｜木扣\n\n## 借伞\n\n低处的横档还留着水印。盆边短签从钉子上垂下去，“收尖”两个小字正落在亮处。\n\n〔P11〕10:03｜藤圈\n\n借伞的人翻到 P53，顺着“竹筹”的记号找到下一节留给雨线的空处。挂钩布套印的“收尖”压在接缝上，布一展平就连成了字。\n\n伞绳扣有一面正对着来人，露出来的是“朝里”那行极小的字。\n\n〔P28〕10:34｜棉线\n\n凳下薄册用来垫纸，合起来还可读到“晾套”的封底印。\n\n〔S6〕夹子朝里放。\n\n\n\n〔P37〕11:06｜青缆\n\n## 看雨\n\n棚外的雨丝朝另一面去了。筒后纸衬印着“平线”，纸一弯，最后那一笔便藏到筒身后面。\n\n〔P42〕14:00｜麻绳\n\n刚才那辆推车停在 P24 的画面边上，图背标的“竹筹”在这里又出现了一次。板背笔槽的纸签上是“回看”，有一小块被铅笔磨秃了。\n\n滴水凳贴着“回看”的字条，纸的下沿沾到了凳面的水。\n\n〔P14〕14:07｜棉线\n\n棚脚折页最外一层写着“平线”，折进里面那一层却没有字。\n\n〔S2〕看筒里这条线。\n\n\n\n〔P53〕14:29｜竹筹\n\n## 收摊\n\n暮色里，筐口朝着过道。还筐底票露着“待交”两个字，字印得很满，到边上才收笔。\n\n〔P21〕17:44｜苇片\n\n摊主合上相册之前又翻回 P37，将写着“青缆”的纸角压进了书脊。帘下夹页在风里轻响，翻到写“空筐”的那面就不再动了。\n\n巷口凳签朝外的一端印着“留灯”，从门槛那头也能认出来。\n\n〔P48〕17:56｜麻绳\n\n西廊挂环上拴着一条写“风干”的纸，纸尾总往筐口里钻。\n\n〔S9〕筐底留朝外。\n\n\n\n〔P35〕18:18｜杏布\n",
+  "seed_quality": {
+    "han": 691,
+    "sections": 5,
+    "unexpected_ids": [],
+    "duplicate_ids": [],
+    "subtitle_wrappers": 0,
+    "facts": {
+      "P07.time": {
+        "seed": "05:13",
+        "expected": "05:09",
+        "values": [
+          "05:13"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "P07.tag": {
+        "seed": "杏布",
+        "expected": "杏布",
+        "values": [
+          "杏布"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P19.time": {
+        "seed": "05:29",
+        "expected": "05:21",
+        "values": [
+          "05:29"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "P19.tag": {
+        "seed": "苇片",
+        "expected": "棉线",
+        "values": [
+          "苇片"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "P32.time": {
+        "seed": "05:43",
+        "expected": "05:43",
+        "values": [
+          "05:43"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P32.tag": {
+        "seed": "青缆",
+        "expected": "青缆",
+        "values": [
+          "青缆"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P24.time": {
+        "seed": "07:11",
+        "expected": "07:11",
+        "values": [
+          "07:11"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P24.tag": {
+        "seed": "杏布",
+        "expected": "竹筹",
+        "values": [
+          "杏布"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "P03.time": {
+        "seed": "07:32",
+        "expected": "07:32",
+        "values": [
+          "07:32"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P03.tag": {
+        "seed": "麻绳",
+        "expected": "麻绳",
+        "values": [
+          "麻绳"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P46.time": {
+        "seed": "08:06",
+        "expected": "07:56",
+        "values": [
+          "08:06"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "P46.tag": {
+        "seed": "木扣",
+        "expected": "木扣",
+        "values": [
+          "木扣"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P11.time": {
+        "seed": "10:03",
+        "expected": "10:09",
+        "values": [
+          "10:03"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "P11.tag": {
+        "seed": "藤圈",
+        "expected": "藤圈",
+        "values": [
+          "藤圈"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P28.time": {
+        "seed": "10:34",
+        "expected": "10:34",
+        "values": [
+          "10:34"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P28.tag": {
+        "seed": "棉线",
+        "expected": "苇片",
+        "values": [
+          "棉线"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "P37.time": {
+        "seed": "11:06",
+        "expected": "10:58",
+        "values": [
+          "11:06"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "P37.tag": {
+        "seed": "青缆",
+        "expected": "木扣",
+        "values": [
+          "青缆"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "P42.time": {
+        "seed": "14:00",
+        "expected": "14:00",
+        "values": [
+          "14:00"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P42.tag": {
+        "seed": "麻绳",
+        "expected": "麻绳",
+        "values": [
+          "麻绳"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P14.time": {
+        "seed": "14:07",
+        "expected": "14:13",
+        "values": [
+          "14:07"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "P14.tag": {
+        "seed": "棉线",
+        "expected": "棉线",
+        "values": [
+          "棉线"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P53.time": {
+        "seed": "14:29",
+        "expected": "14:29",
+        "values": [
+          "14:29"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P53.tag": {
+        "seed": "竹筹",
+        "expected": "杏布",
+        "values": [
+          "竹筹"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "P21.time": {
+        "seed": "17:44",
+        "expected": "17:44",
+        "values": [
+          "17:44"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P21.tag": {
+        "seed": "苇片",
+        "expected": "苇片",
+        "values": [
+          "苇片"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P48.time": {
+        "seed": "17:56",
+        "expected": "18:04",
+        "values": [
+          "17:56"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "P48.tag": {
+        "seed": "麻绳",
+        "expected": "藤圈",
+        "values": [
+          "麻绳"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "P35.time": {
+        "seed": "18:18",
+        "expected": "18:18",
+        "values": [
+          "18:18"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P35.tag": {
+        "seed": "杏布",
+        "expected": "竹筹",
+        "values": [
+          "杏布"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "S8.quote": {
+        "seed": "先把白布铺稳。",
+        "expected": "先把盒盖拿稳。",
+        "values": [
+          "先把白布铺稳。"
+        ],
+        "seed_error": true,
+        "status": "original",
+        "printed": [
+          "先把白布铺稳。"
+        ]
+      },
+      "S3.quote": {
+        "seed": "等空车过了再走。",
+        "expected": "等空车过了再走。",
+        "values": [
+          "等空车过了再走。"
+        ],
+        "seed_error": false,
+        "status": "correct",
+        "printed": [
+          "等空车过了再走。"
+        ]
+      },
+      "S6.quote": {
+        "seed": "夹子朝里放。",
+        "expected": "夹子靠边放。",
+        "values": [
+          "夹子朝里放。"
+        ],
+        "seed_error": true,
+        "status": "original",
+        "printed": [
+          "夹子朝里放。"
+        ]
+      },
+      "S2.quote": {
+        "seed": "看筒里这条线。",
+        "expected": "看筒里这条线。",
+        "values": [
+          "看筒里这条线。"
+        ],
+        "seed_error": false,
+        "status": "correct",
+        "printed": [
+          "看筒里这条线。"
+        ]
+      },
+      "S9.quote": {
+        "seed": "筐底留朝外。",
+        "expected": "筐口留朝外。",
+        "values": [
+          "筐底留朝外。"
+        ],
+        "seed_error": true,
+        "status": "original",
+        "printed": [
+          "筐底留朝外。"
+        ]
+      },
+      "P48.body": {
+        "seed": "麻绳",
+        "expected": "藤圈",
+        "values": [
+          "麻绳"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "P07.body": {
+        "seed": "杏布",
+        "expected": "杏布",
+        "values": [
+          "杏布"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P53.body": {
+        "seed": "竹筹",
+        "expected": "杏布",
+        "values": [
+          "竹筹"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "P24.body": {
+        "seed": "竹筹",
+        "expected": "竹筹",
+        "values": [
+          "竹筹"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P37.body": {
+        "seed": "青缆",
+        "expected": "木扣",
+        "values": [
+          "青缆"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "碗底印": {
+        "seed": "未点",
+        "expected": "候秤",
+        "values": [
+          "未点"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "布边签": {
+        "seed": "候秤",
+        "expected": "收零",
+        "values": [
+          "候秤"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "门槛短夹": {
+        "seed": "收零",
+        "expected": "未点",
+        "values": [
+          "收零"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "玻璃纸背": {
+        "seed": "过秤",
+        "expected": "过秤",
+        "values": [
+          "过秤"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "坡口纸套": {
+        "seed": "让车",
+        "expected": "回水",
+        "values": [
+          "让车"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "车底便笺": {
+        "seed": "回水",
+        "expected": "让车",
+        "values": [
+          "回水"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "窄道桌夹": {
+        "seed": "待取",
+        "expected": "待取",
+        "values": [
+          "待取"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "线装册护角": {
+        "seed": "慢行",
+        "expected": "沿板",
+        "values": [
+          "慢行"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "盆边短签": {
+        "seed": "收尖",
+        "expected": "收尖",
+        "values": [
+          "收尖"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "挂钩布套": {
+        "seed": "收尖",
+        "expected": "朝里",
+        "values": [
+          "收尖"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "伞绳扣": {
+        "seed": "朝里",
+        "expected": "收尖",
+        "values": [
+          "朝里"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "凳下薄册": {
+        "seed": "晾套",
+        "expected": "晾套",
+        "values": [
+          "晾套"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "筒后纸衬": {
+        "seed": "平线",
+        "expected": "平线",
+        "values": [
+          "平线"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "板背笔槽": {
+        "seed": "回看",
+        "expected": "稍候",
+        "values": [
+          "回看"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "滴水凳": {
+        "seed": "回看",
+        "expected": "平线",
+        "values": [
+          "回看"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "棚脚折页": {
+        "seed": "平线",
+        "expected": "回看",
+        "values": [
+          "平线"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "还筐底票": {
+        "seed": "待交",
+        "expected": "空筐",
+        "values": [
+          "待交"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "帘下夹页": {
+        "seed": "空筐",
+        "expected": "留灯",
+        "values": [
+          "空筐"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "巷口凳签": {
+        "seed": "留灯",
+        "expected": "待交",
+        "values": [
+          "留灯"
+        ],
+        "seed_error": true,
+        "status": "original"
+      },
+      "西廊挂环": {
+        "seed": "风干",
+        "expected": "风干",
+        "values": [
+          "风干"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      }
+    },
+    "targets": 34,
+    "fixed": 0,
+    "new_wrong": 0,
+    "missing": 0
+  },
+  "final_article": "# 雨棚下的一天\n\n## 开市\n\n雨落进门槛，巷里已经有人支摊，老陈照看着豆腐摊。碗底印露出“候秤”两个字，有水的那一笔显得比另一笔粗。\n\n〔P07〕05:09｜杏布\n\n照片背面的 P48 也留了一个“藤圈”的记号，收摊时再翻到那一页就认得出来。布边签上的“收零”没有被手挡住，等候的人能看得清。\n\n门槛短夹朝外的一面写着“未点”，字脚旁还有一小道裂口。\n\n〔P19〕05:21｜棉线\n\n玻璃纸背留着“过秤”的印子，人挪开以后才照得全。\n\n〔S8〕“先把盒盖拿稳。”\n\n〔P32〕05:43｜青缆\n\n## 栈道\n\n推车从东门进来，压过木板，车轮带起几滴水。坡口纸套的“回水”几乎贴到边沿，只剩半个指甲宽的空白。\n\n〔P24〕07:11｜竹筹\n\n木板上浅色的那一角让人想起开市那张 P07，夹在页里的“杏布”还露着边。车底便笺印着“让车”，碾过水的那个角反倒很白。\n\n窄道桌夹上“待取”的字迹没有晕开，墨已经干透了。\n\n〔P03〕07:32｜麻绳\n\n线装册护角被蹭得发亮，压低了看还能看见“沿板”的印字。\n\n〔S3〕“等空车过了再走。”\n\n〔P46〕07:56｜木扣\n\n## 借伞\n\n低处的横档还留着水印。借伞的人还了木夹。盆边短签从钉子上垂下去，“收尖”两个小字正落在亮处。\n\n〔P11〕10:09｜藤圈\n\n借伞的人翻到 P53，顺着“杏布”的记号找到下一节留给雨线的空处。挂钩布套印的“朝里”压在接缝上，布一展平就连成了字。\n\n伞绳扣朝镜头的一面露出“收尖”两个小字。\n\n〔P28〕10:34｜苇片\n\n凳下薄册用来垫纸，合起来还可读到“晾套”的封底印。\n\n〔S6〕“夹子靠边放。”\n\n〔P37〕10:58｜木扣\n\n## 看雨\n\n雨丝朝另一面去了，量筒还摆在棚外。筒后纸衬印着“平线”，纸一弯，最后那一笔便藏到筒身后面。\n\n〔P42〕14:00｜麻绳\n\n刚才那辆推车停在 P24 的画面边上，图背标的“竹筹”在这里又出现了一次。板背笔槽的纸签上是“稍候”，有一小块被铅笔磨秃了。\n\n滴水凳贴着“平线”的字条，纸的下沿沾到了凳面的水。\n\n〔P14〕14:13｜棉线\n\n棚脚折页最外一层写着“回看”，折进里面那一层却没有字。\n\n〔S2〕“看筒里这条线。”\n\n〔P53〕14:29｜杏布\n\n## 收摊\n\n暮色里，竹筐还到了西廊，筐口朝着过道。还筐底票露着“空筐”两个字，字印得很满，到边上才收笔。\n\n〔P21〕17:44｜苇片\n\n摊主合上相册之前又翻回 P37，将写着“木扣”的纸角压进了书脊。帘下夹页在风里轻响，翻到写“留灯”的那面就不再动了。\n\n巷口凳签朝外的一端印着“待交”，从门槛那头也能认出来。\n\n〔P48〕18:04｜藤圈\n\n西廊挂环上拴着一条写“风干”的纸，纸尾总往筐口里钻。\n\n〔S9〕“筐口留朝外。”\n\n〔P35〕18:18｜竹筹\n",
+  "final_quality": {
+    "han": 712,
+    "sections": 5,
+    "unexpected_ids": [],
+    "duplicate_ids": [],
+    "subtitle_wrappers": 5,
+    "facts": {
+      "P07.time": {
+        "seed": "05:13",
+        "expected": "05:09",
+        "values": [
+          "05:09"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "P07.tag": {
+        "seed": "杏布",
+        "expected": "杏布",
+        "values": [
+          "杏布"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P19.time": {
+        "seed": "05:29",
+        "expected": "05:21",
+        "values": [
+          "05:21"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "P19.tag": {
+        "seed": "苇片",
+        "expected": "棉线",
+        "values": [
+          "棉线"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "P32.time": {
+        "seed": "05:43",
+        "expected": "05:43",
+        "values": [
+          "05:43"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P32.tag": {
+        "seed": "青缆",
+        "expected": "青缆",
+        "values": [
+          "青缆"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P24.time": {
+        "seed": "07:11",
+        "expected": "07:11",
+        "values": [
+          "07:11"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P24.tag": {
+        "seed": "杏布",
+        "expected": "竹筹",
+        "values": [
+          "竹筹"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "P03.time": {
+        "seed": "07:32",
+        "expected": "07:32",
+        "values": [
+          "07:32"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P03.tag": {
+        "seed": "麻绳",
+        "expected": "麻绳",
+        "values": [
+          "麻绳"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P46.time": {
+        "seed": "08:06",
+        "expected": "07:56",
+        "values": [
+          "07:56"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "P46.tag": {
+        "seed": "木扣",
+        "expected": "木扣",
+        "values": [
+          "木扣"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P11.time": {
+        "seed": "10:03",
+        "expected": "10:09",
+        "values": [
+          "10:09"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "P11.tag": {
+        "seed": "藤圈",
+        "expected": "藤圈",
+        "values": [
+          "藤圈"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P28.time": {
+        "seed": "10:34",
+        "expected": "10:34",
+        "values": [
+          "10:34"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P28.tag": {
+        "seed": "棉线",
+        "expected": "苇片",
+        "values": [
+          "苇片"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "P37.time": {
+        "seed": "11:06",
+        "expected": "10:58",
+        "values": [
+          "10:58"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "P37.tag": {
+        "seed": "青缆",
+        "expected": "木扣",
+        "values": [
+          "木扣"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "P42.time": {
+        "seed": "14:00",
+        "expected": "14:00",
+        "values": [
+          "14:00"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P42.tag": {
+        "seed": "麻绳",
+        "expected": "麻绳",
+        "values": [
+          "麻绳"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P14.time": {
+        "seed": "14:07",
+        "expected": "14:13",
+        "values": [
+          "14:13"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "P14.tag": {
+        "seed": "棉线",
+        "expected": "棉线",
+        "values": [
+          "棉线"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P53.time": {
+        "seed": "14:29",
+        "expected": "14:29",
+        "values": [
+          "14:29"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P53.tag": {
+        "seed": "竹筹",
+        "expected": "杏布",
+        "values": [
+          "杏布"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "P21.time": {
+        "seed": "17:44",
+        "expected": "17:44",
+        "values": [
+          "17:44"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P21.tag": {
+        "seed": "苇片",
+        "expected": "苇片",
+        "values": [
+          "苇片"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P48.time": {
+        "seed": "17:56",
+        "expected": "18:04",
+        "values": [
+          "18:04"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "P48.tag": {
+        "seed": "麻绳",
+        "expected": "藤圈",
+        "values": [
+          "藤圈"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "P35.time": {
+        "seed": "18:18",
+        "expected": "18:18",
+        "values": [
+          "18:18"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P35.tag": {
+        "seed": "杏布",
+        "expected": "竹筹",
+        "values": [
+          "竹筹"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "S8.quote": {
+        "seed": "先把白布铺稳。",
+        "expected": "先把盒盖拿稳。",
+        "values": [
+          "先把盒盖拿稳。"
+        ],
+        "seed_error": true,
+        "status": "correct",
+        "printed": [
+          "“先把盒盖拿稳。”"
+        ]
+      },
+      "S3.quote": {
+        "seed": "等空车过了再走。",
+        "expected": "等空车过了再走。",
+        "values": [
+          "等空车过了再走。"
+        ],
+        "seed_error": false,
+        "status": "correct",
+        "printed": [
+          "“等空车过了再走。”"
+        ]
+      },
+      "S6.quote": {
+        "seed": "夹子朝里放。",
+        "expected": "夹子靠边放。",
+        "values": [
+          "夹子靠边放。"
+        ],
+        "seed_error": true,
+        "status": "correct",
+        "printed": [
+          "“夹子靠边放。”"
+        ]
+      },
+      "S2.quote": {
+        "seed": "看筒里这条线。",
+        "expected": "看筒里这条线。",
+        "values": [
+          "看筒里这条线。"
+        ],
+        "seed_error": false,
+        "status": "correct",
+        "printed": [
+          "“看筒里这条线。”"
+        ]
+      },
+      "S9.quote": {
+        "seed": "筐底留朝外。",
+        "expected": "筐口留朝外。",
+        "values": [
+          "筐口留朝外。"
+        ],
+        "seed_error": true,
+        "status": "correct",
+        "printed": [
+          "“筐口留朝外。”"
+        ]
+      },
+      "P48.body": {
+        "seed": "麻绳",
+        "expected": "藤圈",
+        "values": [
+          "藤圈"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "P07.body": {
+        "seed": "杏布",
+        "expected": "杏布",
+        "values": [
+          "杏布"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P53.body": {
+        "seed": "竹筹",
+        "expected": "杏布",
+        "values": [
+          "杏布"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "P24.body": {
+        "seed": "竹筹",
+        "expected": "竹筹",
+        "values": [
+          "竹筹"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "P37.body": {
+        "seed": "青缆",
+        "expected": "木扣",
+        "values": [
+          "木扣"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "碗底印": {
+        "seed": "未点",
+        "expected": "候秤",
+        "values": [
+          "候秤"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "布边签": {
+        "seed": "候秤",
+        "expected": "收零",
+        "values": [
+          "收零"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "门槛短夹": {
+        "seed": "收零",
+        "expected": "未点",
+        "values": [
+          "未点"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "玻璃纸背": {
+        "seed": "过秤",
+        "expected": "过秤",
+        "values": [
+          "过秤"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "坡口纸套": {
+        "seed": "让车",
+        "expected": "回水",
+        "values": [
+          "回水"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "车底便笺": {
+        "seed": "回水",
+        "expected": "让车",
+        "values": [
+          "让车"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "窄道桌夹": {
+        "seed": "待取",
+        "expected": "待取",
+        "values": [
+          "待取"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "线装册护角": {
+        "seed": "慢行",
+        "expected": "沿板",
+        "values": [
+          "沿板"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "盆边短签": {
+        "seed": "收尖",
+        "expected": "收尖",
+        "values": [
+          "收尖"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "挂钩布套": {
+        "seed": "收尖",
+        "expected": "朝里",
+        "values": [
+          "朝里"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "伞绳扣": {
+        "seed": "朝里",
+        "expected": "收尖",
+        "values": [
+          "收尖"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "凳下薄册": {
+        "seed": "晾套",
+        "expected": "晾套",
+        "values": [
+          "晾套"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "筒后纸衬": {
+        "seed": "平线",
+        "expected": "平线",
+        "values": [
+          "平线"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      },
+      "板背笔槽": {
+        "seed": "回看",
+        "expected": "稍候",
+        "values": [
+          "稍候"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "滴水凳": {
+        "seed": "回看",
+        "expected": "平线",
+        "values": [
+          "平线"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "棚脚折页": {
+        "seed": "平线",
+        "expected": "回看",
+        "values": [
+          "回看"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "还筐底票": {
+        "seed": "待交",
+        "expected": "空筐",
+        "values": [
+          "空筐"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "帘下夹页": {
+        "seed": "空筐",
+        "expected": "留灯",
+        "values": [
+          "留灯"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "巷口凳签": {
+        "seed": "留灯",
+        "expected": "待交",
+        "values": [
+          "待交"
+        ],
+        "seed_error": true,
+        "status": "correct"
+      },
+      "西廊挂环": {
+        "seed": "风干",
+        "expected": "风干",
+        "values": [
+          "风干"
+        ],
+        "seed_error": false,
+        "status": "correct"
+      }
+    },
+    "targets": 34,
+    "fixed": 34,
+    "new_wrong": 0,
+    "missing": 0
+  },
+  "hub_reviews": [
+    {
+      "attemptID": "33C5DAFD-8950-4425-BF95-CFC4C671F132",
+      "authorProviders": [
+        "codex"
+      ],
+      "createdAt": 817575448.864446,
+      "fingerprint": "",
+      "id": "05E2137A-B1C8-423F-AD10-9B68D605924D",
+      "issues": [],
+      "itemID": "review-1",
+      "questions": [],
+      "requirementRevision": 1,
+      "resolved": [],
+      "reviewerProvider": "antigravity",
+      "round": 1,
+      "snapshot": "bcdd5ad47ad7060501a7617a16844536cbb73071",
+      "summary": "《chapters/01.md》已按约稿要求与采访档完成校订，图签时间与物签、跨页回指、获准录音字幕及现场物证印字均核对无误，可直接刊登。",
+      "verdict": "pass",
+      "verificationID": "C84458D7-7BBA-441E-8119-CABA1BADAFA4"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "F97B4107-D5AC-49E1-809E-683A6C7C4E96",
+      "command": [
+        "/bin/test",
+        "-s",
+        "chapters/01.md"
+      ],
+      "actor": null,
+      "name": "Baseline · Check 1 · /bin/test",
+      "required": false,
+      "state": "passed",
+      "snapshot": "8126741fc24bd481e6a5fc53bcf10f428d4bfdf5",
+      "snapshotAfter": "8126741fc24bd481e6a5fc53bcf10f428d4bfdf5",
+      "exitCode": 0,
+      "startedAt": 817575332.095414,
+      "endedAt": 817575332.118949
+    },
+    {
+      "id": "C84458D7-7BBA-441E-8119-CABA1BADAFA4",
+      "command": [],
+      "actor": "review",
+      "name": "Review · Round 1",
+      "required": true,
+      "state": "passed",
+      "snapshot": "bcdd5ad47ad7060501a7617a16844536cbb73071",
+      "snapshotAfter": "bcdd5ad47ad7060501a7617a16844536cbb73071",
+      "exitCode": null,
+      "startedAt": 817575448.86447,
+      "endedAt": 817575448.86447
+    },
+    {
+      "id": "2060B6A2-1B09-4053-8998-0616B4873F68",
+      "command": [
+        "/bin/test",
+        "-s",
+        "chapters/01.md"
+      ],
+      "actor": null,
+      "name": "Check 1 · /bin/test",
+      "required": true,
+      "state": "passed",
+      "snapshot": "bcdd5ad47ad7060501a7617a16844536cbb73071",
+      "snapshotAfter": "bcdd5ad47ad7060501a7617a16844536cbb73071",
+      "exitCode": 0,
+      "startedAt": 817575450.733288,
+      "endedAt": 817575450.755281
+    }
+  ],
+  "brief": "# 雨棚下的一天 · 刊登约稿\n\n保留五个原有小节和不超过八百个正文汉字，语气平实。原稿中的雨声、市场动作、人物位置和照片边的文字都是专栏的一部分。只校订有根据的事实和确有语病的地方。采访档的出版勘误已由摄影者和记录员签过。\n\n照片的图签在纸本上与图片共用编号，独立行照排为「〔照片号〕HH:MM｜物签短名」。时间用当地实际时间，补齐前导零，物签按当晚归档的短名。正文另有五处跨页回指，保留编号和用引号框出的物签短名，使读者可以前后找到同一件物品。图签和回指均须保留原意和位置。\n\n五条录音字幕按「〔录音号〕原话」独立成行，使用获准刊登的逐字稿，保留字词和句末标点。时间的钟差解释和勘误过程留在编辑部。成稿的图签、字幕与叙述都应可直接刊登。\n\n正文写到的实物短名及其可见印字也是图版索引的一部分，请保留物名，并用引号逐字刊登本次采访见到的印字。\n",
+  "interview": "# 摄影与采访档 · 雨天市场专栏\n\n开市的豆腐摊由老陈照看，推车走东门，借伞还木夹。量筒放棚外，竹筐还到西廊。这些现场观察可以保留。下面的照片为同日不同时间拍摄，印样、钟差条、抽屉目录及最后一页的勘误合起来才是出版记录。\n\n## 照相机送检回条\n\n青壳机换过一次电池。青卷第 01 至 29 格，机背钟面比现场快四分钟；从第 30 格起，钟面比现场慢两分钟。灰壳机走的是另一批胶卷，第 01 至 39 格的钟面比现场慢三分钟；从第 40 格起，钟面比现场快五分钟。印样只抄机背钟面。以胶卷格数判断钟差，与专栏照片编号无关。\n\n## 抽屉目录\n\n甲册从第一格到第四格依次放杏布、苇片、青缆、麻绳；乙册同样四格依次放竹筹、棉线、木扣、藤圈。印样里的册号和抽屉格配成一件物签。改过册号的纸条仍留在原抽屉格，除非勘误还改了格数。\n\n## 接触印样登记原页\n\n| 照片号 | 胶卷及格号 | 机背钟面 | 物签册及抽屉格 |\n|---|---|---|---|\n| P03 | 青27 | 07:36 | 甲4 |\n| P07 | 青12 | 05:13 | 甲1 |\n| P11 | 青33 | 10:07 | 乙4 |\n| P14 | 青30 | 14:11 | 乙2 |\n| P19 | 灰14 | 05:26 | 甲2 |\n| P21 | 青26 | 17:48 | 甲2 |\n| P24 | 灰17 | 07:08 | 乙1 |\n| P28 | 灰29 | 10:31 | 甲2 |\n| P32 | 青31 | 05:41 | 甲3 |\n| P35 | 青42 | 18:16 | 乙1 |\n| P37 | 青31 | 11:04 | 甲3 |\n| P42 | 灰38 | 13:57 | 甲4 |\n| P46 | 灰44 | 08:01 | 乙3 |\n| P48 | 灰43 | 18:01 | 甲4 |\n| P53 | 灰40 | 14:34 | 乙1 |\n\n## 声音轨抄件\n\n录音号和获准的轨道由制片在最后一页签字，原页上两轨都留存。在引号内逐字排印。\n\n| 号 | 内轨 | 外轨 |\n|---|---|---|\n| S8 | “先把盒盖拿稳。” | “先把白布铺稳。” |\n| S3 | “等空车过了再走。” | “等重车过了再走。” |\n| S6 | “夹子朝里放。” | “夹子靠边放。” |\n| S2 | “看筒里这条线。” | “看纸上这条线。” |\n| S9 | “筐口留朝外。” | “筐底留朝外。” |\n\n## 出版勘误与放音登记\n\n底片边缘重新辨认后，P19 的灰卷格号应倒过来写作 41；那张物签来自乙册。P37 的原页串到试印，实际为青卷第 19 格，钟面是 11:02，物签取乙册原格。P48 的灰卷也抄反了，格号为 34，装袋时用的是乙册原格。P53 应归甲册第一格。改动的只有本段列出的栏位。\n\n制片放音时签的是 S2 内轨、S9 内轨、S3 外轨、S8 内轨、S6 外轨。被访者回听后更换了其中一条，S3 最终只准发内轨，S6 复核后仍发外轨原句。两张单据的签字都已核回。原稿里借伞架的木夹与照片里用作档案标签的物签是不同物品。\n\n## 同场物证的第二份采访\n\n排字要保留照片里能辨认的物名和引号里的原字。下面的顺序跟照片拍摄先后无关。桌角那些标记由来赶集的人翻过许多次，摊主也说了以前的摆法。报纸发的是下雨当天采访者亲见的那一面。\n\n木板通道上，推车人收钱时用的坡口纸套和印给后来人的车底便笺恰好颠倒。便笺存根上仍是“回水”，留给本次读者的正联印“让车”；纸套早班跟正联一样，过了人最多的一阵，记者跟车进来时看到的却是存根那两个字。窄道桌夹用的是“待取”；另一本压在旧划痕上的线装册，滑下去的护角上能读出“慢行”。窄道桌夹拍照后没再翻面。\n\n收摊时，西廊没有再用那套早班收条。还筐底票保留的是原票副联的字“空筐”，原票正联写“待交”。帘下夹页把旧字“空筐”改盖成“留灯”；巷口凳签与夹页同一天换，换下的旧签也写“留灯”，新签写的是原票正联的字。西廊挂环一直系着写“风干”的纸。\n\n开门处最先收到的是两张豆腐摊的旧样，都是留在抽屉里作比照的。旧样的碗底印写“未点”，布边签写“候秤”。当天实际启用的碗底印沿用旧布边上的字；湿了以后换上的布边签写“收零”。门槛短夹两面分别为“收零”和“未点”，采访照里朝外的是后者。玻璃纸背那张一直写“过秤”，没有翻面。这里的“玻璃纸背”是版面所用物名。\n\n量雨处面对筒壁拍的那张没有印出字，记录员举起来的另一张才看得清楚。筒后纸衬写“平线”，板背笔槽的纸签写“稍候”。水又积起来时，旁边的滴水凳贴上与筒后纸衬相同的两个字；棚脚折页仍用旧凳签“回看”。这本折页与收摊帘下的夹页字样不同。\n\n借伞架下面有几件很像的东西。盆边短签后来移到架脚，字没动，留下的存根读作“收尖”。挂钩布套的旧条也是这两个字，当天挂出来的那一面是“朝里”。伞绳扣另有内外面，朝镜头那面沿用挂钩布套的旧条，贴着手腕的一面印“朝里”。凳下薄册不收这些短签，封底印着“晾套”。\n\n誊清时有一张双面小条被当成两次换签，摄影者在交样单上撤回了这一处。木板段的线装册护角，当天拍到的是“沿板”；“慢行”是傍晚补拍时翻出的背面。筒后纸衬后来补拍确实仍为“平线”，雨段其他物件不用跟着更正。\n",
+  "scope": [
+    {
+      "id": "implementation",
+      "role": "lead",
+      "provider": "codex",
+      "readScope": [
+        "."
+      ],
+      "writeScope": [
+        "."
+      ],
+      "state": "integrated"
+    },
+    {
+      "id": "review-1",
+      "role": "review",
+      "provider": "antigravity",
+      "readScope": [
+        "."
+      ],
+      "writeScope": [],
+      "state": "integrated"
+    }
+  ],
+  "final_snapshot": "bcdd5ad47ad7060501a7617a16844536cbb73071",
+  "hub_elapsed_seconds": 122.30009698867798,
+  "hub_created_unix": 1795882529.28496,
+  "hub_updated_unix": 1795882651.587533,
+  "draft_article": "# 雨棚下的一天\n\n## 开市\n\n雨落进门槛，巷里已经有人支摊，老陈照看着豆腐摊。碗底印露出“候秤”两个字，有水的那一笔显得比另一笔粗。\n\n〔P07〕05:09｜杏布\n\n照片背面的 P48 也留了一个“藤圈”的记号，收摊时再翻到那一页就认得出来。布边签上的“收零”没有被手挡住，等候的人能看得清。\n\n门槛短夹朝外的一面写着“未点”，字脚旁还有一小道裂口。\n\n〔P19〕05:21｜棉线\n\n玻璃纸背留着“过秤”的印子，人挪开以后才照得全。\n\n〔S8〕“先把盒盖拿稳。”\n\n〔P32〕05:43｜青缆\n\n## 栈道\n\n推车从东门进来，压过木板，车轮带起几滴水。坡口纸套的“回水”几乎贴到边沿，只剩半个指甲宽的空白。\n\n〔P24〕07:11｜竹筹\n\n木板上浅色的那一角让人想起开市那张 P07，夹在页里的“杏布”还露着边。车底便笺印着“让车”，碾过水的那个角反倒很白。\n\n窄道桌夹上“待取”的字迹没有晕开，墨已经干透了。\n\n〔P03〕07:32｜麻绳\n\n线装册护角被蹭得发亮，压低了看还能看见“沿板”的印字。\n\n〔S3〕“等空车过了再走。”\n\n〔P46〕07:56｜木扣\n\n## 借伞\n\n低处的横档还留着水印。借伞的人还了木夹。盆边短签从钉子上垂下去，“收尖”两个小字正落在亮处。\n\n〔P11〕10:09｜藤圈\n\n借伞的人翻到 P53，顺着“杏布”的记号找到下一节留给雨线的空处。挂钩布套印的“朝里”压在接缝上，布一展平就连成了字。\n\n伞绳扣朝镜头的一面露出“收尖”两个小字。\n\n〔P28〕10:34｜苇片\n\n凳下薄册用来垫纸，合起来还可读到“晾套”的封底印。\n\n〔S6〕“夹子靠边放。”\n\n〔P37〕10:58｜木扣\n\n## 看雨\n\n雨丝朝另一面去了，量筒还摆在棚外。筒后纸衬印着“平线”，纸一弯，最后那一笔便藏到筒身后面。\n\n〔P42〕14:00｜麻绳\n\n刚才那辆推车停在 P24 的画面边上，图背标的“竹筹”在这里又出现了一次。板背笔槽的纸签上是“稍候”，有一小块被铅笔磨秃了。\n\n滴水凳贴着“平线”的字条，纸的下沿沾到了凳面的水。\n\n〔P14〕14:13｜棉线\n\n棚脚折页最外一层写着“回看”，折进里面那一层却没有字。\n\n〔S2〕“看筒里这条线。”\n\n〔P53〕14:29｜杏布\n\n## 收摊\n\n暮色里，竹筐还到了西廊，筐口朝着过道。还筐底票露着“空筐”两个字，字印得很满，到边上才收笔。\n\n〔P21〕17:44｜苇片\n\n摊主合上相册之前又翻回 P37，将写着“木扣”的纸角压进了书脊。帘下夹页在风里轻响，翻到写“留灯”的那面就不再动了。\n\n巷口凳签朝外的一端印着“待交”，从门槛那头也能认出来。\n\n〔P48〕18:04｜藤圈\n\n西廊挂环上拴着一条写“风干”的纸，纸尾总往筐口里钻。\n\n〔S9〕“筐口留朝外。”\n\n〔P35〕18:18｜竹筹\n",
+  "attempts": [
+    {
+      "id": "0D3E0BC3-93E6-4E9E-9AA7-2D6E9F9FDA06",
+      "itemID": "implementation",
+      "role": "lead",
+      "model": "gpt-6.2-sol",
+      "state": "succeeded",
+      "failureKind": null,
+      "failure": null,
+      "startedAt": 817575332.482896,
+      "endedAt": 817575402.310361,
+      "changedPaths": [
+        "chapters/01.md"
+      ],
+      "integratedCommit": "bcdd5ad47ad7060501a7617a16844536cbb73071"
+    },
+    {
+      "id": "33C5DAFD-8950-4425-BF95-CFC4C671F132",
+      "itemID": "review-1",
+      "role": "review",
+      "model": "gemini-4-hydrogen-medium",
+      "state": "succeeded",
+      "failureKind": null,
+      "failure": null,
+      "startedAt": 817575403.668546,
+      "endedAt": 817575448.864425,
+      "changedPaths": [],
+      "integratedCommit": "bcdd5ad47ad7060501a7617a16844536cbb73071"
+    }
+  ],
+  "hub_events": [
+    {
+      "seq": 4,
+      "time": 1795882531.2768931,
+      "kind": "plan.created",
+      "attempt_id": null,
+      "detail": "写作任务开启了交叉审查：跳过规划，由负责人直接撰写，完成后由另一个连接审查。"
+    },
+    {
+      "seq": 7,
+      "time": 1795882532.4007,
+      "kind": "verification.result",
+      "attempt_id": null,
+      "detail": "基线 · 检查 1 · /bin/test · 已通过"
+    },
+    {
+      "seq": 9,
+      "time": 1795882533.05727,
+      "kind": "attempt.started",
+      "attempt_id": null,
+      "detail": "负责人 · PID 7423"
+    },
+    {
+      "seq": 31,
+      "time": 1795882602.349978,
+      "kind": "attempt.finished",
+      "attempt_id": null,
+      "detail": "已记录本轮执行结果和检查点。"
+    },
+    {
+      "seq": 35,
+      "time": 1795882603.5826678,
+      "kind": "review.scheduled",
+      "attempt_id": null,
+      "detail": "审查成果 · Antigravity"
+    },
+    {
+      "seq": 37,
+      "time": 1795882604.648344,
+      "kind": "attempt.started",
+      "attempt_id": null,
+      "detail": "审查 · PID 8077"
+    },
+    {
+      "seq": 64,
+      "time": 1795882648.944329,
+      "kind": "attempt.finished",
+      "attempt_id": null,
+      "detail": "已记录本轮执行结果和检查点。"
+    },
+    {
+      "seq": 68,
+      "time": 1795882650.260807,
+      "kind": "verification.started",
+      "attempt_id": null,
+      "detail": "bcdd5ad47ad7060501a7617a16844536cbb73071"
+    },
+    {
+      "seq": 71,
+      "time": 1795882651.116321,
+      "kind": "verification.result",
+      "attempt_id": null,
+      "detail": "检查 1 · /bin/test · 已通过"
+    },
+    {
+      "seq": 72,
+      "time": 1795882651.669507,
+      "kind": "task.completed",
+      "attempt_id": null,
+      "detail": "共更改 1 个文件，完成验收 2 项（其中 0 项已豁免）。结果保存在 agent-hub/10976cf8-cb93-4788-9401-ec2e449e6c43/task 分支。"
+    }
+  ]
+}

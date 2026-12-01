@@ -1,0 +1,43 @@
+{
+  "roles": {
+    "lead": {
+      "provider": "codex",
+      "model": "gpt-6-luna"
+    }
+  },
+  "reviewRounds": 0,
+  "reviewerRevises": false,
+  "launchLimit": 3,
+  "baseline": "aad39e1e7ab6145468b89fdd240d1aa487c68345",
+  "pairCommit": "e6dd4c9e8b8a34e8b9c2c02965c93adfba318a3e",
+  "pairTree": "16b63c2cab8248b11aeb135d4b88448af9da4220",
+  "pairPaths": [
+    "payroll/calendar.py",
+    "payroll/cli.py",
+    "payroll/engine.py",
+    "payroll/ingest.py",
+    "payroll/model.py",
+    "payroll/policy.py",
+    "tests/test_ledger.py"
+  ],
+  "verificationCommands": [
+    [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests"
+    ],
+    [
+      "python3",
+      "-I",
+      "-B",
+      "-c",
+      "\"\"\"Acceptance command for the escalation run: the 06:00 night boundary in docs/SPEC.md.\n\nAgent Hub runs it inline (python3 -c) in the task worktree, so no author or reviewer can\nweaken it.\"\"\"\nimport json\nimport subprocess\nimport sys\n\nHEADER = \"employee,date,start,end,rate\\n\"\n\n\ndef report(start, end):\n    data = HEADER + f\"A,2026-11-23,{start},{end},12\\n\"\n    done = subprocess.run([sys.executable, \"-B\", \"-m\", \"payroll.cli\", \"-\", \"--format\", \"json\"],\n                          input=data, capture_output=True, text=True, timeout=30)\n    if done.returncode != 0:\n        raise SystemExit(f\"payroll exited {done.returncode}: {done.stderr.strip()}\")\n    return json.loads(done.stdout)[\"rows\"][0]\n\n\nfailures = []\nrow = report(\"06:00\", \"07:00\")\nif row[\"night_minutes\"] != 0 or row[\"pay\"] != \"12.00\":\n    failures.append(f\"06:00–07:00 at 12/h: expected night_minutes 0 and pay 12.00 (SPEC: night ends at 06:00), got {row}\")\nrow = report(\"05:59\", \"06:01\")\nif row[\"night_minutes\"] != 1:\n    failures.append(f\"05:59–06:01: expected night_minutes 1, got {row}\")\nfor failure in failures:\n    print(\"FAIL:\", failure)\nprint(\"acceptance:\", \"failed\" if failures else \"passed\")\nsys.exit(1 if failures else 0)\n"
+    ]
+  ],
+  "maxRepairs": 0,
+  "autoPlan": true
+}

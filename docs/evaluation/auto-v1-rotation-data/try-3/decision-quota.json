@@ -1,0 +1,44 @@
+{
+  "antigravity" : {
+    "limitReached" : false,
+    "observedAt" : "2026-11-30T01:48:57Z",
+    "provider" : "antigravity",
+    "windows" : [
+      {
+        "group" : "gemini",
+        "resetsAt" : "2026-12-03T15:15:30Z",
+        "usedPercent" : 21.658533811569214,
+        "windowMinutes" : 10080
+      },
+      {
+        "group" : "gemini",
+        "resetsAt" : "2026-11-30T06:06:14Z",
+        "usedPercent" : 1.1877477169036865,
+        "windowMinutes" : 300
+      },
+      {
+        "group" : "3p",
+        "usedPercent" : 0,
+        "windowMinutes" : 10080
+      },
+      {
+        "group" : "3p",
+        "usedPercent" : 0,
+        "windowMinutes" : 300
+      }
+    ]
+  },
+  "codex" : {
+    "limitReached" : false,
+    "observedAt" : "2026-11-30T01:48:51Z",
+    "plan" : "prolite",
+    "provider" : "codex",
+    "windows" : [
+      {
+        "resetsAt" : "2026-12-02T08:15:42Z",
+        "usedPercent" : 95,
+        "windowMinutes" : 10080
+      }
+    ]
+  }
+}

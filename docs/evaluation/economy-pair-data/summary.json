@@ -1,0 +1,198 @@
+{
+  "arms": {
+    "A": {
+      "n": 3,
+      "deliveries": 3,
+      "sum": {
+        "input": 268473,
+        "cached": 227072,
+        "output": 4509,
+        "total": 272982,
+        "uncached": 41401
+      },
+      "mean": {
+        "input": 89491,
+        "cached": 75690.66666666667,
+        "output": 1503,
+        "total": 90994,
+        "uncached": 13800.333333333334
+      },
+      "by_model_sum": {
+        "gpt-6.2-astra": {
+          "input": 268473,
+          "cached": 227072,
+          "output": 4509,
+          "total": 272982,
+          "uncached": 41401
+        },
+        "gpt-6-luna": {
+          "input": 0,
+          "cached": 0,
+          "output": 0,
+          "total": 0,
+          "uncached": 0
+        }
+      },
+      "quality": {
+        "draft": {
+          "scored": 3,
+          "fixed": 102,
+          "missed": 0,
+          "new_wrong": 0,
+          "missing": 0,
+          "broken_controls": 0
+        },
+        "final": {
+          "scored": 3,
+          "fixed": 102,
+          "missed": 0,
+          "new_wrong": 0,
+          "missing": 0,
+          "broken_controls": 0
+        },
+        "recovered": 0,
+        "lost": 0
+      },
+      "standard_credits_mean": 5.019973333333334
+    },
+    "E": {
+      "n": 3,
+      "deliveries": 2,
+      "sum": {
+        "input": 1588132,
+        "cached": 1350656,
+        "output": 34118,
+        "total": 1622250,
+        "uncached": 237476
+      },
+      "mean": {
+        "input": 529377.3333333334,
+        "cached": 450218.6666666667,
+        "output": 11372.666666666666,
+        "total": 540750,
+        "uncached": 79158.66666666667
+      },
+      "by_model_sum": {
+        "gpt-6.2-astra": {
+          "input": 137479,
+          "cached": 82176,
+          "output": 2306,
+          "total": 139785,
+          "uncached": 55303
+        },
+        "gpt-6-luna": {
+          "input": 1450653,
+          "cached": 1268480,
+          "output": 31812,
+          "total": 1482465,
+          "uncached": 182173
+        }
+      },
+      "quality": {
+        "draft": {
+          "scored": 3,
+          "fixed": 84,
+          "missed": 18,
+          "new_wrong": 18,
+          "missing": 0,
+          "broken_controls": 11
+        },
+        "final": {
+          "scored": 3,
+          "fixed": 83,
+          "missed": 19,
+          "new_wrong": 20,
+          "missing": 0,
+          "broken_controls": 12
+        },
+        "recovered": 0,
+        "lost": 1
+      },
+      "standard_credits_mean": 5.1195208333333335
+    },
+    "L": {
+      "n": 3,
+      "deliveries": 3,
+      "sum": {
+        "input": 1010973,
+        "cached": 904576,
+        "output": 19370,
+        "total": 1030343,
+        "uncached": 106397
+      },
+      "mean": {
+        "input": 336991,
+        "cached": 301525.3333333333,
+        "output": 6456.666666666667,
+        "total": 343447.6666666667,
+        "uncached": 35465.666666666664
+      },
+      "by_model_sum": {
+        "gpt-6.2-astra": {
+          "input": 0,
+          "cached": 0,
+          "output": 0,
+          "total": 0,
+          "uncached": 0
+        },
+        "gpt-6-luna": {
+          "input": 1010973,
+          "cached": 904576,
+          "output": 19370,
+          "total": 1030343,
+          "uncached": 106397
+        }
+      },
+      "quality": {
+        "draft": {
+          "scored": 3,
+          "fixed": 96,
+          "missed": 6,
+          "new_wrong": 3,
+          "missing": 0,
+          "broken_controls": 2
+        },
+        "final": {
+          "scored": 3,
+          "fixed": 96,
+          "missed": 6,
+          "new_wrong": 3,
+          "missing": 0,
+          "broken_controls": 2
+        },
+        "recovered": 0,
+        "lost": 0
+      },
+      "standard_credits_mean": 0.24475383333333334
+    }
+  },
+  "observed_E_vs_A": {
+    "total": {
+      "E_minus_A_per_run": 449756,
+      "percent": 494.2699518649581,
+      "break_even_weight": 0.08984832694195141
+    },
+    "uncached": {
+      "E_minus_A_per_run": 65358.333333333336,
+      "percent": 473.5996715055192,
+      "break_even_weight": -0.07631207698177007
+    },
+    "all_delivered": false
+  },
+  "budget": {
+    "limit": 30,
+    "starts": 21,
+    "probes": 3,
+    "task_starts": 18,
+    "remaining": 9
+  },
+  "all_tasks": {
+    "input": 2867578,
+    "cached": 2482304,
+    "output": 57997,
+    "total": 2925575,
+    "uncached": 385274
+  },
+  "tool_events": 67,
+  "usage_responses": 92
+}

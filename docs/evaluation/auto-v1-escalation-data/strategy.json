@@ -1,0 +1,23 @@
+{
+  "authorModel" : "gpt-6-luna",
+  "authorProvider" : "codex",
+  "authorTier" : "economy",
+  "boundaryTests" : true,
+  "decidedAt" : 817650522.207045,
+  "escalationModel" : "gpt-6.2-astra",
+  "escalationProvider" : "codex",
+  "reasons" : [
+    "作者模型沿用你的设置：gpt-6-luna。",
+    "跳过规划，一人写完：第 3 阶段规划拆成 5 项，得分与 Sol 单写相同（14/14），成本约为 2 倍，还要人工验收。",
+    "不做模型审查：项目有命令检查，失败时交回作者修复。第 3 阶段 Hydrogen 满分稿再加 Astra 审查，每篇多花 4.9 到 11 credits，得分不变。",
+    "要求作者把规格里的关键边界写成测试：第 3 阶段 Luna 一篇可见测试全过，仍漏了 06:00 夜班边界。",
+    "检查修复用完仍不通过时，升级一次：Astra 审查并直接改定。第 3 阶段 K3 用这个办法追回漏项且没有回归，每篇约多 10 credits。",
+    "额度：Codex 7 天额度已用 76%，Dec 2 at 4:15 PM 重置。用到 90% 以上或报额度受限时，作者改用另一家；一次 Sol 代码任务实测不到 1 个百分点。"
+  ],
+  "reviewRounds" : 0,
+  "reviewerRevises" : false,
+  "skipsPlanning" : true,
+  "source" : "auto",
+  "summary" : "Luna 写（Codex） · 不审查 · 跳过规划 · 修不好再请 Astra",
+  "workMode" : "code"
+}

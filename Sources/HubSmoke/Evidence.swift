@@ -134,12 +134,20 @@ extension HubSmoke {
             } else if scenario == "gallery" {
                 try require(Set(result["diffFiles"] as? [String] ?? []) == Set(["catalog.py","page.py","tests/test_filter.py"]),
                             "Gallery contributions missing from integrated diff")
-                try require(Set(task.attempts.map(\.provider)) == Set(ProviderID.allCases) && !task.handoffs.isEmpty,
+                try require(Set(task.attempts.map(\.provider)) == Set(SmokeCase.galleryProviders) && !task.handoffs.isEmpty,
                             "Gallery did not use all three fixture protocols or did not record its handoff")
                 try await verifyGalleryPreview(task: task, root: URL(fileURLWithPath: work.path), output: files.root)
                 print("Preview from \(work.path) with python3 -B server.py --port 8765")
-            } else {
+            } else if scenario != "review" {
                 try require(try String(contentsOfFile: work.path + "/status.txt", encoding: .utf8) == "verified\n", "Edited bytes do not match")
+            }
+            if scenario == "review" {
+                let reviews = task.reviews ?? []
+                try require(reviews.map(\.verdict) == [.revise, .pass] && task.plan?.items.map(\.id) == ["implementation","review-1","revise-1","review-2"],
+                            "Expected one revision round followed by a passing review")
+                try require(!task.attempts.contains { $0.itemID == "@plan" }, "A writing task with a review gate should skip the planning call")
+                try require(reviews.allSatisfy { $0.reviewerProvider == .antigravity && !$0.selfReview }, "Reviewer was not a different connection")
+                try require(try String(contentsOfFile: work.path + "/chapters/01.md", encoding: .utf8).contains("干了二十年"), "Must-fix issue was not revised")
             }
             if scenario == "repair" {
                 try require(task.repairCount == 1 && integratedChecks.contains { $0.state == .failed }, "Missing failed check and bounded repair")

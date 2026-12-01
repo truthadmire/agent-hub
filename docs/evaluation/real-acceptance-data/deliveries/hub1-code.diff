@@ -1,0 +1,617 @@
+diff -ruN a b/CHANGELOG.md
+--- a/CHANGELOG.md	2026-11-30 19:46:52
++++ b/CHANGELOG.md	2026-11-30 20:58:53
+@@ -1,6 +1,10 @@
+ # Changelog
+ 
+ ## Unreleased
++- Waitlist opt-in for sold-out events, automatic FIFO promotion without splitting parties, `promoted_at` on bookings, and `waitlist_count` on `GET /events/{id}` (#142).
++- Fix `GET /events?upcoming=1` and event ordering to compare instants rather than ISO text across UTC offsets (#139).
++- Fix cancellation refund notice calculation for multi-day notices (#140).
++- Fix group discount threshold to apply to bookings of exactly 10 seats (#141).
+ 
+ ## 1.2.0 — 2026-10-04
+ - Early-bird and group discounts.
+diff -ruN a b/README.md
+--- a/README.md	2026-11-30 19:46:52
++++ b/README.md	2026-11-30 20:58:53
+@@ -15,10 +15,11 @@
+ - **Groups**: 10% off for bookings of 10 or more seats. Both discounts can apply (multiplied).
+ - Totals are rounded half-up to whole cents.
+ 
+-### Capacity
+-- An event's seats left = capacity minus the seats of its confirmed bookings.
+-- A booking that asks for more seats than are left is refused with `409 sold_out` and the number of seats left.
+-- Events that have started cannot be booked.
++### Capacity and waitlist
++- An event's seats left = capacity minus the seats of its confirmed bookings. Waitlisted seats do not take capacity.
++- A booking that asks for more seats than are left is refused with `409 sold_out` and the number of seats left, unless `"waitlist": true` is sent, in which case it is created with status `waitlisted` (`201`) and quoted at the current price.
++- Events that have started cannot be booked (even with `waitlist: true`).
++- When a confirmed booking is cancelled, freed seats are allocated to waitlisted bookings in join order without splitting a party. If a party does not fit, it keeps its place and later parties are checked until no more fit. Promoted bookings become `confirmed`, keep their originally quoted price, and record `promoted_at`.
+ 
+ ### Cancellation and refunds
+ Refunds depend on notice before the event starts:
+@@ -29,7 +30,7 @@
+ | 24 hours to under 48 hours | 50% |
+ | under 24 hours | 0 |
+ 
+-Cancelling an already cancelled booking changes nothing.
++Cancelling a waitlisted booking sets its status to `cancelled` with `refund_cents: 0` and frees no seats. Cancelling an already cancelled booking changes nothing.
+ 
+ ### Time
+ All times are ISO 8601 with a UTC offset. Events may be created with any offset (the venue uses its local `+08:00`); comparisons are by instant, not by text.
+@@ -40,12 +41,12 @@
+ |---|---|---|
+ | `GET /events` | | `200 {"events": [...]}`; `?upcoming=1` lists only events that have not started |
+ | `POST /events` | `name`, `starts_at`, `capacity`, `price_cents` | `201` event |
+-| `GET /events/{id}` | | `200` event with `seats_left` |
+-| `POST /events/{id}/bookings` | `customer`, `seats` | `201` booking; `409 {"error": "sold_out", "seats_left": n}` |
++| `GET /events/{id}` | | `200` event with `seats_left` and `waitlist_count` |
++| `POST /events/{id}/bookings` | `customer`, `seats`, optional `waitlist` | `201` booking; `409 {"error": "sold_out", "seats_left": n}` |
+ | `GET /bookings/{id}` | | `200` booking |
+ | `POST /bookings/{id}/cancel` | | `200` booking with `status: "cancelled"` and `refund_cents` |
+ 
+-A booking is `{id, event_id, customer, seats, status, total_cents, created_at, refund_cents}`; `status` is `confirmed` or `cancelled`. Errors are `{"error": code, ...}` with status 400, 404 or 409.
++A booking is `{id, event_id, customer, seats, status, total_cents, created_at, refund_cents, promoted_at}`; `status` is `confirmed`, `waitlisted` or `cancelled`, and `promoted_at` is `null` for bookings that were never promoted from the waitlist. Errors are `{"error": code, ...}` with status 400, 404 or 409.
+ 
+ ## Storage
+ `ticketing/store.py` owns the schema; the version is recorded in the `schema_version` table. The venue's production database was created by release 1.2.0 (schema version 1) and must keep working after upgrades.
+diff -ruN a b/tests/test_migration.py
+--- a/tests/test_migration.py	1970-01-01 07:30:00
++++ b/tests/test_migration.py	2026-11-30 20:58:53
+@@ -0,0 +1,96 @@
++import sqlite3
++import tempfile
++import unittest
++from datetime import datetime, timedelta, timezone
++from pathlib import Path
++
++from ticketing.service import TicketService
++from ticketing.store import SCHEMA_VERSION, Store
++
++NOW = datetime(2027, 2, 1, 12, 0, tzinfo=timezone.utc)
++
++
++def _create_v1_database(path):
++    db = sqlite3.connect(path)
++    db.executescript(
++        """
++        CREATE TABLE schema_version (version INTEGER NOT NULL);
++        INSERT INTO schema_version (version) VALUES (1);
++        CREATE TABLE events (
++            id INTEGER PRIMARY KEY AUTOINCREMENT,
++            name TEXT NOT NULL,
++            starts_at TEXT NOT NULL,
++            capacity INTEGER NOT NULL CHECK (capacity > 0),
++            price_cents INTEGER NOT NULL CHECK (price_cents >= 0)
++        );
++        CREATE TABLE bookings (
++            id INTEGER PRIMARY KEY AUTOINCREMENT,
++            event_id INTEGER NOT NULL REFERENCES events(id),
++            customer TEXT NOT NULL,
++            seats INTEGER NOT NULL CHECK (seats > 0),
++            status TEXT NOT NULL,
++            total_cents INTEGER NOT NULL,
++            created_at TEXT NOT NULL,
++            refund_cents INTEGER
++        );
++        INSERT INTO events (id, name, starts_at, capacity, price_cents)
++        VALUES (1, '春季音乐会', '2027-02-10T19:00:00+08:00', 2, 2000);
++        INSERT INTO bookings (id, event_id, customer, seats, status, total_cents, created_at, refund_cents)
++        VALUES
++            (1, 1, '王小明', 2, 'confirmed', 4000, '2027-02-01T10:00:00+00:00', NULL),
++            (2, 1, 'old-cancel', 1, 'cancelled', 2000, '2027-02-01T09:00:00+00:00', 2000);
++        """
++    )
++    db.commit()
++    db.close()
++
++
++class MigrationTests(unittest.TestCase):
++    def test_upgrades_v1_database_in_place_preserving_data(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            db_path = Path(tmp) / "legacy.sqlite3"
++            _create_v1_database(db_path)
++
++            store = Store(str(db_path))
++            self.assertEqual(store.schema_version(), SCHEMA_VERSION)
++            self.assertEqual(SCHEMA_VERSION, 2)
++
++            # Reopening an already migrated DB is idempotent
++            store.db.close()
++            store = Store(str(db_path))
++            self.assertEqual(store.schema_version(), 2)
++
++            service = TicketService(store, clock=lambda: NOW)
++            event = service.event(1)
++            self.assertEqual(event.name, "春季音乐会")
++            self.assertEqual(service.seats_left(1), 0)
++            self.assertEqual(service.waitlist_count(1), 0)
++
++            legacy_confirmed = service.booking(1)
++            self.assertEqual((legacy_confirmed.status, legacy_confirmed.promoted_at), ("confirmed", None))
++            legacy_cancelled = service.booking(2)
++            self.assertEqual((legacy_cancelled.status, legacy_cancelled.refund_cents, legacy_cancelled.promoted_at),
++                             ("cancelled", 2000, None))
++
++            # New waitlist booking and promotion work on upgraded database
++            waiting = service.book(1, "alice", 2, waitlist=True)
++            self.assertEqual((waiting.status, waiting.promoted_at), ("waitlisted", None))
++            self.assertEqual(service.waitlist_count(1), 1)
++
++            cancelled = service.cancel(1)
++            self.assertEqual((cancelled.status, cancelled.refund_cents), ("cancelled", 4000))
++            promoted = service.booking(waiting.id)
++            self.assertEqual((promoted.status, promoted.promoted_at), ("confirmed", NOW))
++            self.assertEqual(service.seats_left(1), 0)
++            self.assertEqual(service.waitlist_count(1), 0)
++            store.db.close()
++
++    def test_fresh_database_starts_at_current_schema_version(self):
++        store = Store()
++        self.assertEqual(store.schema_version(), SCHEMA_VERSION)
++        cols = {r["name"] for r in store.db.execute("PRAGMA table_info(bookings)")}
++        self.assertIn("promoted_at", cols)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff -ruN a b/tests/test_pricing.py
+--- a/tests/test_pricing.py	2026-11-30 19:46:32
++++ b/tests/test_pricing.py	2026-11-30 20:58:53
+@@ -16,6 +16,20 @@
+     def test_group_discount_for_large_groups(self):
+         self.assertEqual(pricing.quote(1000, 12, START - timedelta(days=3), START), 10800)
+ 
++    def test_group_discount_boundary(self):
++        self.assertEqual(pricing.quote(1000, 9, START - timedelta(days=3), START), 9000)
++        self.assertEqual(pricing.quote(1000, 10, START - timedelta(days=3), START), 9000)
++
++    def test_early_bird_boundary(self):
++        self.assertEqual(pricing.quote(2000, 1, START - timedelta(days=30), START), 1700)
++        self.assertEqual(pricing.quote(2000, 1, START - timedelta(days=30) + timedelta(seconds=1), START), 2000)
++
++    def test_combined_discounts_and_half_up_rounding(self):
++        # 10 * 10 * 0.85 * 0.90 = 76.5 -> 77 (half-up)
++        self.assertEqual(pricing.quote(10, 10, START - timedelta(days=30), START), 77)
++        # 10 * 1 * 0.85 = 8.5 -> 9 (half-up)
++        self.assertEqual(pricing.quote(10, 1, START - timedelta(days=30), START), 9)
++
+     def test_rejects_non_positive_seats(self):
+         with self.assertRaises(ValueError):
+             pricing.quote(1000, 0, START, START)
+@@ -24,6 +38,27 @@
+ class RefundTests(unittest.TestCase):
+     def test_late_cancellation_gets_nothing(self):
+         self.assertEqual(pricing.refund(5000, START - timedelta(hours=3), START), 0)
++
++    def test_early_cancellation_multi_day_gets_full_refund(self):
++        self.assertEqual(pricing.refund(5000, START - timedelta(days=4), START), 5000)
++
++    def test_refund_notice_boundaries(self):
++        # 48 hours exact -> 100%
++        self.assertEqual(pricing.refund(5000, START - timedelta(hours=48), START), 5000)
++        # just under 48 hours -> 50%
++        self.assertEqual(pricing.refund(5000, START - timedelta(hours=48) + timedelta(seconds=1), START), 2500)
++        # 24 hours exact -> 50%
++        self.assertEqual(pricing.refund(5000, START - timedelta(hours=24), START), 2500)
++        # just under 24 hours -> 0
++        self.assertEqual(pricing.refund(5000, START - timedelta(hours=24) + timedelta(seconds=1), START), 0)
++        # after start -> 0
++        self.assertEqual(pricing.refund(5000, START + timedelta(minutes=1), START), 0)
++
++    def test_refund_half_up_rounding_and_cross_timezone(self):
++        beijing = timezone(timedelta(hours=8))
++        starts_at = datetime(2027, 3, 1, 20, 0, tzinfo=beijing)  # 12:00 UTC
++        cancelled_at = datetime(2027, 2, 28, 12, 0, tzinfo=timezone.utc)  # 24h before
++        self.assertEqual(pricing.refund(101, cancelled_at, starts_at), 51)
+ 
+ 
+ if __name__ == "__main__":
+diff -ruN a b/tests/test_service.py
+--- a/tests/test_service.py	2026-11-30 19:46:25
++++ b/tests/test_service.py	2026-11-30 20:58:53
+@@ -46,7 +46,120 @@
+         with self.assertRaises(InvalidRequest):
+             self.service.create_event("Naive", datetime(2027, 3, 1, 19, 0), 10, 100)
+ 
++    def test_upcoming_compares_by_instant_across_timezones_and_days(self):
++        beijing = timezone(timedelta(hours=8))
++        ny = timezone(timedelta(hours=-5))
++        # 2026-11-20T09:00+08:00 == 2026-11-20T01:00Z
++        matinee = self.service.create_event("Matinee", datetime(2026, 11, 20, 9, 0, tzinfo=beijing), 10, 1000)
++        # 2026-11-20T01:00+08:00 == 2026-11-19T17:00Z (different UTC calendar day)
++        midnight_bj = self.service.create_event("Late Show", datetime(2026, 11, 20, 1, 0, tzinfo=beijing), 10, 1000)
++        # 2026-11-19T22:00-05:00 == 2026-11-20T03:00Z
++        evening_ny = self.service.create_event("NY Show", datetime(2026, 11, 19, 22, 0, tzinfo=ny), 10, 1000)
+ 
++        # 10:30 Beijing time = 02:30 UTC on 2026-11-20
++        self.clock.now = datetime(2026, 11, 20, 2, 30, tzinfo=timezone.utc)
++        upcoming_ids = [e.id for e in self.service.list_events(upcoming=True)]
++        self.assertNotIn(matinee.id, upcoming_ids)
++        self.assertNotIn(midnight_bj.id, upcoming_ids)
++        self.assertIn(evening_ny.id, upcoming_ids)
++
++        # Boundary: 1 second before matinee -> upcoming; exact instant -> not upcoming
++        self.clock.now = datetime(2026, 11, 20, 0, 59, 59, tzinfo=timezone.utc)
++        self.assertIn(matinee.id, [e.id for e in self.service.list_events(upcoming=True)])
++        self.clock.now = datetime(2026, 11, 20, 1, 0, 0, tzinfo=timezone.utc)
++        self.assertNotIn(matinee.id, [e.id for e in self.service.list_events(upcoming=True)])
++
++        # Cross-day UTC check: 2026-11-19T18:00Z (1h after midnight_bj started)
++        self.clock.now = datetime(2026, 11, 19, 18, 0, tzinfo=timezone.utc)
++        self.assertNotIn(midnight_bj.id, [e.id for e in self.service.list_events(upcoming=True)])
++
++        # All events are sorted by instant, not ISO text
++        all_ids = [e.id for e in self.service.list_events(upcoming=False)]
++        self.assertEqual(all_ids[:3], [midnight_bj.id, matinee.id, evening_ny.id])
++
++    def test_waitlist_does_not_take_capacity_and_promotes_without_splitting(self):
++        a = self.service.book(self.event.id, "ana", 3)
++        b = self.service.book(self.event.id, "ben", 1)
++        self.assertEqual(self.service.seats_left(self.event.id), 0)
++
++        w_big = self.service.book(self.event.id, "big-party", 3, waitlist=True)
++        w_small1 = self.service.book(self.event.id, "small-1", 2, waitlist=True)
++        w_small2 = self.service.book(self.event.id, "small-2", 1, waitlist=True)
++        self.assertEqual((w_big.status, w_big.promoted_at), ("waitlisted", None))
++        self.assertEqual(self.service.seats_left(self.event.id), 0)
++        self.assertEqual(self.service.waitlist_count(self.event.id), 3)
++
++        # Cancel a (3 seats) -> w_big (3 seats) fits and is promoted
++        self.clock.now = NOW + timedelta(hours=2)
++        self.service.cancel(a.id)
++        promoted_big = self.service.booking(w_big.id)
++        self.assertEqual(promoted_big.status, "confirmed")
++        self.assertEqual(promoted_big.promoted_at, self.clock.now)
++        self.assertEqual(self.service.seats_left(self.event.id), 0)
++        self.assertEqual(self.service.waitlist_count(self.event.id), 2)
++
++        # Add another waitlisted party of 2 behind small-1 and small-2, then cancel b (1 seat):
++        # small-1 (2) doesn't fit, skipped (keeps place); small-2 (1) fits and is promoted!
++        w_small3 = self.service.book(self.event.id, "small-3", 2, waitlist=True)
++        self.clock.now = NOW + timedelta(hours=3)
++        self.service.cancel(b.id)
++        self.assertEqual(self.service.booking(w_small1.id).status, "waitlisted")
++        self.assertEqual(self.service.booking(w_small2.id).status, "confirmed")
++        self.assertEqual(self.service.booking(w_small2.id).promoted_at, self.clock.now)
++        self.assertEqual(self.service.booking(w_small3.id).status, "waitlisted")
++        self.assertEqual(self.service.seats_left(self.event.id), 0)
++        self.assertEqual(self.service.waitlist_count(self.event.id), 2)
++
++        # Cancel promoted_big (3 seats) -> small-1 (2) promotes, then small-3 (2) doesn't fit in 1 left
++        self.clock.now = NOW + timedelta(hours=4)
++        cancelled_big = self.service.cancel(promoted_big.id)
++        self.assertEqual(cancelled_big.status, "cancelled")
++        self.assertEqual(cancelled_big.promoted_at, NOW + timedelta(hours=2))
++        self.assertEqual(cancelled_big.refund_cents, promoted_big.total_cents)
++        self.assertEqual(self.service.booking(w_small1.id).status, "confirmed")
++        self.assertEqual(self.service.booking(w_small3.id).status, "waitlisted")
++        self.assertEqual(self.service.seats_left(self.event.id), 1)
++        self.assertEqual(self.service.waitlist_count(self.event.id), 1)
++
++    def test_waitlist_keeps_quoted_price_on_promotion(self):
++        far_event = self.service.create_event("Gala", NOW + timedelta(days=35), 10, 1000)
++        holder = self.service.book(far_event.id, "holder", 10)
++        # Joined 35 days before start (early bird 15% + group 10% = 7650)
++        w = self.service.book(far_event.id, "school", 10, waitlist=True)
++        self.assertEqual(w.total_cents, 7650)
++
++        # Promoted 10 days later (only 25 days before start, outside early bird window)
++        self.clock.now = NOW + timedelta(days=10)
++        self.service.cancel(holder.id)
++        promoted = self.service.booking(w.id)
++        self.assertEqual(promoted.status, "confirmed")
++        self.assertEqual(promoted.total_cents, 7650)
++        self.assertEqual(promoted.promoted_at, self.clock.now)
++
++    def test_cancel_waitlisted_booking_gives_zero_refund_and_frees_no_seats(self):
++        self.service.book(self.event.id, "ana", 4)
++        w = self.service.book(self.event.id, "ben", 2, waitlist=True)
++        cancelled = self.service.cancel(w.id)
++        self.assertEqual((cancelled.status, cancelled.refund_cents, cancelled.promoted_at), ("cancelled", 0, None))
++        self.assertEqual(self.service.seats_left(self.event.id), 0)
++        self.assertEqual(self.service.waitlist_count(self.event.id), 0)
++        # Re-cancelling changes nothing
++        again = self.service.cancel(w.id)
++        self.assertEqual((again.status, again.refund_cents), ("cancelled", 0))
++
++    def test_waitlist_flag_with_available_seats_confirms_immediately(self):
++        booking = self.service.book(self.event.id, "ana", 2, waitlist=True)
++        self.assertEqual((booking.status, booking.promoted_at), ("confirmed", None))
++        self.assertEqual(self.service.seats_left(self.event.id), 2)
++        self.assertEqual(self.service.waitlist_count(self.event.id), 0)
++
++    def test_cannot_waitlist_started_event(self):
++        self.service.book(self.event.id, "ana", 4)
++        self.clock.now = NOW + timedelta(days=5)
++        with self.assertRaises(InvalidRequest):
++            self.service.book(self.event.id, "ben", 1, waitlist=True)
++
++
+ class ApiTests(unittest.TestCase):
+     def setUp(self):
+         self.service = TicketService(Store(), clock=Clock(NOW))
+@@ -69,6 +182,40 @@
+ 
+     def test_unknown_route(self):
+         self.assertEqual(self.app.handle("GET", "/nope")[0], 404)
++
++    def test_waitlist_api_flow_and_encoding(self):
++        status, event = self.app.handle("GET", f"/events/{self.event_id}")
++        self.assertEqual((status, event["seats_left"], event["waitlist_count"]), (200, 2, 0))
++
++        status, b1 = self.app.handle("POST", f"/events/{self.event_id}/bookings", {"customer": "张三", "seats": 2})
++        self.assertEqual((status, b1["status"], b1["promoted_at"]), (201, "confirmed", None))
++
++        # Without waitlist flag -> 409; with waitlist: false -> 409
++        status, err = self.app.handle("POST", f"/events/{self.event_id}/bookings", {"customer": "李四", "seats": 2, "waitlist": False})
++        self.assertEqual((status, err["error"], err["seats_left"]), (409, "sold_out", 0))
++
++        # Invalid waitlist types and empty inputs -> 400
++        self.assertEqual(self.app.handle("POST", f"/events/{self.event_id}/bookings", {"customer": "李四", "seats": 1, "waitlist": "true"})[0], 400)
++        self.assertEqual(self.app.handle("POST", f"/events/{self.event_id}/bookings", {"customer": "", "seats": 1, "waitlist": True})[0], 400)
++        self.assertEqual(self.app.handle("POST", f"/events/{self.event_id}/bookings", {"customer": "李四", "seats": 0, "waitlist": True})[0], 400)
++
++        # Opt in to waitlist -> 201 waitlisted
++        status, w1 = self.app.handle("POST", f"/events/{self.event_id}/bookings", {"customer": "李四", "seats": 2, "waitlist": True})
++        self.assertEqual((status, w1["status"], w1["customer"], w1["promoted_at"]), (201, "waitlisted", "李四", None))
++
++        status, event = self.app.handle("GET", f"/events/{self.event_id}")
++        self.assertEqual((status, event["seats_left"], event["waitlist_count"]), (200, 0, 1))
++
++        # Cancel confirmed booking -> promotes waitlisted booking
++        status, cancelled = self.app.handle("POST", f"/bookings/{b1['id']}/cancel")
++        self.assertEqual((status, cancelled["status"], cancelled["promoted_at"]), (200, "cancelled", None))
++
++        status, promoted = self.app.handle("GET", f"/bookings/{w1['id']}")
++        self.assertEqual((status, promoted["status"]), (200, "confirmed"))
++        self.assertIsNotNone(promoted["promoted_at"])
++
++        status, event = self.app.handle("GET", f"/events/{self.event_id}")
++        self.assertEqual((status, event["seats_left"], event["waitlist_count"]), (200, 0, 0))
+ 
+ 
+ if __name__ == "__main__":
+diff -ruN a b/ticketing/api.py
+--- a/ticketing/api.py	2026-11-30 19:46:07
++++ b/ticketing/api.py	2026-11-30 20:58:53
+@@ -49,10 +49,22 @@
+ 
+     def get_event(self, event_id, body, query):
+         event = self.service.event(event_id)
+-        return 200, dict(event.to_dict(), seats_left=self.service.seats_left(event_id))
++        return 200, dict(
++            event.to_dict(),
++            seats_left=self.service.seats_left(event_id),
++            waitlist_count=self.service.waitlist_count(event_id),
++        )
+ 
+     def create_booking(self, event_id, body, query):
+-        booking = self.service.book(event_id, body.get("customer", ""), int(body.get("seats", 0)))
++        waitlist = body.get("waitlist", False)
++        if not isinstance(waitlist, bool):
++            raise InvalidRequest("waitlist must be a boolean")
++        booking = self.service.book(
++            event_id,
++            body.get("customer", ""),
++            int(body.get("seats", 0)),
++            waitlist=waitlist,
++        )
+         return 201, booking.to_dict()
+ 
+     def get_booking(self, booking_id, body, query):
+diff -ruN a b/ticketing/models.py
+--- a/ticketing/models.py	2026-11-30 19:46:07
++++ b/ticketing/models.py	2026-11-30 20:58:53
+@@ -5,6 +5,7 @@
+ 
+ CONFIRMED = "confirmed"
+ CANCELLED = "cancelled"
++WAITLISTED = "waitlisted"
+ 
+ 
+ @dataclass
+@@ -30,8 +31,10 @@
+     total_cents: int
+     created_at: datetime
+     refund_cents: Optional[int] = field(default=None)
++    promoted_at: Optional[datetime] = field(default=None)
+ 
+     def to_dict(self):
+         return {"id": self.id, "event_id": self.event_id, "customer": self.customer, "seats": self.seats,
+                 "status": self.status, "total_cents": self.total_cents,
+-                "created_at": self.created_at.isoformat(), "refund_cents": self.refund_cents}
++                "created_at": self.created_at.isoformat(), "refund_cents": self.refund_cents,
++                "promoted_at": self.promoted_at.isoformat() if self.promoted_at else None}
+diff -ruN a b/ticketing/pricing.py
+--- a/ticketing/pricing.py	2026-11-30 19:46:07
++++ b/ticketing/pricing.py	2026-11-30 20:58:53
+@@ -15,7 +15,7 @@
+     total = Decimal(price_cents) * seats
+     if starts_at - booked_at >= timedelta(days=EARLY_BIRD_DAYS):
+         total *= 1 - EARLY_BIRD_DISCOUNT
+-    if seats > GROUP_SIZE:
++    if seats >= GROUP_SIZE:
+         total *= 1 - GROUP_DISCOUNT
+     return int(total.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+ 
+@@ -23,10 +23,9 @@
+ def refund(total_cents, cancelled_at, starts_at):
+     """Refund in cents for a confirmed booking cancelled at `cancelled_at`."""
+     notice = starts_at - cancelled_at
+-    hours = notice.seconds / 3600
+-    if hours >= 48:
++    if notice >= timedelta(hours=48):
+         share = Decimal(1)
+-    elif hours >= 24:
++    elif notice >= timedelta(hours=24):
+         share = Decimal("0.5")
+     else:
+         share = Decimal(0)
+diff -ruN a b/ticketing/service.py
+--- a/ticketing/service.py	2026-11-30 19:46:07
++++ b/ticketing/service.py	2026-11-30 20:58:53
+@@ -2,7 +2,7 @@
+ from datetime import datetime, timezone
+ 
+ from . import pricing
+-from .models import CANCELLED, CONFIRMED
++from .models import CANCELLED, CONFIRMED, WAITLISTED
+ 
+ 
+ class NotFound(Exception):
+@@ -45,14 +45,18 @@
+         event = self.event(event_id)
+         return event.capacity - self.store.seats_taken(event_id)
+ 
++    def waitlist_count(self, event_id):
++        event = self.event(event_id)
++        return self.store.waitlist_count(event.id)
++
+     def list_events(self, upcoming=False):
+         events = self.store.events()
+         if upcoming:
+-            now = self.clock().isoformat()
+-            events = [e for e in events if e.starts_at.isoformat() > now]
++            now = self.clock()
++            events = [e for e in events if e.starts_at > now]
+         return events
+ 
+-    def book(self, event_id, customer, seats):
++    def book(self, event_id, customer, seats, waitlist=False):
+         if not customer or seats <= 0:
+             raise InvalidRequest("customer and a positive number of seats are required")
+         with self.store.transaction():
+@@ -62,9 +66,13 @@
+                 raise InvalidRequest("event has already started")
+             left = event.capacity - self.store.seats_taken(event_id)
+             if seats > left:
+-                raise SoldOut(left)
++                if not waitlist:
++                    raise SoldOut(left)
++                status = WAITLISTED
++            else:
++                status = CONFIRMED
+             total = pricing.quote(event.price_cents, seats, now, event.starts_at)
+-            return self.store.add_booking(event_id, customer, seats, CONFIRMED, total, now)
++            return self.store.add_booking(event_id, customer, seats, status, total, now)
+ 
+     def booking(self, booking_id):
+         booking = self.store.booking(booking_id)
+@@ -77,7 +85,23 @@
+             booking = self.booking(booking_id)
+             if booking.status == CANCELLED:
+                 return booking
++            if booking.status == WAITLISTED:
++                self.store.set_status(booking_id, CANCELLED, 0)
++                return self.store.booking(booking_id)
+             event = self.event(booking.event_id)
+-            amount = pricing.refund(booking.total_cents, self.clock(), event.starts_at)
++            now = self.clock()
++            amount = pricing.refund(booking.total_cents, now, event.starts_at)
+             self.store.set_status(booking_id, CANCELLED, amount)
++            self._promote_waitlist(event, now)
+             return self.store.booking(booking_id)
++
++    def _promote_waitlist(self, event, now):
++        left = event.capacity - self.store.seats_taken(event.id)
++        if left <= 0:
++            return
++        for waiting in self.store.bookings(event.id, status=WAITLISTED):
++            if waiting.seats <= left:
++                self.store.set_status(waiting.id, CONFIRMED, promoted_at=now)
++                left -= waiting.seats
++                if left == 0:
++                    break
+diff -ruN a b/ticketing/store.py
+--- a/ticketing/store.py	2026-11-30 19:46:07
++++ b/ticketing/store.py	2026-11-30 20:58:53
+@@ -2,9 +2,9 @@
+ import sqlite3
+ from datetime import datetime
+ 
+-from .models import Booking, Event
++from .models import CONFIRMED, WAITLISTED, Booking, Event
+ 
+-SCHEMA_VERSION = 1
++SCHEMA_VERSION = 2
+ 
+ SCHEMA = [
+     """CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL)""",
+@@ -23,7 +23,8 @@
+         status TEXT NOT NULL,
+         total_cents INTEGER NOT NULL,
+         created_at TEXT NOT NULL,
+-        refund_cents INTEGER
++        refund_cents INTEGER,
++        promoted_at TEXT
+     )""",
+ ]
+ 
+@@ -41,6 +42,15 @@
+         row = self.db.execute("SELECT version FROM schema_version").fetchone()
+         if row is None:
+             self.db.execute("INSERT INTO schema_version (version) VALUES (?)", (SCHEMA_VERSION,))
++            return
++        version = row["version"]
++        if version < SCHEMA_VERSION:
++            with self.transaction():
++                if version < 2:
++                    cols = {r["name"] for r in self.db.execute("PRAGMA table_info(bookings)")}
++                    if "promoted_at" not in cols:
++                        self.db.execute("ALTER TABLE bookings ADD COLUMN promoted_at TEXT")
++                self.db.execute("UPDATE schema_version SET version = ?", (SCHEMA_VERSION,))
+ 
+     def schema_version(self):
+         return self.db.execute("SELECT version FROM schema_version").fetchone()["version"]
+@@ -60,7 +70,8 @@
+         return _event(row) if row else None
+ 
+     def events(self):
+-        return [_event(r) for r in self.db.execute("SELECT * FROM events ORDER BY starts_at, id")]
++        return sorted((_event(r) for r in self.db.execute("SELECT * FROM events")),
++                      key=lambda e: (e.starts_at, e.id))
+ 
+     # Bookings
+ 
+@@ -82,14 +93,28 @@
+         return [_booking(r) for r in self.db.execute(sql + " ORDER BY id", args)]
+ 
+     def seats_taken(self, event_id):
+-        row = self.db.execute("SELECT COALESCE(SUM(seats), 0) AS n FROM bookings WHERE event_id = ? AND status != 'cancelled'",
+-                              (event_id,)).fetchone()
++        row = self.db.execute("SELECT COALESCE(SUM(seats), 0) AS n FROM bookings WHERE event_id = ? AND status = ?",
++                              (event_id, CONFIRMED)).fetchone()
+         return row["n"]
+ 
+-    def set_status(self, booking_id, status, refund_cents=None):
+-        self.db.execute("UPDATE bookings SET status = ?, refund_cents = ? WHERE id = ?", (status, refund_cents, booking_id))
++    def waitlist_count(self, event_id):
++        row = self.db.execute("SELECT COUNT(*) AS n FROM bookings WHERE event_id = ? AND status = ?",
++                              (event_id, WAITLISTED)).fetchone()
++        return row["n"]
+ 
++    def set_status(self, booking_id, status, refund_cents=None, promoted_at=None):
++        if promoted_at is not None:
++            self.db.execute(
++                "UPDATE bookings SET status = ?, refund_cents = ?, promoted_at = ? WHERE id = ?",
++                (status, refund_cents, promoted_at.isoformat(), booking_id),
++            )
++        else:
++            self.db.execute(
++                "UPDATE bookings SET status = ?, refund_cents = ? WHERE id = ?",
++                (status, refund_cents, booking_id),
++            )
+ 
++
+ class _Transaction:
+     def __init__(self, db):
+         self.db = db
+@@ -111,4 +136,5 @@
+ def _booking(row):
+     return Booking(id=row["id"], event_id=row["event_id"], customer=row["customer"], seats=row["seats"],
+                    status=row["status"], total_cents=row["total_cents"],
+-                   created_at=datetime.fromisoformat(row["created_at"]), refund_cents=row["refund_cents"])
++                   created_at=datetime.fromisoformat(row["created_at"]), refund_cents=row["refund_cents"],
++                   promoted_at=datetime.fromisoformat(row["promoted_at"]) if row["promoted_at"] else None)

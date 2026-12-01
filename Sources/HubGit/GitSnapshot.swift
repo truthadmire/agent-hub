@@ -151,6 +151,17 @@ extension GitWorkspaceService {
         }
     }
 
+    /// The change between two commits of this workspace, both in its history since the baseline.
+    public func diff(of workspace: GitWorkspace, from base: String, to head: String) throws -> Data {
+        try locked {
+            try check(workspace)
+            let from = try validatedOID(base), to = try validatedOID(head)
+            try ensureAncestry(workspace.baseline, to, in: workspace.path)
+            try ensureAncestry(from, to, in: workspace.path)
+            return try runner.run(workspace.path, patchArguments(from, to)).data
+        }
+    }
+
     public func exportPatch(of workspace: GitWorkspace, to destination: URL, expectedHead: String? = nil) throws {
         try locked {
             try check(workspace)

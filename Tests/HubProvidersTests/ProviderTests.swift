@@ -29,6 +29,24 @@ final class ProviderTests: XCTestCase {
         XCTAssertEqual(parser.finish(exitCode:0),[])
     }
 
+    func testCodexReconnectAttemptsAreNotFailuresUntilTheLastOne() throws {
+        var parser = ProviderStreamDecoder(.codex)
+        var lines = try record(["type":"thread.started","thread_id":sid])
+        lines += try record(["type":"error","message":"Reconnecting... 2/5 (request timed out)"])
+        lines += try record(["type":"item.completed","item":["id":"a","type":"agent_message","text":"done"]])
+        lines += try record(["type":"turn.completed","usage":["input_tokens":1,"output_tokens":1]])
+        let events = lines.flatMap { parser.feed(Data([$0])) }
+        XCTAssertNil(parser.failure)
+        XCTAssertTrue(events.contains { $0.kind == .diagnostic && $0.text.hasPrefix("Reconnecting") })
+        XCTAssertEqual(parser.finish(exitCode:0).last?.kind,.completed)
+        XCTAssertTrue(parser.succeeded)
+
+        var exhausted = ProviderStreamDecoder(.codex)
+        let last = try record(["type":"thread.started","thread_id":sid]) + record(["type":"error","message":"Reconnecting... 5/5 (request timed out)"])
+        _ = last.flatMap { exhausted.feed(Data([$0])) }
+        XCTAssertEqual(exhausted.failure, .network)
+    }
+
     func testAntigravityDeltasTerminalSnapshotAndSoftDenial() throws {
         var data = try record(["event":"init","conversation_id":sid])
         for delta in ["a","a","b"] {
@@ -47,6 +65,36 @@ final class ProviderTests: XCTestCase {
         XCTAssertEqual(denied.failure,.permission)
         XCTAssertFalse(denied.succeeded)
         XCTAssertEqual(parser.finish(exitCode:0).last?.kind,.completed)
+    }
+
+    /// The shape of the 2026-11-30 real run: one parallel edit names a mistyped absolute path and is refused.
+    func testAntigravityRecordsTheRefusedToolPaths() throws {
+        let wrong = "/private/var/folders/x/R1/managed/worktrees/07270aeb/payroll/policy.py"
+        var data = try record(["event":"init","conversation_id":sid])
+        data += try record(["event":"step_update","step_update":["conversation_id":sid,"step_index":30,"step_type":"tool",
+            "state":"DONE","tool_name":"edit_file","tool_info":["name":"edit_file","parameters":["Path":"/ok/payroll/calendar.py"]]]])
+        data += try record(["event":"step_update","step_update":["conversation_id":sid,"step_index":31,"step_type":"tool",
+            "state":"ERROR","tool_name":"edit_file","tool_info":["name":"edit_file","parameters":["Path":wrong, "Instruction":"x"],
+            "error":["type":"TOOL_ERROR","message":"permission check failed for write_file \"\(wrong)\": user denied permission for write_file(\(wrong))"]]]])
+        data += try record(["event":"result","result":["conversation_id":sid,"response":"","status":"SUCCESS",
+            "usage":["input_tokens":61791,"output_tokens":28536],"denied_actions":[["action":"write_file"]]]])
+        var parser = ProviderStreamDecoder(.antigravity)
+        _ = parser.feed(data)
+        _ = parser.finish(exitCode: 0)
+        XCTAssertEqual(parser.failure, .permission)
+        XCTAssertFalse(parser.succeeded)
+        XCTAssertEqual(parser.deniedPaths, [wrong])
+    }
+
+    func testAntigravityStepUsageReportsContextOnlyWhenItChanges() throws {
+        var data = try record(["event":"init","conversation_id":sid])
+        for (input, cached) in [(12041, 0), (2340, 12042), (2340, 12042)] {
+            data += try record(["event":"step_update","step_update":["conversation_id":sid,"step_index":1,"step_type":"planner_response",
+                "state":"DONE","usage":["input_tokens":input,"output_tokens":10,"cache_read_tokens":cached]]])
+        }
+        var parser = ProviderStreamDecoder(.antigravity)
+        let context = parser.feed(data).filter { $0.kind == .context }.compactMap(\.contextTokens)
+        XCTAssertEqual(context, [12041, 14382])
     }
 
     func testDSHCommitAndReason() throws {
@@ -135,7 +183,10 @@ final class ProviderTests: XCTestCase {
                 let denied = (settings["permissions"] as? [String:Any])?["deny"] as? [String]
                 XCTAssertTrue(denied?.contains("write_file(*)") == true)
                 XCTAssertTrue(denied?.contains("command(*)") == true)
-                XCTAssertEqual(settings["trustedWorkspaces"] as? [String],[root.path])
+                // Both spellings of a symlinked path (/var and /private/var) are trusted.
+                let trusted = Set(settings["trustedWorkspaces"] as? [String] ?? [])
+                XCTAssertTrue(trusted.contains(root.path))
+                if root.path.hasPrefix("/var/") { XCTAssertTrue(trusted.contains("/private" + root.path)) }
             } else { XCTAssertEqual(String(decoding:command.stdin,as:UTF8.self),prompt) }
             XCTAssertTrue(command.arguments.contains(id == .dsh ? "session-" + sid : sid))
             XCTAssertEqual(command.environment["DEEPSEEK_API_KEY"] != nil,id == .dsh)

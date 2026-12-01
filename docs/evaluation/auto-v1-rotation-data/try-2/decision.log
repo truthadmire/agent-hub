@@ -1,0 +1,33 @@
+Hydrogen High 写（Antigravity） · 不审查 · 跳过规划 · 修不好再请 Carbon High
+· Codex 7 天额度已用 91%，12月2日 16:15 重置，作者改用 Antigravity。
+· 作者用 Hydrogen High：第 3 阶段代码任务 2 篇都是 14/14，约 0.53 美元/篇。
+· 跳过规划，一人写完：第 3 阶段规划拆成 5 项，得分与 Sol 单写相同（14/14），成本约为 2 倍，还要人工验收。
+· 不做模型审查：项目有命令检查，失败时交回作者修复。第 3 阶段 Hydrogen 满分稿再加 Astra 审查，每篇多花 4.9 到 11 credits，得分不变。
+· 要求作者把规格里的关键边界写成测试：第 3 阶段 Luna 一篇可见测试全过，仍漏了 06:00 夜班边界。
+· 检查修复用完仍不通过时，升级一次：Carbon High（Antigravity）审查并直接改定。它改定的效果数据不足，保守只升级一次。
+· 额度：Codex 7 天额度已用 91%，12月2日 16:15 重置；Antigravity Gemini 模型：7 天额度已用 21.4%，12月3日 23:15 重置；5 小时额度已用 0.1%，11月30日 14:06 重置。用到 90% 以上或报额度受限时，作者改用另一家；两家都读到额度时，按到重置前每天可用的余量轮换。一次 Sol 代码任务实测不到 1 个百分点。
+R1 needs_user permission ["implementation/failed"]
+{
+ "gemini-weekly": {
+  "before": 0.7861127853393555,
+  "after": 0.7763673067092896,
+  "used_points": 0.9745
+ },
+ "gemini-5h": {
+  "before": 0.9989150762557983,
+  "after": 0.9799333214759827,
+  "used_points": 1.8982
+ },
+ "3p-weekly": {
+  "before": 1,
+  "after": 1,
+  "used_points": 0
+ },
+ "3p-5h": {
+  "before": 1,
+  "after": 1,
+  "used_points": 0
+ }
+}
+CLI starts: 1/5
+exit 0

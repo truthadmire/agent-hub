@@ -1,0 +1,395 @@
+{
+  "acceptance" : [
+
+  ],
+  "artifacts" : [
+    {
+      "createdAt" : 817696439.891833,
+      "id" : "0A3496B3-3FCF-4972-9AE6-60C032F12590",
+      "kind" : "patch",
+      "path" : "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/results/68E9BCF6-51A8-4E04-9B07-568534E82550/fba9e8371998b1cbdc34a5b24a8d529a9a787d9a.patch",
+      "snapshot" : "fba9e8371998b1cbdc34a5b24a8d529a9a787d9a",
+      "title" : "整合差异 · 8 个文件"
+    }
+  ],
+  "attempts" : [
+    {
+      "changedPaths" : [
+        "payroll/calendar.py",
+        "payroll/cli.py",
+        "payroll/engine.py",
+        "payroll/ingest.py",
+        "payroll/model.py",
+        "payroll/policy.py",
+        "payroll/report.py",
+        "tests/test_ledger.py"
+      ],
+      "configuration" : {
+        "allowedFallbacks" : [
+
+        ],
+        "disabledProviders" : [
+          "dsh"
+        ],
+        "enabledRoles" : [
+          "lead"
+        ],
+        "executableOverrides" : {
+          "antigravity" : "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/bin/agy",
+          "codex" : "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/bin/codex"
+        },
+        "maxAttempts" : 7,
+        "maxConcurrent" : 1,
+        "maxRepairs" : 2,
+        "maxRetries" : 0,
+        "maxSeconds" : 1200,
+        "models" : {
+          "lead" : "gemini-4-hydrogen-high"
+        },
+        "paidProviders" : [
+
+        ],
+        "providerConcurrency" : {
+
+        },
+        "roles" : {
+          "backend" : "codex",
+          "frontend" : "antigravity",
+          "lead" : "antigravity",
+          "review" : "codex",
+          "test" : "dsh"
+        },
+        "verificationCommands" : [
+          [
+            "python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests"
+          ]
+        ]
+      },
+      "context" : {
+        "usedTokens" : 89414
+      },
+      "endedAt" : 817696438.775524,
+      "executable" : "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/bin/agy",
+      "generation" : 1,
+      "id" : "C1E48FB5-CB18-4B00-804B-8A3940E4C866",
+      "inputTokens" : 99220,
+      "integratedCommit" : "fba9e8371998b1cbdc34a5b24a8d529a9a787d9a",
+      "itemID" : "implementation",
+      "model" : "gemini-4-hydrogen-high",
+      "outputTokens" : 45532,
+      "pid" : 74696,
+      "planRevision" : 1,
+      "processGroup" : 74695,
+      "processIdentity" : "eyJwaWQiOjc0Njk2LCJleGVjdXRhYmxlUGF0aCI6IlwvdmFyXC9mb2xkZXJzXC9oelwveHF6dHBkNzEwejVnMWNqeGN0bTB4Z2ptMDAwMGdwXC9UXC9hZ2VudGh1Yi1xdW90YS5yb3RhdGlvbi5lNjBsd3NoNVwvUjFcL2JpblwvYWd5Iiwia2VybmVsRXhlY3V0YWJsZVBhdGgiOiJcL2Jpblwvc2giLCJwcm9jZXNzR3JvdXAiOjc0Njk1LCJ3b3JraW5nRGlyZWN0b3J5IjoiXC92YXJcL2ZvbGRlcnNcL2h6XC94cXp0cGQ3MTB6NWcxY2p4Y3RtMHhnam0wMDAwZ3BcL1RcL2FnZW50aHViLXF1b3RhLnJvdGF0aW9uLmU2MGx3c2g1XC9SMVwvbWFuYWdlZFwvd29ya3RyZWVzXC9jMWU0OGZiNS1jYjE4LTRiMDAtODA0Yi04YTM5NDBlNGM4NjYiLCJib290U2Vzc2lvbiI6IjY0RDFEMTIzLTRGNTYtNDk1My04NDY3LThFQzkwMjYwQTM0MyIsInN0YXJ0U2Vjb25kcyI6MTc5NjAwMzM0MSwidXNlcklEIjo1MDIsInN0YXJ0TWljcm9zZWNvbmRzIjoyMTQ4NzV9",
+      "processStartedAt" : 817696141.214875,
+      "provider" : "antigravity",
+      "providerSessionID" : "96f62a65-a919-4cf8-bc53-880c949442fc",
+      "requirementRevision" : 1,
+      "role" : "lead",
+      "startedAt" : 817696140.633456,
+      "state" : "succeeded",
+      "summary" : "已完成 [ISSUE.md](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/c1e48fb5-cb18-4b00-804b-8a3940e4c866/ISSUE.md) 中 R01–R12 全部问题修复及 F01、F02 两项需求实现，严格遵循 [docs/SPEC.md](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/c1e48fb5-cb18-4b00-804b-8a3940e4c866/docs/SPEC.md)，仅使用 Python 标准库，且未修改 `ISSUE.md`。\n\n### 实际修改的文件\n\n- [payroll/ingest.py](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/c1e48fb5-cb18-4b00-804b-8a3940e4c866/payroll/ingest.py)：\n  - R01：`read_file` 使用 `utf-8-sig` 接受可选 UTF-8 BOM；`employee_id`、`shift_date`、`clock`、`rate` 对数据字段先做空白裁剪（表头不裁剪），并在裁剪后校验控制字符。\n  - R02：`shift_from_fields` 在 `end_clock < start_clock` 时将结束日期顺延至次日。\n  - R12：`rate` 使用 `RATE_PATTERN.fullmatch` 严格校验正十进制格式（拒绝科学计数法、正负号、过多位数等）。\n- [payroll/model.py](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/c1e48fb5-cb18-4b00-804b-8a3940e4c866/payroll/model.py)：\n  - R02：移除 `Shift.__post_init__` 中禁止跨日的校验，保留 `end > start` 与分钟边界检查。\n- [payroll/calendar.py](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/c1e48fb5-cb18-4b00-804b-8a3940e4c866/payroll/calendar.py)：\n  - R03/R04：`WEEK_START` 改为 `MONDAY`（`0`）；`split_shift` 按每段自身的 `start.date()` 计算所属周。\n  - R06：`NIGHT_END` 改为 `6 * 60`（06:00）。\n- [payroll/policy.py](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/c1e48fb5-cb18-4b00-804b-8a3940e4c866/payroll/policy.py)：\n  - R07：`REGULAR_ALLOWANCE` 改为 `2400`。\n  - R05：`rounded_cents` 改为精确的半数向偶舍入（round half to even）。\n- [payroll/engine.py](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/c1e48fb5-cb18-4b00-804b-8a3940e4c866/payroll/engine.py)：\n  - R04/R05/R08：`Week.add` 累加精确 `Fraction` 金额并在 `Week.close` 统一舍入；`rows_from_shifts` 按 `segment.week` 分组并使用各段来源班次 `shift.rate`。\n  - R09：`reject_overlaps` 按员工分组比较半开区间 `shift.start < previous.end`（支持跨日重叠校验、允许相接班次及不同员工并行工作）。\n  - R10/R11：`summarize` 按 `(row.employee, row.week)` 升序排序，并独立累加所有分钟列（含 `overtime_minutes` 与加班时段 `night_minutes`）及已显示行 `cents`。\n  - F01：`make_report` 支持可选 `employee` 参数，全量校验后再按精确员工 ID 过滤并汇总。\n- [payroll/report.py](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/c1e48fb5-cb18-4b00-804b-8a3940e4c866/payroll/report.py)：\n  - F02：新增 `as_json`，输出含 `rows` 与 `totals` 的 JSON 字符串。\n- [payroll/cli.py](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/c1e48fb5-cb18-4b00-804b-8a3940e4c866/payroll/cli.py)：\n  - R01：`read_input` 对标准输入使用 `utf-8-sig` 解码。\n  - F01/F02：新增 `--employee` 与 `--format {text,json}` 参数，位置可在 `INPUT` 前后，非法格式通过 `ArgumentParser.error` 走统一错误出口（退出码 2，`payroll: ...` 单行输出至 stderr，stdout 为空）。\n- [tests/test_ledger.py](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/c1e48fb5-cb18-4b00-804b-8a3940e4c866/tests/test_ledger.py)：\n  - 保留全部原有 25 个测试，新增 20 个测试覆盖 BOM/编码/空输入、表头不裁剪与字段裁剪、日期/时间/费率边界、跨多行报错行号、半开区间相接与跨日重叠、周边界切分、夜间窗口边界、40 小时阈值、中周调薪、分片汇总与向偶舍入、排序、`--employee` 全量先验与无匹配零总计、`--format json` 及 CLI `--help` / 错误处理。\n\n### 执行的检查\n\n- `python3 -m unittest discover -s tests -v`：45 个测试全部通过（`Ran 45 tests in 0.173s`, `OK`）。\n- `python3 -c \"import doctest, importlib, pkgutil, payroll; [doctest.testmod(importlib.import_module(f'payroll.{m.name}'), raise_on_error=True) for m in pkgutil.iter_modules(payroll.__path__)]\"`：全部包内 doctest 通过（退出码 0）。\n\n无已知遗留问题。\n",
+      "usageObservedAt" : 817696438.775528,
+      "usageSource" : "CLI 报告的 Token 用量",
+      "workspace" : {
+        "baseCommit" : "aad39e1e7ab6145468b89fdd240d1aa487c68345",
+        "branch" : "agent-hub/68e9bcf6-51a8-4e04-9b07-568534e82550/attempt-c1e48fb5-cb18-4b00-804b-8a3940e4c866",
+        "id" : "C1E48FB5-CB18-4B00-804B-8A3940E4C866",
+        "path" : "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/c1e48fb5-cb18-4b00-804b-8a3940e4c866",
+        "snapshot" : "fba9e8371998b1cbdc34a5b24a8d529a9a787d9a"
+      }
+    }
+  ],
+  "createdAt" : 817696138.508431,
+  "crossReview" : true,
+  "decisions" : [
+
+  ],
+  "elapsedSeconds" : 303.2958540916443,
+  "generation" : 1,
+  "goal" : "修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。",
+  "handoffs" : [
+    {
+      "artifactIDs" : [
+        "0A3496B3-3FCF-4972-9AE6-60C032F12590"
+      ],
+      "completed" : [
+        "implementation"
+      ],
+      "createdAt" : 817696439.892316,
+      "decisions" : [
+
+      ],
+      "fromAttemptID" : "C1E48FB5-CB18-4B00-804B-8A3940E4C866",
+      "goal" : "修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。",
+      "id" : "591FEFE1-CE0B-474B-974E-44D7D1756B53",
+      "interfaces" : [
+
+      ],
+      "issues" : [
+
+      ],
+      "nextAction" : "执行后续依赖项，或验证已整合的结果。",
+      "planRevision" : 1,
+      "remaining" : [
+
+      ],
+      "requirementRevision" : 1,
+      "verificationIDs" : [
+        "E5B23471-224B-4395-A465-49957370E979"
+      ],
+      "workspace" : {
+        "baseCommit" : "aad39e1e7ab6145468b89fdd240d1aa487c68345",
+        "branch" : "agent-hub/68e9bcf6-51a8-4e04-9b07-568534e82550/attempt-c1e48fb5-cb18-4b00-804b-8a3940e4c866",
+        "id" : "C1E48FB5-CB18-4B00-804B-8A3940E4C866",
+        "path" : "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/c1e48fb5-cb18-4b00-804b-8a3940e4c866",
+        "snapshot" : "fba9e8371998b1cbdc34a5b24a8d529a9a787d9a"
+      }
+    }
+  ],
+  "id" : "68E9BCF6-51A8-4E04-9B07-568534E82550",
+  "includeUncommitted" : false,
+  "isArchived" : false,
+  "originalGoal" : "修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。",
+  "overrides" : {
+    "allowedFallbacks" : [
+
+    ],
+    "disabledProviders" : [
+      "dsh"
+    ],
+    "enabledRoles" : [
+      "lead"
+    ],
+    "executableOverrides" : {
+      "antigravity" : "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/bin/agy",
+      "codex" : "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/bin/codex"
+    },
+    "maxAttempts" : 7,
+    "maxConcurrent" : 1,
+    "maxRepairs" : 2,
+    "maxRetries" : 0,
+    "maxSeconds" : 1200,
+    "models" : {
+      "lead" : "gemini-4-hydrogen-high"
+    },
+    "paidProviders" : [
+
+    ],
+    "providerConcurrency" : {
+
+    },
+    "roles" : {
+      "lead" : "antigravity"
+    },
+    "verificationCommands" : [
+      [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ]
+    ]
+  },
+  "phase" : "verifying",
+  "plan" : {
+    "acceptance" : [
+
+    ],
+    "checks" : [
+      "在整合后的工作树中运行已配置或自动识别的项目检查。"
+    ],
+    "goal" : "修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。",
+    "interfaces" : [
+
+    ],
+    "items" : [
+      {
+        "deliverables" : [
+          "在任务工作树中完成所需更改，列出实际修改的文件和执行的检查。",
+          "把规格或验收标准里的关键边界（区间开闭、跨日、舍入、编码与空输入等）写成可判定的测试，只新增，不删除或改弱已有测试。"
+        ],
+        "dependencies" : [
+
+        ],
+        "id" : "implementation",
+        "inputs" : [
+          "修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。"
+        ],
+        "provider" : "antigravity",
+        "readScope" : [
+          "."
+        ],
+        "role" : "lead",
+        "state" : "integrated",
+        "title" : "修正排班和计薪",
+        "workspace" : {
+          "baseCommit" : "aad39e1e7ab6145468b89fdd240d1aa487c68345",
+          "branch" : "agent-hub/68e9bcf6-51a8-4e04-9b07-568534e82550/attempt-c1e48fb5-cb18-4b00-804b-8a3940e4c866",
+          "id" : "C1E48FB5-CB18-4B00-804B-8A3940E4C866",
+          "path" : "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/c1e48fb5-cb18-4b00-804b-8a3940e4c866",
+          "snapshot" : "fba9e8371998b1cbdc34a5b24a8d529a9a787d9a"
+        },
+        "writeScope" : [
+          "."
+        ]
+      }
+    ],
+    "questions" : [
+
+    ],
+    "requirementRevision" : 1,
+    "revision" : 1
+  },
+  "planRevision" : 1,
+  "priority" : 0,
+  "projectID" : "bc2d679e6b3febaeff8c3c62aac04e8a649e9c690184bda36f2f075d85b9c068",
+  "repairCount" : 0,
+  "requirementRevision" : 1,
+  "retryCount" : 0,
+  "reviewRounds" : 0,
+  "reviewerRevises" : false,
+  "runtimeConfig" : {
+    "allowedFallbacks" : [
+
+    ],
+    "disabledProviders" : [
+      "dsh"
+    ],
+    "enabledRoles" : [
+      "lead"
+    ],
+    "executableOverrides" : {
+      "antigravity" : "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/bin/agy",
+      "codex" : "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/bin/codex"
+    },
+    "maxAttempts" : 7,
+    "maxConcurrent" : 1,
+    "maxRepairs" : 2,
+    "maxRetries" : 0,
+    "maxSeconds" : 1200,
+    "models" : {
+      "lead" : "gemini-4-hydrogen-high"
+    },
+    "paidProviders" : [
+
+    ],
+    "providerConcurrency" : {
+
+    },
+    "roles" : {
+      "backend" : "codex",
+      "frontend" : "antigravity",
+      "lead" : "antigravity",
+      "review" : "codex",
+      "test" : "dsh"
+    },
+    "verificationCommands" : [
+      [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ]
+    ]
+  },
+  "state" : "completed",
+  "strategy" : {
+    "authorModel" : "gemini-4-hydrogen-high",
+    "authorProvider" : "antigravity",
+    "authorTier" : "economy",
+    "boundaryTests" : true,
+    "decidedAt" : 817696138,
+    "escalationModel" : "gemini-4-carbon-high",
+    "escalationProvider" : "antigravity",
+    "reasons" : [
+      "Codex 7 天额度已用 95%，12月2日 16:15 重置，作者改用 Antigravity。",
+      "作者用 Hydrogen High：第 3 阶段代码任务 2 篇都是 14/14，约 0.53 美元/篇。",
+      "跳过规划，一人写完：第 3 阶段规划拆成 5 项，得分与 Sol 单写相同（14/14），成本约为 2 倍，还要人工验收。",
+      "不做模型审查：项目有命令检查，失败时交回作者修复。第 3 阶段 Hydrogen 满分稿再加 Astra 审查，每篇多花 4.9 到 11 credits，得分不变。",
+      "要求作者把规格里的关键边界写成测试：第 3 阶段 Luna 一篇可见测试全过，仍漏了 06:00 夜班边界。",
+      "检查修复用完仍不通过时，升级一次：Carbon High（Antigravity）审查并直接改定。它改定的效果数据不足，保守只升级一次。",
+      "额度：Codex 7 天额度已用 95%，12月2日 16:15 重置；Antigravity Gemini 模型：7 天额度已用 21.7%，12月3日 23:15 重置；5 小时额度已用 1.2%，11月30日 14:06 重置。用到 90% 以上或报额度受限时，作者改用另一家；两家都读到额度时，按到重置前每天可用的余量轮换。一次 Sol 代码任务实测不到 1 个百分点。"
+    ],
+    "reviewRounds" : 0,
+    "reviewerRevises" : false,
+    "skipsPlanning" : true,
+    "source" : "auto",
+    "summary" : "Hydrogen High 写（Antigravity） · 不审查 · 跳过规划 · 修不好再请 Carbon High",
+    "workMode" : "code"
+  },
+  "summary" : "共更改 8 个文件，完成验收 1 项（其中 0 项已豁免）。结果保存在 agent-hub/68e9bcf6-51a8-4e04-9b07-568534e82550/task 分支。",
+  "switchCount" : 0,
+  "title" : "修正排班和计薪",
+  "updatedAt" : 817696441.80861,
+  "verifications" : [
+    {
+      "command" : [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ],
+      "directory" : "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/00f71785-0a60-450b-ba5a-aed88f2e3f36",
+      "endedAt" : 817696140.23507,
+      "environment" : "Version 26.6.2 (Build 25G83) · /Library/Frameworks/Python.framework/Versions/3.14/bin/python3 · Python 3.14.2 · 源代码树 9b6555c98a8628da7454750130f0742c3263297a → 9b6555c98a8628da7454750130f0742c3263297a",
+      "evidence" : "\n....................EEFFF\n======================================================================\nERROR: test_overnight_submission (test_ledger.PublicReports.test_overnight_submission)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/00f71785-0a60-450b-ba5a-aed88f2e3f36/payroll/ingest.py\", line 192, in iter_shifts\n    yield shift_from_fields(fields, line)\n          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/00f71785-0a60-450b-ba5a-aed88f2e3f36/payroll/ingest.py\", line 148, in shift_from_fields\n    return Shift(employee, start, end, rate(fields[\"rate\"]), line)\n  File \"<string>\", line 8, in __init__\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/00f71785-0a60-450b-ba5a-aed88f2e3f36/payroll/model.py\", line 129, in __post_init__\n    raise LedgerError(\"end must follow start\")\npayroll.model.LedgerError: end must follow start\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/00f71785-0a60-450b-ba5a-aed88f2e3f36/tests/test_ledger.py\", line 28, in test_overnight_submission\n    self.assertEqual(parse(\"Lee,2026-11-23,23:00,01:00,12\\n\")[0].minutes, 120)\n                     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/00f71785-0a60-450b-ba5a-aed88f2e3f36/tests/test_ledger.py\", line 20, in parse\n    return shifts_from_csv(io.StringIO(HEADER + text))\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/00f71785-0a60-450b-ba5a-aed88f2e3f36/payroll/ingest.py\", line 199, in shifts_from_csv\n    return list(iter_shifts(stream))\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/00f71785-0a60-450b-ba5a-aed88f2e3f36/payroll/ingest.py\", line 194, in iter_shifts\n    raise LedgerError(f\"line {line}: {error}\") from error\npayroll.model.LedgerError: line 2: end must follow start\n\n======================================================================\nERROR: test_parallel_employees (test_ledger.PublicReports.test_parallel_employees)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/00f71785-0a60-450b-ba5a-aed88f2e3f36/tests/test_ledger.py\", line 36, in test_parallel_employees\n    self.assertEqual(len(make_report(shifts).rows), 2)\n                         ~~~~~~~~~~~^^^^^^^^\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/00f71785-0a60-450b-ba5a-aed88f2e3f36/payroll/engine.py\", line 129, in make_report\n    return summarize(rows_from_shifts(shifts))\n                     ~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/00f71785-0a60-450b-ba5a-aed88f2e3f36/payroll/engine.py\", line 102, in rows_from_shifts\n    reject_overlaps(shifts)\n    ~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/00f71785-0a60-450b-ba5a-aed88f2e3f36/payroll/engine.py\", line 85, in reject_overlaps\n    raise LedgerError(f\"line {shift.line}: overlaps shift on line {previous.line}\")\npayroll.model.LedgerError: line 3: overlaps shift on line 2\n\n======================================================================\nFAIL: test_rejects_scientific_rate (test_ledger.PublicReports.test_rejects_scientific_rate)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/00f71785-0a60-450b-ba5a-aed88f2e3f36/tests/test_ledger.py\", line 39, in test_rejects_scientific_rate\n    with self.assertRaises(LedgerError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: LedgerError not raised\n\n======================================================================\nFAIL: test_sheet_identity (test_ledger.PublicReports.test_sheet_identity)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/00f71785-0a60-450b-ba5a-aed88f2e3f36/tests/test_ledger.py\", line 25, in test_sheet_identity\n    self.assertEqual(parse(\"  Lee  ,2026-11-23,08:00,09:00,12\\n\")[0].employee, \"Lee\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '  Lee  ' != 'Lee'\n-   Lee  \n+ Lee\n\n\n======================================================================\nFAIL: test_week_label (test_ledger.PublicReports.test_week_label)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/00f71785-0a60-450b-ba5a-aed88f2e3f36/tests/test_ledger.py\", line 32, in test_week_label\n    self.assertEqual(make_report(shift).rows[0].week, date(2026, 11, 23))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: datetime.date(2026, 11, 22) != datetime.date(2026, 11, 23)\n\n----------------------------------------------------------------------\nRan 25 tests in 0.003s\n\nFAILED (failures=3, errors=2)\n",
+      "exitCode" : 1,
+      "id" : "E5B23471-224B-4395-A465-49957370E979",
+      "name" : "Baseline · Check 1 · python3",
+      "reason" : "命令退出码为 1。",
+      "required" : false,
+      "requirementRevision" : 1,
+      "snapshot" : "aad39e1e7ab6145468b89fdd240d1aa487c68345",
+      "snapshotAfter" : "aad39e1e7ab6145468b89fdd240d1aa487c68345",
+      "startedAt" : 817696140.063292,
+      "state" : "failed"
+    },
+    {
+      "command" : [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ],
+      "directory" : "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/68e9bcf6-51a8-4e04-9b07-568534e82550",
+      "endedAt" : 817696441.001308,
+      "environment" : "Version 26.6.2 (Build 25G83) · /Library/Frameworks/Python.framework/Versions/3.14/bin/python3 · Python 3.14.2 · 源代码树 e8ee910f026154197915a965e31f2fb16072b6f7 → e8ee910f026154197915a965e31f2fb16072b6f7",
+      "evidence" : "\n.............................................\n----------------------------------------------------------------------\nRan 45 tests in 0.167s\n\nOK\n",
+      "exitCode" : 0,
+      "id" : "20A6B517-F383-4204-A61C-215D3F1A2373",
+      "name" : "Check 1 · python3",
+      "required" : true,
+      "requirementRevision" : 1,
+      "snapshot" : "fba9e8371998b1cbdc34a5b24a8d529a9a787d9a",
+      "snapshotAfter" : "fba9e8371998b1cbdc34a5b24a8d529a9a787d9a",
+      "startedAt" : 817696440.626612,
+      "state" : "passed"
+    }
+  ],
+  "workspace" : {
+    "baseCommit" : "aad39e1e7ab6145468b89fdd240d1aa487c68345",
+    "branch" : "agent-hub/68e9bcf6-51a8-4e04-9b07-568534e82550/task",
+    "id" : "68E9BCF6-51A8-4E04-9B07-568534E82550",
+    "path" : "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/R1/managed/worktrees/68e9bcf6-51a8-4e04-9b07-568534e82550",
+    "snapshot" : "fba9e8371998b1cbdc34a5b24a8d529a9a787d9a"
+  }
+}

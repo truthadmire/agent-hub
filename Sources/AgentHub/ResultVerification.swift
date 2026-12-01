@@ -11,7 +11,10 @@ struct ResultVerification: View {
     @State private var waive = false
     @State private var history = false
 
-    private var current: [HubVerification] {
+    private var current: [HubVerification] { Self.current(task: task, commit: commit) }
+
+    /// The latest record per check for the current requirement that verified exactly this commit.
+    static func current(task: HubTask, commit: String?) -> [HubVerification] {
         guard let commit else { return [] }
         var names = Set<String>()
         return task.verifications.reversed().filter {
@@ -91,7 +94,7 @@ private struct ResultCheckRow: View {
     let check: HubVerification
     private var status: (String, String, Color) {
         switch check.state {
-        case .passed: return ("通过", "checkmark.circle.fill", HubDesign.accent)
+        case .passed: return ("通过", "checkmark.circle.fill", HubDesign.green)
         case .failed: return ("失败", "xmark.circle", .red)
         case .notRun: return ("未运行", "circle.dashed", HubDesign.muted)
         case .blocked: return ("受阻", "exclamationmark.circle", HubDesign.amber)

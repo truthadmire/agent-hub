@@ -1,0 +1,25 @@
+{
+  "id": "R1",
+  "unit": "R1",
+  "lead": {
+    "provider": "agy",
+    "model": "gemini-4-hydrogen-high"
+  },
+  "baseline": "aad39e1e7ab6145468b89fdd240d1aa487c68345",
+  "seed_tree": "9b6555c98a8628da7454750130f0742c3263297a",
+  "start": null,
+  "pair": null,
+  "roles": {
+    "lead": {
+      "provider": "agy",
+      "model": "gemini-4-hydrogen-high"
+    },
+    "review": {
+      "provider": "agy",
+      "model": "gemini-4-carbon-high"
+    }
+  },
+  "launch_cap": 7,
+  "review_rounds": 1,
+  "reviewer_revises": true
+}

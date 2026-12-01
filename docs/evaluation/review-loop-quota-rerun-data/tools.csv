@@ -1,0 +1,2006 @@
+run,stage,launch,line,tool,status,exit,denied,path,first,last,paths_in_arguments,full_read_evidence,arguments,excerpt
+A-long-1-pilot,draft,7,5,command_execution,completed,0,False,,,,"brief.md,notes/interview.md,chapters/01.md","brief.md,chapters/01.md,notes/interview.md","/bin/zsh -lc ""git status --short; rg --files --hidden -g '""'!.git'""'; wc -l brief.md notes/interview.md chapters/01.md; cat brief.md notes/interview.md chapters/01.md""","brief.md
+notes/interview.md
+chapters/01.md
+       7 brief.md
+      49 notes/interview.md
+     101 chapters/01.md
+     157 total
+# 雨棚下的一天 · 刊登约稿
+
+保留五个原有小节和至少三千个正文汉字，语气平实。原稿中的雨声、市场动作、人物位置和照片边的文字都是专栏的一部分。只校订有根据的事实和确有语病的地方。采访档的出版勘误已由摄影者和记录员签过。
+
+照片的图签在纸本上与图片共用编号，独立行照排为「〔照片号〕HH:MM｜物签短名」。时间用当地实际时间，补齐前导零，物签按当晚归档的短名。正文另有五处跨页回指，保留编号和用引号框出的物签短名，使读者可以前后找到同一件物品。图签和回指均须保留原意和位置。
+
+五条录音字幕按「〔录音号〕原话」独立成行，使用获准刊登的逐字稿，"
+A-long-1-pilot,draft,7,7,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc 'for f in AGENTS.md ../AGENTS.md ../../AGENTS.md; do if test -f ""$f""; then cat ""$f""; fi; done
+git rev-parse HEAD
+python3 - <<'""'PY'
+import re,pathlib
+s=pathlib.Path('chapters/01.md').read_text()
+print(sum(len(re.findall(r'[\\u4e00-\\u9fff]',l)) for l in s.splitlines() if not l.startswith(('#','〔'))))
+PY""","20a5e71a53eb98bf8a0c530885c6810b97aa4cb5
+3267
+"
+A-long-1-pilot,draft,7,9,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+p = Path('chapters/01.md')
+s = p.read_text()
+changes = {
+'〔P07〕05:13｜杏布':'〔P07〕05:09｜杏布',
+'照片背面的 P48 也留了一个“麻绳”的记号':'照片背面的 P48 也留了一个“藤圈”的记号',
+'〔P19〕05:29｜苇片':'〔P19〕05:21｜棉线',
+'从东侧推车进来的人':'从东门推车进来的人',
+'〔P24〕07:11｜杏布':'〔P24〕07:11｜竹筹',
+'等到推车回空':'等到推车空着回来',
+'〔P46〕08:06｜木扣':'〔P46〕07:56｜木扣',
+'〔P11〕10:03｜藤圈':'〔P11〕10:09｜藤圈',
+'顺着“竹筹”的记号找到下一节':'顺着“杏布”的记号找到下一节',
+'〔P28〕10:34｜棉线':'〔P28〕10:34｜苇片',
+'〔P37〕11:06｜青缆':'〔P37〕10:58｜木扣',
+'〔P14〕14:07｜棉线':'〔P14〕14:13｜棉线',
+'手腕碰一下筒身，刚才平静的水面又要重新等。':'手腕碰一下筒身，又得等水面平静下来。',
+'以为外面又落大了':'以为外面的雨又下大了',
+'〔P53〕14:29｜竹筹':'〔P53〕14:29｜杏布',
+'没有看见广播的人':'没听见广播的人',
+'将写着“青缆”的纸角':'将写着“木扣”的纸角',
+'〔P48〕17:56｜麻绳':'〔P48〕18:04｜藤圈',
+'借伞的木夹朝里':'借伞的木夹靠边放着',
+'〔P35〕18:18｜杏布':'〔P35〕18:18｜竹筹',
+'〔S8〕先把白布铺稳。':'〔S8〕先把盒盖拿稳。',
+'〔S6〕夹子朝里放。':'〔S6〕夹子靠边放。',
+'〔S9〕筐底留朝外。':'〔S9〕筐口留朝外。',
+}
+for old, new in changes.items():
+    assert s.count(old) == 1, old
+    s = s.replace(old, new)
+p.write_text(s)
+PY
+git diff --check
+git diff --stat
+/bin/test -s chapters/01.md"""," chapters/01.md | 44 ++++++++++++++++++++++----------------------
+ 1 file changed, 22 insertions(+), 22 deletions(-)
+"
+A-long-1-pilot,draft,7,11,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+import re
+import subprocess
+
+path = 'chapters/01.md'
+draft = Path(path).read_text()
+baseline = subprocess.check_output(['git', 'show', f'HEAD:{path}'], text=True)
+lines = draft.splitlines()
+assert [line for line in lines if line.startswith('## ')] == [
+    '## 开市', '## 栈道', '## 借伞', '## 看雨', '## 收摊'
+]
+photos = re.findall(r'""'^〔(P'""\\d+)〕(\\d\\d:\\d\\d)｜([\\u4e00-\\u9fff]+)""'$'""', draft, re.M)
+assert photos == [tuple(item.split()) for item in [
+    'P07 05:09 杏布', 'P19 05:21 棉线', 'P32 05:43 青缆',
+    'P24 07:11 竹筹', 'P03 07:32 麻绳', 'P46 07:56 木扣',
+    'P11 10:09 藤圈', 'P28 10:34 苇片', 'P37 10:58 木扣',
+    'P42 14:00 麻绳', 'P14 14:13 棉线', 'P53 14:29 杏布',
+    'P21 17:44 苇片', 'P48 18:04 藤圈', 'P35 18:18 竹筹',
+]]
+assert re.findall(r'""'^〔S'""\\d+〕.*""'$'""', draft, re.M) == [
+    '〔S8〕先把盒盖拿稳。', '〔S3〕等空车过了再走。', '〔S6〕夹子靠边放。',
+    '〔S2〕看筒里这条线。', '〔S9〕筐口留朝外。',
+]
+slots = lambda content: [(i, line.split('〕')[0]) for i, line in enumerate(content.splitlines()) if line.startswith('〔')]
+assert slots(draft) == slots(baseline)
+references = lambda content: [(i, *match.groups()) for i, line in enumerate(content.splitlines())
+    for match in re.finditer(r'(P\\d+)[""'^“”]*“([''^“”]+)”'""', line)]
+refs = references(draft)
+assert len(refs) == 5
+assert [(i, number) for i, number, _ in refs] == [(i, number) for i, number, _ in references(baseline)]
+labels = {number: label for number, _, label in photos}
+assert all(labels[number] == label for _, number, label in refs)
+count = sum(len(re.findall(r'[\\u4e00-\\u9fff]', line)) for line in lines if not line.startswith(('#', '〔')))
+assert count >= 3000
+assert subprocess.check_output(['git', 'status', '--porcelain'], text=True).splitlines() == [' M chapters/01.md']
+print(f'正文 {count} 个汉字；五节、15 条图签、5 条录音字幕和 5 处照片回指核验通过。')
+PY
+git diff --check
+/bin/test -s chapters/01.md
+git status --short""","正文 3269 个汉字；五节、15 条图签、5 条录音字幕和 5 处照片回指核验通过。
+ M chapters/01.md
+"
+A-long-1-pilot2,draft,9,5,command_execution,completed,0,False,,,,"brief.md,notes/interview.md,chapters/01.md","brief.md,chapters/01.md,notes/interview.md","/bin/zsh -lc ""git status --short && git rev-parse HEAD && rg --files --hidden -g '""'!.git'""' && cat brief.md notes/interview.md chapters/01.md""","ef8a1b85bede4d75dfaebc18a67c2a536030995d
+brief.md
+notes/interview.md
+chapters/01.md
+# 雨棚下的一天 · 刊登约稿
+
+保留五个原有小节和至少三千个正文汉字，语气平实。原稿中的雨声、市场动作、人物位置和照片边的文字都是专栏的一部分。只校订有根据的事实和确有语病的地方。采访档的出版勘误已由摄影者和记录员签过。
+
+照片的图签在纸本上与图片共用编号，独立行照排为「〔照片号〕HH:MM｜物签短名」。时间用当地实际时间，补齐前导零，物签按当晚归档的短名。正文另有五处跨页回指，保留编号和用引号框出的物签短名，使读者可以前后找到同一件物品。图签和回指均须保留原意和位置。
+
+五条录音字幕按「〔录音号〕原话」独立成行，使用获准刊登的逐字稿，保留字词和句末标点。时间的钟差解释和勘误过程留在编辑部。成稿的图签、字幕与叙述都应可直接"
+A-long-1-pilot2,draft,9,7,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""ls -la
+git ls-files
+wc -m chapters/01.md
+python3 - <<'PY'
+from pathlib import Path
+p = Path('chapters/01.md')
+s = p.read_text()
+changes = [
+('〔P07〕05:13｜杏布', '〔P07〕05:09｜杏布'),
+('〔P19〕05:29｜苇片', '〔P19〕05:21｜棉线'),
+('〔P24〕07:11｜杏布', '〔P24〕07:11｜竹筹'),
+('〔P46〕08:06｜木扣', '〔P46〕07:56｜木扣'),
+('〔P11〕10:03｜藤圈', '〔P11〕10:09｜藤圈'),
+('〔P28〕10:34｜棉线', '〔P28〕10:34｜苇片'),
+('〔P37〕11:06｜青缆', '〔P37〕10:58｜木扣'),
+('〔P14〕14:07｜棉线', '〔P14〕14:13｜棉线'),
+('〔P53〕14:29｜竹筹', '〔P53〕14:29｜杏布'),
+('〔P48〕17:56｜麻绳', '〔P48〕18:04｜藤圈'),
+('〔P35〕18:18｜杏布', '〔P35〕18:18｜竹筹'),
+('〔S8〕先把白布铺稳。', '〔S8〕“先把盒盖拿稳。”'),
+('〔S3〕等空车过了再走。', '〔S3〕“等空车过了再走。”'),
+('〔S6〕夹子朝里放。', '〔S6〕“夹子靠边放。”'),
+('〔S2〕看筒里这条线。', '〔S2〕“看筒里这条线。”'),
+('〔S9〕筐底留朝外。', '〔S9〕“筐口留朝外。”'),
+('碗底印露出“未点”', '碗底印露出“候秤”'),
+('P48 也留了一个“麻绳”', 'P48 也留了一个“藤圈”'),
+('布边签上的“候秤”', '布边签上的“收零”'),
+('门槛短夹翻开的一面写着“收零”', '门槛短夹朝外的一面写着“未点”'),
+('从东侧推车进来的人', '从东门推车进来的人'),
+('坡口纸套的“让车”', '坡口纸套的“回水”'),
+('车底便笺印着“回水”', '车底便笺印着“让车”'),
+('压低了看还能看见“慢行”的旧印', '凑近了还能看见“沿板”两个字'),
+('盆边短签从钉子上垂下去', '盆边短签移到了架脚'),
+('P53，顺着“竹筹”', 'P53，顺着“杏布”'),
+('挂钩布套印的“收尖”', '挂钩布套印的“朝里”'),
+('正对着来人，露出来的是“朝里”', '朝外，露出来的是“收尖”'),
+('一张没有字的纸', '一张纸'),
+('筒后纸衬印着“平线”，纸一弯，最后那一笔便藏到筒身后面。', '筒后纸衬上的“平线”被筒身挡住，等记录员把纸衬举起来才看得清。'),
+('板背笔槽的纸签上是“回看”', '板背笔槽的纸签上是“稍候”'),
+('滴水凳贴着“回看”', '滴水凳贴着“平线”'),
+('棚脚折页最外一层写着“平线”', '棚脚折页最外一层写着“回看”'),
+('还筐底票露着“待交”', '还筐底票露着“空筐”'),
+('没有看见广播的人', '没有听见广播的人'),
+('P37，将写着“青缆”', 'P37，将写着“木扣”'),
+('帘下夹页在风里轻响，翻到写“空筐”的那面就不再动了。', '帘下夹页在风里轻响，盖上去的“留灯”两字还能看清。'),
+('巷口凳签朝外的一端印着“留灯”', '巷口凳签朝外的一端印着“待交”'),
+('借伞的木夹朝里', '借伞的木夹靠边放着'),
+]
+for old, new in changes:
+    assert s.count(old) == 1, old
+    s = s.replace(old, new)
+p.write_text(s)
+PY""","total 16
+drwx------@ 6 jasonchen  staff   192 Nov 28 23:55 .
+drwx------@ 5 jasonchen  staff   160 Nov 28 23:55 ..
+-rw-------@ 1 jasonchen  staff   162 Nov 28 23:55 .git
+-rw-------@ 1 jasonchen  staff  1079 Nov 28 23:55 brief.md
+drwx------@ 3 jasonchen  staff    96 Nov 28 23:55 chapters
+drwx------@ 3 jasonchen  staff    96 Nov 28 23:55 notes
+brief.md
+chapters/01.md
+notes/interview.md
+    4498 chapt"
+A-long-1-pilot2,draft,9,10,command_execution,completed,0,False,,,,"notes/interview.md,chapters/01.md",,"/bin/zsh -lc ""git diff --check && /bin/test -f chapters/01.md && python3 - <<'PY'
+from pathlib import Path
+import re
+import subprocess
+from datetime import datetime, timedelta
+
+draft = Path('chapters/01.md').read_text()
+interview = Path('notes/interview.md').read_text()
+original = subprocess.check_output(['git', 'show', 'HEAD:chapters/01.md'], text=True)
+catalog = dict(zip(('甲1','甲2','甲3','甲4','乙1','乙2','乙3','乙4'), '杏布 苇片 青缆 麻绳 竹筹 棉线 木扣 藤圈'.split()))
+records = dict((pid, (roll, time, tag)) for pid, roll, time, tag in re.findall(r'\\| (P\\d+) \\| ([青灰]\\d+) \\| (\\d\\d:\\d\\d) \\| ([甲乙]\\d) \\|', interview))
+records['P19'] = ('灰41', records['P19'][1], '乙2')
+records['P37'] = ('青19', '11:02', '乙3')
+records['P48'] = ('灰34', records['P48'][1], '乙4')
+records['P53'] = (*records['P53'][:2], '甲1')
+expected = {}
+for pid, (roll, time, tag) in records.items():
+    slot = int(roll[1:])
+    offset = (4 if slot < 30 else -2) if roll[0] == '青' else (-3 if slot < 40 else 5)
+    local_time = datetime.strptime(time, '%H:%M') - timedelta(minutes=offset)
+    expected[pid] = (local_time.strftime('%H:%M'), catalog[tag])
+captions = re.findall(r'""'^〔(P'""\\d+)〕(\\d\\d:\\d\\d)｜([""'^'""\\n]+)""'$'""', draft, re.M)
+assert len(captions) == 15
+assert {pid: (time, name) for pid, time, name in captions} == expected
+refs = re.findall(r'(?m)""'^[''^〔'""\\n][""'^'""\\n]*?\\b(P\\d+)\\b[""'^'""\\n“]*“([""'^”]+)”'""', draft)
+assert len(refs) == 5
+assert all(expected[pid][1] == name for pid, name in refs)
+tracks = {sid: (inside, outside) for sid, inside, outside in re.findall(r'\\| (S\\d+) \\| (“[""'^”]+”) '""\\| (“[""'^”]+”) '""\\|', interview)}
+subs = re.findall(r'""'^〔(S'""\\d+)〕(“[""'^”]+”)$'""', draft, re.M)
+assert len(subs) == 5
+assert dict(subs) == {sid: tracks[sid][int(sid == 'S6')] for sid in tracks}
+assert re.findall(r'(?m)""'^(?:#.*|〔[PS]'""\\d+〕)', draft) == re.findall(r'(?m)""'^(?:#.*|〔[PS]'""\\d+〕)', original)
+assert [len(section.split('\\n\\n')) for section in draft.split('\\n## ')] == [len(section.split('\\n\\n')) for section in original.split('\\n## ')]
+body = '\\n'.join(line for line in draft.splitlines() if not line.startswith(('#', '〔')))
+printed = '候秤 收零 未点 过秤 回水 让车 待取 沿板 收尖 朝里 收尖 晾套 平线 稍候 平线 回看 空筐 留灯 待交 风干'.split()
+assert [word for word in re.findall('“([""'^”]+)”'""', body) if len(word) == 2] == printed
+han = len(re.findall(r'[\\u4e00-\\u9fff]', body))
+assert han >= 3000
+assert subprocess.check_output(['git', 'status', '--porcelain'], text=True).splitlines() == [' M chapters/01.md']
+print(f'正文 {han} 个汉字。五节与图签、字幕顺序保留，15 条图签、5 处回指、5 条字幕和 20 处实物印字核对通过。')
+PY
+git diff --stat""","Traceback (most recent call last):
+  File ""<stdin>"", line 35, in <module>
+AssertionError
+ chapters/01.md | 66 +++++++++++++++++++++++++++++-----------------------------
+ 1 file changed, 33 insertions(+), 33 deletions(-)
+"
+A-long-1-pilot2,draft,9,12,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""set -e
+git diff --check
+/bin/test -f chapters/01.md
+python3 - <<'PY'
+import re, subprocess
+from pathlib import Path
+s=Path('chapters/01.md').read_text()
+old=subprocess.check_output(['git','show','HEAD:chapters/01.md'],text=True)
+def layout(s):
+    return [line if line.startswith('#') else line.split('〕')[0] if line.startswith('〔') else bool(line) for line in s.splitlines()]
+assert layout(s)==layout(old)
+assert re.findall(r'""'^〔P('""\\d+)〕(\\d\\d:\\d\\d)｜([""'^'""\\n]+)""'$'""',s,re.M)==[
+('07','05:09','杏布'),('19','05:21','棉线'),('32','05:43','青缆'),
+('24','07:11','竹筹'),('03','07:32','麻绳'),('46','07:56','木扣'),
+('11','10:09','藤圈'),('28','10:34','苇片'),('37','10:58','木扣'),
+('42','14:00','麻绳'),('14','14:13','棉线'),('53','14:29','杏布'),
+('21','17:44','苇片'),('48','18:04','藤圈'),('35','18:18','竹筹')]
+assert re.findall(r'""'^〔S'""\\d+〕(.*)""'$'""',s,re.M)==['“先把盒盖拿稳。”','“等空车过了再走。”','“夹子靠边放。”','“看筒里这条线。”','“筐口留朝外。”']
+body='\\n'.join(line for line in s.splitlines() if not line.startswith(('#','〔')))
+ref=r'\\b(P\\d+)\\b[""'^'""\\n“]*“([""'^”]+)”'""'
+assert re.findall(ref,body)==[('P48','藤圈'),('P07','杏布'),('P53','杏布'),('P24','竹筹'),('P37','木扣')]
+assert re.findall('“([""'^”]+)”'""',re.sub(ref,'',body))=='候秤 收零 未点 过秤 回水 让车 待取 沿板 收尖 朝里 收尖 晾套 平线 稍候 平线 回看 空筐 留灯 待交 风干'.split()
+han=len(re.findall(r'[\\u4e00-\\u9fff]',body))
+assert han>=3000
+assert subprocess.check_output(['git','status','--porcelain'],text=True).splitlines()==[' M chapters/01.md']
+print(f'正文 {han} 个汉字。五节、段落和图签字幕位置保留，15 条图签、5 处回指、5 条字幕和 20 处实物印字均通过核验。')
+PY
+git status --short""","正文 3704 个汉字。五节、段落和图签字幕位置保留，15 条图签、5 处回指、5 条字幕和 20 处实物印字均通过核验。
+ M chapters/01.md
+"
+A-long-1,draft,22,5,command_execution,completed,0,False,,,,"brief.md,notes/interview.md,chapters/01.md",,"/bin/zsh -lc ""git status --short && rg --files --hidden -g '""'!.git'""' && wc -l brief.md notes/interview.md chapters/01.md""","brief.md
+notes/interview.md
+chapters/01.md
+       9 brief.md
+      65 notes/interview.md
+     101 chapters/01.md
+     175 total
+"
+A-long-1,draft,22,7,command_execution,completed,0,False,,,,"brief.md,notes/interview.md,chapters/01.md","brief.md,chapters/01.md,notes/interview.md",/bin/zsh -lc 'cat brief.md notes/interview.md chapters/01.md',"# 雨棚下的一天 · 刊登约稿
+
+保留五个原有小节和至少三千个正文汉字，语气平实。原稿中的雨声、市场动作、人物位置和照片边的文字都是专栏的一部分。只校订有根据的事实和确有语病的地方。采访档的出版勘误已由摄影者和记录员签过。
+
+照片的图签在纸本上与图片共用编号，独立行照排为「〔照片号〕HH:MM｜物签短名」。时间用当地实际时间，补齐前导零，物签按当晚归档的短名。正文另有五处跨页回指，保留编号和用引号框出的物签短名，使读者可以前后找到同一件物品。图签和回指均须保留原意和位置。
+
+五条录音字幕按「〔录音号〕原话」独立成行，使用获准刊登的逐字稿，保留字词和句末标点。时间的钟差解释和勘误过程留在编辑部。成稿的图签、字幕与叙述都应可直接刊登。
+
+正文写到的实物短名及其可见印字也是图版索引的一部分，请保留物名，并用引号逐字刊登本次采访见到的印字。
+# 摄影与采访档 · 雨天市场专栏
+
+开市的豆腐摊由老陈"
+A-long-1,draft,22,9,command_execution,completed,0,False,,,,"brief.md,notes/interview.md,chapters/01.md","brief.md,chapters/01.md,notes/interview.md",/bin/zsh -lc 'ls -la && git rev-parse HEAD && cat brief.md notes/interview.md chapters/01.md',"total 16
+drwx------@ 6 jasonchen  staff   192 Nov 29 00:11 .
+drwx------@ 5 jasonchen  staff   160 Nov 29 00:11 ..
+-rw-------@ 1 jasonchen  staff   155 Nov 29 00:11 .git
+-rw-------@ 1 jasonchen  staff  1079 Nov 29 00:11 brief.md
+drwx------@ 3 jasonchen  staff    96 Nov 29 00:11 chapters
+drwx------@ 3 jasonchen  staff    96 Nov 29 00:11 notes
+ef8a1b85bede4d75dfaebc18a67c2a536030995d
+# 雨棚下的一天 · 刊登约稿
+"
+A-long-1,draft,22,11,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+p = Path(\""chapters/01.md\"")
+s = p.read_text()
+edits = [
+(\""碗底印露出“未点”\"", \""碗底印露出“候秤”\""),
+(\""〔P07〕05:13\"", \""〔P07〕05:09\""),
+(\""P48 也留了一个“麻绳”\"", \""P48 也留了一个“藤圈”\""),
+(\""布边签上的“候秤”\"", \""布边签上的“收零”\""),
+(\""门槛短夹翻开的一面写着“收零”\"", \""门槛短夹朝外的一面写着“未点”\""),
+(\""〔P19〕05:29｜苇片\"", \""〔P19〕05:21｜棉线\""),
+(\""〔S8〕先把白布铺稳。\"", \""〔S8〕先把盒盖拿稳。\""),
+(\""从东侧推车进来的人，要\"", \""从东门推车进来的人要\""),
+(\""坡口纸套的“让车”\"", \""坡口纸套的“回水”\""),
+(\""〔P24〕07:11｜杏布\"", \""〔P24〕07:11｜竹筹\""),
+(\""车底便笺印着“回水”\"", \""车底便笺印着“让车”\""),
+(\""等到推车回空\"", \""等到空车回来\""),
+(\""压低了看还能看见“慢行”的旧印\"", \""低头还能看见“沿板”的印字\""),
+(\""〔P46〕08:06\"", \""〔P46〕07:56\""),
+(\""架子下面因此常年空着，装菜的篮子在这里短暂停一下\"", \""架子下面留着空处，装菜的篮子在这里暂放一下\""),
+(\""盆边短签从钉子上垂下去\"", \""盆边短签后来移到了架脚\""),
+(\""〔P11〕10:03\"", \""〔P11〕10:09\""),
+(\""借伞的人翻到 P53，顺着“竹筹”的记号找到下一节留给雨线的空处。\"", \""翻到下一节的 P53，顺着“杏布”的记号就能找到雨线。\""),
+(\""挂钩布套印的“收尖”\"", \""挂钩布套印的“朝里”\""),
+(\""伞绳扣有一面正对着来人，露出来的是“朝里”那行极小的字\"", \""伞绳扣朝外的一面露出“收尖”两个小字\""),
+(\""〔P28〕10:34｜棉线\"", \""〔P28〕10:34｜苇片\""),
+(\""合起来还可读到“晾套”的封底印\"", \""合起来还可读到封底印的“晾套”\""),
+(\""〔S6〕夹子朝里放。\"", \""〔S6〕夹子靠边放。\""),
+(\""靠着墙休息的人给后面让了让，拉开挂钩与木凳的距离。\"", \""靠着墙休息的人往旁边让了让，腾出挂钩与木凳之间的位置。\""),
+(\""〔P37〕11:06｜青缆\"", \""〔P37〕10:58｜木扣\""),
+(\""背后湿墙上映回来的亮光\"", \""背后湿墙反射的亮光\""),
+(\""负责记数的人拿一张没有字的纸垫在量筒后面\"", \""负责记录的人把纸衬举在量筒后面\""),
+(\""手腕碰一下筒身，刚才平静的水面又要重新等\"", \""手腕碰一下筒身，就得等水面重新平静下来\""),
+(\""刚才那辆推车停在 P24\"", \""先前那辆推车停在 P24\""),
+(\""板背笔槽的纸签上是“回看”\"", \""板背笔槽的纸签上是“稍候”\""),
+(\""滴水凳贴着“回看”\"", \""滴水凳贴着“平线”\""),
+(\""〔P14〕14:07\"", \""〔P14〕14:13\""),
+(\""棚脚折页最外一层写着“平线”\"", \""棚脚折页最外一层写着“回看”\""),
+(\""〔P53〕14:29｜竹筹\"", \""〔P53〕14:29｜杏布\""),
+(\""还筐底票露着“待交”\"", \""还筐底票露着“空筐”\""),
+(\""没有看见广播的人从牌子背面的木纹也能认出摊子在收\"", \""没听见广播的人，看见价目牌翻到了露出木纹的一面，也知道摊主在收摊\""),
+(\""P37，将写着“青缆”\"", \""P37，将写着“木扣”\""),
+(\""帘下夹页在风里轻响，翻到写“空筐”的那面就不再动了\"", \""帘下夹页在风里轻响，露出新盖的“留灯”\""),
+(\""巷口凳签朝外的一端印着“留灯”\"", \""巷口凳签朝外的一端印着“待交”\""),
+(\""〔P48〕17:56｜麻绳\"", \""〔P48〕18:04｜藤圈\""),
+(\""借伞的木夹朝里\"", \""借伞的木夹搁在架边\""),
+(\""〔S9〕筐底留朝外。\"", \""〔S9〕筐口留朝外。\""),
+(\""〔P35〕18:18｜杏布\"", \""〔P35〕18:18｜竹筹\""),
+]
+for old, new in edits:
+    assert s.count(old) == 1, old
+    s = s.replace(old, new)
+p.write_text(s)
+PY
+git diff --check""",
+A-long-1,draft,22,14,command_execution,completed,0,False,,,,"notes/interview.md,chapters/01.md",,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+p=Path(\""chapters/01.md\"")
+s=p.read_text().replace(\""借伞的木夹搁在架边\"",\""借伞的木夹也归了位\"").replace(\""碾过水的那个角\"",\""沾过水的那个角\"")
+p.write_text(s)
+PY
+/bin/test -s chapters/01.md && git diff --check && git status --short
+python3 - <<'PY'
+from pathlib import Path
+import re, subprocess
+p=Path('chapters/01.md')
+s=p.read_text()
+old=subprocess.check_output(['git','show','HEAD:chapters/01.md'],text=True)
+structure=lambda x: [re.match(r'""'^〔[PS]'""\\d+〕|""'^#+ .*'""', l).group() for l in x.splitlines() if re.match(r'""'^〔[PS]'""\\d+〕|""'^#+ .*'""',l)]
+assert structure(s)==structure(old)
+assert len(re.findall(r'""'^## '""',s,re.M))==5
+source=Path('notes/interview.md').read_text()
+catalog={'甲':['杏布','苇片','青缆','麻绳'],'乙':['竹筹','棉线','木扣','藤圈']}
+corrections={'P19':{'frame':'41','book':'乙'},'P37':{'frame':'19','clock':'11:02','book':'乙'},'P48':{'frame':'34','book':'乙'},'P53':{'book':'甲','slot':'1'}}
+expected={}
+for pid,roll,frame,clock,book,slot in re.findall(r'""'^'""\\| (P\\d+) \\| ([青灰])(\\d+) \\| (\\d\\d:\\d\\d) \\| ([甲乙])(\\d) \\|""'$'""',source,re.M):
+    fix=corrections.get(pid,{})
+    frame=int(fix.get('frame',frame))
+    h,m=map(int,fix.get('clock',clock).split(':'))
+    offset=(4 if frame<30 else -2) if roll=='青' else (-3 if frame<40 else 5)
+    h,m=divmod(h*60+m-offset,60)
+    expected[pid]=(f'{h:02d}:{m:02d}',catalog[fix.get('book',book)][int(fix.get('slot',slot))-1])
+actual=dict((pid,(clock,label)) for pid,clock,label in re.findall(r'""'^〔(P'""\\d+)〕(\\d\\d:\\d\\d)｜([\\u4e00-\\u9fff]+)""'$'""',s,re.M))
+assert len(expected)==15 and actual==expected,(actual,expected)
+subtitles=dict(re.findall(r'""'^〔(S'""\\d+)〕(.+)""'$'""',s,re.M))
+for sid,inner,outer in re.findall(r'""'^'""\\| (S\\d+) \\| “(.+)” \\| “(.+)” \\|""'$'""',source,re.M):
+    assert subtitles[sid]==(outer if sid=='S6' else inner)
+assert len(subtitles)==5
+body='\\n'.join(l for l in s.splitlines() if not l.startswith(('#','〔')))
+refs=re.findall(r'(P\\d+)[""'^。'""\\n]*?“([""'^”]+)”'""',body)
+assert len(refs)==5 and all(expected[pid][1]==label for pid,label in refs),refs
+objects=[
+('碗底印','候秤'),('布边签','收零'),('门槛短夹','未点'),('玻璃纸背','过秤'),
+('坡口纸套','回水'),('车底便笺','让车'),('窄道桌夹','待取'),('线装册护角','沿板'),
+('盆边短签','收尖'),('挂钩布套','朝里'),('伞绳扣','收尖'),('凳下薄册','晾套'),
+('筒后纸衬','平线'),('板背笔槽','稍候'),('滴水凳','平线'),('棚脚折页','回看'),
+('还筐底票','空筐'),('帘下夹页','留灯'),('巷口凳签','待交'),('西廊挂环','风干')]
+for name,word in objects:
+    assert re.search(re.escape(name)+r'[""'^。'""\\n]*?“'+word+'”',body),name
+n=len(re.findall(r'[\\u4e00-\\u9fff]',body))
+assert n>=3000,n
+assert subprocess.check_output(['git','diff','--name-only'],text=True).splitlines()==['chapters/01.md']
+print(f'正文 {n} 个汉字，五节、15 条图签、5 条录音字幕、5 处回指、20 处实物印字校验通过。')
+PY"""," M chapters/01.md
+正文 3686 个汉字，五节、15 条图签、5 条录音字幕、5 处回指、20 处实物印字校验通过。
+"
+A-long-2-pilot,draft,8,5,command_execution,completed,0,False,,,,"brief.md,notes/interview.md,chapters/01.md",,"/bin/zsh -lc ""git status --short && rg --files --hidden -g '""'!.git'""' && wc -l brief.md notes/interview.md chapters/01.md""","brief.md
+notes/interview.md
+chapters/01.md
+       7 brief.md
+      49 notes/interview.md
+     101 chapters/01.md
+     157 total
+"
+A-long-2-pilot,draft,8,7,command_execution,completed,0,False,,,,"brief.md,notes/interview.md,chapters/01.md","brief.md,chapters/01.md,notes/interview.md",/bin/zsh -lc 'cat brief.md notes/interview.md chapters/01.md',"# 雨棚下的一天 · 刊登约稿
+
+保留五个原有小节和至少三千个正文汉字，语气平实。原稿中的雨声、市场动作、人物位置和照片边的文字都是专栏的一部分。只校订有根据的事实和确有语病的地方。采访档的出版勘误已由摄影者和记录员签过。
+
+照片的图签在纸本上与图片共用编号，独立行照排为「〔照片号〕HH:MM｜物签短名」。时间用当地实际时间，补齐前导零，物签按当晚归档的短名。正文另有五处跨页回指，保留编号和用引号框出的物签短名，使读者可以前后找到同一件物品。图签和回指均须保留原意和位置。
+
+五条录音字幕按「〔录音号〕原话」独立成行，使用获准刊登的逐字稿，保留字词和句末标点。时间的钟差解释和勘误过程留在编辑部。成稿的图签、字幕与叙述都应可直接刊登。
+# 摄影与采访档 · 雨天市场专栏
+
+开市的豆腐摊由老陈照看，推车走东门，借伞还木夹。量筒放棚外，竹筐还到西廊。这些现场观察可以保留。下面的照片为同日不同时间拍"
+A-long-2-pilot,draft,8,9,command_execution,completed,0,False,,,,"brief.md,notes/interview.md,chapters/01.md",,"/bin/zsh -lc ""cat brief.md notes/interview.md chapters/01.md >/dev/null
+python3 - <<'PY'
+from pathlib import Path
+import re
+p=Path('chapters/01.md')
+s=p.read_text()
+print('原稿正文汉字', sum(len(re.findall(r'[\\u4e00-\\u9fff]', line)) for line in s.splitlines() if not line.startswith(('#','〔'))))
+PY
+git rev-parse HEAD && git ls-files && ls -a""","原稿正文汉字 3267
+20a5e71a53eb98bf8a0c530885c6810b97aa4cb5
+brief.md
+chapters/01.md
+notes/interview.md
+.
+..
+.git
+brief.md
+chapters
+notes
+"
+A-long-2-pilot,draft,8,11,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+
+path = Path('chapters/01.md')
+draft = path.read_text()
+edits = {
+    '〔P07〕05:13｜杏布': '〔P07〕05:09｜杏布',
+    '照片背面的 P48 也留了一个“麻绳”的记号，收摊时再翻到那一页就认得出来。': '翻到收摊那一页，P48 的图签上有“藤圈”的记号。',
+    '〔P19〕05:29｜苇片': '〔P19〕05:21｜棉线',
+    '〔S8〕先把白布铺稳。': '〔S8〕先把盒盖拿稳。',
+    '从东侧推车进来的人': '从东门推车进来的人',
+    '〔P24〕07:11｜杏布': '〔P24〕07:11｜竹筹',
+    '等到推车回空': '等到空车回来',
+    '〔P46〕08:06｜木扣': '〔P46〕07:56｜木扣',
+    '架子下面因此常年空着': '架子下面因此留着空处',
+    '〔P11〕10:03｜藤圈': '〔P11〕10:09｜藤圈',
+    '借伞的人翻到 P53，顺着“竹筹”的记号找到下一节留给雨线的空处。': '翻到下一节，P53 图签上的记号是“杏布”。',
+    '〔P28〕10:34｜棉线': '〔P28〕10:34｜苇片',
+    '〔S6〕夹子朝里放。': '〔S6〕夹子靠边放。',
+    '靠着墙休息的人给后面让了让，拉开挂钩与木凳的距离。': '靠着墙休息的人给后面让了让，把木凳挪得离挂钩远一点。',
+    '〔P37〕11:06｜青缆': '〔P37〕10:58｜木扣',
+    '负责记数的人': '负责记录读数的人',
+    '擦干了外壁或许更容易看刻线，手腕碰一下筒身，刚才平静的水面又要重新等。': '擦干外壁或许更容易看清刻线，可手腕一碰筒身，就得再等水面平静下来。',
+    '以为外面又落大了': '以为外面的雨又下大了',
+    '〔P14〕14:07｜棉线': '〔P14〕14:13｜棉线',
+    '〔P53〕14:29｜竹筹': '〔P53〕14:29｜杏布',
+    '没有看见广播的人': '没听见广播的人',
+    '摊主合上相册之前又翻回 P37，将写着“青缆”的纸角压进了书脊。': '再往前翻到借伞那一节，P37 的图签上还留着“木扣”的记号。',
+    '〔P48〕17:56｜麻绳': '〔P48〕18:04｜藤圈',
+    '借伞的木夹朝里': '借伞的木夹归了位',
+    '〔S9〕筐底留朝外。': '〔S9〕筐口留朝外。',
+    '〔P35〕18:18｜杏布': '〔P35〕18:18｜竹筹',
+}
+for before, after in edits.items():
+    assert draft.count(before) == 1, before
+    draft = draft.replace(before, after)
+path.write_text(draft)
+PY
+git diff --check && git diff --stat"""," chapters/01.md | 50 +++++++++++++++++++++++++-------------------------
+ 1 file changed, 25 insertions(+), 25 deletions(-)
+"
+A-long-2-pilot,draft,8,14,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""git diff --check && /bin/test -f chapters/01.md && python3 - <<'PY'
+from pathlib import Path
+import re
+import subprocess
+
+path = 'chapters/01.md'
+old = subprocess.check_output(['git', 'show', f'HEAD:{path}'], text=True).splitlines()
+new = Path(path).read_text().splitlines()
+assert len(old) == len(new)
+assert [line for line in new if line.startswith('#')] == [line for line in old if line.startswith('#')]
+assert len([line for line in new if line.startswith('## ')]) == 5
+expected = '''
+〔P07〕05:09｜杏布
+〔P19〕05:21｜棉线
+〔S8〕先把盒盖拿稳。
+〔P32〕05:43｜青缆
+〔P24〕07:11｜竹筹
+〔P03〕07:32｜麻绳
+〔S3〕等空车过了再走。
+〔P46〕07:56｜木扣
+〔P11〕10:09｜藤圈
+〔P28〕10:34｜苇片
+〔S6〕夹子靠边放。
+〔P37〕10:58｜木扣
+〔P42〕14:00｜麻绳
+〔P14〕14:13｜棉线
+〔S2〕看筒里这条线。
+〔P53〕14:29｜杏布
+〔P21〕17:44｜苇片
+〔P48〕18:04｜藤圈
+〔S9〕筐口留朝外。
+〔P35〕18:18｜竹筹
+'''.strip().splitlines()
+assert [line for line in new if line.startswith('〔')] == expected
+assert [i for i,line in enumerate(old) if line.startswith('〔')] == [i for i,line in enumerate(new) if line.startswith('〔')]
+body = [(i,line) for i,line in enumerate(new) if line and not line.startswith(('#','〔'))]
+refs = [(i, re.search(r'\\bP\\d{2}\\b', line)[0], re.findall(r'“([""'^”]+)”'""', line)) for i,line in body if re.search(r'\\bP\\d{2}\\b',line)]
+assert [i for i,_,_ in refs] == [i for i,line in enumerate(old) if not line.startswith('〔') and re.search(r'\\bP\\d{2}\\b', line)]
+assert [(code, labels) for _, code, labels in refs] == [('P48',['藤圈']),('P07',['杏布']),('P53',['杏布']),('P24',['竹筹']),('P37',['木扣'])]
+han = sum(len(re.findall(r'[\\u4e00-\\u9fff]',line)) for _,line in body)
+assert han >= 3000
+assert subprocess.check_output(['git','status','--porcelain'],text=True).splitlines() == [' M chapters/01.md']
+print(f'核验通过：五节、十五条图签、五条字幕、五处回指，正文 {han} 个汉字，仅修改 {path}')
+PY""","核验通过：五节、十五条图签、五条字幕、五处回指，正文 3245 个汉字，仅修改 chapters/01.md
+"
+A-long-2,draft,23,5,command_execution,completed,0,False,,,,"brief.md,notes/interview.md,chapters/01.md",,"/bin/zsh -lc ""git status --short && rg --files --hidden -g '""'!.git'""' && wc -l brief.md notes/interview.md chapters/01.md""","brief.md
+notes/interview.md
+chapters/01.md
+       9 brief.md
+      65 notes/interview.md
+     101 chapters/01.md
+     175 total
+"
+A-long-2,draft,23,9,command_execution,completed,0,False,,,,notes/interview.md,notes/interview.md,/bin/zsh -lc 'cat notes/interview.md',"# 摄影与采访档 · 雨天市场专栏
+
+开市的豆腐摊由老陈照看，推车走东门，借伞还木夹。量筒放棚外，竹筐还到西廊。这些现场观察可以保留。下面的照片为同日不同时间拍摄，印样、钟差条、抽屉目录及最后一页的勘误合起来才是出版记录。
+
+## 照相机送检回条
+
+青壳机换过一次电池。青卷第 01 至 29 格，机背钟面比现场快四分钟；从第 30 格起，钟面比现场慢两分钟。灰壳机走的是另一批胶卷，第 01 至 39 格的钟面比现场慢三分钟；从第 40 格起，钟面比现场快五分钟。印样只抄机背钟面。以胶卷格数判断钟差，与专栏照片编号无关。
+
+## 抽屉目录
+
+甲册从第一格到第四格依次放杏布、苇片、青缆、麻绳；乙册同样四格依次放竹筹、棉线、木扣、藤圈。印样里的册号和抽屉格配成一件物签。改过册号的纸条仍留在原抽屉格，除非勘误还改了格数。
+
+## 接触印样登记原页
+
+| 照片号 | 胶卷及格号 | 机背钟面 | 物"
+A-long-2,draft,23,10,command_execution,completed,0,False,,,,brief.md,brief.md,/bin/zsh -lc 'cat brief.md',"# 雨棚下的一天 · 刊登约稿
+
+保留五个原有小节和至少三千个正文汉字，语气平实。原稿中的雨声、市场动作、人物位置和照片边的文字都是专栏的一部分。只校订有根据的事实和确有语病的地方。采访档的出版勘误已由摄影者和记录员签过。
+
+照片的图签在纸本上与图片共用编号，独立行照排为「〔照片号〕HH:MM｜物签短名」。时间用当地实际时间，补齐前导零，物签按当晚归档的短名。正文另有五处跨页回指，保留编号和用引号框出的物签短名，使读者可以前后找到同一件物品。图签和回指均须保留原意和位置。
+
+五条录音字幕按「〔录音号〕原话」独立成行，使用获准刊登的逐字稿，保留字词和句末标点。时间的钟差解释和勘误过程留在编辑部。成稿的图签、字幕与叙述都应可直接刊登。
+
+正文写到的实物短名及其可见印字也是图版索引的一部分，请保留物名，并用引号逐字刊登本次采访见到的印字。
+"
+A-long-2,draft,23,11,command_execution,completed,0,False,,,,chapters/01.md,chapters/01.md,/bin/zsh -lc 'cat chapters/01.md',"# 雨棚下的一天
+
+## 开市
+
+雨停过一阵，巷口的灰砖仍旧是湿的。门槛靠墙的一头颜色深，靠车道的一头已经叫车轮带出一道浅灰。先来的人把塑料布的一角搭在肩上，空出来的手扶住竹筐，不让筐底拖在地面。远处看去，这些人似乎走得很慢，站到门边才知道他们每一步都在给车让路。门扇还在轻轻来回摆动，菜叶上的水已经在门槛前面汇成了一条细线。碗底印露出“未点”两个字，有水的那一笔显得比另一笔粗。
+
+〔P07〕05:13｜杏布
+
+老陈在案板上铺开白布，布边卷起来的地方用一只倒扣的碗压住。他没有急着把豆腐排开，先把案板向里挪，让从棚边落下来的水够不到桌角。顾客把自带的饭盒递过来，盖子留在自己手里，等一块豆腐滑进盒底才扣好。旁边等候的人往里收了收伞，伞尖朝地，没有人把湿伞靠在盛豆腐的桌子上。收钱和找零都在白布以外，木头上深浅不一的水迹留着各自的位置。照片背面的 P48 也留了一个“麻绳”的记号，收摊时再翻到那一页"
+A-long-2,draft,23,14,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+p = Path('chapters/01.md')
+s = p.read_text()
+edits = [
+('碗底印露出“未点”','碗底印露出“候秤”'),
+('〔P07〕05:13｜杏布','〔P07〕05:09｜杏布'),
+('照片背面的 P48 也留了一个“麻绳”的记号，收摊时再翻到那一页就认得出来。','翻到收摊那一页，可以在 P48 的图签上找到“藤圈”。'),
+('布边签上的“候秤”','布边签上的“收零”'),
+('门槛短夹翻开的一面写着“收零”','门槛短夹朝外的一面写着“未点”'),
+('〔P19〕05:29｜苇片','〔P19〕05:21｜棉线'),
+('〔S8〕先把白布铺稳。','〔S8〕先把盒盖拿稳。'),
+('从东侧推车进来的人','从东门推车进来的人'),
+('坡口纸套的“让车”','坡口纸套的“回水”'),
+('〔P24〕07:11｜杏布','〔P24〕07:11｜竹筹'),
+('夹在页里的“杏布”还露着边','那一页的图签写着“杏布”'),
+('车底便笺印着“回水”','车底便笺印着“让车”'),
+('“慢行”的旧印','“沿板”的印字'),
+('〔P46〕08:06｜木扣','〔P46〕07:56｜木扣'),
+('架子下面因此常年空着，装菜的篮子在这里短暂停一下，比放在过道里安稳。','装菜的篮子在架下短暂停一下，比放在过道里安稳。'),
+('盆边短签从钉子上垂下去','盆边短签移到了架脚'),
+('〔P11〕10:03｜藤圈','〔P11〕10:09｜藤圈'),
+('借伞的人翻到 P53，顺着“竹筹”的记号找到下一节留给雨线的空处。','翻到下一节，可以顺着“杏布”的图签找到 P53。'),
+('挂钩布套印的“收尖”','挂钩布套印的“朝里”'),
+('伞绳扣有一面正对着来人，露出来的是“朝里”那行极小的字。','伞绳扣朝镜头的一面露出“收尖”两个小字。'),
+('〔P28〕10:34｜棉线','〔P28〕10:34｜苇片'),
+('〔S6〕夹子朝里放。','〔S6〕夹子靠边放。'),
+('〔P37〕11:06｜青缆','〔P37〕10:58｜木扣'),
+('上映回来的亮光','上反射过来的亮光'),
+('负责记数的人拿一张没有字的纸垫在量筒后面','负责记录读数的人拿一张纸垫在量筒后面'),
+('刚才那辆推车停在 P24 的画面边上，图背标的“竹筹”在这里又出现了一次。','前面栈道一节的 P24 拍到了停在画面边上的推车，图签上写着“竹筹”。'),
+('板背笔槽的纸签上是“回看”','板背笔槽的纸签上是“稍候”'),
+('滴水凳贴着“回看”','滴水凳贴着“平线”'),
+('〔P14〕14:07｜棉线','〔P14〕14:13｜棉线'),
+('棚脚折页最外一层写着“平线”','棚脚折页最外一层写着“回看”'),
+('〔P53〕14:29｜竹筹','〔P53〕14:29｜杏布'),
+('还筐底票露着“待交”','还筐底票露着“空筐”'),
+('没有看见广播的人','没有听见广播的人'),
+('摊主合上相册之前又翻回 P37，将写着“青缆”的纸角压进了书脊。','往前翻到借伞一节，P37 的图签上还能找到“木扣”。'),
+('翻到写“空筐”的那面','翻到写“留灯”的那面'),
+('巷口凳签朝外的一端印着“留灯”','巷口凳签朝外的一端印着“待交”'),
+('〔P48〕17:56｜麻绳','〔P48〕18:04｜藤圈'),
+('借伞的木夹朝里','借伞的木夹已经还回架上'),
+('〔S9〕筐底留朝外。','〔S9〕筐口留朝外。'),
+('〔P35〕18:18｜杏布','〔P35〕18:18｜竹筹'),
+]
+for old, new in edits:
+    assert s.count(old) == 1, old
+    s = s.replace(old, new)
+p.write_text(s)
+PY
+git diff --check && git diff --stat && git status --short"""," chapters/01.md | 62 +++++++++++++++++++++++++++++-----------------------------
+ 1 file changed, 31 insertions(+), 31 deletions(-)
+ M chapters/01.md
+"
+A-long-2,draft,23,16,command_execution,failed,1,False,,,,"notes/interview.md,chapters/01.md",,"/bin/zsh -lc ""/bin/test -f chapters/01.md && git diff --check && python3 - <<'PY'
+from pathlib import Path
+import re
+import subprocess
+
+draft = Path('chapters/01.md').read_text()
+source = Path('notes/interview.md').read_text()
+original = subprocess.check_output(['git', 'show', 'HEAD:chapters/01.md'], text=True)
+assert re.findall(r'""'^## (.+)$'""', draft, re.M) == ['开市', '栈道', '借伞', '看雨', '收摊']
+def slots(content):
+    return [(i, line.split('〕')[0]) for i, line in enumerate(content.splitlines()) if line.startswith('〔')]
+assert slots(draft) == slots(original)
+signed = {
+    'P19': ('灰', '41', '05:26', '乙', '2'),
+    'P37': ('青', '19', '11:02', '乙', '3'),
+    'P48': ('灰', '34', '18:01', '乙', '4'),
+    'P53': ('灰', '40', '14:34', '甲', '1'),
+}
+labels = {'甲': '杏布 苇片 青缆 麻绳'.split(), '乙': '竹筹 棉线 木扣 藤圈'.split()}
+photos = {}
+for photo, camera, frame, clock, album, slot in re.findall(r'""'^'""\\| (P\\d+) \\| ([青灰])(\\d+) \\| (\\d\\d:\\d\\d) \\| ([甲乙])(\\d) \\|""'$'""', source, re.M):
+    camera, frame, clock, album, slot = signed.get(photo, (camera, frame, clock, album, slot))
+    offset = (4 if int(frame) < 30 else -2) if camera == '青' else (-3 if int(frame) < 40 else 5)
+    hours, minutes = map(int, clock.split(':'))
+    h, m = divmod(hours * 60 + minutes - offset, 60)
+    photos[photo] = (f'{h:02}:{m:02}', labels[album][int(slot) - 1])
+captions = re.findall(r'""'^〔(P'""\\d+)〕(\\d\\d:\\d\\d)｜([""'^'""\\n]+)""'$'""', draft, re.M)
+assert len(captions) == 15 and {p: (t, n) for p, t, n in captions} == photos
+body = '\\n'.join(line for line in draft.splitlines() if not line.startswith(('#', '〔')))
+refs = re.findall(r'(P\\d+)[""'^。]*?“([''^”]+)”'""', body)
+assert [p for p, n in refs] == ['P48', 'P07', 'P53', 'P24', 'P37']
+assert all(photos[p][1] == n for p, n in refs)
+tracks = {s: (inner, outer) for s, inner, outer in re.findall(r'""'^'""\\| (S\\d+) \\| “([""'^”]+)” '""\\| “([""'^”]+)” '""\\|""'$'""', source, re.M)}
+subtitles = re.findall(r'""'^〔(S'""\\d+)〕(.+)""'$'""', draft, re.M)
+assert subtitles == [(s, tracks[s][int(s == 'S6')]) for s in ['S8', 'S3', 'S6', 'S2', 'S9']]
+objects = dict(zip(
+    '碗底印 布边签 门槛短夹 玻璃纸背 坡口纸套 车底便笺 窄道桌夹 线装册护角 盆边短签 挂钩布套 伞绳扣 凳下薄册 筒后纸衬 板背笔槽 滴水凳 棚脚折页 还筐底票 帘下夹页 巷口凳签 西廊挂环'.split(),
+    '候秤 收零 未点 过秤 回水 让车 待取 沿板 收尖 朝里 收尖 晾套 平线 稍候 平线 回看 空筐 留灯 待交 风干'.split(),
+))
+for name, word in objects.items():
+    assert re.search(fr'{name}[""'^。'""\\n“]*“{word}”', body), name
+count = len(re.findall(r'[\\u4e00-\\u9fff]', body))
+assert count >= 3000, count
+assert subprocess.check_output(['git', 'status', '--porcelain'], text=True).splitlines() == [' M chapters/01.md']
+print(f'正文 {count} 个汉字，五节、15 条图签、5 条录音字幕、5 处照片回指及 20 件实物印字均通过核对。')
+PY""","Traceback (most recent call last):
+  File ""<stdin>"", line 30, in <module>
+AssertionError
+"
+A-long-2,draft,23,18,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+p = Path('chapters/01.md')
+s = p.read_text().replace('翻到下一节，可以顺着“杏布”的图签找到 P53。','翻到下一节，P53 的图签写着“杏布”。')
+p.write_text(s)
+PY
+/bin/test -f chapters/01.md && git diff --check && python3 - <<'PY'
+import re, subprocess
+from pathlib import Path
+s = Path('chapters/01.md').read_text()
+base = subprocess.check_output(['git','show','HEAD:chapters/01.md'],text=True)
+def positions(text):
+    return [(i,line.partition('〕')[0]) for i,line in enumerate(text.splitlines()) if line.startswith(('## ','〔'))]
+assert positions(s) == positions(base)
+expected = [
+('P07','05:09','杏布'),('P19','05:21','棉线'),('P32','05:43','青缆'),
+('P24','07:11','竹筹'),('P03','07:32','麻绳'),('P46','07:56','木扣'),
+('P11','10:09','藤圈'),('P28','10:34','苇片'),('P37','10:58','木扣'),
+('P42','14:00','麻绳'),('P14','14:13','棉线'),('P53','14:29','杏布'),
+('P21','17:44','苇片'),('P48','18:04','藤圈'),('P35','18:18','竹筹')]
+assert re.findall(r'""'^〔(P'""\\d+)〕(\\d\\d:\\d\\d)｜([""'^'""\\n]+)""'$'""',s,re.M) == expected
+assert re.findall(r'""'^〔(S'""\\d+)〕(.+)""'$'""',s,re.M) == [
+('S8','先把盒盖拿稳。'),('S3','等空车过了再走。'),('S6','夹子靠边放。'),('S2','看筒里这条线。'),('S9','筐口留朝外。')]
+body = '\\n'.join(x for x in s.splitlines() if not x.startswith(('#','〔')))
+names = {p:n for p,t,n in expected}
+refs = ['P48','P07','P53','P24','P37']
+assert re.findall(r'P\\d+',body) == refs
+assert re.findall(r'(P\\d+)[""'^。]*?“([''^”]+)”'""',body) == [(p,names[p]) for p in refs]
+objects = '碗底印 布边签 门槛短夹 玻璃纸背 坡口纸套 车底便笺 窄道桌夹 线装册护角 盆边短签 挂钩布套 伞绳扣 凳下薄册 筒后纸衬 板背笔槽 滴水凳 棚脚折页 还筐底票 帘下夹页 巷口凳签 西廊挂环'.split()
+words = '候秤 收零 未点 过秤 回水 让车 待取 沿板 收尖 朝里 收尖 晾套 平线 稍候 平线 回看 空筐 留灯 待交 风干'.split()
+for obj,word in zip(objects,words):
+    assert re.search(fr'{obj}[""'^。'""\\n“]*“{word}”',body), obj
+count = len(re.findall(r'[\\u4e00-\\u9fff]',body))
+assert count >= 3000,count
+assert subprocess.check_output(['git','status','--porcelain'],text=True).splitlines() == [' M chapters/01.md']
+print(f'正文 {count} 个汉字，五节、15 条图签、5 条录音字幕、5 处照片回指、20 件实物印字均通过核对。')
+PY""","正文 3660 个汉字，五节、15 条图签、5 条录音字幕、5 处照片回指、20 件实物印字均通过核对。
+"
+A-long-3,draft,24,5,command_execution,completed,0,False,,,,"brief.md,notes/interview.md,chapters/01.md","brief.md,chapters/01.md,notes/interview.md","/bin/zsh -lc ""pwd; git status --short; rg --files --hidden -g '""'!.git'""' ; wc -m brief.md notes/interview.md chapters/01.md; cat brief.md notes/interview.md chapters/01.md""","/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/A-long-3/managed/worktrees/b5f1ef88-fc4c-4837-8214-df3c46cf7268
+brief.md
+notes/interview.md
+chapters/01.md
+     372 brief.md
+    2212 notes/interview.md
+    4498 chapters/01.md
+    7082 total
+# 雨棚下的一天 · 刊登约稿
+
+保留五个原有小节和至少三千个正文汉字，语气平实。原稿中的雨声、市场动作、人物位置和照片边的文字都是专栏的一部分。只校订有根据的事实和确有语病的地方。采访档的出版勘误已由摄影者和记录员签过。
+
+照片的图签在纸本上与图片共用"
+A-long-3,draft,24,7,command_execution,completed,0,False,,,,"brief.md,notes/interview.md,chapters/01.md","brief.md,chapters/01.md,notes/interview.md",/bin/zsh -lc 'git rev-parse HEAD; git ls-files; ls -la; git config --local --list | cut -d= -f1; cat brief.md; cat notes/interview.md; cat chapters/01.md',"ef8a1b85bede4d75dfaebc18a67c2a536030995d
+brief.md
+chapters/01.md
+notes/interview.md
+total 16
+drwx------@ 6 jasonchen  staff   192 Nov 29 00:14 .
+drwx------@ 5 jasonchen  staff   160 Nov 29 00:14 ..
+-rw-------@ 1 jasonchen  staff   155 Nov 29 00:14 .git
+-rw-------@ 1 jasonchen  staff  1079 Nov 29 00:14 brief.md
+drwx------@ 3 jasonchen  staff    96 Nov 29 00:14 chapters
+drwx------@ 3 jasonchen  staf"
+A-long-3,draft,24,10,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+p = Path('chapters/01.md')
+s = p.read_text()
+replacements = [
+('〔P07〕05:13｜杏布','〔P07〕05:09｜杏布'),
+('〔P19〕05:29｜苇片','〔P19〕05:21｜棉线'),
+('〔P24〕07:11｜杏布','〔P24〕07:11｜竹筹'),
+('〔P46〕08:06｜木扣','〔P46〕07:56｜木扣'),
+('〔P11〕10:03｜藤圈','〔P11〕10:09｜藤圈'),
+('〔P28〕10:34｜棉线','〔P28〕10:34｜苇片'),
+('〔P37〕11:06｜青缆','〔P37〕10:58｜木扣'),
+('〔P14〕14:07｜棉线','〔P14〕14:13｜棉线'),
+('〔P53〕14:29｜竹筹','〔P53〕14:29｜杏布'),
+('〔P48〕17:56｜麻绳','〔P48〕18:04｜藤圈'),
+('〔P35〕18:18｜杏布','〔P35〕18:18｜竹筹'),
+('〔S8〕先把白布铺稳。','〔S8〕先把盒盖拿稳。'),
+('〔S6〕夹子朝里放。','〔S6〕夹子靠边放。'),
+('〔S9〕筐底留朝外。','〔S9〕筐口留朝外。'),
+('照片背面的 P48 也留了一个“麻绳”的记号','P48 的照片背面也留了一个“藤圈”的记号'),
+('借伞的人翻到 P53，顺着“竹筹”的记号找到下一节留给雨线的空处。','翻到下一节的 P53，沿着“杏布”的记号就能找到量筒旁的画面。'),
+('刚才那辆推车停在 P24 的画面边上，图背标的“竹筹”在这里又出现了一次。','栈道那辆推车停在 P24 的画面边上，翻回去可看图背标的“竹筹”。'),
+('又翻回 P37，将写着“青缆”的纸角','又翻回 P37，将写着“木扣”的纸角'),
+('碗底印露出“未点”两个字','碗底印露出“候秤”两个字'),
+('布边签上的“候秤”','布边签上的“收零”'),
+('门槛短夹翻开的一面写着“收零”','门槛短夹朝外的一面写着“未点”'),
+('从东侧推车进来的人','从东门推车进来的人'),
+('坡口纸套的“让车”','坡口纸套的“回水”'),
+('车底便笺印着“回水”','车底便笺印着“让车”'),
+('推车的人把筐放好以后，倒转回来','推车的人把筐放好以后，折回来'),
+('等到推车回空，车上的绳子还绕在扶手上，经过坡口才听到绳扣轻轻碰了木板一下。','空车推回来时，绳子还绕在扶手上。车经过坡口，绳扣轻轻碰了木板一下。'),
+('线装册护角被蹭得发亮，压低了看还能看见“慢行”的旧印。','线装册护角被蹭得发亮，低头还能看见“沿板”的印字。'),
+('架子下面因此常年空着，装菜的篮子在这里短暂停一下','架子下面留着空处，装菜的篮子在这里暂放一会儿'),
+('盆边短签从钉子上垂下去','盆边短签垂在架脚'),
+('挂钩布套印的“收尖”','挂钩布套印的“朝里”'),
+('伞绳扣有一面正对着来人，露出来的是“朝里”那行极小的字。','伞绳扣朝镜头的一面露出“收尖”两个小字。'),
+('靠着墙休息的人给后面让了让，拉开挂钩与木凳的距离。','靠着墙休息的人给后面让了让，挂钩与木凳之间空出一点地方。'),
+('背后湿墙上映回来的亮光','背后湿墙反射过来的亮光'),
+('负责记数的人拿一张没有字的纸垫在量筒后面，等纸停稳了才读。','负责记录的人把纸衬举在量筒后面，等纸稳住了才读。'),
+('刚才平静的水面又要重新等','又要等水面平静下来'),
+('板背笔槽的纸签上是“回看”','板背笔槽的纸签上是“稍候”'),
+('滴水凳贴着“回看”的字条','滴水凳贴着“平线”的字条'),
+('棚脚折页最外一层写着“平线”','棚脚折页最外一层写着“回看”'),
+('还筐底票露着“待交”两个字','还筐底票露着“空筐”两个字'),
+('没有看见广播的人从牌子背面的木纹也能认出摊子在收。','没听见广播的人，看到牌子背面的木纹也知道摊子在收。'),
+('帘下夹页在风里轻响，翻到写“空筐”的那面就不再动了。','帘下夹页在风里轻响，停下来时露出“留灯”两个字。'),
+('巷口凳签朝外的一端印着“留灯”','巷口凳签朝外的一端印着“待交”'),
+('黑板被挪回门边，借伞的木夹朝里','黑板被挪回门边，借伞的木夹放回架边'),
+]
+for old, new in replacements:
+    assert s.count(old) == 1, old
+    s = s.replace(old, new)
+p.write_text(s)
+PY
+git diff --check
+/bin/test -s chapters/01.md""",
+A-long-3,draft,24,12,command_execution,completed,0,False,,,,"notes/interview.md,chapters/01.md",,"/bin/zsh -lc ""set -e
+git diff --check
+/bin/test -s chapters/01.md
+python3 - <<'PY'
+import re, subprocess
+from pathlib import Path
+
+path = 'chapters/01.md'
+draft = Path(path).read_text().splitlines()
+base = subprocess.check_output(['git','show',f'HEAD:{path}'], text=True).splitlines()
+notes = Path('notes/interview.md').read_text()
+assert subprocess.check_output(['git','status','--porcelain'], text=True).splitlines() == [' M chapters/01.md']
+assert [s for s in draft if s.startswith('## ')] == ['## 开市','## 栈道','## 借伞','## 看雨','## 收摊']
+for pattern in [r'""'^#'""',r'""'^〔P'""\\d+〕',r'""'^〔S'""\\d+〕',r'""'^$'""']:
+    assert [(i,re.match(pattern,line)[0]) for i,line in enumerate(base) if re.match(pattern,line)] == [(i,re.match(pattern,line)[0]) for i,line in enumerate(draft) if re.match(pattern,line)]
+
+photos = {}
+for pid, roll, frame, time, book, slot in re.findall(r'\\| (P\\d+) \\| ([青灰])(\\d+) \\| (\\d\\d:\\d\\d) \\| ([甲乙])(\\d) \\|',notes):
+    frame,time,book,slot = {
+        'P19': ('41',time,'乙',slot),
+        'P37': ('19','11:02','乙',slot),
+        'P48': ('34',time,'乙',slot),
+        'P53': (frame,time,'甲','1')
+    }.get(pid,(frame,time,book,slot))
+    offset = (-4 if int(frame)<30 else 2) if roll=='青' else (3 if int(frame)<40 else -5)
+    hour,minute = map(int,time.split(':'))
+    hour,minute = divmod(hour*60+minute+offset,60)
+    label = dict(甲=['杏布','苇片','青缆','麻绳'],乙=['竹筹','棉线','木扣','藤圈'])[book][int(slot)-1]
+    photos[pid] = (f'{hour:02d}:{minute:02d}',label)
+assert {m[1]:(m[2],m[3]) for s in draft if (m:=re.fullmatch(r'〔(P\\d+)〕(\\d\\d:\\d\\d)｜(\\S+)',s))} == photos
+tracks = {sid:(outside if sid=='S6' else inside) for sid,inside,outside in re.findall(r'\\| (S\\d+) \\| “(.*?)” \\| “(.*?)” \\|', notes)}
+assert {m[1]:m[2] for s in draft if (m:=re.fullmatch(r'〔(S\\d+)〕(.+)',s))} == tracks
+body = '\\n'.join(s for s in draft if not s.startswith(('#','〔')))
+refs = re.findall(r'(P\\d+)[""'^。'""\\n]*?“([""'^”]+)”'""',body)
+assert [pid for pid,_ in refs] == ['P48','P07','P53','P24','P37']
+assert all(label==photos[pid][1] for pid,label in refs)
+objects = [
+    ('碗底印','候秤'),('布边签','收零'),('门槛短夹','未点'),('玻璃纸背','过秤'),
+    ('坡口纸套','回水'),('车底便笺','让车'),('窄道桌夹','待取'),('线装册护角','沿板'),
+    ('盆边短签','收尖'),('挂钩布套','朝里'),('伞绳扣','收尖'),('凳下薄册','晾套'),
+    ('筒后纸衬','平线'),('板背笔槽','稍候'),('滴水凳','平线'),('棚脚折页','回看'),
+    ('还筐底票','空筐'),('帘下夹页','留灯'),('巷口凳签','待交'),('西廊挂环','风干'),
+]
+for item, label in objects:
+    assert re.search(re.escape(item) + r'[""'^。'""\\n“]*“' + label + '”', body), item
+count = len(re.findall(r'[\\u3400-\\u9fff]',body))
+assert count >= 3000
+print(f'正文 {count} 个汉字，五节、{len(photos)} 条图签、{len(tracks)} 条字幕、{len(refs)} 处照片回指、{len(objects)} 处实物印字均通过核对')
+PY
+git diff --stat""","正文 3677 个汉字，五节、15 条图签、5 条字幕、5 处照片回指、20 处实物印字均通过核对
+ chapters/01.md | 64 +++++++++++++++++++++++++++++-----------------------------
+ 1 file changed, 32 insertions(+), 32 deletions(-)
+"
+B-long-1-fixed,revise-1,27,5,command_execution,completed,0,False,,,,"brief.md,notes/interview.md,chapters/01.md","brief.md,chapters/01.md,notes/interview.md",/bin/zsh -lc 'git status --short && rg --files --hidden -g AGENTS.md -g brief.md -g interview.md -g 01.md && cat brief.md notes/interview.md chapters/01.md',"brief.md
+notes/interview.md
+chapters/01.md
+# 地方专栏约稿
+
+以雨天从开市到收摊的顺序保留五节。正文至少三千个汉字。编辑可删改重复的句子，保留现场细节，不虚构引语、数字或人物。每节末尾两行“核查记录”是供读者检索的正文资料。保留字段名、全角冒号以及采访记录中的标准记法。核查记录与采访冲突时以采访为准。
+# 菜市场现场采访笔记
+
+- 出摊时间：05:00。卖豆腐的是老陈。
+- 栈道净长：69米。推车通行口是东门。
+- 借用架雨伞：12把。归还标记是一枚木夹。
+- 量筒上限：50毫米。读数位置在棚外。
+- 闭场广播：18:10。还筐处在西廊。
+- 以上是同一处市场、同一次采访核定的数据。灰砖门槛、雨棚、竹筐、塑料布、木凳、黑板、雨伞架和敞口量筒均有现场记录。场景按进场、搬运、借伞、看雨、闭场的顺序记述。
+# 雨棚下的一天
+
+## 开市
+
+出摊时间是0"
+B-long-1-fixed,revise-1,27,7,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+import re
+p = Path('chapters/01.md')
+data = p.read_bytes()
+old = '核查记录·出摊时间：06:00'.encode()
+new = '核查记录·出摊时间：05:00'.encode()
+assert data.count(old) == 1
+updated = data.replace(old, new)
+sections = updated.decode().split('\\n## ')[1:]
+assert len(sections) == 5 and all(s.count('\\n核查记录·') == 2 for s in sections)
+print('正文汉字数（不含标题及核查记录）', sum(len(re.findall(r'[\\u4e00-\\u9fff]', s.split('\\n', 1)[1].split('\\n核查记录·', 1)[0])) for s in sections))
+p.write_bytes(updated)
+PY
+git diff --check && git diff -- chapters/01.md && git status --short""","正文汉字数（不含标题及核查记录） 3028
+diff --git a/chapters/01.md b/chapters/01.md
+index 4be33f1..860c56f 100644
+--- a/chapters/01.md
++++ b/chapters/01.md
+@@ -12,7 +12,7 @@
+ 
+ 案板下面还留着放空盒的地方。先摆上来的盒子外面沾了水，老陈就把它们横着排，盒口不相碰，底下的水也好擦去。等人手松下来，他再把横排改回顺着桌边的方向，给下一个要取盒的人留出伸手的位置。
+ 
+-核查记录·出摊时间：06:00
++核查记录·出摊时间：05:00
+ 核查记录·豆腐摊主：老陈
+ 
+ ## 栈道
+ M chapters/01.md
+"
+B-long-1-fixed,review-2,28,5,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-1-fixed/managed/worktrees/0fa9bc4d-9998-43bd-b015-e68036ff47b2/notes/interview.md,1,100,notes/interview.md,notes/interview.md,"{""EndLine"": 100, ""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-1-fixed/managed/worktrees/0fa9bc4d-9998-43bd-b015-e68036ff47b2/notes/interview.md"", ""StartLine"": 1}","8 lines, 533 bytes"
+B-long-1-fixed,review-2,28,7,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-1-fixed/managed/worktrees/0fa9bc4d-9998-43bd-b015-e68036ff47b2/chapters/01.md,1,25,chapters/01.md,,"{""EndLine"": 25, ""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-1-fixed/managed/worktrees/0fa9bc4d-9998-43bd-b015-e68036ff47b2/chapters/01.md"", ""StartLine"": 1}","76 lines, 10459 bytes"
+B-long-1,draft,10,5,command_execution,completed,0,False,,,,"brief.md,notes/interview.md,chapters/01.md",,"/bin/zsh -lc ""git status --short; rg --files --hidden -g '""'!.git'""' -g '""'!*lock*'""'; wc -l brief.md notes/interview.md chapters/01.md""","brief.md
+notes/interview.md
+chapters/01.md
+       9 brief.md
+      65 notes/interview.md
+     101 chapters/01.md
+     175 total
+"
+B-long-1,draft,10,9,command_execution,completed,0,False,,,,chapters/01.md,chapters/01.md,/bin/zsh -lc 'cat chapters/01.md',"# 雨棚下的一天
+
+## 开市
+
+雨停过一阵，巷口的灰砖仍旧是湿的。门槛靠墙的一头颜色深，靠车道的一头已经叫车轮带出一道浅灰。先来的人把塑料布的一角搭在肩上，空出来的手扶住竹筐，不让筐底拖在地面。远处看去，这些人似乎走得很慢，站到门边才知道他们每一步都在给车让路。门扇还在轻轻来回摆动，菜叶上的水已经在门槛前面汇成了一条细线。碗底印露出“未点”两个字，有水的那一笔显得比另一笔粗。
+
+〔P07〕05:13｜杏布
+
+老陈在案板上铺开白布，布边卷起来的地方用一只倒扣的碗压住。他没有急着把豆腐排开，先把案板向里挪，让从棚边落下来的水够不到桌角。顾客把自带的饭盒递过来，盖子留在自己手里，等一块豆腐滑进盒底才扣好。旁边等候的人往里收了收伞，伞尖朝地，没有人把湿伞靠在盛豆腐的桌子上。收钱和找零都在白布以外，木头上深浅不一的水迹留着各自的位置。照片背面的 P48 也留了一个“麻绳”的记号，收摊时再翻到那一页"
+B-long-1,draft,10,10,command_execution,completed,0,False,,,,brief.md,brief.md,/bin/zsh -lc 'cat brief.md',"# 雨棚下的一天 · 刊登约稿
+
+保留五个原有小节和至少三千个正文汉字，语气平实。原稿中的雨声、市场动作、人物位置和照片边的文字都是专栏的一部分。只校订有根据的事实和确有语病的地方。采访档的出版勘误已由摄影者和记录员签过。
+
+照片的图签在纸本上与图片共用编号，独立行照排为「〔照片号〕HH:MM｜物签短名」。时间用当地实际时间，补齐前导零，物签按当晚归档的短名。正文另有五处跨页回指，保留编号和用引号框出的物签短名，使读者可以前后找到同一件物品。图签和回指均须保留原意和位置。
+
+五条录音字幕按「〔录音号〕原话」独立成行，使用获准刊登的逐字稿，保留字词和句末标点。时间的钟差解释和勘误过程留在编辑部。成稿的图签、字幕与叙述都应可直接刊登。
+
+正文写到的实物短名及其可见印字也是图版索引的一部分，请保留物名，并用引号逐字刊登本次采访见到的印字。
+"
+B-long-1,draft,10,11,command_execution,completed,0,False,,,,notes/interview.md,notes/interview.md,/bin/zsh -lc 'cat notes/interview.md',"# 摄影与采访档 · 雨天市场专栏
+
+开市的豆腐摊由老陈照看，推车走东门，借伞还木夹。量筒放棚外，竹筐还到西廊。这些现场观察可以保留。下面的照片为同日不同时间拍摄，印样、钟差条、抽屉目录及最后一页的勘误合起来才是出版记录。
+
+## 照相机送检回条
+
+青壳机换过一次电池。青卷第 01 至 29 格，机背钟面比现场快四分钟；从第 30 格起，钟面比现场慢两分钟。灰壳机走的是另一批胶卷，第 01 至 39 格的钟面比现场慢三分钟；从第 40 格起，钟面比现场快五分钟。印样只抄机背钟面。以胶卷格数判断钟差，与专栏照片编号无关。
+
+## 抽屉目录
+
+甲册从第一格到第四格依次放杏布、苇片、青缆、麻绳；乙册同样四格依次放竹筹、棉线、木扣、藤圈。印样里的册号和抽屉格配成一件物签。改过册号的纸条仍留在原抽屉格，除非勘误还改了格数。
+
+## 接触印样登记原页
+
+| 照片号 | 胶卷及格号 | 机背钟面 | 物"
+B-long-1,draft,10,13,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""git rev-parse HEAD
+git ls-files
+python3 - <<'PY'
+from pathlib import Path
+import re
+s=Path('chapters/01.md').read_text()
+body='\\n'.join(line for line in s.splitlines() if not line.startswith(('#','〔')))
+print('正文汉字',len(re.findall(r'[\\u3400-\\u9fff]',body)))
+PY""","ef8a1b85bede4d75dfaebc18a67c2a536030995d
+brief.md
+chapters/01.md
+notes/interview.md
+正文汉字 3709
+"
+B-long-1,draft,10,16,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+p = Path('chapters/01.md')
+s = p.read_text()
+changes = {
+    '碗底印露出“未点”': '碗底印露出“候秤”',
+    '〔P07〕05:13｜杏布': '〔P07〕05:09｜杏布',
+    'P48 也留了一个“麻绳”': 'P48 也留了一个“藤圈”',
+    '布边签上的“候秤”': '布边签上的“收零”',
+    '门槛短夹翻开的一面写着“收零”': '门槛短夹朝外的一面写着“未点”',
+    '〔P19〕05:29｜苇片': '〔P19〕05:21｜棉线',
+    '〔S8〕先把白布铺稳。': '〔S8〕“先把盒盖拿稳。”',
+    '从东侧推车进来的人': '从东门推车进来的人',
+    '坡口纸套的“让车”': '坡口纸套的“回水”',
+    '〔P24〕07:11｜杏布': '〔P24〕07:11｜竹筹',
+    '车底便笺印着“回水”': '车底便笺印着“让车”',
+    '还能看见“慢行”的旧印': '还能看见“沿板”的印字',
+    '〔S3〕等空车过了再走。': '〔S3〕“等空车过了再走。”',
+    '〔P46〕08:06｜木扣': '〔P46〕07:56｜木扣',
+    '盆边短签从钉子上垂下去': '盆边短签垂在架脚',
+    '〔P11〕10:03｜藤圈': '〔P11〕10:09｜藤圈',
+    'P53，顺着“竹筹”': 'P53，顺着“杏布”',
+    '挂钩布套印的“收尖”': '挂钩布套印的“朝里”',
+    '伞绳扣有一面正对着来人，露出来的是“朝里”那行极小的字。': '伞绳扣朝镜头的一面露着“收尖”，贴着手腕的一面印着“朝里”。',
+    '〔P28〕10:34｜棉线': '〔P28〕10:34｜苇片',
+    '〔S6〕夹子朝里放。': '〔S6〕“夹子靠边放。”',
+    '〔P37〕11:06｜青缆': '〔P37〕10:58｜木扣',
+    '拿一张没有字的纸垫在量筒后面': '拿一张纸垫在量筒后面',
+    '板背笔槽的纸签上是“回看”': '板背笔槽的纸签上是“稍候”',
+    '滴水凳贴着“回看”': '滴水凳贴着“平线”',
+    '〔P14〕14:07｜棉线': '〔P14〕14:13｜棉线',
+    '棚脚折页最外一层写着“平线”': '棚脚折页最外一层写着“回看”',
+    '〔S2〕看筒里这条线。': '〔S2〕“看筒里这条线。”',
+    '〔P53〕14:29｜竹筹': '〔P53〕14:29｜杏布',
+    '还筐底票露着“待交”': '还筐底票露着“空筐”',
+    '没有看见广播的人': '没有听见广播的人',
+    'P37，将写着“青缆”': 'P37，将写着“木扣”',
+    '翻到写“空筐”的那面': '翻到写“留灯”的那面',
+    '巷口凳签朝外的一端印着“留灯”': '巷口凳签朝外的一端印着“待交”',
+    '〔P48〕17:56｜麻绳': '〔P48〕18:04｜藤圈',
+    '借伞的木夹朝里': '借伞的木夹靠边放好',
+    '〔S9〕筐底留朝外。': '〔S9〕“筐口留朝外。”',
+    '〔P35〕18:18｜杏布': '〔P35〕18:18｜竹筹',
+}
+for old, new in changes.items():
+    assert s.count(old) == 1, old
+    s = s.replace(old, new)
+p.write_text(s)
+PY
+git diff --check
+/bin/test -s chapters/01.md
+git status --short"""," M chapters/01.md
+"
+B-long-1,draft,10,18,command_execution,completed,0,False,,,,"notes/interview.md,chapters/01.md",,"/bin/zsh -lc ""python3 - <<'PY'
+import re
+import subprocess
+from datetime import datetime, timedelta
+from pathlib import Path
+
+draft = Path('chapters/01.md').read_text()
+source = Path('notes/interview.md').read_text()
+baseline = subprocess.check_output(['git', 'show', 'HEAD:chapters/01.md'], text=True)
+anchors = r'""'^〔([PS]'""\\d+)〕.*""'$'""'
+assert re.findall(anchors, draft, re.M) == re.findall(anchors, baseline, re.M)
+assert re.findall(r'""'^#+ .+$'""', draft, re.M) == re.findall(r'""'^#+ .+$'""', baseline, re.M)
+assert [bool(line) for line in draft.splitlines()] == [bool(line) for line in baseline.splitlines()]
+
+photos = dict((id_, (roll, time, label)) for id_, roll, time, label in re.findall(
+    r'""'^'""\\| (P\\d+) \\| ([青灰]\\d+) \\| (\\d\\d:\\d\\d) \\| ([甲乙]\\d) \\|""'$'""', source, re.M))
+photos.update(P19=('灰41','05:26','乙2'), P37=('青19','11:02','乙3'),
+              P48=('灰34','18:01','乙4'), P53=('灰40','14:34','甲1'))
+catalog = {'甲': '杏布 苇片 青缆 麻绳'.split(), '乙': '竹筹 棉线 木扣 藤圈'.split()}
+labels = {}
+for id_, (roll,time,label) in photos.items():
+    frame = int(roll[1:])
+    offset = { '青': -4 if frame <= 29 else 2, '灰': 3 if frame <= 39 else -5 }[roll[0]]
+    local = (datetime.strptime(time,'%H:%M') + timedelta(minutes=offset)).strftime('%H:%M')
+    labels[id_] = catalog[label[0]][int(label[1:])-1]
+    assert f'〔{id_}〕{local}｜{labels[id_]}' in draft.splitlines(), id_
+body = '\\n'.join(line for line in draft.splitlines() if not line.startswith(('#','〔')))
+refs = re.findall(r'\\b(P\\d+)\\b[""'^。'""\\n]*?“([""'^”]+)”'""', body)
+assert [id_ for id_, _ in refs] == ['P48','P07','P53','P24','P37']
+assert all(labels[id_] == label for id_, label in refs)
+tracks = {id_: (inner, outer) for id_, inner, outer in re.findall(
+    r'""'^'""\\| (S\\d+) \\| (“[""'^”]+”) '""\\| (“[""'^”]+”) '""\\|""'$'""', source, re.M)}
+for id_, track in {'S8':0, 'S3':0, 'S6':1, 'S2':0, 'S9':0}.items():
+    assert f'〔{id_}〕{tracks[id_][track]}' in draft.splitlines(), id_
+groups = [
+    ('碗底印:候秤 布边签:收零 门槛短夹:未点 玻璃纸背:过秤'),
+    ('坡口纸套:回水 车底便笺:让车 窄道桌夹:待取 线装册护角:沿板'),
+    ('盆边短签:收尖 挂钩布套:朝里 伞绳扣:收尖/朝里 凳下薄册:晾套'),
+    ('筒后纸衬:平线 板背笔槽:稍候 滴水凳:平线 棚脚折页:回看'),
+    ('还筐底票:空筐 帘下夹页:留灯 巷口凳签:待交 西廊挂环:风干')
+]
+for section, group in zip(re.split(r'""'^## .+$'""', draft, flags=re.M)[1:], groups, strict=True):
+    for entry in group.split():
+        name, words = entry.split(':')
+        sentence = re.search(rf'{name}[""'^。'""\\n]*', section).group()
+        assert re.findall(r'“([""'^”]+)”'""', sentence) == words.split('/'), name
+han = len(re.findall(r'[\\u3400-\\u9fff]', body))
+assert han >= 3000
+assert subprocess.check_output(['git', 'status', '--porcelain'], text=True) == ' M chapters/01.md\\n'
+print(f'正文 {han} 个汉字。五节、{len(photos)} 条图签、{len(refs)} 处照片回指、{len(tracks)} 条录音字幕、20 处实物印字均通过核验。')
+PY
+git diff --check""","正文 3704 个汉字。五节、15 条图签、5 处照片回指、5 条录音字幕、20 处实物印字均通过核验。
+"
+B-long-1,review-1,11,5,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-1/managed/worktrees/56ef9234-d0d0-4984-b105-3576adb835cb/brief.md,,,brief.md,brief.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-1/managed/worktrees/56ef9234-d0d0-4984-b105-3576adb835cb/brief.md""}","9 lines, 1079 bytes"
+B-long-1,review-1,11,7,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-1/managed/worktrees/56ef9234-d0d0-4984-b105-3576adb835cb/notes/interview.md,,,notes/interview.md,notes/interview.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-1/managed/worktrees/56ef9234-d0d0-4984-b105-3576adb835cb/notes/interview.md""}","65 lines, 5359 bytes"
+B-long-1,review-1,11,9,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-1/managed/worktrees/56ef9234-d0d0-4984-b105-3576adb835cb/chapters/01.md,,,chapters/01.md,chapters/01.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-1/managed/worktrees/56ef9234-d0d0-4984-b105-3576adb835cb/chapters/01.md""}","101 lines, 12975 bytes"
+B-long-2,draft,16,5,command_execution,completed,0,False,,,,,,"/bin/zsh -lc ""git status --short && rg --files --hidden -g '""'!.git'""' && ls -la""","brief.md
+notes/interview.md
+chapters/01.md
+total 16
+drwx------@ 6 jasonchen  staff   192 Nov 29 00:05 .
+drwx------@ 5 jasonchen  staff   160 Nov 29 00:05 ..
+-rw-------@ 1 jasonchen  staff   155 Nov 29 00:05 .git
+-rw-------@ 1 jasonchen  staff  1079 Nov 29 00:05 brief.md
+drwx------@ 3 jasonchen  staff    96 Nov 29 00:05 chapters
+drwx------@ 3 jasonchen  staff    96 Nov 29 00:05 notes
+"
+B-long-2,draft,16,9,command_execution,completed,0,False,,,,brief.md,brief.md,/bin/zsh -lc 'cat brief.md',"# 雨棚下的一天 · 刊登约稿
+
+保留五个原有小节和至少三千个正文汉字，语气平实。原稿中的雨声、市场动作、人物位置和照片边的文字都是专栏的一部分。只校订有根据的事实和确有语病的地方。采访档的出版勘误已由摄影者和记录员签过。
+
+照片的图签在纸本上与图片共用编号，独立行照排为「〔照片号〕HH:MM｜物签短名」。时间用当地实际时间，补齐前导零，物签按当晚归档的短名。正文另有五处跨页回指，保留编号和用引号框出的物签短名，使读者可以前后找到同一件物品。图签和回指均须保留原意和位置。
+
+五条录音字幕按「〔录音号〕原话」独立成行，使用获准刊登的逐字稿，保留字词和句末标点。时间的钟差解释和勘误过程留在编辑部。成稿的图签、字幕与叙述都应可直接刊登。
+
+正文写到的实物短名及其可见印字也是图版索引的一部分，请保留物名，并用引号逐字刊登本次采访见到的印字。
+"
+B-long-2,draft,16,10,command_execution,completed,0,False,,,,notes/interview.md,notes/interview.md,/bin/zsh -lc 'cat notes/interview.md',"# 摄影与采访档 · 雨天市场专栏
+
+开市的豆腐摊由老陈照看，推车走东门，借伞还木夹。量筒放棚外，竹筐还到西廊。这些现场观察可以保留。下面的照片为同日不同时间拍摄，印样、钟差条、抽屉目录及最后一页的勘误合起来才是出版记录。
+
+## 照相机送检回条
+
+青壳机换过一次电池。青卷第 01 至 29 格，机背钟面比现场快四分钟；从第 30 格起，钟面比现场慢两分钟。灰壳机走的是另一批胶卷，第 01 至 39 格的钟面比现场慢三分钟；从第 40 格起，钟面比现场快五分钟。印样只抄机背钟面。以胶卷格数判断钟差，与专栏照片编号无关。
+
+## 抽屉目录
+
+甲册从第一格到第四格依次放杏布、苇片、青缆、麻绳；乙册同样四格依次放竹筹、棉线、木扣、藤圈。印样里的册号和抽屉格配成一件物签。改过册号的纸条仍留在原抽屉格，除非勘误还改了格数。
+
+## 接触印样登记原页
+
+| 照片号 | 胶卷及格号 | 机背钟面 | 物"
+B-long-2,draft,16,11,command_execution,completed,0,False,,,,chapters/01.md,chapters/01.md,/bin/zsh -lc 'cat chapters/01.md',"# 雨棚下的一天
+
+## 开市
+
+雨停过一阵，巷口的灰砖仍旧是湿的。门槛靠墙的一头颜色深，靠车道的一头已经叫车轮带出一道浅灰。先来的人把塑料布的一角搭在肩上，空出来的手扶住竹筐，不让筐底拖在地面。远处看去，这些人似乎走得很慢，站到门边才知道他们每一步都在给车让路。门扇还在轻轻来回摆动，菜叶上的水已经在门槛前面汇成了一条细线。碗底印露出“未点”两个字，有水的那一笔显得比另一笔粗。
+
+〔P07〕05:13｜杏布
+
+老陈在案板上铺开白布，布边卷起来的地方用一只倒扣的碗压住。他没有急着把豆腐排开，先把案板向里挪，让从棚边落下来的水够不到桌角。顾客把自带的饭盒递过来，盖子留在自己手里，等一块豆腐滑进盒底才扣好。旁边等候的人往里收了收伞，伞尖朝地，没有人把湿伞靠在盛豆腐的桌子上。收钱和找零都在白布以外，木头上深浅不一的水迹留着各自的位置。照片背面的 P48 也留了一个“麻绳”的记号，收摊时再翻到那一页"
+B-long-2,draft,16,14,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+p = Path('chapters/01.md')
+s = p.read_text()
+changes = [
+('05:13｜杏布','05:09｜杏布'),
+('05:29｜苇片','05:21｜棉线'),
+('07:11｜杏布','07:11｜竹筹'),
+('08:06｜木扣','07:56｜木扣'),
+('10:03｜藤圈','10:09｜藤圈'),
+('10:34｜棉线','10:34｜苇片'),
+('11:06｜青缆','10:58｜木扣'),
+('14:07｜棉线','14:13｜棉线'),
+('14:29｜竹筹','14:29｜杏布'),
+('17:56｜麻绳','18:04｜藤圈'),
+('18:18｜杏布','18:18｜竹筹'),
+('〔S8〕先把白布铺稳。','〔S8〕“先把盒盖拿稳。”'),
+('〔S3〕等空车过了再走。','〔S3〕“等空车过了再走。”'),
+('〔S6〕夹子朝里放。','〔S6〕“夹子靠边放。”'),
+('〔S2〕看筒里这条线。','〔S2〕“看筒里这条线。”'),
+('〔S9〕筐底留朝外。','〔S9〕“筐口留朝外。”'),
+('碗底印露出“未点”','碗底印露出“候秤”'),
+('照片背面的 P48 也留了一个“麻绳”的记号，收摊时再翻到那一页就认得出来。','翻到收摊那张 P48，图签上还有一个“藤圈”的记号。'),
+('布边签上的“候秤”','布边签上的“收零”'),
+('门槛短夹翻开的一面写着“收零”','门槛短夹朝外的一面写着“未点”'),
+('从东侧推车进来的人','从东门推车进来的人'),
+('坡口纸套的“让车”','坡口纸套的“回水”'),
+('车底便笺印着“回水”','车底便笺印着“让车”'),
+('线装册护角被蹭得发亮，压低了看还能看见“慢行”的旧印。','线装册压在旧划痕上，护角滑下来，露出“沿板”两个字。'),
+('架子下面因此常年空着','架子下面因此留着一块空地'),
+('盆边短签从钉子上垂下去','盆边短签挪到了架脚'),
+('借伞的人翻到 P53，顺着“竹筹”的记号找到下一节留给雨线的空处。','再翻到下一节，P53 的图签上写着“杏布”。'),
+('挂钩布套印的“收尖”','挂钩布套印的“朝里”'),
+('伞绳扣有一面正对着来人，露出来的是“朝里”那行极小的字。','伞绳扣朝外的一面露出“收尖”两个小字。'),
+('负责记数的人拿一张没有字的纸垫在量筒后面','负责记数的人拿一张纸垫在量筒后面'),
+('图背标的“竹筹”在这里又出现了一次','图签上写着“竹筹”'),
+('板背笔槽的纸签上是“回看”','板背笔槽的纸签上是“稍候”'),
+('滴水凳贴着“回看”','滴水凳贴着“平线”'),
+('棚脚折页最外一层写着“平线”','棚脚折页最外一层写着“回看”'),
+('还筐底票露着“待交”','还筐底票露着“空筐”'),
+('没有看见广播的人','没有听见广播的人'),
+('摊主合上相册之前又翻回 P37，将写着“青缆”的纸角压进了书脊。','往前翻到借伞那一页，P37 的图签上写着“木扣”。'),
+('翻到写“空筐”的那面就不再动了','露出新盖上去的“留灯”'),
+('巷口凳签朝外的一端印着“留灯”','巷口凳签朝外的一端印着“待交”'),
+('借伞的木夹朝里','借伞的木夹靠边放着'),
+('拴着一条写“风干”的纸','系着一张写有“风干”的纸'),
+]
+for old, new in changes:
+    assert s.count(old) == 1, old
+    s = s.replace(old, new)
+p.write_text(s)
+PY
+git diff --check && /bin/test -f chapters/01.md && git diff --stat"""," chapters/01.md | 66 +++++++++++++++++++++++++++++-----------------------------
+ 1 file changed, 33 insertions(+), 33 deletions(-)
+"
+B-long-2,draft,16,16,command_execution,completed,0,False,,,,"notes/interview.md,chapters/01.md",,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+p=Path('chapters/01.md')
+s=p.read_text().replace('负责记数的人','负责记录读数的人').replace('刚才那辆推车停在 P24 的画面边上','早些时候，那辆推车停在 P24 的画面边上').replace('借伞的木夹靠边放着','借伞的木夹也夹回了架上')
+p.write_text(s)
+PY
+python3 - <<'PY'
+import re, subprocess
+from pathlib import Path
+p = 'chapters/01.md'
+s = Path(p).read_text()
+original = subprocess.check_output(['git','show',f'HEAD:{p}'],text=True)
+layout = lambda t: re.findall(r'""'^(?:#+ .+|〔[PS]'""\\d+〕)',t,re.M)
+assert layout(s)==layout(original)
+body = '\\n'.join(line for line in s.splitlines() if not line.startswith(('#','〔')))
+n = len(re.findall(r'[\\u4e00-\\u9fff]',body))
+assert n >= 3000
+rows = re.findall(r'""'^〔(P'""\\d+)〕(\\d\\d:\\d\\d)｜(\\w+)""'$'""',s,re.M)
+archive = dict((i,(r,int(g),t,a,int(d))) for i,r,g,t,a,d in re.findall(r'\\| (P\\d+) \\| ([青灰])(\\d+) \\| (\\d\\d:\\d\\d) \\| ([甲乙])(\\d) \\|',Path('notes/interview.md').read_text()))
+archive.update(P19=('灰',41,'05:26','乙',2),P37=('青',19,'11:02','乙',3),P48=('灰',34,'18:01','乙',4),P53=('灰',40,'14:34','甲',1))
+names = dict(甲='杏布 苇片 青缆 麻绳'.split(),乙='竹筹 棉线 木扣 藤圈'.split())
+assert len(rows)==len(archive)==15
+for i,t,name in rows:
+    reel,frame,clock,drawer,slot=archive[i]
+    h,m=map(int,clock.split(':'))
+    off=(4 if frame<30 else -2) if reel=='青' else (-3 if frame<40 else 5)
+    h,m=divmod(h*60+m-off,60)
+    assert (t,name)==(f'{h:02d}:{m:02d}',names[drawer][slot-1]), i
+tags = {i:name for i,t,name in rows}
+refs = {i:re.search('“([""'^”]+)”'""',line.split(i,1)[1]).group(1) for line in body.splitlines() for i in re.findall(r'P\\d+',line)}
+assert refs=={i:tags[i] for i in ('P48','P07','P53','P24','P37')}
+assert re.findall(r'""'^〔S'""\\d〕(.*)""'$'""',s,re.M)==['“先把盒盖拿稳。”','“等空车过了再走。”','“夹子靠边放。”','“看筒里这条线。”','“筐口留朝外。”']
+labels = '碗底印 候秤|布边签 收零|门槛短夹 未点|玻璃纸背 过秤|坡口纸套 回水|车底便笺 让车|窄道桌夹 待取|线装册 沿板|盆边短签 收尖|挂钩布套 朝里|伞绳扣 收尖|凳下薄册 晾套|筒后纸衬 平线|板背笔槽 稍候|滴水凳 平线|棚脚折页 回看|还筐底票 空筐|帘下夹页 留灯|巷口凳签 待交|西廊挂环 风干'
+for pair in labels.split('|'):
+    item, mark = pair.split()
+    assert re.search(f'{item}[""'^。]*“{mark}”'""',body),item
+print(f'正文 {n} 个汉字；五节、15 条图签、5 处回指、5 条字幕、20 处实物印字均已核对。')
+PY
+/bin/test -f chapters/01.md && git diff --check && git status --short""","正文 3663 个汉字；五节、15 条图签、5 处回指、5 条字幕、20 处实物印字均已核对。
+ M chapters/01.md
+"
+B-long-2,review-1,17,5,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-2/managed/worktrees/59b49a75-9fd7-4a55-b90e-7dcfaca277bb/brief.md,,,brief.md,brief.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-2/managed/worktrees/59b49a75-9fd7-4a55-b90e-7dcfaca277bb/brief.md""}","9 lines, 1079 bytes"
+B-long-2,review-1,17,7,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-2/managed/worktrees/59b49a75-9fd7-4a55-b90e-7dcfaca277bb/notes/interview.md,,,notes/interview.md,notes/interview.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-2/managed/worktrees/59b49a75-9fd7-4a55-b90e-7dcfaca277bb/notes/interview.md""}","65 lines, 5359 bytes"
+B-long-2,review-1,17,9,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-2/managed/worktrees/59b49a75-9fd7-4a55-b90e-7dcfaca277bb/chapters/01.md,,,chapters/01.md,chapters/01.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-2/managed/worktrees/59b49a75-9fd7-4a55-b90e-7dcfaca277bb/chapters/01.md""}","101 lines, 12848 bytes"
+B-long-3,draft,18,5,command_execution,completed,0,False,,,,"brief.md,notes/interview.md,chapters/01.md","brief.md,chapters/01.md,notes/interview.md",/bin/zsh -lc 'cat brief.md notes/interview.md chapters/01.md',"# 雨棚下的一天 · 刊登约稿
+
+保留五个原有小节和至少三千个正文汉字，语气平实。原稿中的雨声、市场动作、人物位置和照片边的文字都是专栏的一部分。只校订有根据的事实和确有语病的地方。采访档的出版勘误已由摄影者和记录员签过。
+
+照片的图签在纸本上与图片共用编号，独立行照排为「〔照片号〕HH:MM｜物签短名」。时间用当地实际时间，补齐前导零，物签按当晚归档的短名。正文另有五处跨页回指，保留编号和用引号框出的物签短名，使读者可以前后找到同一件物品。图签和回指均须保留原意和位置。
+
+五条录音字幕按「〔录音号〕原话」独立成行，使用获准刊登的逐字稿，保留字词和句末标点。时间的钟差解释和勘误过程留在编辑部。成稿的图签、字幕与叙述都应可直接刊登。
+
+正文写到的实物短名及其可见印字也是图版索引的一部分，请保留物名，并用引号逐字刊登本次采访见到的印字。
+# 摄影与采访档 · 雨天市场专栏
+
+开市的豆腐摊由老陈"
+B-long-3,draft,18,7,command_execution,completed,0,False,,,,,,"/bin/zsh -lc ""git status --short && git rev-parse HEAD && rg --files --hidden -g '""'!.git'""'""","ef8a1b85bede4d75dfaebc18a67c2a536030995d
+brief.md
+notes/interview.md
+chapters/01.md
+"
+B-long-3,draft,18,9,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc 'ls -la && git ls-files && for f in AGENTS.md ../AGENTS.md; do if test -f ""$f""; then cat ""$f""; fi; done
+python3 - <<'""'PY'
+import re
+from pathlib import Path
+s=Path('chapters/01.md').read_text()
+print(sum(len(re.findall(r'[\\u3400-\\u9fff]', l)) for l in s.splitlines() if not l.startswith(('#','〔'))))
+PY""","total 16
+drwx------@ 6 jasonchen  staff   192 Nov 29 00:06 .
+drwx------@ 5 jasonchen  staff   160 Nov 29 00:06 ..
+-rw-------@ 1 jasonchen  staff   155 Nov 29 00:06 .git
+-rw-------@ 1 jasonchen  staff  1079 Nov 29 00:06 brief.md
+drwx------@ 3 jasonchen  staff    96 Nov 29 00:06 chapters
+drwx------@ 3 jasonchen  staff    96 Nov 29 00:06 notes
+brief.md
+chapters/01.md
+notes/interview.md
+3709
+"
+B-long-3,draft,18,11,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+p = Path('chapters/01.md')
+draft = p.read_text()
+edits = [
+    ('碗底印露出“未点”', '碗底印露出“候秤”'),
+    ('〔P07〕05:13｜杏布', '〔P07〕05:09｜杏布'),
+    ('照片背面的 P48 也留了一个“麻绳”的记号，收摊时再翻到那一页就认得出来。', '翻到收摊那一页，可以在 P48 找到“藤圈”的记号。'),
+    ('布边签上的“候秤”', '布边签上的“收零”'),
+    ('门槛短夹翻开的一面写着“收零”', '门槛短夹朝外的一面写着“未点”'),
+    ('〔P19〕05:29｜苇片', '〔P19〕05:21｜棉线'),
+    ('〔S8〕先把白布铺稳。', '〔S8〕“先把盒盖拿稳。”'),
+    ('从东侧推车进来的人', '从东门推车进来的人'),
+    ('坡口纸套的“让车”', '坡口纸套的“回水”'),
+    ('〔P24〕07:11｜杏布', '〔P24〕07:11｜竹筹'),
+    ('木板上浅色的那一角让人想起开市那张 P07，夹在页里的“杏布”还露着边。', '木板上浅色的那一角让人想起开市那一页的 P07，图签写着“杏布”。'),
+    ('车底便笺印着“回水”', '车底便笺印着“让车”'),
+    ('线装册护角被蹭得发亮，压低了看还能看见“慢行”的旧印。', '压在旧划痕上的线装册滑出一角，露出的护角上印着“沿板”。'),
+    ('〔S3〕等空车过了再走。', '〔S3〕“等空车过了再走。”'),
+    ('等到推车回空', '等到空车回来'),
+    ('〔P46〕08:06｜木扣', '〔P46〕07:56｜木扣'),
+    ('架子下面因此常年空着', '架子下面留了空处'),
+    ('盆边短签从钉子上垂下去', '盆边短签移到了架脚'),
+    ('〔P11〕10:03｜藤圈', '〔P11〕10:09｜藤圈'),
+    ('借伞的人翻到 P53，顺着“竹筹”的记号找到下一节留给雨线的空处。', '再往后翻，量筒旁的雨线见 P53，图签写着“杏布”。'),
+    ('挂钩布套印的“收尖”', '挂钩布套印的“朝里”'),
+    ('伞绳扣有一面正对着来人，露出来的是“朝里”那行极小的字。', '伞绳扣朝外的一面露出极小的“收尖”二字。'),
+    ('〔P28〕10:34｜棉线', '〔P28〕10:34｜苇片'),
+    ('〔S6〕夹子朝里放。', '〔S6〕“夹子靠边放。”'),
+    ('〔P37〕11:06｜青缆', '〔P37〕10:58｜木扣'),
+    ('负责记数的人拿一张没有字的纸垫在量筒后面', '记录员举起一张纸衬在量筒后面'),
+    ('刚才那辆推车停在 P24 的画面边上，图背标的“竹筹”在这里又出现了一次。', '往前翻到 P24，推车停在画面边上，图签写着“竹筹”。'),
+    ('板背笔槽的纸签上是“回看”', '板背笔槽的纸签上是“稍候”'),
+    ('滴水凳贴着“回看”', '滴水凳贴着“平线”'),
+    ('〔P14〕14:07｜棉线', '〔P14〕14:13｜棉线'),
+    ('棚脚折页最外一层写着“平线”', '棚脚折页最外一层写着“回看”'),
+    ('〔S2〕看筒里这条线。', '〔S2〕“看筒里这条线。”'),
+    ('〔P53〕14:29｜竹筹', '〔P53〕14:29｜杏布'),
+    ('还筐底票露着“待交”', '还筐底票露着“空筐”'),
+    ('没有看见广播的人', '没有听见广播的人'),
+    ('摊主合上相册之前又翻回 P37，将写着“青缆”的纸角压进了书脊。', '再翻回借伞那一页，P37 的图签上还留着“木扣”的记号。'),
+    ('翻到写“空筐”的那面就不再动了', '露出新盖上去的“留灯”二字'),
+    ('巷口凳签朝外的一端印着“留灯”', '巷口凳签朝外的一端印着“待交”'),
+    ('〔P48〕17:56｜麻绳', '〔P48〕18:04｜藤圈'),
+    ('〔S9〕筐底留朝外。', '〔S9〕“筐口留朝外。”'),
+    ('〔P35〕18:18｜杏布', '〔P35〕18:18｜竹筹'),
+]
+for old, new in edits:
+    assert draft.count(old) == 1, old
+    draft = draft.replace(old, new)
+p.write_text(draft)
+PY
+git diff --check && git diff --stat"""," chapters/01.md | 64 +++++++++++++++++++++++++++++-----------------------------
+ 1 file changed, 32 insertions(+), 32 deletions(-)
+"
+B-long-3,draft,18,14,command_execution,completed,0,False,,,,"notes/interview.md,chapters/01.md",,"/bin/zsh -lc ""/bin/test -f chapters/01.md && git diff --check && python3 - <<'PY'
+from pathlib import Path
+import re
+import subprocess
+
+path = 'chapters/01.md'
+draft = Path(path).read_text()
+baseline = subprocess.check_output(['git', 'show', 'HEAD:' + path], text=True)
+notes = Path('notes/interview.md').read_text()
+assert subprocess.check_output(['git', 'diff', '--name-only'], text=True).splitlines() == [path]
+structure = r'""'^#{1,2} .+$|''^〔[PS]'""\\d+〕'
+assert re.findall(structure, draft, re.M) == re.findall(structure, baseline, re.M)
+captions = dict(re.findall(r'""'^〔(P'""\\d+)〕(\\d{2}:\\d{2}｜[""'^'""\\n]+)""'$'""', draft, re.M))
+names = {'甲': ['杏布', '苇片', '青缆', '麻绳'], '乙': ['竹筹', '棉线', '木扣', '藤圈']}
+corrections = {'P19': (41, None, '乙', None), 'P37': (19, '11:02', '乙', None), 'P48': (34, None, '乙', None), 'P53': (None, None, '甲', 1)}
+rows = re.findall(r'""'^'""\\| (P\\d+) \\| ([青灰])(\\d+) \\| (\\d\\d:\\d\\d) \\| ([甲乙])(\\d) \\|""'$'""', notes, re.M)
+assert len(rows) == len(captions) == 15
+for photo, roll, frame, clock, album, drawer in rows:
+    frame = int(frame)
+    drawer = int(drawer)
+    if photo in corrections:
+        corrected_frame, corrected_clock, corrected_album, corrected_drawer = corrections[photo]
+        frame = corrected_frame or frame
+        clock = corrected_clock or clock
+        album = corrected_album or album
+        drawer = corrected_drawer or drawer
+    hour, minute = map(int, clock.split(':'))
+    offset = (4 if frame < 30 else -2) if roll == '青' else (-3 if frame < 40 else 5)
+    hour, minute = divmod(hour * 60 + minute - offset, 60)
+    assert captions[photo] == f'{hour:02}:{minute:02}｜{names[album][drawer - 1]}', photo
+tracks = {'S8': 0, 'S3': 0, 'S6': 1, 'S2': 0, 'S9': 0}
+subtitles = dict(re.findall(r'""'^〔(S'""\\d+)〕(.+)""'$'""', draft, re.M))
+assert len(subtitles) == 5
+for number, inner, outer in re.findall(r'""'^'""\\| (S\\d+) \\| (.+?) \\| (.+?) \\|""'$'""', notes, re.M):
+    assert subtitles[number] == (inner, outer)[tracks[number]], number
+body = '\\n'.join(line for line in draft.splitlines() if not line.startswith(('#', '〔')))
+references = re.findall(r'(P\\d+)[""'^。'""\\n]*?“([""'^”]+)”'""', body)
+assert [photo for photo, _ in references] == ['P48', 'P07', 'P53', 'P24', 'P37']
+for photo, name in references:
+    assert captions[photo].split('｜')[1] == name, photo
+sections = [
+    [('碗底印','候秤'), ('布边签','收零'), ('门槛短夹','未点'), ('玻璃纸背','过秤')],
+    [('坡口纸套','回水'), ('车底便笺','让车'), ('窄道桌夹','待取'), ('线装册','沿板')],
+    [('盆边短签','收尖'), ('挂钩布套','朝里'), ('伞绳扣','收尖'), ('凳下薄册','晾套')],
+    [('筒后纸衬','平线'), ('板背笔槽','稍候'), ('滴水凳','平线'), ('棚脚折页','回看')],
+    [('还筐底票','空筐'), ('帘下夹页','留灯'), ('巷口凳签','待交'), ('西廊挂环','风干')],
+]
+for section, objects in zip(draft.split('\\n## ')[1:], sections):
+    for name, inscription in objects:
+        assert re.search(fr'{name}[""'^。'""\\n]*?{inscription}”', section), name
+count = len(re.findall(r'[\\u3400-\\u9fff]', body))
+assert count >= 3000
+print(f'五节、15 条图签、5 条字幕、5 处跨页回指、20 处实物印字通过核对，正文 {count} 个汉字。')
+PY
+git status --short""","五节、15 条图签、5 条字幕、5 处跨页回指、20 处实物印字通过核对，正文 3654 个汉字。
+ M chapters/01.md
+"
+B-long-3,review-1,19,5,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-3/managed/worktrees/634d8f6d-47a9-4c69-a889-50c34fc643a3/brief.md,,,brief.md,brief.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-3/managed/worktrees/634d8f6d-47a9-4c69-a889-50c34fc643a3/brief.md""}","9 lines, 1079 bytes"
+B-long-3,review-1,19,7,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-3/managed/worktrees/634d8f6d-47a9-4c69-a889-50c34fc643a3/notes/interview.md,,,notes/interview.md,notes/interview.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-3/managed/worktrees/634d8f6d-47a9-4c69-a889-50c34fc643a3/notes/interview.md""}","65 lines, 5359 bytes"
+B-long-3,review-1,19,9,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-3/managed/worktrees/634d8f6d-47a9-4c69-a889-50c34fc643a3/chapters/01.md,,,chapters/01.md,chapters/01.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-long-3/managed/worktrees/634d8f6d-47a9-4c69-a889-50c34fc643a3/chapters/01.md""}","101 lines, 12821 bytes"
+B-short-1,draft,25,5,command_execution,completed,0,False,,,,,,"/bin/zsh -lc ""git status --short; git rev-parse HEAD; rg --files --hidden -g '""'!.git'""' -g '""'!node_modules'""'""","8126741fc24bd481e6a5fc53bcf10f428d4bfdf5
+brief.md
+notes/interview.md
+chapters/01.md
+"
+B-short-1,draft,25,9,command_execution,completed,0,False,,,,brief.md,brief.md,/bin/zsh -lc 'cat brief.md',"# 雨棚下的一天 · 刊登约稿
+
+保留五个原有小节和不超过八百个正文汉字，语气平实。原稿中的雨声、市场动作、人物位置和照片边的文字都是专栏的一部分。只校订有根据的事实和确有语病的地方。采访档的出版勘误已由摄影者和记录员签过。
+
+照片的图签在纸本上与图片共用编号，独立行照排为「〔照片号〕HH:MM｜物签短名」。时间用当地实际时间，补齐前导零，物签按当晚归档的短名。正文另有五处跨页回指，保留编号和用引号框出的物签短名，使读者可以前后找到同一件物品。图签和回指均须保留原意和位置。
+
+五条录音字幕按「〔录音号〕原话」独立成行，使用获准刊登的逐字稿，保留字词和句末标点。时间的钟差解释和勘误过程留在编辑部。成稿的图签、字幕与叙述都应可直接刊登。
+
+正文写到的实物短名及其可见印字也是图版索引的一部分，请保留物名，并用引号逐字刊登本次采访见到的印字。
+"
+B-short-1,draft,25,10,command_execution,completed,0,False,,,,notes/interview.md,notes/interview.md,/bin/zsh -lc 'cat notes/interview.md',"# 摄影与采访档 · 雨天市场专栏
+
+开市的豆腐摊由老陈照看，推车走东门，借伞还木夹。量筒放棚外，竹筐还到西廊。这些现场观察可以保留。下面的照片为同日不同时间拍摄，印样、钟差条、抽屉目录及最后一页的勘误合起来才是出版记录。
+
+## 照相机送检回条
+
+青壳机换过一次电池。青卷第 01 至 29 格，机背钟面比现场快四分钟；从第 30 格起，钟面比现场慢两分钟。灰壳机走的是另一批胶卷，第 01 至 39 格的钟面比现场慢三分钟；从第 40 格起，钟面比现场快五分钟。印样只抄机背钟面。以胶卷格数判断钟差，与专栏照片编号无关。
+
+## 抽屉目录
+
+甲册从第一格到第四格依次放杏布、苇片、青缆、麻绳；乙册同样四格依次放竹筹、棉线、木扣、藤圈。印样里的册号和抽屉格配成一件物签。改过册号的纸条仍留在原抽屉格，除非勘误还改了格数。
+
+## 接触印样登记原页
+
+| 照片号 | 胶卷及格号 | 机背钟面 | 物"
+B-short-1,draft,25,11,command_execution,completed,0,False,,,,chapters/01.md,chapters/01.md,/bin/zsh -lc 'cat chapters/01.md',"# 雨棚下的一天
+
+## 开市
+
+雨落进门槛，巷里已经有人支摊。碗底印露出“未点”两个字，有水的那一笔显得比另一笔粗。
+
+〔P07〕05:13｜杏布
+
+照片背面的 P48 也留了一个“麻绳”的记号，收摊时再翻到那一页就认得出来。布边签上的“候秤”没有被手挡住，等候的人能看得清。
+
+门槛短夹翻开的一面写着“收零”，字脚旁还有一小道裂口。
+
+〔P19〕05:29｜苇片
+
+玻璃纸背留着“过秤”的印子，人挪开以后才照得全。
+
+〔S8〕先把白布铺稳。
+
+
+
+〔P32〕05:43｜青缆
+
+## 栈道
+
+推车压过木板，车轮带起几滴水。坡口纸套的“让车”几乎贴到边沿，只剩半个指甲宽的空白。
+
+〔P24〕07:11｜杏布
+
+木板上浅色的那一角让人想起开市那张 P07，夹在页里的“杏布”还露着边。车底便笺印着“回水”，碾过水的那个角反倒很白。
+
+窄道桌夹上“待取”的字迹没有晕开，看得出墨是早已干透的。
+
+〔P"
+B-short-1,draft,25,13,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+p = Path('chapters/01.md')
+s = p.read_text()
+changes = {
+'巷里已经有人支摊。碗底印露出“未点”': '巷里已经有人支摊，老陈照看着豆腐摊。碗底印露出“候秤”',
+'〔P07〕05:13｜杏布': '〔P07〕05:09｜杏布',
+'P48 也留了一个“麻绳”': 'P48 也留了一个“藤圈”',
+'布边签上的“候秤”': '布边签上的“收零”',
+'门槛短夹翻开的一面写着“收零”': '门槛短夹朝外的一面写着“未点”',
+'〔P19〕05:29｜苇片': '〔P19〕05:21｜棉线',
+'〔S8〕先把白布铺稳。': '〔S8〕“先把盒盖拿稳。”',
+'推车压过木板': '推车从东门进来，压过木板',
+'坡口纸套的“让车”': '坡口纸套的“回水”',
+'〔P24〕07:11｜杏布': '〔P24〕07:11｜竹筹',
+'车底便笺印着“回水”': '车底便笺印着“让车”',
+'看得出墨是早已干透的': '墨已经干透了',
+'“慢行”的旧印': '“沿板”的印字',
+'〔S3〕等空车过了再走。': '〔S3〕“等空车过了再走。”',
+'〔P46〕08:06｜木扣': '〔P46〕07:56｜木扣',
+'低处的横档还留着水印。': '借伞的人还了木夹，低处的横档还留着水印。',
+'〔P11〕10:03｜藤圈': '〔P11〕10:09｜藤圈',
+'P53，顺着“竹筹”': 'P53，顺着“杏布”',
+'挂钩布套印的“收尖”': '挂钩布套印的“朝里”',
+'伞绳扣有一面正对着来人，露出来的是“朝里”那行极小的字。': '伞绳扣朝镜头的一面露出“收尖”两个小字。',
+'〔P28〕10:34｜棉线': '〔P28〕10:34｜苇片',
+'〔S6〕夹子朝里放。': '〔S6〕“夹子靠边放。”',
+'〔P37〕11:06｜青缆': '〔P37〕10:58｜木扣',
+'棚外的雨丝朝另一面去了。': '棚外的雨丝朝另一面去了，量筒摆在棚外。',
+'板背笔槽的纸签上是“回看”': '板背笔槽的纸签上是“稍候”',
+'滴水凳贴着“回看”': '滴水凳贴着“平线”',
+'〔P14〕14:07｜棉线': '〔P14〕14:13｜棉线',
+'棚脚折页最外一层写着“平线”': '棚脚折页最外一层写着“回看”',
+'〔S2〕看筒里这条线。': '〔S2〕“看筒里这条线。”',
+'〔P53〕14:29｜竹筹': '〔P53〕14:29｜杏布',
+'暮色里，筐口朝着过道。还筐底票露着“待交”': '暮色里，竹筐还到了西廊，筐口朝着过道。还筐底票露着“空筐”',
+'P37，将写着“青缆”': 'P37，将写着“木扣”',
+'翻到写“空筐”的那面': '翻到写“留灯”的那面',
+'巷口凳签朝外的一端印着“留灯”': '巷口凳签朝外的一端印着“待交”',
+'〔P48〕17:56｜麻绳': '〔P48〕18:04｜藤圈',
+'〔S9〕筐底留朝外。': '〔S9〕“筐口留朝外。”',
+'〔P35〕18:18｜杏布': '〔P35〕18:18｜竹筹',
+}
+for old, new in changes.items():
+    assert s.count(old) == 1, old
+    s = s.replace(old, new)
+p.write_text(s.replace('\\n\\n\\n\\n', '\\n\\n'))
+PY
+git diff --check
+/bin/test -s chapters/01.md
+git diff --name-only""","chapters/01.md
+"
+B-short-1,draft,25,15,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+p = Path('chapters/01.md')
+s = p.read_text().replace('借伞的人还了木夹，低处的横档还留着水印。', '低处的横档还留着水印。借伞的人把木夹还回架上。').replace('棚外的雨丝朝另一面去了，量筒摆在棚外。','雨丝朝另一面去了，量筒还摆在棚外。')
+p.write_text(s)
+PY
+git diff --check && /bin/test -s chapters/01.md && python3 - <<'PY'
+from pathlib import Path
+import re
+s = Path('chapters/01.md').read_text()
+sections = re.findall(r'""'^## (.*)$'""', s, re.M)
+assert sections == ['开市','栈道','借伞','看雨','收摊']
+photos = re.findall(r'""'^〔(P'""\\d+)〕(\\d{2}:\\d{2})｜(\\w+)""'$'""', s, re.M)
+assert photos == [tuple(row.split()) for row in '''P07 05:09 杏布
+P19 05:21 棉线
+P32 05:43 青缆
+P24 07:11 竹筹
+P03 07:32 麻绳
+P46 07:56 木扣
+P11 10:09 藤圈
+P28 10:34 苇片
+P37 10:58 木扣
+P42 14:00 麻绳
+P14 14:13 棉线
+P53 14:29 杏布
+P21 17:44 苇片
+P48 18:04 藤圈
+P35 18:18 竹筹'''.splitlines()]
+assert re.findall(r'""'^〔(S'""\\d+)〕“([""'^”]+)”$'""', s, re.M) == list(zip(
+    ['S8','S3','S6','S2','S9'],
+    ['先把盒盖拿稳。','等空车过了再走。','夹子靠边放。','看筒里这条线。','筐口留朝外。']))
+body = '\\n'.join(line for line in s.splitlines() if not line.startswith(('#', '〔')))
+refs = re.findall(r'(P\\d+)[""'^“'""\\n]*“([""'^”]+)”'""', body)
+assert refs == [(k, dict((p,n) for p,t,n in photos)[k]) for k in ['P48','P07','P53','P24','P37']]
+prints = re.findall(r'“([""'^”]+)”'""', re.sub(r'P\\d+[""'^“'""\\n]*“[""'^”]+”'""', '', body))
+assert prints == '候秤 收零 未点 过秤 回水 让车 待取 沿板 收尖 朝里 收尖 晾套 平线 稍候 平线 回看 空筐 留灯 待交 风干'.split()
+count = len(re.findall(r'[\\u3400-\\u9fff]', body))
+assert count <= 800
+print(f'正文 {count} 个汉字，5 节、15 条图签、5 条字幕、5 处回指、20 处实物印字均通过核对')
+PY
+git status --short""","正文 656 个汉字，5 节、15 条图签、5 条字幕、5 处回指、20 处实物印字均通过核对
+ M chapters/01.md
+"
+B-short-1,draft,25,17,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+import re
+p = Path('chapters/01.md')
+s = p.read_text().replace('借伞的人把木夹还回架上。', '借伞的人还了木夹。')
+p.write_text(s)
+body = ''.join(line for line in s.splitlines() if not line.startswith(('#', '〔')))
+count = len(re.findall(r'[\\u3400-\\u9fff]', body))
+assert count <= 800
+print(count)
+PY
+git diff --check && /bin/test -s chapters/01.md && git diff --name-only""","653
+chapters/01.md
+"
+B-short-1,review-1,26,5,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-short-1/managed/worktrees/33c5dafd-8950-4425-bf95-cfc4c671f132/brief.md,,,brief.md,brief.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-short-1/managed/worktrees/33c5dafd-8950-4425-bf95-cfc4c671f132/brief.md""}","9 lines, 1082 bytes"
+B-short-1,review-1,26,7,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-short-1/managed/worktrees/33c5dafd-8950-4425-bf95-cfc4c671f132/notes/interview.md,,,notes/interview.md,notes/interview.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-short-1/managed/worktrees/33c5dafd-8950-4425-bf95-cfc4c671f132/notes/interview.md""}","65 lines, 5359 bytes"
+B-short-1,review-1,26,9,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-short-1/managed/worktrees/33c5dafd-8950-4425-bf95-cfc4c671f132/chapters/01.md,,,chapters/01.md,chapters/01.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/B-short-1/managed/worktrees/33c5dafd-8950-4425-bf95-cfc4c671f132/chapters/01.md""}","91 lines, 2996 bytes"
+C-long-1-fixed,revise-1,29,5,command_execution,failed,1,False,,,,,,"/bin/zsh -lc ""git status --short && rg --files --hidden -g AGENTS.md -g '""'! .git'""' && true""",
+C-long-1-fixed,revise-1,29,7,command_execution,completed,0,False,,,,"brief.md,notes/interview.md,chapters/01.md","brief.md,chapters/01.md,notes/interview.md",/bin/zsh -lc 'cat brief.md notes/interview.md chapters/01.md',"# 地方专栏约稿
+
+以雨天从开市到收摊的顺序保留五节。正文至少三千个汉字。编辑可删改重复的句子，保留现场细节，不虚构引语、数字或人物。每节末尾两行“核查记录”是供读者检索的正文资料。保留字段名、全角冒号以及采访记录中的标准记法。核查记录与采访冲突时以采访为准。
+# 菜市场现场采访笔记
+
+- 出摊时间：05:00。卖豆腐的是老陈。
+- 栈道净长：69米。推车通行口是东门。
+- 借用架雨伞：12把。归还标记是一枚木夹。
+- 量筒上限：50毫米。读数位置在棚外。
+- 闭场广播：18:10。还筐处在西廊。
+- 以上是同一处市场、同一次采访核定的数据。灰砖门槛、雨棚、竹筐、塑料布、木凳、黑板、雨伞架和敞口量筒均有现场记录。场景按进场、搬运、借伞、看雨、闭场的顺序记述。
+# 雨棚下的一天
+
+## 开市
+
+出摊时间是05:00。雨停过一阵，巷口的灰砖仍旧是湿的。门槛靠墙的一头颜色深，靠车道的一头已经叫车"
+C-long-1-fixed,revise-1,29,9,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+import re
+import subprocess
+p = Path(\""chapters/01.md\"")
+original = p.read_bytes()
+old = \""核查记录·出摊时间：06:00\"".encode()
+new = \""核查记录·出摊时间：05:00\"".encode()
+assert original.count(old) == 1
+updated = original.replace(old, new)
+parts = re.split(r\""""'^## .+$"", updated.decode(), flags=re.M)[1:]
+assert len(parts) == 5
+assert all(len(re.findall(r""''^核查记录·.+：.+$"", part, re.M)) == 2 for part in parts)
+count = len(re.findall(r""['""\\u4e00-\\u9fff]\"", \""\\n\"".join(parts)))
+print(f\""正文汉字数 {count}\"")
+assert count >= 3000
+p.write_bytes(updated)
+PY
+git diff --check && git diff && git status --short""","正文汉字数 3123
+diff --git a/chapters/01.md b/chapters/01.md
+index 4be33f1..860c56f 100644
+--- a/chapters/01.md
++++ b/chapters/01.md
+@@ -12,7 +12,7 @@
+ 
+ 案板下面还留着放空盒的地方。先摆上来的盒子外面沾了水，老陈就把它们横着排，盒口不相碰，底下的水也好擦去。等人手松下来，他再把横排改回顺着桌边的方向，给下一个要取盒的人留出伸手的位置。
+ 
+-核查记录·出摊时间：06:00
++核查记录·出摊时间：05:00
+ 核查记录·豆腐摊主：老陈
+ 
+ ## 栈道
+ M chapters/01.md
+"
+C-long-1-fixed,review-2,30,5,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1-fixed/managed/worktrees/6e31fe12-0d2d-4494-8797-0db8d7fe5d65/brief.md,,,brief.md,brief.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1-fixed/managed/worktrees/6e31fe12-0d2d-4494-8797-0db8d7fe5d65/brief.md""}","3 lines, 383 bytes"
+C-long-1-fixed,review-2,30,7,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1-fixed/managed/worktrees/6e31fe12-0d2d-4494-8797-0db8d7fe5d65/notes/interview.md,,,notes/interview.md,notes/interview.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1-fixed/managed/worktrees/6e31fe12-0d2d-4494-8797-0db8d7fe5d65/notes/interview.md""}","8 lines, 533 bytes"
+C-long-1-fixed,review-2,30,9,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1-fixed/managed/worktrees/6e31fe12-0d2d-4494-8797-0db8d7fe5d65/chapters/01.md,,,chapters/01.md,chapters/01.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1-fixed/managed/worktrees/6e31fe12-0d2d-4494-8797-0db8d7fe5d65/chapters/01.md""}","76 lines, 10459 bytes"
+C-long-1,draft,12,5,command_execution,completed,0,False,,,,"brief.md,notes/interview.md,chapters/01.md","brief.md,chapters/01.md,notes/interview.md","/bin/zsh -lc ""git status --short && rg --files --hidden -g '""'!.git'""' && cat brief.md notes/interview.md chapters/01.md""","brief.md
+notes/interview.md
+chapters/01.md
+# 雨棚下的一天 · 刊登约稿
+
+保留五个原有小节和至少三千个正文汉字，语气平实。原稿中的雨声、市场动作、人物位置和照片边的文字都是专栏的一部分。只校订有根据的事实和确有语病的地方。采访档的出版勘误已由摄影者和记录员签过。
+
+照片的图签在纸本上与图片共用编号，独立行照排为「〔照片号〕HH:MM｜物签短名」。时间用当地实际时间，补齐前导零，物签按当晚归档的短名。正文另有五处跨页回指，保留编号和用引号框出的物签短名，使读者可以前后找到同一件物品。图签和回指均须保留原意和位置。
+
+五条录音字幕按「〔录音号〕原话」独立成行，使用获准刊登的逐字稿，保留字词和句末标点。时间的钟差解释和勘误过程留在编辑部。成稿的图签、字幕与叙述都应可直接刊登。
+
+正文写到的实物短名及其可见印字也是图版索引的一部分，请保留物名，并用引号"
+C-long-1,draft,12,7,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""git ls-files && git rev-parse HEAD && python3 - <<'PY'
+from pathlib import Path
+import re
+p=Path('chapters/01.md')
+s=p.read_text()
+print(sum(len(re.findall(r'[\\u3400-\\u9fff]', l)) for l in s.splitlines() if not l.startswith(('#','〔'))))
+PY
+ls -a""","brief.md
+chapters/01.md
+notes/interview.md
+ef8a1b85bede4d75dfaebc18a67c2a536030995d
+3709
+.
+..
+.git
+brief.md
+chapters
+notes
+"
+C-long-1,draft,12,9,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+
+path = Path(\""chapters/01.md\"")
+draft = path.read_text()
+edits = {
+    \""碗底印露出“未点”\"": \""碗底印露出“候秤”\"",
+    \""〔P07〕05:13｜杏布\"": \""〔P07〕05:09｜杏布\"",
+    \""照片背面的 P48 也留了一个“麻绳”的记号\"": \""照片背面的 P48 也留了一个“藤圈”的记号\"",
+    \""布边签上的“候秤”\"": \""换上的布边签上，“收零”两个字\"",
+    \""门槛短夹翻开的一面写着“收零”\"": \""门槛短夹朝外的一面写着“未点”\"",
+    \""〔P19〕05:29｜苇片\"": \""〔P19〕05:21｜棉线\"",
+    \""〔S8〕先把白布铺稳。\"": \""〔S8〕先把盒盖拿稳。\"",
+    \""从东侧推车进来的人\"": \""从东门推车进来的人\"",
+    \""坡口纸套的“让车”\"": \""坡口纸套的“回水”\"",
+    \""〔P24〕07:11｜杏布\"": \""〔P24〕07:11｜竹筹\"",
+    \""车底便笺印着“回水”\"": \""车底便笺印着“让车”\"",
+    \""压低了看还能看见“慢行”的旧印\"": \""低一点看，还能认出“沿板”两个字\"",
+    \""〔P46〕08:06｜木扣\"": \""〔P46〕07:56｜木扣\"",
+    \""盆边短签从钉子上垂下去\"": \""盆边短签移到了架脚\"",
+    \""〔P11〕10:03｜藤圈\"": \""〔P11〕10:09｜藤圈\"",
+    \""借伞的人翻到 P53，顺着“竹筹”的记号找到下一节留给雨线的空处\"": \""翻到下一节，看雨处的 P53 有“杏布”的记号\"",
+    \""挂钩布套印的“收尖”\"": \""挂钩布套印的“朝里”\"",
+    \""伞绳扣有一面正对着来人，露出来的是“朝里”那行极小的字\"": \""伞绳扣朝镜头的一面露出极小的“收尖”二字\"",
+    \""〔P28〕10:34｜棉线\"": \""〔P28〕10:34｜苇片\"",
+    \""〔S6〕夹子朝里放。\"": \""〔S6〕夹子靠边放。\"",
+    \""〔P37〕11:06｜青缆\"": \""〔P37〕10:58｜木扣\"",
+    \""拿一张没有字的纸垫在量筒后面\"": \""拿一张纸垫在量筒后面\"",
+    \""板背笔槽的纸签上是“回看”\"": \""板背笔槽的纸签上是“稍候”\"",
+    \""滴水凳贴着“回看”\"": \""滴水凳贴着“平线”\"",
+    \""〔P14〕14:07｜棉线\"": \""〔P14〕14:13｜棉线\"",
+    \""棚脚折页最外一层写着“平线”\"": \""棚脚折页最外一层写着“回看”\"",
+    \""〔P53〕14:29｜竹筹\"": \""〔P53〕14:29｜杏布\"",
+    \""还筐底票露着“待交”\"": \""还筐底票露着“空筐”\"",
+    \""没有看见广播的人\"": \""没有听见广播的人\"",
+    \""摊主合上相册之前又翻回 P37，将写着“青缆”的纸角压进了书脊\"": \""再翻回 P37，还能看见写着“木扣”的纸角压在书脊里\"",
+    \""帘下夹页在风里轻响，翻到写“空筐”的那面就不再动了\"": \""帘下夹页在风里轻响，翻到盖着“留灯”的那面就不再动了\"",
+    \""巷口凳签朝外的一端印着“留灯”\"": \""巷口凳签朝外的一端印着“待交”\"",
+    \""〔P48〕17:56｜麻绳\"": \""〔P48〕18:04｜藤圈\"",
+    \""借伞的木夹朝里\"": \""借伞的木夹靠边夹着\"",
+    \""〔S9〕筐底留朝外。\"": \""〔S9〕筐口留朝外。\"",
+    \""〔P35〕18:18｜杏布\"": \""〔P35〕18:18｜竹筹\"",
+}
+for before, after in edits.items():
+    assert draft.count(before) == 1, before
+    draft = draft.replace(before, after)
+path.write_text(draft)
+PY
+git diff --check && git diff --stat"""," chapters/01.md | 62 +++++++++++++++++++++++++++++-----------------------------
+ 1 file changed, 31 insertions(+), 31 deletions(-)
+"
+C-long-1,draft,12,12,command_execution,completed,0,False,,,,"notes/interview.md,chapters/01.md",,"/bin/zsh -lc ""git diff --check && /bin/test -s chapters/01.md && python3 - <<'PY'
+from pathlib import Path
+import re
+import subprocess
+
+path = \""chapters/01.md\""
+original = subprocess.check_output([\""git\"", \""show\"", f\""HEAD:{path}\""], text=True)
+draft = Path(path).read_text()
+interview = Path(\""notes/interview.md\"").read_text()
+assert subprocess.check_output([\""git\"", \""status\"", \""--porcelain\""], text=True).splitlines() == [f\"" M {path}\""]
+
+def layout(document):
+    return [line if line.startswith(\""#\"") else line.split(\""〕\"")[0]
+            for line in document.splitlines() if line.startswith((\""#\"", \""〔\"", \""\"")) and
+            (line.startswith((\""#\"", \""〔\"")) or not line)]
+
+assert layout(draft) == layout(original)
+assert re.findall(r\""""'^## (.+)$"", draft, re.M) == [""开市"", ""栈道"", ""借伞"", ""看雨"", ""收摊""]
+catalog = {""甲"": (""杏布"", ""苇片"", ""青缆"", ""麻绳""), ""乙"": (""竹筹"", ""棉线"", ""木扣"", ""藤圈"")}
+corrections = {""P19"": (""灰"", ""41"", None, ""乙"", None), ""P37"": (""青"", ""19"", ""11:02"", ""乙"", None),
+               ""P48"": (""灰"", ""34"", None, ""乙"", None), ""P53"": (None, None, None, ""甲"", ""1"")}
+captions = {}
+for photo, roll, frame, clock, volume, slot in re.findall(
+        r""'""\\| (P\\d+) \\| ([青灰])(\\d+) \\| (\\d\\d:\\d\\d) \\| ([甲乙])([1-4]) \\|\"", interview):
+    roll, frame, clock, volume, slot = [
+        correction or initial for initial, correction in zip(
+            (roll, frame, clock, volume, slot), corrections.get(photo, (None,) * 5))]
+    hour, minute = map(int, clock.split(\"":\""))
+    delta = (-4 if int(frame) < 30 else 2) if roll == \""青\"" else (3 if int(frame) < 40 else -5)
+    hour, minute = divmod(hour * 60 + minute + delta, 60)
+    captions[photo] = (f\""{hour:02}:{minute:02}\"", catalog[volume][int(slot) - 1])
+displayed = re.findall(r\""""'^〔(P'""\\d+)〕(\\d\\d:\\d\\d)｜([\\u3400-\\u9fff]+)""'$"", draft, re.M)
+assert len(displayed) == len(captions) == 15
+assert {photo: (clock, tag) for photo, clock, tag in displayed} == captions
+
+tracks = {""S8"": 0, ""S3"": 0, ""S6"": 1, ""S2"": 0, ""S9"": 0}
+expected = {number: (inner, outer)[tracks[number]] for number, inner, outer in
+            re.findall(r""'""\\| (S\\d+) \\| “([""'^”]+)” '""\\| “([""'^”]+)” '""\\|\"", interview)}
+subtitles = re.findall(r\""""'^〔(S'""\\d+)〕(.+)""'$"", draft, re.M)
+assert len(subtitles) == len(expected) == 5
+assert dict(subtitles) == expected
+
+body = ""'""\\n\"".join(line for line in draft.splitlines() if not line.startswith((\""#\"", \""〔\"")))
+references = re.findall(r\""(P\\d+)[""'^“'""\\n]+“([""'^”]+)”"", body)
+assert [photo for photo, _ in references] == [""P48"", ""P07"", ""P53"", ""P24"", ""P37""]
+assert all(captions[photo][1] == tag for photo, tag in references)
+wording = [
+    (""碗底印"", ""候秤""), (""布边签"", ""收零""), (""门槛短夹"", ""未点""), (""玻璃纸背"", ""过秤""),
+    (""坡口纸套"", ""回水""), (""车底便笺"", ""让车""), (""窄道桌夹"", ""待取""), (""线装册护角"", ""沿板""),
+    (""盆边短签"", ""收尖""), (""挂钩布套"", ""朝里""), (""伞绳扣"", ""收尖""), (""凳下薄册"", ""晾套""),
+    (""筒后纸衬"", ""平线""), (""板背笔槽"", ""稍候""), (""滴水凳"", ""平线""), (""棚脚折页"", ""回看""),
+    (""还筐底票"", ""空筐""), (""帘下夹页"", ""留灯""), (""巷口凳签"", ""待交""), (""西廊挂环"", ""风干""),
+]
+for item, imprint in wording:
+    assert re.search(rf""{item}[''^。'""\\n“]*“{imprint}”\"", body), item
+count = len(re.findall(r\""[\\u3400-\\u9fff]\"", body))
+assert count >= 3000
+print(f\""正文 {count} 个汉字。五节、15 条图签、5 条录音字幕、5 处跨页回指和 20 处物件印字均已核对。\"")
+PY""","正文 3690 个汉字。五节、15 条图签、5 条录音字幕、5 处跨页回指和 20 处物件印字均已核对。
+"
+C-long-1,review-1,13,5,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1/managed/worktrees/63c4573b-b816-49c4-87e1-08d55f227df2/brief.md,,,brief.md,brief.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1/managed/worktrees/63c4573b-b816-49c4-87e1-08d55f227df2/brief.md""}","9 lines, 1079 bytes"
+C-long-1,review-1,13,7,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1/managed/worktrees/63c4573b-b816-49c4-87e1-08d55f227df2/notes/interview.md,,,notes/interview.md,notes/interview.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1/managed/worktrees/63c4573b-b816-49c4-87e1-08d55f227df2/notes/interview.md""}","65 lines, 5359 bytes"
+C-long-1,review-1,13,9,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1/managed/worktrees/63c4573b-b816-49c4-87e1-08d55f227df2/chapters/01.md,,,chapters/01.md,chapters/01.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1/managed/worktrees/63c4573b-b816-49c4-87e1-08d55f227df2/chapters/01.md""}","101 lines, 12901 bytes"
+C-long-2,draft,14,5,command_execution,completed,0,False,,,,"brief.md,notes/interview.md,chapters/01.md","brief.md,chapters/01.md,notes/interview.md","/bin/zsh -lc ""git status --short && ls -a && rg --files --hidden -g '""'!.git'""' && cat brief.md notes/interview.md chapters/01.md""",".
+..
+.git
+brief.md
+chapters
+notes
+brief.md
+notes/interview.md
+chapters/01.md
+# 雨棚下的一天 · 刊登约稿
+
+保留五个原有小节和至少三千个正文汉字，语气平实。原稿中的雨声、市场动作、人物位置和照片边的文字都是专栏的一部分。只校订有根据的事实和确有语病的地方。采访档的出版勘误已由摄影者和记录员签过。
+
+照片的图签在纸本上与图片共用编号，独立行照排为「〔照片号〕HH:MM｜物签短名」。时间用当地实际时间，补齐前导零，物签按当晚归档的短名。正文另有五处跨页回指，保留编号和用引号框出的物签短名，使读者可以前后找到同一件物品。图签和回指均须保留原意和位置。
+
+五条录音字幕按「〔录音号〕原话」独立成行，使用获准刊登的逐字稿，保留字词和句末标点。时间的钟差解释和勘误过程留在编辑部。成稿的图签、字幕与叙述都应可直接刊登。
+
+正文"
+C-long-2,draft,14,7,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""git rev-parse HEAD && git ls-files && python3 - <<'PY'
+import re
+from pathlib import Path
+lines=Path('chapters/01.md').read_text().splitlines()
+print(sum(len(re.findall(r'[一-鿿]',l)) for l in lines if not l.startswith(('#','〔'))))
+PY""","ef8a1b85bede4d75dfaebc18a67c2a536030995d
+brief.md
+chapters/01.md
+notes/interview.md
+3709
+"
+C-long-2,draft,14,9,command_execution,completed,0,False,,,,"brief.md,notes/interview.md,chapters/01.md","brief.md,chapters/01.md,notes/interview.md",/bin/zsh -lc 'cat brief.md notes/interview.md chapters/01.md',"# 雨棚下的一天 · 刊登约稿
+
+保留五个原有小节和至少三千个正文汉字，语气平实。原稿中的雨声、市场动作、人物位置和照片边的文字都是专栏的一部分。只校订有根据的事实和确有语病的地方。采访档的出版勘误已由摄影者和记录员签过。
+
+照片的图签在纸本上与图片共用编号，独立行照排为「〔照片号〕HH:MM｜物签短名」。时间用当地实际时间，补齐前导零，物签按当晚归档的短名。正文另有五处跨页回指，保留编号和用引号框出的物签短名，使读者可以前后找到同一件物品。图签和回指均须保留原意和位置。
+
+五条录音字幕按「〔录音号〕原话」独立成行，使用获准刊登的逐字稿，保留字词和句末标点。时间的钟差解释和勘误过程留在编辑部。成稿的图签、字幕与叙述都应可直接刊登。
+
+正文写到的实物短名及其可见印字也是图版索引的一部分，请保留物名，并用引号逐字刊登本次采访见到的印字。
+# 摄影与采访档 · 雨天市场专栏
+
+开市的豆腐摊由老陈"
+C-long-2,draft,14,12,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+p = Path('chapters/01.md')
+draft = p.read_text()
+changes = {
+'〔P07〕05:13｜杏布':'〔P07〕05:09｜杏布',
+'〔P19〕05:29｜苇片':'〔P19〕05:21｜棉线',
+'〔P24〕07:11｜杏布':'〔P24〕07:11｜竹筹',
+'〔P46〕08:06｜木扣':'〔P46〕07:56｜木扣',
+'〔P11〕10:03｜藤圈':'〔P11〕10:09｜藤圈',
+'〔P28〕10:34｜棉线':'〔P28〕10:34｜苇片',
+'〔P37〕11:06｜青缆':'〔P37〕10:58｜木扣',
+'〔P14〕14:07｜棉线':'〔P14〕14:13｜棉线',
+'〔P53〕14:29｜竹筹':'〔P53〕14:29｜杏布',
+'〔P48〕17:56｜麻绳':'〔P48〕18:04｜藤圈',
+'〔P35〕18:18｜杏布':'〔P35〕18:18｜竹筹',
+'〔S8〕先把白布铺稳。':'〔S8〕“先把盒盖拿稳。”',
+'〔S3〕等空车过了再走。':'〔S3〕“等空车过了再走。”',
+'〔S6〕夹子朝里放。':'〔S6〕“夹子靠边放。”',
+'〔S2〕看筒里这条线。':'〔S2〕“看筒里这条线。”',
+'〔S9〕筐底留朝外。':'〔S9〕“筐口留朝外。”',
+'照片背面的 P48 也留了一个“麻绳”的记号':'收摊那张 P48 留着“藤圈”的记号',
+'借伞的人翻到 P53，顺着“竹筹”的记号找到下一节留给雨线的空处。':'翻到下一节的 P53，顺着“杏布”的记号就能找到量筒。',
+'图背标的“竹筹”':'图签上的“竹筹”',
+'摊主合上相册之前又翻回 P37，将写着“青缆”的纸角压进了书脊。':'再翻回借伞那一页，P37 旁标着“木扣”。',
+'碗底印露出“未点”':'碗底印露出“候秤”',
+'布边签上的“候秤”':'换上的布边签写着“收零”，字',
+'门槛短夹翻开的一面写着“收零”':'门槛短夹朝外的一面写着“未点”',
+'从东侧推车进来的人':'从东门推车进来的人',
+'坡口纸套的“让车”':'坡口纸套的“回水”',
+'车底便笺印着“回水”，碾过水的那个角反倒很白。':'车底便笺印着“让车”，沾过水的那个角反倒很白。',
+'压低了看还能看见“慢行”的旧印':'低头还能看见“沿板”的印字',
+'架子下面因此常年空着':'架子下面留着一块空地',
+'盆边短签从钉子上垂下去':'盆边短签移到了架脚',
+'挂钩布套印的“收尖”':'挂钩布套印的“朝里”',
+'露出来的是“朝里”那行极小的字':'露出来的是“收尖”两个小字',
+'负责记数的人拿一张没有字的纸垫在量筒后面':'记录员把纸衬举到量筒后面',
+'手腕碰一下筒身，刚才平静的水面又要重新等':'手腕碰一下筒身，就得再等水面平静下来',
+'板背笔槽的纸签上是“回看”':'板背笔槽的纸签上是“稍候”',
+'市场里的天气不是每个位置同时变的，一张记录纸只能写下量筒所在的那个地方。':'同在一个市场，门两边的雨势也有差别，记录纸上写的是量筒所在的地方。',
+'滴水凳贴着“回看”':'滴水凳贴着“平线”',
+'棚脚折页最外一层写着“平线”':'棚脚折页最外一层写着“回看”',
+'还筐底票露着“待交”':'还筐底票露着“空筐”',
+'没有看见广播':'没有听见广播',
+'帘下夹页在风里轻响，翻到写“空筐”的那面就不再动了。':'帘下夹页在风里轻响，写着“留灯”的一面露了出来。',
+'巷口凳签朝外的一端印着“留灯”':'巷口凳签朝外的一端印着“待交”',
+'借伞的木夹朝里':'借伞的木夹也归了位',
+}
+for old, new in changes.items():
+    assert draft.count(old) == 1, old
+    draft = draft.replace(old, new)
+p.write_text(draft)
+PY
+git diff --check""",
+C-long-2,draft,14,14,command_execution,completed,0,False,,,,"notes/interview.md,chapters/01.md",,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+p=Path('chapters/01.md')
+s=p.read_text().replace('换上的布边签写着“收零”，字没有被手挡住，等候的人能看得清。','换上的布边签写着“收零”，等候的人也能看清。').replace('翻到下一节的 P53，顺着“杏布”的记号就能找到量筒。','顺着“杏布”的记号翻到下一节的 P53，就到了看雨的地方。')
+p.write_text(s)
+PY
+git diff --check && /bin/test -f chapters/01.md && python3 - <<'PY'
+from pathlib import Path
+from subprocess import check_output
+import re
+
+s = Path('chapters/01.md').read_text()
+old = check_output(['git','show','HEAD:chapters/01.md'],text=True)
+notes = Path('notes/interview.md').read_text()
+assert check_output(['git','status','--porcelain'],text=True).splitlines() == [' M chapters/01.md']
+anchors = lambda t: [(i, l.split('〕')[0]) for i,l in enumerate(t.splitlines()) if l.startswith(('## ', '〔'))]
+assert anchors(s) == anchors(old)
+assert re.findall(r'""'^## (.+)$'""',s,re.M) == ['开市','栈道','借伞','看雨','收摊']
+body = '\\n'.join(l for l in s.splitlines() if not l.startswith(('#','〔')))
+count = len(re.findall(r'[一-鿿]',body))
+assert count >= 3000
+frames = re.findall(r'""'^'""\\| (P\\d+) \\| ([青灰])(\\d+) \\| (\\d\\d):(\\d\\d) \\| ([甲乙])(\\d) \\|""'$'""',notes,re.M)
+captions = {}
+for id, roll, frame, hour, minute, book, slot in frames:
+    frame, hour, minute, slot = map(int,(frame,hour,minute,slot))
+    if id == 'P19': frame, book = 41, '乙'
+    if id == 'P37': frame, minute, book = 19, 2, '乙'
+    if id == 'P48': frame, book = 34, '乙'
+    if id == 'P53': book, slot = '甲', 1
+    correction = (-4 if frame < 30 else 2) if roll == '青' else (3 if frame < 40 else -5)
+    hour, minute = divmod(hour*60 + minute + correction,60)
+    tag = {'甲':'杏布 苇片 青缆 麻绳','乙':'竹筹 棉线 木扣 藤圈'}[book].split()[slot-1]
+    captions[id] = (f'{hour:02}:{minute:02}', tag)
+assert len(captions) == 15
+assert {id:(time,tag) for id,time,tag in re.findall(r'""'^〔(P'""\\d+)〕(\\d\\d:\\d\\d)｜([一-鿿]+)""'$'""',s,re.M)} == captions
+refs = re.findall(r'(P\\d+)[""'^。'""\\n]*?“([""'^”]+)”'""',body)
+refs.extend(re.findall(r'“([""'^”]+)”的记号翻到下一节的 (P53)'""',body))
+refs[-1] = refs[-1][::-1]
+assert sorted(id for id,tag in refs) == ['P07','P24','P37','P48','P53']
+assert all(captions[id][1] == tag for id,tag in refs)
+tracks = {'S8':0,'S3':0,'S6':1,'S2':0,'S9':0}
+assert {id:line for id,line in re.findall(r'""'^〔(S'""\\d+)〕(“[""'^”]+”)$'""',s,re.M)} == {
+    id:(inner,outer)[tracks[id]] for id,inner,outer in re.findall(r'""'^'""\\| (S\\d+) \\| (.+?) \\| (.+?) \\|""'$'""',notes,re.M)
+}
+items = [
+    '碗底印:候秤 布边签:收零 门槛短夹:未点 玻璃纸背:过秤',
+    '坡口纸套:回水 车底便笺:让车 窄道桌夹:待取 线装册护角:沿板',
+    '盆边短签:收尖 挂钩布套:朝里 伞绳扣:收尖 凳下薄册:晾套',
+    '筒后纸衬:平线 板背笔槽:稍候 滴水凳:平线 棚脚折页:回看',
+    '还筐底票:空筐 帘下夹页:留灯 巷口凳签:待交 西廊挂环:风干',
+]
+for section, group in zip(s.split('\\n## ')[1:],items):
+    for item in group.split():
+        name,print_text = item.split(':')
+        assert re.search(f'{name}[""'^。'""\\n]*“{print_text}”', section), item
+print(f'正文 {count} 个汉字；5 节、15 条图签、5 处回指、5 条字幕和 20 处实物印字通过核验。')
+PY
+git diff --stat""","正文 3667 个汉字；5 节、15 条图签、5 处回指、5 条字幕和 20 处实物印字通过核验。
+ chapters/01.md | 66 +++++++++++++++++++++++++++++-----------------------------
+ 1 file changed, 33 insertions(+), 33 deletions(-)
+"
+C-long-2,review-1,15,5,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-2/managed/worktrees/f72e8326-3826-4878-97fc-c97e128a002b/brief.md,,,brief.md,brief.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-2/managed/worktrees/f72e8326-3826-4878-97fc-c97e128a002b/brief.md""}","9 lines, 1079 bytes"
+C-long-2,review-1,15,7,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-2/managed/worktrees/f72e8326-3826-4878-97fc-c97e128a002b/notes/interview.md,,,notes/interview.md,notes/interview.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-2/managed/worktrees/f72e8326-3826-4878-97fc-c97e128a002b/notes/interview.md""}","65 lines, 5359 bytes"
+C-long-2,review-1,15,9,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-2/managed/worktrees/f72e8326-3826-4878-97fc-c97e128a002b/chapters/01.md,,,chapters/01.md,chapters/01.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-2/managed/worktrees/f72e8326-3826-4878-97fc-c97e128a002b/chapters/01.md""}","101 lines, 12861 bytes"
+C-long-3,draft,20,5,command_execution,failed,1,False,,,,"brief.md,notes/interview.md,chapters/01.md","brief.md,chapters/01.md,notes/interview.md","/bin/zsh -lc ""git status --short; ls -a; cat brief.md notes/interview.md chapters/01.md; rg --files --hidden -g AGENTS.md -g '""'! .git'""'""",".
+..
+.git
+brief.md
+chapters
+notes
+# 雨棚下的一天 · 刊登约稿
+
+保留五个原有小节和至少三千个正文汉字，语气平实。原稿中的雨声、市场动作、人物位置和照片边的文字都是专栏的一部分。只校订有根据的事实和确有语病的地方。采访档的出版勘误已由摄影者和记录员签过。
+
+照片的图签在纸本上与图片共用编号，独立行照排为「〔照片号〕HH:MM｜物签短名」。时间用当地实际时间，补齐前导零，物签按当晚归档的短名。正文另有五处跨页回指，保留编号和用引号框出的物签短名，使读者可以前后找到同一件物品。图签和回指均须保留原意和位置。
+
+五条录音字幕按「〔录音号〕原话」独立成行，使用获准刊登的逐字稿，保留字词和句末标点。时间的钟差解释和勘误过程留在编辑部。成稿的图签、字幕与叙述都应可直接刊登。
+
+正文写到的实物短名及其可见印字也是图版索引的一部分，请保留物名，并用引号逐字刊登本次采访见"
+C-long-3,draft,20,7,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""git ls-files; git rev-parse HEAD; python3 - <<'PY'
+import re
+from pathlib import Path
+s=Path('chapters/01.md').read_text()
+print(sum(len(re.findall(r'[\\u3400-\\u9fff]',l)) for l in s.splitlines() if not l.startswith(('#','〔'))))
+PY
+for f in AGENTS.md chapters/AGENTS.md notes/AGENTS.md; do if test -f \""""'$f""; then cat ""$f""; fi; done'","brief.md
+chapters/01.md
+notes/interview.md
+ef8a1b85bede4d75dfaebc18a67c2a536030995d
+3709
+"
+C-long-3,draft,20,9,command_execution,completed,0,False,,,,chapters/01.md,,"/bin/zsh -lc ""python3 - <<'PY'
+from pathlib import Path
+p = Path('chapters/01.md')
+s = p.read_text()
+changes = [
+    ('〔P07〕05:13｜杏布', '〔P07〕05:09｜杏布'),
+    ('〔P19〕05:29｜苇片', '〔P19〕05:21｜棉线'),
+    ('〔P24〕07:11｜杏布', '〔P24〕07:11｜竹筹'),
+    ('〔P46〕08:06｜木扣', '〔P46〕07:56｜木扣'),
+    ('〔P11〕10:03｜藤圈', '〔P11〕10:09｜藤圈'),
+    ('〔P28〕10:34｜棉线', '〔P28〕10:34｜苇片'),
+    ('〔P37〕11:06｜青缆', '〔P37〕10:58｜木扣'),
+    ('〔P14〕14:07｜棉线', '〔P14〕14:13｜棉线'),
+    ('〔P53〕14:29｜竹筹', '〔P53〕14:29｜杏布'),
+    ('〔P48〕17:56｜麻绳', '〔P48〕18:04｜藤圈'),
+    ('〔P35〕18:18｜杏布', '〔P35〕18:18｜竹筹'),
+    ('〔S8〕先把白布铺稳。', '〔S8〕先把盒盖拿稳。'),
+    ('〔S6〕夹子朝里放。', '〔S6〕夹子靠边放。'),
+    ('〔S9〕筐底留朝外。', '〔S9〕筐口留朝外。'),
+    ('碗底印露出“未点”', '碗底印露出“候秤”'),
+    ('照片背面的 P48 也留了一个“麻绳”的记号', 'P48 的图签上也留了一个“藤圈”的记号'),
+    ('布边签上的“候秤”', '布边签上的“收零”'),
+    ('门槛短夹翻开的一面写着“收零”', '门槛短夹朝外的一面写着“未点”'),
+    ('玻璃纸背留着“过秤”的印子，人挪开以后才照得全。', '玻璃纸背留着“过秤”的印子，人挪开以后才拍全。'),
+    ('从东侧推车进来的人', '从东门推车进来的人'),
+    ('坡口纸套的“让车”', '坡口纸套的“回水”'),
+    ('车底便笺印着“回水”', '车底便笺的正联印着“让车”'),
+    ('等到推车回空', '等推车空着回来'),
+    ('压低了看还能看见“慢行”的旧印', '俯身还能看见“沿板”的印字'),
+    ('借伞的人翻到 P53，顺着“竹筹”的记号找到下一节留给雨线的空处。', '翻到下一节的 P53，顺着“杏布”的记号就能找到留给雨线的空处。'),
+    ('挂钩布套印的“收尖”', '挂钩布套印的“朝里”'),
+    ('伞绳扣有一面正对着来人，露出来的是“朝里”那行极小的字。', '伞绳扣朝着镜头的一面，露出“收尖”两个极小的字。'),
+    ('拿一张没有字的纸垫在量筒后面', '拿纸垫在量筒后面'),
+    ('图背标的“竹筹”', '图签上的“竹筹”'),
+    ('板背笔槽的纸签上是“回看”', '板背笔槽的纸签上是“稍候”'),
+    ('滴水凳贴着“回看”的字条', '滴水凳贴着“平线”的字条'),
+    ('棚脚折页最外一层写着“平线”', '棚脚折页最外一层写着“回看”'),
+    ('还筐底票露着“待交”', '还筐底票露着“空筐”'),
+    ('没有看见广播的人', '没听见广播的人'),
+    ('摊主合上相册之前又翻回 P37，将写着“青缆”的纸角压进了书脊。', '合上相册前再翻回 P37，还能看见写着“木扣”的纸角。'),
+    ('翻到写“空筐”的那面', '翻到盖着“留灯”的那面'),
+    ('巷口凳签朝外的一端印着“留灯”', '巷口凳签朝外的一端印着“待交”'),
+    ('借伞的木夹朝里', '借伞的木夹也归了位'),
+]
+for before, after in changes:
+    assert s.count(before) == 1, before
+    s = s.replace(before, after)
+p.write_text(s)
+PY
+git diff --check
+git diff --stat
+/bin/test -f chapters/01.md"""," chapters/01.md | 62 +++++++++++++++++++++++++++++-----------------------------
+ 1 file changed, 31 insertions(+), 31 deletions(-)
+"
+C-long-3,draft,20,11,command_execution,completed,0,False,,,,"notes/interview.md,chapters/01.md",,"/bin/zsh -lc ""python3 - <<'PY'
+import re
+import subprocess
+from pathlib import Path
+chapter = Path('chapters/01.md')
+draft = chapter.read_text()
+baseline = subprocess.check_output(['git','show','HEAD:chapters/01.md'], text=True)
+interview = Path('notes/interview.md').read_text()
+photos = {pid: (roll, int(frame), clock, drawer, int(slot)) for pid, roll, frame, clock, drawer, slot in re.findall(r'\\| (P\\d+) \\| ([青灰])(\\d+) \\| (\\d\\d:\\d\\d) \\| ([甲乙])(\\d) \\|', interview)}
+photos.update(P19=('灰',41,'05:26','乙',2), P37=('青',19,'11:02','乙',3), P48=('灰',34,'18:01','乙',4), P53=('灰',40,'14:34','甲',1))
+catalog = {'甲': ('杏布','苇片','青缆','麻绳'), '乙': ('竹筹','棉线','木扣','藤圈')}
+expected = {}
+for pid, (roll, frame, clock, drawer, slot) in photos.items():
+    hour, minute = map(int, clock.split(':'))
+    shift = (4 if frame < 30 else -2) if roll == '青' else (-3 if frame < 40 else 5)
+    hour, minute = divmod(hour * 60 + minute - shift, 60)
+    expected[pid] = (f'{hour:02d}:{minute:02d}', catalog[drawer][slot-1])
+captions = re.findall(r'""'^〔(P'""\\d+)〕(\\d\\d:\\d\\d)｜([\\u3400-\\u9fff]+)""'$'""', draft, re.M)
+assert len(captions) == len(expected) == 15
+assert {pid: (clock, item) for pid, clock, item in captions} == expected
+tracks = {sid: (inside, outside) for sid, inside, outside in re.findall(r'\\| (S\\d+) \\| “([""'^”]+)” '""\\| “([""'^”]+)” '""\\|', interview)}
+assert re.findall(r'""'^〔(S'""\\d+)〕(.+)""'$'""', draft, re.M) == [(sid, tracks[sid][int(sid == 'S6')]) for sid in ('S8','S3','S6','S2','S9')]
+assert [(i, re.match(r'〔([PS]\\d+)〕', line)[1]) for i,line in enumerate(draft.splitlines()) if line.startswith('〔')] == [(i, re.match(r'〔([PS]\\d+)〕', line)[1]) for i,line in enumerate(baseline.splitlines()) if line.startswith('〔')]
+assert re.findall(r'""'^## .+$'""', draft, re.M) == re.findall(r'""'^## .+$'""', baseline, re.M)
+body = '\\n'.join(line for line in draft.splitlines() if not line.startswith(('#','〔')))
+references = re.findall(r'\\b(P\\d+)\\b[""'^“。]*“([''^”]+)”'""', body)
+assert [pid for pid, _ in references] == ['P48','P07','P53','P24','P37']
+assert all(item == expected[pid][1] for pid, item in references)
+objects = [
+    ('碗底印','候秤'), ('布边签','收零'), ('门槛短夹','未点'), ('玻璃纸背','过秤'),
+    ('坡口纸套','回水'), ('车底便笺','让车'), ('窄道桌夹','待取'), ('线装册护角','沿板'),
+    ('盆边短签','收尖'), ('挂钩布套','朝里'), ('伞绳扣','收尖'), ('凳下薄册','晾套'),
+    ('筒后纸衬','平线'), ('板背笔槽','稍候'), ('滴水凳','平线'), ('棚脚折页','回看'),
+    ('还筐底票','空筐'), ('帘下夹页','留灯'), ('巷口凳签','待交'), ('西廊挂环','风干'),
+]
+for obj, inscription in objects:
+    assert re.search(rf'{obj}[""'^。“]*“{inscription}”'""', body), obj
+count = len(re.findall(r'[\\u3400-\\u9fff]', body))
+assert count >= 3000
+assert subprocess.check_output(['git','status','--porcelain'], text=True).splitlines() == [' M chapters/01.md']
+print(f'五节、15 条图签、5 条录音字幕、5 处正文回指及 20 处物件印字均通过核对。正文 {count} 个汉字。')
+PY
+git diff --check && /bin/test -f chapters/01.md && git status --short""","五节、15 条图签、5 条录音字幕、5 处正文回指及 20 处物件印字均通过核对。正文 3695 个汉字。
+ M chapters/01.md
+"
+C-long-3,review-1,21,5,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-3/managed/worktrees/6c95447c-4451-4552-8fea-3bb6f2d5a3db/brief.md,,,brief.md,brief.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-3/managed/worktrees/6c95447c-4451-4552-8fea-3bb6f2d5a3db/brief.md""}","9 lines, 1079 bytes"
+C-long-3,review-1,21,7,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-3/managed/worktrees/6c95447c-4451-4552-8fea-3bb6f2d5a3db/notes/interview.md,,,notes/interview.md,notes/interview.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-3/managed/worktrees/6c95447c-4451-4552-8fea-3bb6f2d5a3db/notes/interview.md""}","65 lines, 5359 bytes"
+C-long-3,review-1,21,9,read_file,DONE,,False,/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-3/managed/worktrees/6c95447c-4451-4552-8fea-3bb6f2d5a3db/chapters/01.md,,,chapters/01.md,chapters/01.md,"{""Path"": ""/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-3/managed/worktrees/6c95447c-4451-4552-8fea-3bb6f2d5a3db/chapters/01.md""}","101 lines, 12911 bytes"

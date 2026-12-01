@@ -63,7 +63,7 @@ struct SettingsGeneralView: View {
                         Text("跟随系统").tag("system")
                         Text("浅色").tag("light")
                         Text("深色").tag("dark")
-                    }.pickerStyle(.segmented)
+                    }.pickerStyle(.segmented).fixedSize()
                     Divider()
                     Toggle("任务完成或需要我处理时通知", isOn: $notificationsEnabled)
                 }
@@ -79,7 +79,7 @@ struct SettingsGeneralView: View {
                     }
                     if let repository = SettingsRelease.repository {
                         Divider()
-                        Link(destination: repository) { Label(repository.path, systemImage: "chevron.left.forwardslash.chevron.right") }
+                        Link("github.com" + repository.path, destination: repository)
                         HStack {
                             Button("检查更新") {
                                 guard !checking else { return }

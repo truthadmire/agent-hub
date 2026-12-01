@@ -32,13 +32,17 @@ func capture(_ request: Request) async throws {
         return
     }
     let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
-    let matches = info.filter {
-        ($0[kCGWindowOwnerPID as String] as? Int32) == app.processIdentifier &&
-        ($0[kCGWindowLayer as String] as? Int) == 0 &&
-        ($0[kCGWindowName as String] as? String) == request.title
+    // Accessibility reports a window's title with its subtitle ("Project – main"); the window server keeps the title alone.
+    let matches = info.filter { window -> Bool in
+        guard (window[kCGWindowOwnerPID as String] as? Int32) == app.processIdentifier,
+              (window[kCGWindowLayer as String] as? Int) == 0,
+              let name = window[kCGWindowName as String] as? String, !name.isEmpty else { return false }
+        return name == request.title || request.title.hasPrefix(name + " – ")
     }
     guard matches.count == 1, let id = matches[0][kCGWindowNumber as String] as? UInt32 else {
-        throw CaptureError(description: "Could not identify one application window with the requested title.")
+        let seen = info.filter { ($0[kCGWindowOwnerPID as String] as? Int32) == app.processIdentifier }
+            .map { "\($0[kCGWindowLayer as String] as? Int ?? -1):\($0[kCGWindowName as String] as? String ?? "<none>")" }
+        throw CaptureError(description: "Could not identify one application window with the requested title. Requested “\(request.title)”; on screen: \(seen.joined(separator: ", "))")
     }
     let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
     guard let selected = content.windows.first(where: { $0.windowID == id && $0.owningApplication?.processID == app.processIdentifier }) else {

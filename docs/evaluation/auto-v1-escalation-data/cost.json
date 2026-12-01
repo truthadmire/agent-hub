@@ -1,0 +1,37 @@
+{
+  "rates": {
+    "uncached": 200,
+    "cached": 10,
+    "output": 1000
+  },
+  "calls": [
+    {
+      "session": "rollout-2026-11-29T21-08-48-01a2276c-1c5c-7500-83f4-6b028179d588.jsonl",
+      "input": 54344,
+      "cached": 35712,
+      "output": 681,
+      "credits": 4.7645,
+      "max_context": 32354,
+      "window": 258400,
+      "quota_first": 76.0,
+      "quota_last": 76.0
+    },
+    {
+      "session": "rollout-2026-11-29T21-09-16-01a2276c-920d-7432-87da-a0d6af37a0c8.jsonl",
+      "input": 83008,
+      "cached": 70784,
+      "output": 757,
+      "credits": 3.9096,
+      "max_context": 22202,
+      "window": 258400,
+      "quota_first": 76.0,
+      "quota_last": 76.0
+    }
+  ],
+  "total": {
+    "input": 137352,
+    "cached": 106496,
+    "output": 1438,
+    "credits": 8.6741
+  }
+}

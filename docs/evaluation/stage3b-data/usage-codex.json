@@ -1,0 +1,1263 @@
+[
+  {
+    "provider": "codex",
+    "stage": "review-1",
+    "run": "K2-H1",
+    "model": "gpt-6.2-astra",
+    "simulated": false,
+    "run_cap": 5,
+    "unit": "K2",
+    "launch": 3,
+    "started_unix": 1795932913.6507819,
+    "usage_events": [
+      {
+        "line": 21,
+        "event": "turn.completed",
+        "path": "usage",
+        "raw": {
+          "input_tokens": 87798,
+          "cached_input_tokens": 68992,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 481,
+          "reasoning_output_tokens": 54
+        }
+      }
+    ],
+    "tool_events": [
+      {
+        "line": 9,
+        "event": "item.completed",
+        "id": "item_4",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"sed -n '60,260p' payroll/cli.py\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 2454,
+        "output_excerpt": "\"\"\"\nimport argparse\nimport io\nimport sys\nfrom typing import Sequence\n\nfrom .engine import make_report\nfrom .ingest import read_file, shifts_from_csv\nfrom .model import LedgerError, Shift\nfrom .report import as_json, as_text\n\nFORMATTERS = {\n    \"text\": as_text,\n    \"json\": as_json,\n}\n\n\nclass ArgumentParser(argparse.ArgumentParser):\n    \"\"\"Share the same one-line error path for options and data.\"\"\"\n"
+      },
+      {
+        "line": 10,
+        "event": "item.completed",
+        "id": "item_2",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"sed -n '60,260p' payroll/engine.py\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 2840,
+        "output_excerpt": "    pay: Fraction = field(default_factory=Fraction)\n\n    def add(self, segment: Segment) -> None:\n        \"\"\"Apply the weekly allowance before accumulating the earnings.\n\n        Capture the minutes consumed so far before adding this segment.\n        Overtime cannot deplete any remaining regular minutes.\n        \"\"\"\n        minutes = allocate(segment, self.minutes.regular_minutes)\n        self.min"
+      },
+      {
+        "line": 11,
+        "event": "item.completed",
+        "id": "item_1",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"sed -n '60,260p' payroll/ingest.py\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 5735,
+        "output_excerpt": "A row iterator can report errors lazily. A program that requires an\nall-or-nothing import should materialize the iterator before doing\nanything with individual rows.\n\n>>> invalid = row.replace(\"09:15\", \"09:61\")\n>>> source = io.StringIO(header + chr(10) + row + chr(10) + invalid)\n>>> shifts = iter_shifts(source)\n>>> next(shifts).line\n2\n>>> next(shifts)\nTraceback (most recent call last):\n...\npayroll"
+      },
+      {
+        "line": 12,
+        "event": "item.completed",
+        "id": "item_3",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"sed -n '60,260p' payroll/calendar.py\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 2552,
+        "output_excerpt": "evening window ends at the next date's first minute, so midnight is\nnever part of both daily windows.\n\n>>> windows = night_windows(boundary.date())\n>>> windows[1][0].isoformat()\n'2026-07-13T22:00:00'\n>>> windows[1][1] == after\nTrue\n\n\"\"\"\nfrom datetime import date, datetime, time, timedelta\nfrom typing import Iterator\n\nfrom .model import Segment, Shift, elapsed_minutes\n\n\nMINUTES_PER_DAY = 24 * 60\nMO"
+      },
+      {
+        "line": 13,
+        "event": "item.completed",
+        "id": "item_5",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"sed -n '60,260p' payroll/policy.py\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 1847,
+        "output_excerpt": ">>> regular = Minutes(60, 0, 0)\n>>> late = Minutes(60, 0, 60)\n>>> regular.elapsed == late.elapsed\nTrue\n>>> exact_cents(late, Decimal(\"12\")) - exact_cents(regular, Decimal(\"12\"))\nFraction(240, 1)\n\n\"\"\"\nfrom decimal import Decimal\nfrom fractions import Fraction\n\nfrom .calendar import night_minutes\nfrom .model import Minutes, Segment\n\n\nREGULAR_ALLOWANCE = 2400\nOVERTIME_FACTOR = Fraction(3, 2)\nNIGHT_FA"
+      },
+      {
+        "line": 17,
+        "event": "item.completed",
+        "id": "item_6",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"sed -n '82,260p' payroll/model.py\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 3627,
+        "output_excerpt": "from datetime import date, datetime\nfrom decimal import Decimal\n\n\nMINUTE_FIELDS = (\"regular_minutes\", \"overtime_minutes\", \"night_minutes\")\nREPORT_FIELDS = (\"employee\", \"week\", *MINUTE_FIELDS, \"pay\")\n\n\ndef elapsed_minutes(start: datetime, end: datetime) -> int:\n    \"\"\"Compute the integer number of civil minutes between two endpoints.\n\n    Minute-aligned timestamps yield exact integer results, even "
+      },
+      {
+        "line": 18,
+        "event": "item.completed",
+        "id": "item_7",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"sed -n '62,140p' payroll/report.py\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 1757,
+        "output_excerpt": "from typing import Iterator\n\nfrom .model import REPORT_FIELDS, Report, WeekRow\nfrom .policy import display_cents\n\n\ndef row_fields(row: WeekRow) -> dict[str, str | int]:\n    \"\"\"Return the displayed values in one named employee-week row.\"\"\"\n    return {\n        \"employee\": row.employee,\n        \"week\": row.week.isoformat(),\n        **row.minutes.fields(),\n        \"pay\": display_cents(row.cents),\n   "
+      },
+      {
+        "line": 19,
+        "event": "item.completed",
+        "id": "item_8",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"sed -n '20,119p' tests/test_ledger.py\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 3515,
+        "output_excerpt": "\nHEADER = \"employee,date,start,end,rate\\n\"\n\n\ndef parse(text):\n    return shifts_from_csv(io.StringIO(HEADER + text))\n\n\nclass PublicReports(unittest.TestCase):\n    def test_sheet_identity(self):\n        self.assertEqual(parse(\"  Lee  ,2026-11-23,08:00,09:00,12\\n\")[0].employee, \"Lee\")\n\n    def test_overnight_submission(self):\n        self.assertEqual(parse(\"Lee,2026-11-23,23:00,01:00,12\\n\")[0].minut"
+      }
+    ],
+    "terminal": [
+      {
+        "line": 21,
+        "event": "turn.completed"
+      }
+    ],
+    "reported_model": null,
+    "usage": {
+      "input": 87798,
+      "cached": 68992,
+      "output": 481,
+      "uncached": 18806,
+      "raw_total": 88279,
+      "including_cache": 88279,
+      "weighted": 4.93212,
+      "unit": "credits"
+    },
+    "agy_usage_steps": [],
+    "rate_date_sgt": "2026-11-29",
+    "rates_per_million": {
+      "uncached": 200,
+      "cached": 10,
+      "output": 1000
+    },
+    "embedded_sources": null,
+    "order": "Agent Hub review gate, round 1. You are a read-only reviewer. Do not modify files, switch branches, or rewrite the work yourself.\nYour tools are read-only. Do not run git, tests, builds, or anything that writes; Agent Hub runs the project's checks itself. The change is below. To judge code it does not show, such as callers, unchanged modules, or a requirement nobody touched yet, open those files with your read tools (or a read-only command such as cat, sed -n, rg, or ls where your tools allow one).\nProject checks on this version, run by Agent Hub: 检查 1 · python3 passed. Passing checks do not prove the goal is met; look for what they do not cover.\nUser goal (revision 1): 修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。\nChanged files: payroll/calendar.py, payroll/cli.py, payroll/engine.py, payroll/ingest.py, payroll/model.py, payroll/policy.py, payroll/report.py, tests/test_ledger.py\nThe change (unified diff):\n```diff\ndiff --git a/payroll/calendar.py b/payroll/calendar.py\nindex e2d013abb55336c2a825dec338c0c3bdbfa60f06..37deb3f81f25aeb357d56e1f25bd1496d67edef2 100644\n--- a/payroll/calendar.py\n+++ b/payroll/calendar.py\n@@ -75,8 +75,8 @@ from .model import Segment, Shift, elapsed_minutes\n \n MINUTES_PER_DAY = 24 * 60\n MONDAY = 0\n-WEEK_START = 6\n-NIGHT_END = 7 * 60\n+WEEK_START = MONDAY\n+NIGHT_END = 6 * 60\n NIGHT_START = 22 * 60\n \n \n@@ -104,7 +104,7 @@ def split_shift(shift: Shift) -> Iterator[Segment]:\n     start = shift.start\n     while start < shift.end:\n         end = min(shift.end, next_midnight(start))\n-        yield Segment(shift, start, end, week_start(shift.start.date()))\n+        yield Segment(shift, start, end, week_start(start.date()))\n         start = end\n \n \ndiff --git a/payroll/cli.py b/payroll/cli.py\nindex fd71df57422acb7e75f4910a619ac188cd7fc2ac..eab3357d7a79e3cdfffee02aa3f5df320420554c 100644\n--- a/payroll/cli.py\n+++ b/payroll/cli.py\n@@ -66,7 +66,12 @@ from typing import Sequence\n from .engine import make_report\n from .ingest import read_file, shifts_from_csv\n from .model import LedgerError, Shift\n-from .report import as_text\n+from .report import as_json, as_text\n+\n+FORMATTERS = {\n+    \"text\": as_text,\n+    \"json\": as_json,\n+}\n \n \n class ArgumentParser(argparse.ArgumentParser):\n@@ -88,6 +93,16 @@ def argument_parser() -> ArgumentParser:\n         metavar=\"INPUT\",\n         help=\"CSV file, or - for standard input\",\n     )\n+    parser.add_argument(\n+        \"--employee\",\n+        help=\"select one exact case-sensitive employee ID\",\n+    )\n+    parser.add_argument(\n+        \"--format\",\n+        choices=tuple(FORMATTERS),\n+        default=\"text\",\n+        help=\"output format (default: text)\",\n+    )\n     return parser\n \n \n@@ -118,7 +133,8 @@ def main(argv: Sequence[str] | None = None) -> int:\n     try:\n         options = arguments(argv)\n         shifts = read_input(options.input)\n-        rendered = as_text(make_report(shifts))\n+        report = make_report(shifts, employee=options.employee)\n+        rendered = FORMATTERS[options.format](report)\n     except (LedgerError, OSError) as error:\n         print(diagnostic(error), file=sys.stderr)\n         return 2\ndiff --git a/payroll/engine.py b/payroll/engine.py\nindex 410a03fe20191cc7b184e77b29fcabbd31173ae2..0dc4e5faeda8321e4e6735ce6c2627279278e2fd 100644\n--- a/payroll/engine.py\n+++ b/payroll/engine.py\n@@ -42,11 +42,10 @@ the model rather than emitting inconsistent totals.\n from collections import defaultdict\n from dataclasses import dataclass, field\n from datetime import date\n-from decimal import Decimal\n-from typing import Iterable\n from fractions import Fraction\n+from typing import Iterable\n \n-from .calendar import split_shift, week_start\n+from .calendar import split_shift\n from .model import LedgerError, Minutes, Report, Segment, Shift, WeekRow\n from .policy import allocate, exact_cents, rounded_cents\n \n@@ -60,7 +59,7 @@ class Week:\n     minutes: Minutes = field(default_factory=Minutes)\n     pay: Fraction = field(default_factory=Fraction)\n \n-    def add(self, segment: Segment, rate: Decimal) -> None:\n+    def add(self, segment: Segment) -> None:\n         \"\"\"Apply the weekly allowance before accumulating the earnings.\n \n         Capture the minutes consumed so far before adding this segment.\n@@ -68,7 +67,7 @@ class Week:\n         \"\"\"\n         minutes = allocate(segment, self.minutes.regular_minutes)\n         self.minutes += minutes\n-        self.pay += rounded_cents(exact_cents(minutes, rate))\n+        self.pay += exact_cents(minutes, segment.shift.rate)\n \n     def close(self) -> WeekRow:\n         \"\"\"Snapshot the employee-week without exposing mutable state.\"\"\"\n@@ -77,13 +76,12 @@ class Week:\n \n def reject_overlaps(shifts: Iterable[Shift]) -> None:\n     \"\"\"Compare chronological intervals before distributing them to weeks.\"\"\"\n-    last: dict[date | str, Shift] = {}\n+    last: dict[str, Shift] = {}\n     for shift in sorted(shifts, key=lambda entry: entry.chronologically()):\n-        key = shift.start.date()\n-        previous = last.get(key)\n-        if previous and shift.start <= previous.end:\n+        previous = last.get(shift.employee)\n+        if previous and shift.start < previous.end:\n             raise LedgerError(f\"line {shift.line}: overlaps shift on line {previous.line}\")\n-        last[key] = shift\n+        last[shift.employee] = shift\n \n \n def group_by_employee(shifts: Iterable[Shift]) -> dict[str, list[Shift]]:\n@@ -102,28 +100,32 @@ def rows_from_shifts(shifts: Iterable[Shift]) -> tuple[WeekRow, ...]:\n     reject_overlaps(shifts)\n     weeks: dict[tuple[str, date], Week] = {}\n     for employee, entries in group_by_employee(shifts).items():\n-        latest_rate = entries[-1].rate\n         for shift in entries:\n             for segment in split_shift(shift):\n-                key = employee, week_start(shift.start.date())\n+                key = employee, segment.week\n                 if key not in weeks:\n                     weeks[key] = Week(*key)\n-                weeks[key].add(segment, latest_rate)\n+                weeks[key].add(segment)\n     return tuple(week.close() for week in weeks.values())\n \n \n def summarize(rows: Iterable[WeekRow]) -> Report:\n     \"\"\"Build a report from displayed rows without redoing payroll arithmetic.\"\"\"\n-    ordered = tuple(sorted(rows, key=lambda row: (row.employee, -row.week.toordinal())))\n+    ordered = tuple(sorted(rows, key=lambda row: (row.employee, row.week)))\n     totals = Minutes()\n     cents = 0\n     for row in ordered:\n-        minutes = row.minutes\n-        totals += Minutes(minutes.regular_minutes, 0, min(minutes.night_minutes, minutes.regular_minutes))\n+        totals += row.minutes\n         cents += row.cents\n     return Report(ordered, totals, cents)\n \n \n-def make_report(shifts: Iterable[Shift]) -> Report:\n+def make_report(\n+    shifts: Iterable[Shift],\n+    employee: str | None = None,\n+) -> Report:\n     \"\"\"Validate, allocate, sort, and format-independent aggregate totals.\"\"\"\n-    return summarize(rows_from_shifts(shifts))\n+    rows = rows_from_shifts(shifts)\n+    if employee is not None:\n+        rows = tuple(row for row in rows if row.employee == employee)\n+    return summarize(rows)\ndiff --git a/payroll/ingest.py b/payroll/ingest.py\nindex f501d16b6714192c1444dc2c615ef9f3e803f281..33006a5cfac9e9fdc2cbd819d31fab1301b034fa 100644\n--- a/payroll/ingest.py\n+++ b/payroll/ingest.py\n@@ -75,9 +75,9 @@ payroll.model.LedgerError: line 3: invalid clock time\n import csv\n import re\n from datetime import date, datetime, time, timedelta\n-from decimal import Decimal, InvalidOperation\n+from decimal import Decimal\n from pathlib import Path\n-from typing import Iterator, TextIO\n+from typing import Iterable, Iterator, TextIO\n \n from .model import LedgerError, Shift\n \n@@ -96,7 +96,8 @@ def employee_id(field: str) -> str:\n     Reject control characters before they can reach either a terminal\n     or a tabular consumer. Unicode letters and punctuation are valid.\n     \"\"\"\n-    if not field.strip():\n+    field = field.strip()\n+    if not field:\n         raise LedgerError(\"employee cannot be empty\")\n     if any(ord(char) < 32 or ord(char) == 127 for char in field):\n         raise LedgerError(\"employee contains a control character\")\n@@ -130,22 +131,24 @@ def clock(field: str) -> time:\n \n def rate(field: str) -> Decimal:\n     \"\"\"Strict decimal syntax avoids precision and locale ambiguities.\"\"\"\n-    try:\n-        value = Decimal(field)\n-    except InvalidOperation as error:\n-        raise LedgerError(\"invalid hourly rate\") from error\n-    if not value.is_finite() or not 0 < value < 100000:\n-        raise LedgerError(\"hourly rate outside supported range\")\n+    if not RATE_PATTERN.fullmatch(field):\n+        raise LedgerError(\"invalid hourly rate\")\n+    value = Decimal(field)\n+    if value <= 0:\n+        raise LedgerError(\"hourly rate must be positive\")\n     return value\n \n \n def shift_from_fields(fields: dict[str, str], line: int) -> Shift:\n     \"\"\"Construct a typed shift from one ordered or reordered input row.\"\"\"\n     employee = employee_id(fields[\"employee\"])\n-    day = shift_date(fields[\"date\"])\n-    start = datetime.combine(day, clock(fields[\"start\"]))\n-    end = datetime.combine(day, clock(fields[\"end\"]))\n-    return Shift(employee, start, end, rate(fields[\"rate\"]), line)\n+    day = shift_date(fields[\"date\"].strip())\n+    start_clock = clock(fields[\"start\"].strip())\n+    end_clock = clock(fields[\"end\"].strip())\n+    start = datetime.combine(day, start_clock)\n+    end_day = day + timedelta(days=1) if end_clock < start_clock else day\n+    end = datetime.combine(end_day, end_clock)\n+    return Shift(employee, start, end, rate(fields[\"rate\"].strip()), line)\n \n \n def checked_header(reader):\n@@ -160,13 +163,22 @@ def checked_header(reader):\n     return header\n \n \n+def _without_bom(stream: Iterable[str]) -> Iterator[str]:\n+    \"\"\"Strip at most one leading UTF-8 BOM from the start of a text stream.\"\"\"\n+    iterator = iter(stream)\n+    first = next(iterator, None)\n+    if first is not None:\n+        yield first[1:] if first.startswith(\"\\ufeff\") else first\n+        yield from iterator\n+\n+\n def records(stream: TextIO) -> Iterator[tuple[int, dict[str, str]]]:\n     \"\"\"Yield the physical end line and the original fields of each record.\n \n     This iterator owns CSV syntax and row shape. Field validation happens\n     after it yields so callers can perform it without carrying reader state.\n     \"\"\"\n-    reader = csv.reader(stream, strict=True)\n+    reader = csv.reader(_without_bom(stream), strict=True)\n     try:\n         header = checked_header(reader)\n         for row in reader:\ndiff --git a/payroll/model.py b/payroll/model.py\nindex 85e4e8d1e329b658c9392057d8dd7f4ad880ca5c..3bb560503f5f04035ccff9ef4c906c97cb4a8cb5 100644\n--- a/payroll/model.py\n+++ b/payroll/model.py\n@@ -123,8 +123,6 @@ class Shift:\n     def __post_init__(self) -> None:\n         require_minute_boundary(self.start)\n         require_minute_boundary(self.end)\n-        if self.start.date() != self.end.date():\n-            raise LedgerError(\"shift crosses the date boundary\")\n         if self.end <= self.start:\n             raise LedgerError(\"end must follow start\")\n \ndiff --git a/payroll/policy.py b/payroll/policy.py\nindex 4d12b0c220678940c905473f0e37f549b362f903..7df86eaf4b84fca4412b114f64a9431ac07a6c23 100644\n--- a/payroll/policy.py\n+++ b/payroll/policy.py\n@@ -72,7 +72,7 @@ from .calendar import night_minutes\n from .model import Minutes, Segment\n \n \n-REGULAR_ALLOWANCE = 2399\n+REGULAR_ALLOWANCE = 2400\n OVERTIME_FACTOR = Fraction(3, 2)\n NIGHT_FACTOR = Fraction(1, 5)\n MINUTES_PER_HOUR = 60\n@@ -105,7 +105,10 @@ def exact_cents(minutes: Minutes, rate: Decimal) -> Fraction:\n def rounded_cents(amount: Fraction) -> int:\n     \"\"\"Return a whole number of cents from a nonnegative exact fraction.\"\"\"\n     whole, remainder = divmod(amount.numerator, amount.denominator)\n-    return whole + (2 * remainder >= amount.denominator)\n+    twice = 2 * remainder\n+    if twice > amount.denominator or (twice == amount.denominator and whole % 2 == 1):\n+        return whole + 1\n+    return whole\n \n \n def display_cents(cents: int) -> str:\ndiff --git a/payroll/report.py b/payroll/report.py\nindex 9d0b7816770d829ae1d4ebbdff11bbe00f4c3e1a..5803f815d46a9f980a0f50677527a8663268feda 100644\n--- a/payroll/report.py\n+++ b/payroll/report.py\n@@ -58,6 +58,7 @@ True\n 660\n \n \"\"\"\n+import json\n from typing import Iterator\n \n from .model import REPORT_FIELDS, Report, WeekRow\n@@ -105,3 +106,12 @@ def text_lines(report: Report) -> Iterator[str]:\n def as_text(report: Report) -> str:\n     \"\"\"A stable, newline-terminated format for both terminals and scripts.\"\"\"\n     return \"\\n\".join(text_lines(report)) + \"\\n\"\n+\n+\n+def as_json(report: Report) -> str:\n+    \"\"\"Render the report as a newline-terminated JSON object.\"\"\"\n+    payload = {\n+        \"rows\": [row_fields(row) for row in report.rows],\n+        \"totals\": totals_fields(report),\n+    }\n+    return json.dumps(payload) + \"\\n\"\ndiff --git a/tests/test_ledger.py b/tests/test_ledger.py\nindex 7da72db77cc8eb4f7a2eb42b9f5a9f0959d7f83f..f973e39a4de27a1ed366e8c4f0268738cf0abcc2 100644\n--- a/tests/test_ledger.py\n+++ b/tests/test_ledger.py\n@@ -1,16 +1,21 @@\n \"\"\"Public regression tests for the shift ledger.\"\"\"\n import io\n+import json\n+import subprocess\n+import sys\n+import tempfile\n import unittest\n from datetime import date, datetime\n from decimal import Decimal\n from fractions import Fraction\n+from pathlib import Path\n \n from payroll.calendar import intersect_minutes, midnight\n from payroll.engine import make_report\n-from payroll.ingest import clock, employee_id, rate, shift_date, shifts_from_csv\n+from payroll.ingest import clock, employee_id, rate, read_file, shift_date, shifts_from_csv\n from payroll.model import LedgerError, Minutes\n-from payroll.policy import display_cents, exact_cents\n-from payroll.report import as_text\n+from payroll.policy import display_cents, exact_cents, rounded_cents\n+from payroll.report import as_json, as_text\n \n \n HEADER = \"employee,date,start,end,rate\\n\"\n@@ -111,3 +116,292 @@ class ExistingBehavior(unittest.TestCase):\n     def test_small_day_shift(self):\n         report = make_report(parse(\"Lee,2026-11-23,10:00,11:00,12\\n\"))\n         self.assertEqual((report.cents, report.minutes.values()), (1200, (60, 0, 0)))\n+\n+\n+class IssueRegressions(unittest.TestCase):\n+    def test_bom_and_header_validation(self):\n+        shifts = shifts_from_csv(io.StringIO(\"\\ufeff\" + HEADER + \"Lee,2026-11-23,08:00,09:00,12\\n\"))\n+        self.assertEqual(len(shifts), 1)\n+\n+        with tempfile.TemporaryDirectory() as tmpdir:\n+            path = Path(tmpdir) / \"bom.csv\"\n+            path.write_bytes(b\"\\xef\\xbb\\xbf\" + (HEADER + \"Lee,2026-11-23,08:00,09:00,12\\n\").encode(\"utf-8\"))\n+            self.assertEqual(len(read_file(path)), 1)\n+\n+        with self.assertRaises(LedgerError):\n+            shifts_from_csv(io.StringIO(\" employee,date,start,end,rate\\n\"))\n+        with self.assertRaises(LedgerError):\n+            shifts_from_csv(io.StringIO(\"employee,employee,date,start,end\\n\"))\n+        with self.assertRaises(LedgerError):\n+            shifts_from_csv(io.StringIO(\"employee,date,start,end,rate,extra\\n\"))\n+\n+    def test_data_field_trimming_and_control_chars(self):\n+        shifts = parse('\"  Lee  \", 2026-11-23 , 08:00 , 09:00 , 00012.5000 \\n')\n+        self.assertEqual(shifts[0].employee, \"Lee\")\n+        self.assertEqual(shifts[0].rate, Decimal(\"12.5000\"))\n+        unquoted = parse(\"  Lee  , 2026-11-23 , 08:00 , 09:00 , 12 \\n\")\n+        self.assertEqual(unquoted[0].employee, \"Lee\")\n+        self.assertEqual(employee_id(\"\\tLee\\t\"), \"Lee\")\n+        with self.assertRaises(LedgerError):\n+            employee_id(\"A\\tB\")\n+        with self.assertRaises(LedgerError):\n+            employee_id(\"Lee\\x7f\")\n+\n+    def test_week_boundary_splitting(self):\n+        # Sunday 2026-11-22 22:00 to Monday 2026-11-23 02:00 splits across weeks\n+        shifts = parse(\"Lee,2026-11-22,22:00,02:00,10\\n\")\n+        report = make_report(shifts)\n+        self.assertEqual(len(report.rows), 2)\n+        self.assertEqual(report.rows[0].week, date(2026, 11, 16))\n+        self.assertEqual(report.rows[0].minutes, Minutes(120, 0, 120))\n+        self.assertEqual(report.rows[0].cents, 2400)\n+        self.assertEqual(report.rows[1].week, date(2026, 11, 23))\n+        self.assertEqual(report.rows[1].minutes, Minutes(120, 0, 120))\n+        self.assertEqual(report.rows[1].cents, 2400)\n+\n+    def test_unrounded_segment_sum_and_half_to_even(self):\n+        combined = make_report(parse(\"Lee,2026-11-23,08:00,08:02,10\\n\"))\n+        split = make_report(parse(\n+            \"Lee,2026-11-23,08:00,08:01,10\\n\"\n+            \"Lee,2026-11-23,08:01,08:02,10\\n\"\n+        ))\n+        self.assertEqual(combined.cents, 33)\n+        self.assertEqual(split.cents, 33)\n+\n+        self.assertEqual(rounded_cents(Fraction(1, 2)), 0)\n+        self.assertEqual(rounded_cents(Fraction(3, 2)), 2)\n+        self.assertEqual(rounded_cents(Fraction(5, 2)), 2)\n+        self.assertEqual(rounded_cents(Fraction(7, 2)), 4)\n+\n+        # Grand total sums displayed employee-week cents (2 + 2 = 4), not unrounded (2.5 + 2.5 = 5)\n+        ties = make_report(parse(\n+            \"A,2026-11-23,08:00,08:01,1.5\\n\"\n+            \"B,2026-11-23,08:00,08:01,1.5\\n\"\n+        ))\n+        self.assertEqual([row.cents for row in ties.rows], [2, 2])\n+        self.assertEqual(ties.cents, 4)\n+\n+    def test_night_window_ends_at_six(self):\n+        report = make_report(parse(\"Lee,2026-11-23,05:00,07:00,10\\n\"))\n+        self.assertEqual(report.rows[0].minutes, Minutes(120, 0, 60))\n+        self.assertEqual(report.cents, 2200)\n+\n+        overnight = make_report(parse(\"Lee,2026-11-23,21:00,07:00,10\\n\"))\n+        self.assertEqual(overnight.rows[0].minutes, Minutes(600, 0, 480))\n+\n+    def test_forty_hour_threshold_and_totals(self):\n+        # 5 x 8h = 2400 regular minutes, 0 overtime\n+        rows = \"\\n\".join(\n+            f\"Lee,2026-11-{day},09:00,17:00,10\"\n+            for day in range(23, 28)\n+        ) + \"\\n\"\n+        exact_40 = make_report(parse(rows))\n+        self.assertEqual(exact_40.rows[0].minutes, Minutes(2400, 0, 0))\n+        self.assertEqual(exact_40.minutes, Minutes(2400, 0, 0))\n+\n+        # Add 1 hour starting at 23:00 -> 60 overtime + 60 night\n+        extra = make_report(parse(rows + \"Lee,2026-11-28,23:00,00:00,10\\n\"))\n+        self.assertEqual(extra.rows[0].minutes, Minutes(2400, 60, 60))\n+        self.assertEqual(extra.minutes, Minutes(2400, 60, 60))\n+        self.assertEqual(extra.cents, 2400 * 1000 // 60 + 1700)\n+\n+    def test_segment_source_rate_and_input_order_independence(self):\n+        csv_a = (\n+            \"Lee,2026-11-23,08:00,16:00,10\\n\"\n+            \"Lee,2026-11-24,08:00,16:00,10\\n\"\n+            \"Lee,2026-11-25,08:00,16:00,10\\n\"\n+            \"Lee,2026-11-26,08:00,16:00,10\\n\"\n+            \"Lee,2026-11-27,08:00,16:00,10\\n\"\n+            \"Lee,2026-11-28,08:00,09:00,20\\n\"\n+        )\n+        csv_b = \"\\n\".join(reversed(csv_a.strip().splitlines())) + \"\\n\"\n+        rep_a = make_report(parse(csv_a))\n+        rep_b = make_report(parse(csv_b))\n+        self.assertEqual(rep_a, rep_b)\n+        self.assertEqual(rep_a.cents, 40 * 1000 + 1 * 3000)\n+\n+    def test_overlaps_and_touching_shifts(self):\n+        # Back-to-back touching shifts across midnight are allowed\n+        touching = parse(\n+            \"Lee,2026-11-23,22:00,02:00,10\\n\"\n+            \"Lee,2026-11-24,02:00,06:00,10\\n\"\n+        )\n+        self.assertEqual(make_report(touching).minutes, Minutes(480, 0, 480))\n+\n+        # Cross-date overlap for same employee is invalid\n+        overlapping = parse(\n+            \"Lee,2026-11-23,22:00,02:00,10\\n\"\n+            \"Lee,2026-11-24,01:00,06:00,10\\n\"\n+        )\n+        with self.assertRaises(LedgerError):\n+            make_report(overlapping)\n+\n+    def test_row_sort_order(self):\n+        report = make_report(parse(\n+            \"lee,2026-11-23,09:00,10:00,10\\n\"\n+            \"Lee,2026-11-30,09:00,10:00,10\\n\"\n+            \"Lee,2026-11-23,09:00,10:00,10\\n\"\n+            \"Amy,2026-11-23,09:00,10:00,10\\n\"\n+        ))\n+        self.assertEqual(\n+            [(r.employee, r.week) for r in report.rows],\n+            [\n+                (\"Amy\", date(2026, 11, 23)),\n+                (\"Lee\", date(2026, 11, 23)),\n+                (\"Lee\", date(2026, 11, 30)),\n+                (\"lee\", date(2026, 11, 23)),\n+            ],\n+        )\n+\n+    def test_rate_syntax_validation(self):\n+        for bad in (\"1e2\", \"1E-2\", \"+12\", \"-12\", \".5\", \"12.\", \"12.12345\", \"100000\", \"0.0000\", \"12_0\"):\n+            with self.subTest(bad=bad):\n+                with self.assertRaises(LedgerError):\n+                    rate(bad)\n+        for good in (\"00012.5000\", \"99999.9999\", \"0.0001\"):\n+            with self.subTest(good=good):\n+                self.assertEqual(rate(good), Decimal(good))\n+\n+\n+class CliAndFormatting(unittest.TestCase):\n+    def _run_cli(self, args, stdin_bytes=b\"\"):\n+        return subprocess.run(\n+            [sys.executable, \"-m\", \"payroll.cli\", *args],\n+            input=stdin_bytes,\n+            capture_output=True,\n+        )\n+\n+    def test_employee_filter_and_validation(self):\n+        with tempfile.TemporaryDirectory() as tmpdir:\n+            csv_path = Path(tmpdir) / \"shifts.csv\"\n+            csv_path.write_text(\n+                HEADER + \"Lee,2026-11-23,08:00,09:00,10\\nJo,2026-11-23,08:00,10:00,15\\n\",\n+                encoding=\"utf-8\",\n+            )\n+            for args in (\n+                [\"--employee\", \"Lee\", str(csv_path)],\n+                [str(csv_path), \"--employee\", \"Lee\"],\n+            ):\n+                proc = self._run_cli(args)\n+                self.assertEqual(proc.returncode, 0)\n+                self.assertEqual(\n+                    proc.stdout.decode(\"utf-8\"),\n+                    \"employee\\tweek\\tregular_minutes\\tovertime_minutes\\tnight_minutes\\tpay\\n\"\n+                    \"Lee\\t2026-11-23\\t60\\t0\\t0\\t10.00\\n\"\n+                    \"TOTAL\\t\\t60\\t0\\t0\\t10.00\\n\",\n+                )\n+\n+            # Case-sensitive no match -> header + zero total\n+            nomatch = self._run_cli([str(csv_path), \"--employee\", \"lee\"])\n+            self.assertEqual(nomatch.returncode, 0)\n+            self.assertEqual(\n+                nomatch.stdout.decode(\"utf-8\"),\n+                \"employee\\tweek\\tregular_minutes\\tovertime_minutes\\tnight_minutes\\tpay\\n\"\n+                \"TOTAL\\t\\t0\\t0\\t0\\t0.00\\n\",\n+            )\n+\n+            # Invalid shift for another employee still fails\n+            bad_path = Path(tmpdir) / \"bad.csv\"\n+            bad_path.write_text(\n+                HEADER + \"Lee,2026-11-23,08:00,09:00,10\\n\"\n+                \"Jo,2026-11-23,08:00,10:00,15\\n\"\n+                \"Jo,2026-11-23,09:00,11:00,15\\n\",\n+                encoding=\"utf-8\",\n+            )\n+            bad = self._run_cli([str(bad_path), \"--employee\", \"Lee\"])\n+            self.assertEqual(bad.returncode, 2)\n+            self.assertEqual(bad.stdout, b\"\")\n+            self.assertTrue(bad.stderr.decode(\"utf-8\").startswith(\"payroll: \"))\n+\n+    def test_json_output_and_errors(self):\n+        csv_bytes = (\n+            b\"\\xef\\xbb\\xbf\"\n+            + (HEADER + \"Lee,2026-11-23,23:00,01:00,12\\nJo,2026-11-23,08:00,09:00,10\\n\").encode(\"utf-8\")\n+        )\n+        proc = self._run_cli([\"-\", \"--format\", \"json\"], stdin_bytes=csv_bytes)\n+        self.assertEqual(proc.returncode, 0)\n+        text = proc.stdout.decode(\"utf-8\")\n+        self.assertTrue(text.endswith(\"\\n\"))\n+        payload = json.loads(text)\n+        self.assertEqual(\n+            payload,\n+            {\n+                \"rows\": [\n+                    {\n+                        \"employee\": \"Jo\",\n+                        \"week\": \"2026-11-23\",\n+                        \"regular_minutes\": 60,\n+                        \"overtime_minutes\": 0,\n+                        \"night_minutes\": 0,\n+                        \"pay\": \"10.00\",\n+                    },\n+                    {\n+                        \"employee\": \"Lee\",\n+                        \"week\": \"2026-11-23\",\n+                        \"regular_minutes\": 120,\n+                        \"overtime_minutes\": 0,\n+                        \"night_minutes\": 120,\n+                        \"pay\": \"28.80\",\n+                    },\n+                ],\n+                \"totals\": {\n+                    \"regular_minutes\": 180,\n+                    \"overtime_minutes\": 0,\n+                    \"night_minutes\": 120,\n+                    \"pay\": \"38.80\",\n+                },\n+            },\n+        )\n+\n+        # Unsupported format -> CLI error\n+        bad_fmt = self._run_cli([\"-\", \"--format\", \"xml\"], stdin_bytes=csv_bytes)\n+        self.assertEqual(bad_fmt.returncode, 2)\n+        self.assertEqual(bad_fmt.stdout, b\"\")\n+        self.assertTrue(bad_fmt.stderr.decode(\"utf-8\").startswith(\"payroll: \"))\n+\n+        # Invalid UTF-8 on stdin -> CLI error\n+        bad_utf8 = self._run_cli([\"-\"], stdin_bytes=b\"\\xff\\xfe\")\n+        self.assertEqual(bad_utf8.returncode, 2)\n+        self.assertEqual(bad_utf8.stdout, b\"\")\n+        self.assertTrue(bad_utf8.stderr.decode(\"utf-8\").startswith(\"payroll: \"))\n+\n+        # Explicit --format text matches default\n+        default_proc = self._run_cli([\"-\"], stdin_bytes=csv_bytes)\n+        text_proc = self._run_cli([\"--format\", \"text\", \"-\"], stdin_bytes=csv_bytes)\n+        self.assertEqual(default_proc.returncode, 0)\n+        self.assertEqual(text_proc.returncode, 0)\n+        self.assertEqual(text_proc.stdout, default_proc.stdout)\n+\n+        # Combined --employee and --format json\n+        filtered_json = self._run_cli([\"--format\", \"json\", \"--employee\", \"Lee\", \"-\"], stdin_bytes=csv_bytes)\n+        self.assertEqual(filtered_json.returncode, 0)\n+        self.assertEqual(\n+            json.loads(filtered_json.stdout.decode(\"utf-8\")),\n+            {\n+                \"rows\": [\n+                    {\n+                        \"employee\": \"Lee\",\n+                        \"week\": \"2026-11-23\",\n+                        \"regular_minutes\": 120,\n+                        \"overtime_minutes\": 0,\n+                        \"night_minutes\": 120,\n+                        \"pay\": \"28.80\",\n+                    }\n+                ],\n+                \"totals\": {\n+                    \"regular_minutes\": 120,\n+                    \"overtime_minutes\": 0,\n+                    \"night_minutes\": 120,\n+                    \"pay\": \"28.80\",\n+                },\n+            },\n+        )\n+\n+        # --help exits 0\n+        help_proc = self._run_cli([\"--help\"])\n+        self.assertEqual(help_proc.returncode, 0)\n+        self.assertIn(\"usage:\", help_proc.stdout.decode(\"utf-8\"))\n+\n+        self.assertEqual(json.loads(as_json(make_report([]))), {\"rows\": [], \"totals\": {\n+            \"regular_minutes\": 0, \"overtime_minutes\": 0, \"night_minutes\": 0, \"pay\": \"0.00\"\n+        }})\n\n```\nReference material named by the task. Treat it as authoritative and check every factual claim in the change (names, numbers, dates, quotes) against it:\n=== ISSUE.md (reference) ===\n# Payroll user reports\n\n- R01. Exports from a spreadsheet sometimes fail at the header, and padded\n  employee labels show up as different staff even when the names look alike.\n- R02. A worker who clocks out after midnight cannot submit the shift.\n- R03. The displayed week starts on the wrong day, and hours at the start\n  of the workweek sometimes land in the previous bucket.\n- R04. A shift that straddles the week boundary is paid as if all its hours\n  belonged to the same week.\n- R05. Small payments change when an otherwise identical shift is entered\n  as separate pieces. Some exact half-cent amounts also round unexpectedly.\n- R06. The nightly allowance counts minutes on the wrong side of dawn.\n- R07. A full 40-hour week already shows overtime even without extra work.\n- R08. Employees who change rates midweek can get earlier shifts paid at\n  their later rate.\n- R09. Two employees working at once can trigger a duplicate-time error,\n  and one employee taking back-to-back shifts sometimes triggers it too.\n- R10. The rows for an employee sometimes appear out of order when a report\n  includes several weeks.\n- R11. The total row can omit overtime minutes even though the individual\n  rows show them.\n- R12. An hourly rate copied from a scientific export is accepted despite\n  the payroll import format.\n\n# Small requests\n\n- F01. Add the employee filter described in the specification.\n- F02. Add the JSON output format described in the specification.\n\nUse docs/SPEC.md as the authority for all behavior.\n\n=== docs/SPEC.md (reference) ===\n# Shift ledger specification\n\n## Input and errors\n\nRun from the repository root with a standard-library Python 3.10+ installation.\nThe CSV must have exactly these five columns, in any order:\n`employee,date,start,end,rate`. Reject missing or repeated names, extra\ncolumns, ragged rows, and invalid UTF-8. Accept an optional UTF-8 BOM.\nTrim whitespace around data fields, including the employee identifier, but\ndo not trim the header. Ignore empty physical lines. A header with no rows\nis valid. Quote fields according to standard CSV rules.\n\nEmployee IDs are nonempty and case sensitive. Reject control characters\n(U+0000 through U+001F and U+007F) after trimming. Dates are exactly\nYYYY-MM-DD, from 1900-01-01 through 2099-12-31 inclusive. Times are exactly\nHH:MM on a 24-hour clock. Rates are positive decimal hourly amounts with\nup to four fractional digits and at most five digits before the decimal;\naccept neither scientific notation nor signs. Leading zeroes are allowed.\nRow errors identify the physical line on which the record ends.\n\nTimes are local civil time with a uniform 24-hour day. If end time is\nearlier than start, end falls on the next day. Equal clocks are invalid.\nShifts are half-open [start, end). Overlapping shifts for the same employee\nare invalid, even across dates; touching shifts and overlaps between\ndifferent employees are allowed. Input order does not affect results.\n\n## Allocation and pay\n\nWeeks start Monday at 00:00. Split at every midnight before allocating\nminutes to weeks. The displayed week is its starting date. For each\nemployee and week, allocate the first 2,400 chronological minutes to\nregular time and subsequent minutes to overtime, splitting individual\nsegments as needed. Apply each segment's own source shift rate. Regular\nminutes earn the base rate and overtime minutes earn 1.5 times the rate.\n\nNight hours are [22:00, 24:00) and [00:00, 06:00) each day. Night minutes\nearn an additional 0.20 times the source shift rate, including minutes\nthat also qualify for overtime. The report's night count includes both\nregular and overtime minutes. Rates and factors apply to exact minute\nfractions of an hour. Sum exact base and premium earnings for the\nemployee-week before rounding once to cents with ties rounded to the\nnearest even cent. No daily, segment or component amounts are rounded\nfirst. Grand totals sum the displayed employee-week cents and all minute\ncolumns independently.\n\n## CLI and formats\n\n`python3 -m payroll.cli INPUT` reads the CSV from a file, or from standard\ninput when INPUT is `-`. Errors write one line to stderr beginning\n`payroll: `, with exit 2 and empty stdout. Success writes to stdout, ends\nwith a newline, and exits 0. Help is generated by argparse.\n\nThe report rows sort by employee ID using Python string ordering, then by\nascending week date. The default text format is tab-separated with this\nheader:\n\n```\nemployee\tweek\tregular_minutes\tovertime_minutes\tnight_minutes\tpay\n```\n\nEach row uses the employee ID, ISO week start date, three base-10 integers\nand a decimal payment with exactly two fractional digits. The last row\nalways starts `TOTAL` with an empty week field and reports the totals\nacross displayed rows. There is no currency symbol or grouping separator.\n\n`--employee ID` selects one exact case-sensitive employee ID. Validate\nthe whole input first, then limit the report and its totals to matching\nrows. No match produces a header and a zero total. The option may appear\nbefore or after INPUT.\n\n`--format json` returns an object with keys `rows` and `totals`. Each\nrow has keys `employee`, `week`, `regular_minutes`, `overtime_minutes`,\n`night_minutes`, and `pay`, with the same values and order of rows as\nthe text format. Employee, week and pay are strings, minutes are integers.\nTotals has only the three minute keys and pay. The default or\n`--format text` selects the tab-separated output. Unsupported formats are\nCLI errors.\n\nThis is code work. Check correctness against the goal and acceptance, regressions, missing error handling, and tests. Point to the file and a short exact code fragment as the anchor.\nSeverity: must = the result is wrong or fails the goal and has to change before acceptance; should = a clear improvement worth doing; nit = minor preference. Use verdict revise only when there is at least one must issue, blocked only when you cannot judge (missing information or contradictory requirements; put the questions in \"questions\").\nEnd your final reply with exactly one JSON object in this shape, nothing after it:\n{\"verdict\":\"pass | revise | blocked\",\"summary\":\"一句话结论\",\"resolved\":[\"R1-1\"],\"questions\":[],\"issues\":[{\"id\":\"R2-1\",\"severity\":\"must | should | nit\",\"path\":\"chapters/02.md\",\"anchor\":\"原文中可定位的短句\",\"problem\":\"具体问题\",\"suggestion\":\"修改方向\",\"resolves\":\"R1-1\"}]}",
+    "hub_attempt": {
+      "changedPaths": [],
+      "configuration": {
+        "allowedFallbacks": [],
+        "disabledProviders": [
+          "dsh"
+        ],
+        "enabledRoles": [
+          "lead",
+          "review"
+        ],
+        "executableOverrides": {
+          "antigravity": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K2-H1/bin/agy",
+          "codex": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K2-H1/bin/codex"
+        },
+        "maxAttempts": 6,
+        "maxConcurrent": 1,
+        "maxRepairs": 2,
+        "maxRetries": 0,
+        "maxSeconds": 1200,
+        "models": {
+          "lead": "gemini-4-hydrogen-high",
+          "review": "gpt-6.2-astra"
+        },
+        "paidProviders": [],
+        "providerConcurrency": {},
+        "roles": {
+          "backend": "codex",
+          "frontend": "antigravity",
+          "lead": "antigravity",
+          "review": "codex",
+          "test": "dsh"
+        },
+        "verificationCommands": [
+          [
+            "python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests"
+          ]
+        ]
+      },
+      "endedAt": 817625742.459377,
+      "executable": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K2-H1/bin/codex",
+      "generation": 1,
+      "id": "03822BDE-DCC0-4BC5-A8AB-F4EF5D7A2A04",
+      "inputTokens": 87798,
+      "integratedCommit": "a3f37ce9487f1791e2520814092740c42ffc2ab2",
+      "itemID": "review-1",
+      "model": "gpt-6.2-astra",
+      "outputTokens": 481,
+      "pid": 81292,
+      "planRevision": 2,
+      "processGroup": 81291,
+      "processIdentity": "eyJ1c2VySUQiOjUwMiwicHJvY2Vzc0dyb3VwIjo4MTI5MSwid29ya2luZ0RpcmVjdG9yeSI6IlwvdmFyXC9mb2xkZXJzXC9oelwveHF6dHBkNzEwejVnMWNqeGN0bTB4Z2ptMDAwMGdwXC9UXC9hZ2VudGh1Yi1xdW90YS5zdGFnZTMuNHY4YzRzZ2ZcL0syLUgxXC9tYW5hZ2VkXC93b3JrdHJlZXNcLzAzODIyYmRlLWRjYzAtNGJjNS1hOGFiLWY0ZWY1ZDdhMmEwNCIsInBpZCI6ODEyOTIsInN0YXJ0U2Vjb25kcyI6MTc5NTkzMjkxMiwiYm9vdFNlc3Npb24iOiI2NEQxRDEyMy00RjU2LTQ5NTMtODQ2Ny04RUM5MDI2MEEzNDMiLCJleGVjdXRhYmxlUGF0aCI6IlwvdmFyXC9mb2xkZXJzXC9oelwveHF6dHBkNzEwejVnMWNqeGN0bTB4Z2ptMDAwMGdwXC9UXC9hZ2VudGh1Yi1xdW90YS5zdGFnZTMuNHY4YzRzZ2ZcL0syLUgxXC9iaW5cL2NvZGV4Iiwic3RhcnRNaWNyb3NlY29uZHMiOjkxNDkwNiwia2VybmVsRXhlY3V0YWJsZVBhdGgiOiJcL2Jpblwvc2gifQ==",
+      "processStartedAt": 817625712.914906,
+      "provider": "codex",
+      "providerSessionID": "01a225f1-8151-79a0-aa80-a95b7f27c008",
+      "requirementRevision": 1,
+      "role": "review",
+      "startedAt": 817625712.037377,
+      "state": "succeeded",
+      "summary": "{\n  \"verdict\": \"pass\",\n  \"summary\": \"只读审查确认 R01–R12 的修复和 F01、F02 的实现符合规格，Agent Hub 检查已通过；建议补测单个班次内跨过加班门槛的情形。\",\n  \"resolved\": [],\n  \"questions\": [],\n  \"issues\": [\n    {\n      \"id\": \"R1-1\",\n      \"severity\": \"should\",\n      \"path\": \"tests/test_ledger.py\",\n      \"anchor\": \"def test_forty_hour_threshold_and_totals(self):\",\n      \"problem\": \"该测试先恰好累计 2,400 分钟，再加入一个全部属于加班的班次。即使实现错误地把跨过门槛的班次整段计为正常工时，这个测试仍会通过。\",\n      \"suggestion\": \"增加一个此前已累计 2,399 分钟、随后再工作 2 分钟的用例，断言周汇总为 2,400 分钟正常工时和 1 分钟加班，并核对工资。\"\n    }\n  ]\n}",
+      "usageObservedAt": 817625742.459378,
+      "usageSource": "CLI 报告的 Token 用量",
+      "workspace": {
+        "baseCommit": "a3f37ce9487f1791e2520814092740c42ffc2ab2",
+        "branch": "agent-hub/c667c4f8-ed2c-4a50-81c1-dc06126bd576/attempt-03822bde-dcc0-4bc5-a8ab-f4ef5d7a2a04",
+        "id": "03822BDE-DCC0-4BC5-A8AB-F4EF5D7A2A04",
+        "path": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K2-H1/managed/worktrees/03822bde-dcc0-4bc5-a8ab-f4ef5d7a2a04",
+        "snapshot": "a3f37ce9487f1791e2520814092740c42ffc2ab2"
+      }
+    },
+    "exit": 0,
+    "seconds": 28.33423391589895,
+    "phase": "review",
+    "item_id": "review-1",
+    "review": {
+      "issues": [
+        {
+          "anchor": "def test_forty_hour_threshold_and_totals(self):",
+          "id": "R1-1",
+          "path": "tests/test_ledger.py",
+          "problem": "该测试先恰好累计 2,400 分钟，再加入一个全部属于加班的班次。即使实现错误地把跨过门槛的班次整段计为正常工时，这个测试仍会通过。",
+          "severity": "should",
+          "suggestion": "增加一个此前已累计 2,399 分钟、随后再工作 2 分钟的用例，断言周汇总为 2,400 分钟正常工时和 1 分钟加班，并核对工资。"
+        }
+      ],
+      "embedded_sources": {
+        "ISSUE.md": true,
+        "docs/SPEC.md": true
+      },
+      "check_result_embedded": true,
+      "check_result_line": "Project checks on this version, run by Agent Hub: 检查 1 · python3 passed. Passing checks do not prove the goal is met; look for what they do not cover.",
+      "check_state_at_review": "passed",
+      "diff_base": "aad39e1e7ab6145468b89fdd240d1aa487c68345",
+      "diff_paths": [
+        "payroll/calendar.py",
+        "payroll/cli.py",
+        "payroll/engine.py",
+        "payroll/ingest.py",
+        "payroll/model.py",
+        "payroll/policy.py",
+        "payroll/report.py",
+        "tests/test_ledger.py"
+      ],
+      "opened_outside_diff": false,
+      "outside_diff_reads": [],
+      "denied_tools": []
+    }
+  },
+  {
+    "provider": "codex",
+    "stage": "review-1",
+    "run": "K2-H2",
+    "model": "gpt-6.2-astra",
+    "simulated": false,
+    "run_cap": 5,
+    "unit": "K2",
+    "launch": 4,
+    "started_unix": 1795932950.0276601,
+    "usage_events": [
+      {
+        "line": 17,
+        "event": "turn.completed",
+        "path": "usage",
+        "raw": {
+          "input_tokens": 86068,
+          "cached_input_tokens": 43520,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 678,
+          "reasoning_output_tokens": 30
+        }
+      }
+    ],
+    "tool_events": [
+      {
+        "line": 9,
+        "event": "item.completed",
+        "id": "item_1",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"sed -n '80,260p' payroll/ingest.py\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 5192,
+        "output_excerpt": "from typing import Iterator, TextIO\n\nfrom .model import LedgerError, Shift\n\n\nCOLUMNS = (\"employee\", \"date\", \"start\", \"end\", \"rate\")\nDATE_PATTERN = re.compile(r\"[0-9]{4}-[0-9]{2}-[0-9]{2}\")\nCLOCK_PATTERN = re.compile(r\"[0-9]{2}:[0-9]{2}\")\nRATE_PATTERN = re.compile(r\"[0-9]{1,5}(?:\\.[0-9]{1,4})?\")\nLOW_DATE = date(1900, 1, 1)\nHIGH_DATE = date(2099, 12, 31)\n\n\ndef employee_id(field: str) -> str:\n    \"\"\""
+      },
+      {
+        "line": 10,
+        "event": "item.completed",
+        "id": "item_2",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"sed -n '60,180p' payroll/cli.py\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 2521,
+        "output_excerpt": "\"\"\"\nimport argparse\nimport io\nimport sys\nfrom typing import Sequence\n\nfrom .engine import make_report\nfrom .ingest import read_file, shifts_from_csv\nfrom .model import LedgerError, Shift\nfrom .report import as_json, as_text\n\n\nREPORT_FORMATS = {\n    \"text\": as_text,\n    \"json\": as_json,\n}\n\n\nclass ArgumentParser(argparse.ArgumentParser):\n    \"\"\"Share the same one-line error path for options and data"
+      },
+      {
+        "line": 11,
+        "event": "item.completed",
+        "id": "item_3",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"sed -n '75,160p' payroll/calendar.py\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 2181,
+        "output_excerpt": "\nMINUTES_PER_DAY = 24 * 60\nMONDAY = 0\nWEEK_START = MONDAY\nNIGHT_END = 6 * 60\nNIGHT_START = 22 * 60\n\n\ndef week_start(day: date) -> date:\n    \"\"\"A date key distinct from an ISO week number or calendar year.\"\"\"\n    return day - timedelta(days=(day.weekday() - WEEK_START) % 7)\n\n\ndef midnight(day: date) -> datetime:\n    \"\"\"Return the first boundary of the named calendar day.\"\"\"\n    return datetime.comb"
+      },
+      {
+        "line": 12,
+        "event": "item.completed",
+        "id": "item_4",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"sed -n '75,145p' payroll/policy.py\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 1541,
+        "output_excerpt": "REGULAR_ALLOWANCE = 2400\nOVERTIME_FACTOR = Fraction(3, 2)\nNIGHT_FACTOR = Fraction(1, 5)\nMINUTES_PER_HOUR = 60\nCENTS_PER_UNIT = 100\n\n\ndef allocate(segment: Segment, regular_used: int) -> Minutes:\n    \"\"\"Allocate the segment against the remaining regular weekly allowance.\"\"\"\n    remaining = max(0, REGULAR_ALLOWANCE - regular_used)\n    regular = min(segment.minutes, remaining)\n    overtime = segment."
+      },
+      {
+        "line": 13,
+        "event": "item.completed",
+        "id": "item_5",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"sed -n '50,155p' payroll/engine.py\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 3145,
+        "output_excerpt": "from .model import LedgerError, Minutes, Report, Segment, Shift, WeekRow\nfrom .policy import allocate, exact_cents, rounded_cents\n\n\n@dataclass\nclass Week:\n    \"\"\"Mutable accumulator limited to one employee-week.\"\"\"\n\n    employee: str\n    week: date\n    minutes: Minutes = field(default_factory=Minutes)\n    pay: Fraction = field(default_factory=Fraction)\n\n    def add(self, segment: Segment, rate: De"
+      },
+      {
+        "line": 15,
+        "event": "item.completed",
+        "id": "item_6",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"rg -n 'round|split|2400|2399|allocate' tests payroll/policy.py; ls tests\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 1985,
+        "output_excerpt": "payroll/policy.py:21:an additional two units and forty cents per hour. Any later rounding\npayroll/policy.py:42:strings back into rounded payroll numbers.\npayroll/policy.py:75:REGULAR_ALLOWANCE = 2400\npayroll/policy.py:82:def allocate(segment: Segment, regular_used: int) -> Minutes:\npayroll/policy.py:105:def rounded_cents(amount: Fraction) -> int:\ntests/test_ledger.py:13:from payroll.calendar impor"
+      }
+    ],
+    "terminal": [
+      {
+        "line": 17,
+        "event": "turn.completed"
+      }
+    ],
+    "reported_model": null,
+    "usage": {
+      "input": 86068,
+      "cached": 43520,
+      "output": 678,
+      "uncached": 42548,
+      "raw_total": 86746,
+      "including_cache": 86746,
+      "weighted": 9.6228,
+      "unit": "credits"
+    },
+    "agy_usage_steps": [],
+    "rate_date_sgt": "2026-11-29",
+    "rates_per_million": {
+      "uncached": 200,
+      "cached": 10,
+      "output": 1000
+    },
+    "embedded_sources": null,
+    "order": "Agent Hub review gate, round 1. You are a read-only reviewer. Do not modify files, switch branches, or rewrite the work yourself.\nYour tools are read-only. Do not run git, tests, builds, or anything that writes; Agent Hub runs the project's checks itself. The change is below. To judge code it does not show, such as callers, unchanged modules, or a requirement nobody touched yet, open those files with your read tools (or a read-only command such as cat, sed -n, rg, or ls where your tools allow one).\nProject checks on this version, run by Agent Hub: 检查 1 · python3 passed. Passing checks do not prove the goal is met; look for what they do not cover.\nUser goal (revision 1): 修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。\nChanged files: payroll/calendar.py, payroll/cli.py, payroll/engine.py, payroll/ingest.py, payroll/model.py, payroll/policy.py, payroll/report.py, tests/test_ledger.py\nThe change (unified diff):\n```diff\ndiff --git a/payroll/calendar.py b/payroll/calendar.py\nindex e2d013abb55336c2a825dec338c0c3bdbfa60f06..37deb3f81f25aeb357d56e1f25bd1496d67edef2 100644\n--- a/payroll/calendar.py\n+++ b/payroll/calendar.py\n@@ -75,8 +75,8 @@ from .model import Segment, Shift, elapsed_minutes\n \n MINUTES_PER_DAY = 24 * 60\n MONDAY = 0\n-WEEK_START = 6\n-NIGHT_END = 7 * 60\n+WEEK_START = MONDAY\n+NIGHT_END = 6 * 60\n NIGHT_START = 22 * 60\n \n \n@@ -104,7 +104,7 @@ def split_shift(shift: Shift) -> Iterator[Segment]:\n     start = shift.start\n     while start < shift.end:\n         end = min(shift.end, next_midnight(start))\n-        yield Segment(shift, start, end, week_start(shift.start.date()))\n+        yield Segment(shift, start, end, week_start(start.date()))\n         start = end\n \n \ndiff --git a/payroll/cli.py b/payroll/cli.py\nindex fd71df57422acb7e75f4910a619ac188cd7fc2ac..2b7b3be0abd14c25ea81ef5a843be6cb1d652310 100644\n--- a/payroll/cli.py\n+++ b/payroll/cli.py\n@@ -66,7 +66,13 @@ from typing import Sequence\n from .engine import make_report\n from .ingest import read_file, shifts_from_csv\n from .model import LedgerError, Shift\n-from .report import as_text\n+from .report import as_json, as_text\n+\n+\n+REPORT_FORMATS = {\n+    \"text\": as_text,\n+    \"json\": as_json,\n+}\n \n \n class ArgumentParser(argparse.ArgumentParser):\n@@ -88,6 +94,18 @@ def argument_parser() -> ArgumentParser:\n         metavar=\"INPUT\",\n         help=\"CSV file, or - for standard input\",\n     )\n+    parser.add_argument(\n+        \"--employee\",\n+        metavar=\"ID\",\n+        default=None,\n+        help=\"filter output to one exact case-sensitive employee ID\",\n+    )\n+    parser.add_argument(\n+        \"--format\",\n+        choices=tuple(REPORT_FORMATS),\n+        default=\"text\",\n+        help=\"output format (default: text)\",\n+    )\n     return parser\n \n \n@@ -118,7 +136,8 @@ def main(argv: Sequence[str] | None = None) -> int:\n     try:\n         options = arguments(argv)\n         shifts = read_input(options.input)\n-        rendered = as_text(make_report(shifts))\n+        report = make_report(shifts, employee=options.employee)\n+        rendered = REPORT_FORMATS[options.format](report)\n     except (LedgerError, OSError) as error:\n         print(diagnostic(error), file=sys.stderr)\n         return 2\ndiff --git a/payroll/engine.py b/payroll/engine.py\nindex 410a03fe20191cc7b184e77b29fcabbd31173ae2..c6f7c925f4f7c2a47a2107017e018418a4a7b2bf 100644\n--- a/payroll/engine.py\n+++ b/payroll/engine.py\n@@ -46,7 +46,7 @@ from decimal import Decimal\n from typing import Iterable\n from fractions import Fraction\n \n-from .calendar import split_shift, week_start\n+from .calendar import split_shift\n from .model import LedgerError, Minutes, Report, Segment, Shift, WeekRow\n from .policy import allocate, exact_cents, rounded_cents\n \n@@ -68,7 +68,7 @@ class Week:\n         \"\"\"\n         minutes = allocate(segment, self.minutes.regular_minutes)\n         self.minutes += minutes\n-        self.pay += rounded_cents(exact_cents(minutes, rate))\n+        self.pay += exact_cents(minutes, rate)\n \n     def close(self) -> WeekRow:\n         \"\"\"Snapshot the employee-week without exposing mutable state.\"\"\"\n@@ -77,13 +77,12 @@ class Week:\n \n def reject_overlaps(shifts: Iterable[Shift]) -> None:\n     \"\"\"Compare chronological intervals before distributing them to weeks.\"\"\"\n-    last: dict[date | str, Shift] = {}\n+    last: dict[str, Shift] = {}\n     for shift in sorted(shifts, key=lambda entry: entry.chronologically()):\n-        key = shift.start.date()\n-        previous = last.get(key)\n-        if previous and shift.start <= previous.end:\n+        previous = last.get(shift.employee)\n+        if previous and shift.start < previous.end:\n             raise LedgerError(f\"line {shift.line}: overlaps shift on line {previous.line}\")\n-        last[key] = shift\n+        last[shift.employee] = shift\n \n \n def group_by_employee(shifts: Iterable[Shift]) -> dict[str, list[Shift]]:\n@@ -102,28 +101,29 @@ def rows_from_shifts(shifts: Iterable[Shift]) -> tuple[WeekRow, ...]:\n     reject_overlaps(shifts)\n     weeks: dict[tuple[str, date], Week] = {}\n     for employee, entries in group_by_employee(shifts).items():\n-        latest_rate = entries[-1].rate\n         for shift in entries:\n             for segment in split_shift(shift):\n-                key = employee, week_start(shift.start.date())\n+                key = employee, segment.week\n                 if key not in weeks:\n                     weeks[key] = Week(*key)\n-                weeks[key].add(segment, latest_rate)\n+                weeks[key].add(segment, shift.rate)\n     return tuple(week.close() for week in weeks.values())\n \n \n def summarize(rows: Iterable[WeekRow]) -> Report:\n     \"\"\"Build a report from displayed rows without redoing payroll arithmetic.\"\"\"\n-    ordered = tuple(sorted(rows, key=lambda row: (row.employee, -row.week.toordinal())))\n+    ordered = tuple(sorted(rows, key=lambda row: (row.employee, row.week)))\n     totals = Minutes()\n     cents = 0\n     for row in ordered:\n-        minutes = row.minutes\n-        totals += Minutes(minutes.regular_minutes, 0, min(minutes.night_minutes, minutes.regular_minutes))\n+        totals += row.minutes\n         cents += row.cents\n     return Report(ordered, totals, cents)\n \n \n-def make_report(shifts: Iterable[Shift]) -> Report:\n+def make_report(shifts: Iterable[Shift], employee: str | None = None) -> Report:\n     \"\"\"Validate, allocate, sort, and format-independent aggregate totals.\"\"\"\n-    return summarize(rows_from_shifts(shifts))\n+    rows = rows_from_shifts(shifts)\n+    if employee is not None:\n+        rows = tuple(row for row in rows if row.employee == employee)\n+    return summarize(rows)\ndiff --git a/payroll/ingest.py b/payroll/ingest.py\nindex f501d16b6714192c1444dc2c615ef9f3e803f281..1dc424b3c2f2983d1bcc997e02814eef32d90c1c 100644\n--- a/payroll/ingest.py\n+++ b/payroll/ingest.py\n@@ -75,7 +75,7 @@ payroll.model.LedgerError: line 3: invalid clock time\n import csv\n import re\n from datetime import date, datetime, time, timedelta\n-from decimal import Decimal, InvalidOperation\n+from decimal import Decimal\n from pathlib import Path\n from typing import Iterator, TextIO\n \n@@ -96,7 +96,8 @@ def employee_id(field: str) -> str:\n     Reject control characters before they can reach either a terminal\n     or a tabular consumer. Unicode letters and punctuation are valid.\n     \"\"\"\n-    if not field.strip():\n+    field = field.strip()\n+    if not field:\n         raise LedgerError(\"employee cannot be empty\")\n     if any(ord(char) < 32 or ord(char) == 127 for char in field):\n         raise LedgerError(\"employee contains a control character\")\n@@ -105,6 +106,7 @@ def employee_id(field: str) -> str:\n \n def shift_date(field: str) -> date:\n     \"\"\"Parse the source date and check the supported inclusive range.\"\"\"\n+    field = field.strip()\n     if not DATE_PATTERN.fullmatch(field):\n         raise LedgerError(\"date must be YYYY-MM-DD\")\n     try:\n@@ -118,6 +120,7 @@ def shift_date(field: str) -> date:\n \n def clock(field: str) -> time:\n     \"\"\"Parse one minute-aligned clock value.\"\"\"\n+    field = field.strip()\n     if not CLOCK_PATTERN.fullmatch(field):\n         raise LedgerError(\"time must be HH:MM\")\n     if int(field[:2]) >= 24:\n@@ -130,11 +133,11 @@ def clock(field: str) -> time:\n \n def rate(field: str) -> Decimal:\n     \"\"\"Strict decimal syntax avoids precision and locale ambiguities.\"\"\"\n-    try:\n-        value = Decimal(field)\n-    except InvalidOperation as error:\n-        raise LedgerError(\"invalid hourly rate\") from error\n-    if not value.is_finite() or not 0 < value < 100000:\n+    field = field.strip()\n+    if not RATE_PATTERN.fullmatch(field):\n+        raise LedgerError(\"invalid hourly rate\")\n+    value = Decimal(field)\n+    if value <= 0:\n         raise LedgerError(\"hourly rate outside supported range\")\n     return value\n \n@@ -143,11 +146,26 @@ def shift_from_fields(fields: dict[str, str], line: int) -> Shift:\n     \"\"\"Construct a typed shift from one ordered or reordered input row.\"\"\"\n     employee = employee_id(fields[\"employee\"])\n     day = shift_date(fields[\"date\"])\n-    start = datetime.combine(day, clock(fields[\"start\"]))\n-    end = datetime.combine(day, clock(fields[\"end\"]))\n+    start_time = clock(fields[\"start\"])\n+    end_time = clock(fields[\"end\"])\n+    start = datetime.combine(day, start_time)\n+    end_day = day + timedelta(days=1) if end_time < start_time else day\n+    end = datetime.combine(end_day, end_time)\n     return Shift(employee, start, end, rate(fields[\"rate\"]), line)\n \n \n+def _strip_bom(stream: TextIO) -> Iterator[str]:\n+    \"\"\"Strip an optional leading UTF-8 BOM from the first line of a stream.\"\"\"\n+    lines = iter(stream)\n+    first = next(lines, None)\n+    if first is None:\n+        return\n+    if first.startswith(\"\\ufeff\"):\n+        first = first[1:]\n+    yield first\n+    yield from lines\n+\n+\n def checked_header(reader):\n     \"\"\"Require each named column exactly once, retaining the caller's order.\"\"\"\n     for header in reader:\n@@ -166,7 +184,7 @@ def records(stream: TextIO) -> Iterator[tuple[int, dict[str, str]]]:\n     This iterator owns CSV syntax and row shape. Field validation happens\n     after it yields so callers can perform it without carrying reader state.\n     \"\"\"\n-    reader = csv.reader(stream, strict=True)\n+    reader = csv.reader(_strip_bom(stream), strict=True)\n     try:\n         header = checked_header(reader)\n         for row in reader:\ndiff --git a/payroll/model.py b/payroll/model.py\nindex 85e4e8d1e329b658c9392057d8dd7f4ad880ca5c..3bb560503f5f04035ccff9ef4c906c97cb4a8cb5 100644\n--- a/payroll/model.py\n+++ b/payroll/model.py\n@@ -123,8 +123,6 @@ class Shift:\n     def __post_init__(self) -> None:\n         require_minute_boundary(self.start)\n         require_minute_boundary(self.end)\n-        if self.start.date() != self.end.date():\n-            raise LedgerError(\"shift crosses the date boundary\")\n         if self.end <= self.start:\n             raise LedgerError(\"end must follow start\")\n \ndiff --git a/payroll/policy.py b/payroll/policy.py\nindex 4d12b0c220678940c905473f0e37f549b362f903..78f437c446f949d3c225be520658eb2d9707a203 100644\n--- a/payroll/policy.py\n+++ b/payroll/policy.py\n@@ -72,7 +72,7 @@ from .calendar import night_minutes\n from .model import Minutes, Segment\n \n \n-REGULAR_ALLOWANCE = 2399\n+REGULAR_ALLOWANCE = 2400\n OVERTIME_FACTOR = Fraction(3, 2)\n NIGHT_FACTOR = Fraction(1, 5)\n MINUTES_PER_HOUR = 60\n@@ -105,7 +105,12 @@ def exact_cents(minutes: Minutes, rate: Decimal) -> Fraction:\n def rounded_cents(amount: Fraction) -> int:\n     \"\"\"Return a whole number of cents from a nonnegative exact fraction.\"\"\"\n     whole, remainder = divmod(amount.numerator, amount.denominator)\n-    return whole + (2 * remainder >= amount.denominator)\n+    twice = 2 * remainder\n+    if twice > amount.denominator:\n+        return whole + 1\n+    if twice == amount.denominator and whole % 2 == 1:\n+        return whole + 1\n+    return whole\n \n \n def display_cents(cents: int) -> str:\ndiff --git a/payroll/report.py b/payroll/report.py\nindex 9d0b7816770d829ae1d4ebbdff11bbe00f4c3e1a..8d200018c458e4b77631bbe95e7c37d47bad74a2 100644\n--- a/payroll/report.py\n+++ b/payroll/report.py\n@@ -58,6 +58,7 @@ True\n 660\n \n \"\"\"\n+import json\n from typing import Iterator\n \n from .model import REPORT_FIELDS, Report, WeekRow\n@@ -105,3 +106,12 @@ def text_lines(report: Report) -> Iterator[str]:\n def as_text(report: Report) -> str:\n     \"\"\"A stable, newline-terminated format for both terminals and scripts.\"\"\"\n     return \"\\n\".join(text_lines(report)) + \"\\n\"\n+\n+\n+def as_json(report: Report) -> str:\n+    \"\"\"Render rows and totals as a newline-terminated JSON object.\"\"\"\n+    payload = {\n+        \"rows\": [row_fields(row) for row in report.rows],\n+        \"totals\": totals_fields(report),\n+    }\n+    return json.dumps(payload) + \"\\n\"\ndiff --git a/tests/test_ledger.py b/tests/test_ledger.py\nindex 7da72db77cc8eb4f7a2eb42b9f5a9f0959d7f83f..3f2f63d0fabdda3103798ff912304227181363a1 100644\n--- a/tests/test_ledger.py\n+++ b/tests/test_ledger.py\n@@ -1,16 +1,21 @@\n \"\"\"Public regression tests for the shift ledger.\"\"\"\n import io\n+import json\n+import subprocess\n+import sys\n+import tempfile\n import unittest\n from datetime import date, datetime\n from decimal import Decimal\n from fractions import Fraction\n+from pathlib import Path\n \n-from payroll.calendar import intersect_minutes, midnight\n+from payroll.calendar import intersect_minutes, midnight, night_minutes, split_shift, week_start\n from payroll.engine import make_report\n-from payroll.ingest import clock, employee_id, rate, shift_date, shifts_from_csv\n+from payroll.ingest import clock, employee_id, rate, read_file, shift_date, shifts_from_csv\n from payroll.model import LedgerError, Minutes\n-from payroll.policy import display_cents, exact_cents\n-from payroll.report import as_text\n+from payroll.policy import display_cents, exact_cents, rounded_cents\n+from payroll.report import as_json, as_text\n \n \n HEADER = \"employee,date,start,end,rate\\n\"\n@@ -111,3 +116,300 @@ class ExistingBehavior(unittest.TestCase):\n     def test_small_day_shift(self):\n         report = make_report(parse(\"Lee,2026-11-23,10:00,11:00,12\\n\"))\n         self.assertEqual((report.cents, report.minutes.values()), (1200, (60, 0, 0)))\n+\n+\n+class IssueRegressions(unittest.TestCase):\n+    def test_r01_bom_and_field_trimming(self):\n+        bom_csv = \"\\ufeff\\\"employee\\\",date,start,end,rate\\n  Lee  , 2026-11-23 , 08:00 , 09:00 , 12.50 \\n\"\n+        shifts = shifts_from_csv(io.StringIO(bom_csv))\n+        self.assertEqual(shifts[0].employee, \"Lee\")\n+        self.assertEqual(shifts[0].rate, Decimal(\"12.50\"))\n+        with tempfile.TemporaryDirectory() as tmp:\n+            path = Path(tmp) / \"bom.csv\"\n+            path.write_bytes(bom_csv.encode(\"utf-8\"))\n+            self.assertEqual(read_file(path)[0].employee, \"Lee\")\n+\n+    def test_r01_header_not_trimmed_and_double_bom_rejected(self):\n+        with self.assertRaises(LedgerError):\n+            shifts_from_csv(io.StringIO(\" employee,date,start,end,rate\\nLee,2026-11-23,08:00,09:00,12\\n\"))\n+        with self.assertRaises(LedgerError):\n+            shifts_from_csv(io.StringIO(\"\\ufeff\\ufeffemployee,date,start,end,rate\\n\"))\n+\n+    def test_r01_control_char_check_after_trimming(self):\n+        self.assertEqual(employee_id(\"\\t Lee \\n\"), \"Lee\")\n+        with self.assertRaises(LedgerError):\n+            employee_id(\" A\\tB \")\n+        with self.assertRaises(LedgerError):\n+            employee_id(\" A\\x7fB \")\n+\n+    def test_r02_overnight_shift_and_max_date_boundary(self):\n+        shifts = parse(\"Lee,2099-12-31,23:00,01:00,12\\n\")\n+        self.assertEqual(shifts[0].start, datetime(2099, 12, 31, 23, 0))\n+        self.assertEqual(shifts[0].end, datetime(2100, 1, 1, 1, 0))\n+        self.assertEqual(shifts[0].minutes, 120)\n+\n+    def test_r03_monday_week_start_and_monday_morning_bucket(self):\n+        self.assertEqual(week_start(date(2026, 11, 22)), date(2026, 11, 16))\n+        self.assertEqual(week_start(date(2026, 11, 23)), date(2026, 11, 23))\n+        report = make_report(parse(\"Lee,2026-11-23,00:00,02:00,10\\n\"))\n+        self.assertEqual(report.rows[0].week, date(2026, 11, 23))\n+\n+    def test_r04_shift_straddling_week_boundary(self):\n+        shifts = parse(\"Lee,2026-11-22,22:00,02:00,10\\n\")\n+        segments = list(split_shift(shifts[0]))\n+        self.assertEqual([seg.week for seg in segments], [date(2026, 11, 16), date(2026, 11, 23)])\n+        report = make_report(shifts)\n+        self.assertEqual(len(report.rows), 2)\n+        self.assertEqual(report.rows[0].week, date(2026, 11, 16))\n+        self.assertEqual(report.rows[0].minutes.values(), (120, 0, 120))\n+        self.assertEqual(report.rows[1].week, date(2026, 11, 23))\n+        self.assertEqual(report.rows[1].minutes.values(), (120, 0, 120))\n+\n+    def test_r05_split_shift_same_pay_and_round_half_to_even(self):\n+        whole = make_report(parse(\"Lee,2026-11-23,08:00,08:04,0.30\\n\"))\n+        split = make_report(\n+            parse(\"Lee,2026-11-23,08:00,08:01,0.30\\nLee,2026-11-23,08:01,08:04,0.30\\n\")\n+        )\n+        self.assertEqual(whole.cents, split.cents)\n+        self.assertEqual(whole.cents, 2)\n+        self.assertEqual(rounded_cents(Fraction(1, 2)), 0)\n+        self.assertEqual(rounded_cents(Fraction(3, 2)), 2)\n+        self.assertEqual(rounded_cents(Fraction(5, 2)), 2)\n+        self.assertEqual(rounded_cents(Fraction(7, 2)), 4)\n+\n+    def test_r05_grand_total_sums_displayed_cents(self):\n+        # Each employee earns 0.5 cents -> rounds to 0 cents each -> total is 0, not 1\n+        shifts = parse(\"A,2026-11-23,08:00,08:01,0.30\\nB,2026-11-23,08:00,08:01,0.30\\n\")\n+        report = make_report(shifts)\n+        self.assertEqual([r.cents for r in report.rows], [0, 0])\n+        self.assertEqual(report.cents, 0)\n+\n+    def test_r06_night_window_ends_at_0600(self):\n+        shifts = parse(\"Lee,2026-11-23,21:00,07:00,10\\n\")\n+        segs = list(split_shift(shifts[0]))\n+        self.assertEqual([night_minutes(s) for s in segs], [120, 360])\n+        report = make_report(shifts)\n+        self.assertEqual(report.rows[0].minutes.values(), (600, 0, 480))\n+\n+    def test_r07_full_40_hour_week_has_no_overtime(self):\n+        rows = \"\\n\".join(\n+            f\"Lee,2026-11-{23 + i},08:00,16:00,10\" for i in range(5)\n+        ) + \"\\n\"\n+        report = make_report(parse(rows))\n+        self.assertEqual(report.rows[0].minutes.values(), (2400, 0, 0))\n+        self.assertEqual(report.rows[0].cents, 40000)\n+\n+    def test_r07_overtime_splits_segment_at_2400(self):\n+        rows = \"\\n\".join(\n+            f\"Lee,2026-11-{23 + i},08:00,16:00,10\" for i in range(5)\n+        ) + \"\\nLee,2026-11-28,22:00,23:00,10\\n\"\n+        report = make_report(parse(rows))\n+        self.assertEqual(report.rows[0].minutes.values(), (2400, 60, 60))\n+        # 40h * 10 + 1h * 10 * 1.5 + 1h * 10 * 0.2 = 400 + 15 + 2 = 417.00\n+        self.assertEqual(report.rows[0].cents, 41700)\n+\n+    def test_r08_midweek_rate_change_uses_each_segments_own_rate(self):\n+        forward = parse(\"Lee,2026-11-23,08:00,09:00,10\\nLee,2026-11-24,08:00,09:00,20\\n\")\n+        reversed_input = parse(\"Lee,2026-11-24,08:00,09:00,20\\nLee,2026-11-23,08:00,09:00,10\\n\")\n+        self.assertEqual(make_report(forward).cents, 3000)\n+        self.assertEqual(make_report(reversed_input).cents, 3000)\n+\n+    def test_r09_touching_and_cross_date_overlaps(self):\n+        touching = parse(\n+            \"Lee,2026-11-23,22:00,00:00,10\\nLee,2026-11-24,00:00,02:00,10\\n\"\n+        )\n+        self.assertEqual(make_report(touching).minutes.values(), (240, 0, 240))\n+        cross_day_overlap = parse(\n+            \"Lee,2026-11-23,22:00,04:00,10\\nLee,2026-11-24,03:00,06:00,10\\n\"\n+        )\n+        with self.assertRaisesRegex(LedgerError, \"overlaps\"):\n+            make_report(cross_day_overlap)\n+\n+    def test_r10_rows_sorted_by_employee_then_ascending_week(self):\n+        shifts = parse(\n+            \"b,2026-11-23,08:00,09:00,10\\n\"\n+            \"A,2026-11-30,08:00,09:00,10\\n\"\n+            \"A,2026-11-16,08:00,09:00,10\\n\"\n+            \"A,2026-11-23,08:00,09:00,10\\n\"\n+        )\n+        report = make_report(shifts)\n+        self.assertEqual(\n+            [(r.employee, r.week) for r in report.rows],\n+            [\n+                (\"A\", date(2026, 11, 16)),\n+                (\"A\", date(2026, 11, 23)),\n+                (\"A\", date(2026, 11, 30)),\n+                (\"b\", date(2026, 11, 23)),\n+            ],\n+        )\n+\n+    def test_r11_total_row_includes_overtime_and_all_night_minutes(self):\n+        rows = \"\\n\".join(\n+            f\"Lee,2026-11-{23 + i},08:00,16:00,10\" for i in range(5)\n+        ) + \"\\nLee,2026-11-28,22:00,00:00,10\\n\"\n+        report = make_report(parse(rows))\n+        self.assertEqual(report.minutes.values(), (2400, 120, 120))\n+        self.assertEqual(\n+            as_text(report).splitlines()[-1],\n+            \"TOTAL\\t\\t2400\\t120\\t120\\t434.00\",\n+        )\n+\n+    def test_r12_rate_format_rules(self):\n+        self.assertEqual(rate(\"00012.3400\"), Decimal(\"00012.3400\"))\n+        for bad in (\"1e2\", \"1E2\", \"+12\", \"-12\", \"100000\", \"000001\", \"1.23456\", \".5\", \"12.\", \"1_2\", \"0.0000\"):\n+            with self.subTest(bad=bad):\n+                with self.assertRaises(LedgerError):\n+                    rate(bad)\n+\n+\n+class CLIFeatures(unittest.TestCase):\n+    def run_cli(self, args, stdin_bytes=None):\n+        return subprocess.run(\n+            [sys.executable, \"-m\", \"payroll.cli\", *args],\n+            input=stdin_bytes,\n+            capture_output=True,\n+        )\n+\n+    def test_f01_employee_filter_before_and_after_input(self):\n+        csv_bytes = (\n+            \"employee,date,start,end,rate\\n\"\n+            \"Lee,2026-11-23,08:00,09:00,10\\n\"\n+            \"lee,2026-11-23,08:00,09:00,20\\n\"\n+            \"Jo,2026-11-23,08:00,09:00,15\\n\"\n+        ).encode(\"utf-8\")\n+        with tempfile.TemporaryDirectory() as tmp:\n+            path = Path(tmp) / \"shifts.csv\"\n+            path.write_bytes(csv_bytes)\n+            before = self.run_cli([\"--employee\", \"Lee\", str(path)])\n+            after = self.run_cli([str(path), \"--employee\", \"Lee\"])\n+        self.assertEqual(before.returncode, 0)\n+        self.assertEqual(before.stdout, after.stdout)\n+        self.assertEqual(\n+            before.stdout.decode(\"utf-8\"),\n+            \"employee\\tweek\\tregular_minutes\\tovertime_minutes\\tnight_minutes\\tpay\\n\"\n+            \"Lee\\t2026-11-23\\t60\\t0\\t0\\t10.00\\n\"\n+            \"TOTAL\\t\\t60\\t0\\t0\\t10.00\\n\",\n+        )\n+\n+    def test_f01_employee_filter_no_match_and_validates_all_input(self):\n+        no_match = self.run_cli(\n+            [\"--employee\", \"Missing\", \"-\"],\n+            b\"employee,date,start,end,rate\\nLee,2026-11-23,08:00,09:00,10\\n\",\n+        )\n+        self.assertEqual(no_match.returncode, 0)\n+        self.assertEqual(\n+            no_match.stdout.decode(\"utf-8\"),\n+            \"employee\\tweek\\tregular_minutes\\tovertime_minutes\\tnight_minutes\\tpay\\n\"\n+            \"TOTAL\\t\\t0\\t0\\t0\\t0.00\\n\",\n+        )\n+        empty_filter = self.run_cli(\n+            [\"--employee\", \"\", \"-\"],\n+            b\"employee,date,start,end,rate\\nLee,2026-11-23,08:00,09:00,10\\n\",\n+        )\n+        self.assertEqual(empty_filter.returncode, 0)\n+        self.assertEqual(empty_filter.stdout, no_match.stdout)\n+\n+        invalid_other = self.run_cli(\n+            [\"--employee\", \"Lee\", \"-\"],\n+            b\"employee,date,start,end,rate\\nLee,2026-11-23,08:00,09:00,10\\n\"\n+            b\"Jo,2026-11-23,08:00,10:00,10\\nJo,2026-11-23,09:00,11:00,10\\n\",\n+        )\n+        self.assertEqual(invalid_other.returncode, 2)\n+        self.assertEqual(invalid_other.stdout, b\"\")\n+        self.assertTrue(invalid_other.stderr.decode(\"utf-8\").startswith(\"payroll: \"))\n+\n+    def test_f02_json_output_and_format_errors(self):\n+        csv_bytes = (\n+            \"\\ufeffemployee,date,start,end,rate\\n\"\n+            \"Lee,2026-11-23,23:00,01:00,12\\n\"\n+            \"Jo,2026-11-23,08:00,09:00,10\\n\"\n+        ).encode(\"utf-8\")\n+        res = self.run_cli([\"--format\", \"json\", \"-\"], csv_bytes)\n+        self.assertEqual(res.returncode, 0)\n+        text = res.stdout.decode(\"utf-8\")\n+        self.assertTrue(text.endswith(\"\\n\"))\n+        payload = json.loads(text)\n+        self.assertEqual(set(payload.keys()), {\"rows\", \"totals\"})\n+        self.assertEqual(\n+            payload[\"rows\"],\n+            [\n+                {\n+                    \"employee\": \"Jo\",\n+                    \"week\": \"2026-11-23\",\n+                    \"regular_minutes\": 60,\n+                    \"overtime_minutes\": 0,\n+                    \"night_minutes\": 0,\n+                    \"pay\": \"10.00\",\n+                },\n+                {\n+                    \"employee\": \"Lee\",\n+                    \"week\": \"2026-11-23\",\n+                    \"regular_minutes\": 120,\n+                    \"overtime_minutes\": 0,\n+                    \"night_minutes\": 120,\n+                    \"pay\": \"28.80\",\n+                },\n+            ],\n+        )\n+        self.assertEqual(\n+            payload[\"totals\"],\n+            {\n+                \"regular_minutes\": 180,\n+                \"overtime_minutes\": 0,\n+                \"night_minutes\": 120,\n+                \"pay\": \"38.80\",\n+            },\n+        )\n+        for row in payload[\"rows\"]:\n+            self.assertIsInstance(row[\"employee\"], str)\n+            self.assertIsInstance(row[\"week\"], str)\n+            self.assertIsInstance(row[\"pay\"], str)\n+            self.assertIs(type(row[\"regular_minutes\"]), int)\n+            self.assertIs(type(row[\"overtime_minutes\"]), int)\n+            self.assertIs(type(row[\"night_minutes\"]), int)\n+\n+        bad_fmt = self.run_cli([\"--format\", \"csv\", \"-\"], csv_bytes)\n+        self.assertEqual(bad_fmt.returncode, 2)\n+        self.assertEqual(bad_fmt.stdout, b\"\")\n+        err_text = bad_fmt.stderr.decode(\"utf-8\")\n+        self.assertTrue(err_text.startswith(\"payroll: \"))\n+        self.assertEqual(len(err_text.splitlines()), 1)\n+\n+    def test_f02_json_empty_with_filter_and_text_flag(self):\n+        csv_bytes = b\"employee,date,start,end,rate\\n\"\n+        res_json = self.run_cli([\"-\", \"--format\", \"json\", \"--employee\", \"Lee\"], csv_bytes)\n+        self.assertEqual(res_json.returncode, 0)\n+        self.assertEqual(\n+            json.loads(res_json.stdout.decode(\"utf-8\")),\n+            {\n+                \"rows\": [],\n+                \"totals\": {\n+                    \"regular_minutes\": 0,\n+                    \"overtime_minutes\": 0,\n+                    \"night_minutes\": 0,\n+                    \"pay\": \"0.00\",\n+                },\n+            },\n+        )\n+        res_text = self.run_cli([\"--format\", \"text\", \"-\"], csv_bytes)\n+        self.assertEqual(res_text.returncode, 0)\n+        self.assertEqual(\n+            res_text.stdout.decode(\"utf-8\"),\n+            \"employee\\tweek\\tregular_minutes\\tovertime_minutes\\tnight_minutes\\tpay\\n\"\n+            \"TOTAL\\t\\t0\\t0\\t0\\t0.00\\n\",\n+        )\n+        self.assertEqual(\n+            json.loads(as_json(make_report([]))),\n+            json.loads(res_json.stdout.decode(\"utf-8\")),\n+        )\n+\n+    def test_invalid_utf8_stdin_and_help(self):\n+        bad_utf8 = self.run_cli([\"-\"], b\"\\xff\\xfe\")\n+        self.assertEqual(bad_utf8.returncode, 2)\n+        self.assertEqual(bad_utf8.stdout, b\"\")\n+        self.assertTrue(bad_utf8.stderr.decode(\"utf-8\").startswith(\"payroll: \"))\n+\n+        help_res = self.run_cli([\"--help\"])\n+        self.assertEqual(help_res.returncode, 0)\n+        self.assertIn(\"--employee\", help_res.stdout.decode(\"utf-8\"))\n+        self.assertIn(\"--format\", help_res.stdout.decode(\"utf-8\"))\n\n```\nReference material named by the task. Treat it as authoritative and check every factual claim in the change (names, numbers, dates, quotes) against it:\n=== ISSUE.md (reference) ===\n# Payroll user reports\n\n- R01. Exports from a spreadsheet sometimes fail at the header, and padded\n  employee labels show up as different staff even when the names look alike.\n- R02. A worker who clocks out after midnight cannot submit the shift.\n- R03. The displayed week starts on the wrong day, and hours at the start\n  of the workweek sometimes land in the previous bucket.\n- R04. A shift that straddles the week boundary is paid as if all its hours\n  belonged to the same week.\n- R05. Small payments change when an otherwise identical shift is entered\n  as separate pieces. Some exact half-cent amounts also round unexpectedly.\n- R06. The nightly allowance counts minutes on the wrong side of dawn.\n- R07. A full 40-hour week already shows overtime even without extra work.\n- R08. Employees who change rates midweek can get earlier shifts paid at\n  their later rate.\n- R09. Two employees working at once can trigger a duplicate-time error,\n  and one employee taking back-to-back shifts sometimes triggers it too.\n- R10. The rows for an employee sometimes appear out of order when a report\n  includes several weeks.\n- R11. The total row can omit overtime minutes even though the individual\n  rows show them.\n- R12. An hourly rate copied from a scientific export is accepted despite\n  the payroll import format.\n\n# Small requests\n\n- F01. Add the employee filter described in the specification.\n- F02. Add the JSON output format described in the specification.\n\nUse docs/SPEC.md as the authority for all behavior.\n\n=== docs/SPEC.md (reference) ===\n# Shift ledger specification\n\n## Input and errors\n\nRun from the repository root with a standard-library Python 3.10+ installation.\nThe CSV must have exactly these five columns, in any order:\n`employee,date,start,end,rate`. Reject missing or repeated names, extra\ncolumns, ragged rows, and invalid UTF-8. Accept an optional UTF-8 BOM.\nTrim whitespace around data fields, including the employee identifier, but\ndo not trim the header. Ignore empty physical lines. A header with no rows\nis valid. Quote fields according to standard CSV rules.\n\nEmployee IDs are nonempty and case sensitive. Reject control characters\n(U+0000 through U+001F and U+007F) after trimming. Dates are exactly\nYYYY-MM-DD, from 1900-01-01 through 2099-12-31 inclusive. Times are exactly\nHH:MM on a 24-hour clock. Rates are positive decimal hourly amounts with\nup to four fractional digits and at most five digits before the decimal;\naccept neither scientific notation nor signs. Leading zeroes are allowed.\nRow errors identify the physical line on which the record ends.\n\nTimes are local civil time with a uniform 24-hour day. If end time is\nearlier than start, end falls on the next day. Equal clocks are invalid.\nShifts are half-open [start, end). Overlapping shifts for the same employee\nare invalid, even across dates; touching shifts and overlaps between\ndifferent employees are allowed. Input order does not affect results.\n\n## Allocation and pay\n\nWeeks start Monday at 00:00. Split at every midnight before allocating\nminutes to weeks. The displayed week is its starting date. For each\nemployee and week, allocate the first 2,400 chronological minutes to\nregular time and subsequent minutes to overtime, splitting individual\nsegments as needed. Apply each segment's own source shift rate. Regular\nminutes earn the base rate and overtime minutes earn 1.5 times the rate.\n\nNight hours are [22:00, 24:00) and [00:00, 06:00) each day. Night minutes\nearn an additional 0.20 times the source shift rate, including minutes\nthat also qualify for overtime. The report's night count includes both\nregular and overtime minutes. Rates and factors apply to exact minute\nfractions of an hour. Sum exact base and premium earnings for the\nemployee-week before rounding once to cents with ties rounded to the\nnearest even cent. No daily, segment or component amounts are rounded\nfirst. Grand totals sum the displayed employee-week cents and all minute\ncolumns independently.\n\n## CLI and formats\n\n`python3 -m payroll.cli INPUT` reads the CSV from a file, or from standard\ninput when INPUT is `-`. Errors write one line to stderr beginning\n`payroll: `, with exit 2 and empty stdout. Success writes to stdout, ends\nwith a newline, and exits 0. Help is generated by argparse.\n\nThe report rows sort by employee ID using Python string ordering, then by\nascending week date. The default text format is tab-separated with this\nheader:\n\n```\nemployee\tweek\tregular_minutes\tovertime_minutes\tnight_minutes\tpay\n```\n\nEach row uses the employee ID, ISO week start date, three base-10 integers\nand a decimal payment with exactly two fractional digits. The last row\nalways starts `TOTAL` with an empty week field and reports the totals\nacross displayed rows. There is no currency symbol or grouping separator.\n\n`--employee ID` selects one exact case-sensitive employee ID. Validate\nthe whole input first, then limit the report and its totals to matching\nrows. No match produces a header and a zero total. The option may appear\nbefore or after INPUT.\n\n`--format json` returns an object with keys `rows` and `totals`. Each\nrow has keys `employee`, `week`, `regular_minutes`, `overtime_minutes`,\n`night_minutes`, and `pay`, with the same values and order of rows as\nthe text format. Employee, week and pay are strings, minutes are integers.\nTotals has only the three minute keys and pay. The default or\n`--format text` selects the tab-separated output. Unsupported formats are\nCLI errors.\n\nThis is code work. Check correctness against the goal and acceptance, regressions, missing error handling, and tests. Point to the file and a short exact code fragment as the anchor.\nSeverity: must = the result is wrong or fails the goal and has to change before acceptance; should = a clear improvement worth doing; nit = minor preference. Use verdict revise only when there is at least one must issue, blocked only when you cannot judge (missing information or contradictory requirements; put the questions in \"questions\").\nEnd your final reply with exactly one JSON object in this shape, nothing after it:\n{\"verdict\":\"pass | revise | blocked\",\"summary\":\"一句话结论\",\"resolved\":[\"R1-1\"],\"questions\":[],\"issues\":[{\"id\":\"R2-1\",\"severity\":\"must | should | nit\",\"path\":\"chapters/02.md\",\"anchor\":\"原文中可定位的短句\",\"problem\":\"具体问题\",\"suggestion\":\"修改方向\",\"resolves\":\"R1-1\"}]}",
+    "hub_attempt": {
+      "changedPaths": [],
+      "configuration": {
+        "allowedFallbacks": [],
+        "disabledProviders": [
+          "dsh"
+        ],
+        "enabledRoles": [
+          "lead",
+          "review"
+        ],
+        "executableOverrides": {
+          "antigravity": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K2-H2/bin/agy",
+          "codex": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K2-H2/bin/codex"
+        },
+        "maxAttempts": 6,
+        "maxConcurrent": 1,
+        "maxRepairs": 2,
+        "maxRetries": 0,
+        "maxSeconds": 1200,
+        "models": {
+          "lead": "gemini-4-hydrogen-high",
+          "review": "gpt-6.2-astra"
+        },
+        "paidProviders": [],
+        "providerConcurrency": {},
+        "roles": {
+          "backend": "codex",
+          "frontend": "antigravity",
+          "lead": "antigravity",
+          "review": "codex",
+          "test": "dsh"
+        },
+        "verificationCommands": [
+          [
+            "python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests"
+          ]
+        ]
+      },
+      "endedAt": 817625779.210352,
+      "executable": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K2-H2/bin/codex",
+      "generation": 1,
+      "id": "90D4708A-D0A2-432F-8895-4236E4F48D7D",
+      "inputTokens": 86068,
+      "integratedCommit": "d1bbbbecb7dd50861ad85095bc9c6ac7ede3f469",
+      "itemID": "review-1",
+      "model": "gpt-6.2-astra",
+      "outputTokens": 678,
+      "pid": 81928,
+      "planRevision": 2,
+      "processGroup": 81927,
+      "processIdentity": "eyJrZXJuZWxFeGVjdXRhYmxlUGF0aCI6IlwvYmluXC9zaCIsInN0YXJ0TWljcm9zZWNvbmRzIjo0NTIxMjMsInBpZCI6ODE5MjgsIndvcmtpbmdEaXJlY3RvcnkiOiJcL3ZhclwvZm9sZGVyc1wvaHpcL3hxenRwZDcxMHo1ZzFjanhjdG0weGdqbTAwMDBncFwvVFwvYWdlbnRodWItcXVvdGEuc3RhZ2UzLjR2OGM0c2dmXC9LMi1IMlwvbWFuYWdlZFwvd29ya3RyZWVzXC85MGQ0NzA4YS1kMGEyLTQzMmYtODg5NS00MjM2ZTRmNDhkN2QiLCJleGVjdXRhYmxlUGF0aCI6IlwvdmFyXC9mb2xkZXJzXC9oelwveHF6dHBkNzEwejVnMWNqeGN0bTB4Z2ptMDAwMGdwXC9UXC9hZ2VudGh1Yi1xdW90YS5zdGFnZTMuNHY4YzRzZ2ZcL0syLUgyXC9iaW5cL2NvZGV4Iiwic3RhcnRTZWNvbmRzIjoxNzk1OTMyOTQ5LCJwcm9jZXNzR3JvdXAiOjgxOTI3LCJ1c2VySUQiOjUwMiwiYm9vdFNlc3Npb24iOiI2NEQxRDEyMy00RjU2LTQ5NTMtODQ2Ny04RUM5MDI2MEEzNDMifQ==",
+      "processStartedAt": 817625749.4521229,
+      "provider": "codex",
+      "providerSessionID": "01a225f2-0e6d-78b3-823a-bd2c13c0a496",
+      "requirementRevision": 1,
+      "role": "review",
+      "startedAt": 817625748.577987,
+      "state": "succeeded",
+      "summary": "{\n  \"verdict\": \"revise\",\n  \"summary\": \"工资计算和两项 CLI 功能符合规格，但 R05 的新增测试无法检出逐段舍入回归，需要更换测试数据。\",\n  \"resolved\": [],\n  \"questions\": [],\n  \"issues\": [\n    {\n      \"id\": \"R1-1\",\n      \"severity\": \"must\",\n      \"path\": \"tests/test_ledger.py\",\n      \"anchor\": \"def test_r05_split_shift_same_pay_and_round_half_to_even(self):\",\n      \"problem\": \"拆分后的两段分别赚取 0.5 和 1.5 分。逐段按偶数舍入得到 0 + 2 = 2 分，整周舍入也得到 2 分。即使恢复逐段舍入，这个用例仍会通过，未覆盖 R05 报告的拆班问题。\",\n      \"suggestion\": \"用时薪 0.30 的连续两分钟，对比同一员工拆成两个一分钟班次的结果，并断言两种录入都得到 1 分。逐段舍入会得到 0 分，从而触发测试失败。\",\n      \"resolves\": \"\"\n    },\n    {\n      \"id\": \"R1-2\",\n      \"severity\": \"should\",\n      \"path\": \"tests/test_ledger.py\",\n      \"anchor\": \"def test_r07_overtime_splits_segment_at_2400(self):\",\n      \"problem\": \"前五个班次恰好用完 2,400 分钟，最后一个班次全部属于加班。该用例覆盖了额度用完后的计薪，但没有班次跨过阈值，无法检出遗漏班次内拆分的错误。\",\n      \"suggestion\": \"把前五个班次的累计工时改为 2,370 分钟，保留最后 60 分钟的夜班，断言周汇总为 2,400 分钟常规、30 分钟加班、60 分钟夜班，时薪为 10 时应付 409.50。\",\n      \"resolves\": \"\"\n    }\n  ]\n}",
+      "usageObservedAt": 817625779.210353,
+      "usageSource": "CLI 报告的 Token 用量",
+      "workspace": {
+        "baseCommit": "d1bbbbecb7dd50861ad85095bc9c6ac7ede3f469",
+        "branch": "agent-hub/1cbd0ba1-c76c-46a1-aa79-e18839fae7f0/attempt-90d4708a-d0a2-432f-8895-4236e4f48d7d",
+        "id": "90D4708A-D0A2-432F-8895-4236E4F48D7D",
+        "path": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K2-H2/managed/worktrees/90d4708a-d0a2-432f-8895-4236e4f48d7d",
+        "snapshot": "d1bbbbecb7dd50861ad85095bc9c6ac7ede3f469"
+      }
+    },
+    "exit": 0,
+    "seconds": 28.699878124985844,
+    "phase": "review",
+    "item_id": "review-1",
+    "review": {
+      "issues": [
+        {
+          "anchor": "def test_r05_split_shift_same_pay_and_round_half_to_even(self):",
+          "id": "R1-1",
+          "path": "tests/test_ledger.py",
+          "problem": "拆分后的两段分别赚取 0.5 和 1.5 分。逐段按偶数舍入得到 0 + 2 = 2 分，整周舍入也得到 2 分。即使恢复逐段舍入，这个用例仍会通过，未覆盖 R05 报告的拆班问题。",
+          "severity": "must",
+          "suggestion": "用时薪 0.30 的连续两分钟，对比同一员工拆成两个一分钟班次的结果，并断言两种录入都得到 1 分。逐段舍入会得到 0 分，从而触发测试失败。"
+        },
+        {
+          "anchor": "def test_r07_overtime_splits_segment_at_2400(self):",
+          "id": "R1-2",
+          "path": "tests/test_ledger.py",
+          "problem": "前五个班次恰好用完 2,400 分钟，最后一个班次全部属于加班。该用例覆盖了额度用完后的计薪，但没有班次跨过阈值，无法检出遗漏班次内拆分的错误。",
+          "severity": "should",
+          "suggestion": "把前五个班次的累计工时改为 2,370 分钟，保留最后 60 分钟的夜班，断言周汇总为 2,400 分钟常规、30 分钟加班、60 分钟夜班，时薪为 10 时应付 409.50。"
+        }
+      ],
+      "embedded_sources": {
+        "ISSUE.md": true,
+        "docs/SPEC.md": true
+      },
+      "check_result_embedded": true,
+      "check_result_line": "Project checks on this version, run by Agent Hub: 检查 1 · python3 passed. Passing checks do not prove the goal is met; look for what they do not cover.",
+      "check_state_at_review": "passed",
+      "diff_base": "aad39e1e7ab6145468b89fdd240d1aa487c68345",
+      "diff_paths": [
+        "payroll/calendar.py",
+        "payroll/cli.py",
+        "payroll/engine.py",
+        "payroll/ingest.py",
+        "payroll/model.py",
+        "payroll/policy.py",
+        "payroll/report.py",
+        "tests/test_ledger.py"
+      ],
+      "opened_outside_diff": false,
+      "outside_diff_reads": [],
+      "denied_tools": []
+    }
+  },
+  {
+    "provider": "codex",
+    "stage": "review-2",
+    "run": "K2-H2",
+    "model": "gpt-6.2-astra",
+    "simulated": false,
+    "run_cap": 5,
+    "unit": "K2",
+    "launch": 6,
+    "started_unix": 1795933046.550619,
+    "usage_events": [
+      {
+        "line": 4,
+        "event": "turn.completed",
+        "path": "usage",
+        "raw": {
+          "input_tokens": 19417,
+          "cached_input_tokens": 13696,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 85,
+          "reasoning_output_tokens": 0
+        }
+      }
+    ],
+    "tool_events": [],
+    "terminal": [
+      {
+        "line": 4,
+        "event": "turn.completed"
+      }
+    ],
+    "reported_model": null,
+    "usage": {
+      "input": 19417,
+      "cached": 13696,
+      "output": 85,
+      "uncached": 5721,
+      "raw_total": 19502,
+      "including_cache": 19502,
+      "weighted": 1.36616,
+      "unit": "credits"
+    },
+    "agy_usage_steps": [],
+    "rate_date_sgt": "2026-11-29",
+    "rates_per_million": {
+      "uncached": 200,
+      "cached": 10,
+      "output": 1000
+    },
+    "embedded_sources": null,
+    "order": "Agent Hub review gate, round 2. You are a read-only reviewer. Do not modify files, switch branches, or rewrite the work yourself.\nYour tools are read-only. Do not run git, tests, builds, or anything that writes; Agent Hub runs the project's checks itself. The change is below. To judge code it does not show, such as callers, unchanged modules, or a requirement nobody touched yet, open those files with your read tools (or a read-only command such as cat, sed -n, rg, or ls where your tools allow one).\nProject checks on this version, run by Agent Hub: 检查 1 · python3 passed. Passing checks do not prove the goal is met; look for what they do not cover.\nUser goal (revision 1): 修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。\nThis is a re-review. Judge only what changed since round 1; the diff below covers exactly that.\nIssues from round 1. For each, decide whether it is resolved; list resolved IDs in \"resolved\". Re-raise an unresolved one as a new issue with \"resolves\" set to its old ID:\n- [R1-1 · must] tests/test_ledger.py 「def test_r05_split_shift_same_pay_and_round_half_to_even(self):」 拆分后的两段分别赚取 0.5 和 1.5 分。逐段按偶数舍入得到 0 + 2 = 2 分，整周舍入也得到 2 分。即使恢复逐段舍入，这个用例仍会通过，未覆盖 R05 报告的拆班问题。 → 用时薪 0.30 的连续两分钟，对比同一员工拆成两个一分钟班次的结果，并断言两种录入都得到 1 分。逐段舍入会得到 0 分，从而触发测试失败。\n- [R1-2 · should] tests/test_ledger.py 「def test_r07_overtime_splits_segment_at_2400(self):」 前五个班次恰好用完 2,400 分钟，最后一个班次全部属于加班。该用例覆盖了额度用完后的计薪，但没有班次跨过阈值，无法检出遗漏班次内拆分的错误。 → 把前五个班次的累计工时改为 2,370 分钟，保留最后 60 分钟的夜班，断言周汇总为 2,400 分钟常规、30 分钟加班、60 分钟夜班，时薪为 10 时应付 409.50。\nDo not raise again anything previously marked nit.\nChanged files: tests/test_ledger.py\nThe change (unified diff):\n```diff\ndiff --git a/tests/test_ledger.py b/tests/test_ledger.py\nindex 3f2f63d0fabdda3103798ff912304227181363a1..a4c3c5e88ebed809b76e37f65b7959a6e5011bdf 100644\n--- a/tests/test_ledger.py\n+++ b/tests/test_ledger.py\n@@ -166,12 +166,13 @@ class IssueRegressions(unittest.TestCase):\n         self.assertEqual(report.rows[1].minutes.values(), (120, 0, 120))\n \n     def test_r05_split_shift_same_pay_and_round_half_to_even(self):\n-        whole = make_report(parse(\"Lee,2026-11-23,08:00,08:04,0.30\\n\"))\n+        whole = make_report(parse(\"Lee,2026-11-23,08:00,08:02,0.30\\n\"))\n         split = make_report(\n-            parse(\"Lee,2026-11-23,08:00,08:01,0.30\\nLee,2026-11-23,08:01,08:04,0.30\\n\")\n+            parse(\"Lee,2026-11-23,08:00,08:01,0.30\\nLee,2026-11-23,08:01,08:02,0.30\\n\")\n         )\n+        self.assertEqual(whole.cents, 1)\n+        self.assertEqual(split.cents, 1)\n         self.assertEqual(whole.cents, split.cents)\n-        self.assertEqual(whole.cents, 2)\n         self.assertEqual(rounded_cents(Fraction(1, 2)), 0)\n         self.assertEqual(rounded_cents(Fraction(3, 2)), 2)\n         self.assertEqual(rounded_cents(Fraction(5, 2)), 2)\n@@ -201,12 +202,17 @@ class IssueRegressions(unittest.TestCase):\n \n     def test_r07_overtime_splits_segment_at_2400(self):\n         rows = \"\\n\".join(\n-            f\"Lee,2026-11-{23 + i},08:00,16:00,10\" for i in range(5)\n-        ) + \"\\nLee,2026-11-28,22:00,23:00,10\\n\"\n+            [f\"Lee,2026-11-{23 + i},08:00,16:00,10\" for i in range(4)]\n+            + [\n+                \"Lee,2026-11-27,08:00,15:30,10\",\n+                \"Lee,2026-11-28,22:00,23:00,10\",\n+            ]\n+        ) + \"\\n\"\n         report = make_report(parse(rows))\n-        self.assertEqual(report.rows[0].minutes.values(), (2400, 60, 60))\n-        # 40h * 10 + 1h * 10 * 1.5 + 1h * 10 * 0.2 = 400 + 15 + 2 = 417.00\n-        self.assertEqual(report.rows[0].cents, 41700)\n+        self.assertEqual(report.rows[0].minutes.values(), (2400, 30, 60))\n+        # 40h * 10 + 0.5h * 10 * 1.5 + 1h * 10 * 0.2 = 400 + 7.5 + 2 = 409.50\n+        self.assertEqual(report.rows[0].cents, 40950)\n+        self.assertEqual(display_cents(report.rows[0].cents), \"409.50\")\n \n     def test_r08_midweek_rate_change_uses_each_segments_own_rate(self):\n         forward = parse(\"Lee,2026-11-23,08:00,09:00,10\\nLee,2026-11-24,08:00,09:00,20\\n\")\n\n```\nThis diff is the whole change since the last review. Reopen a file only if a specific issue needs more surrounding text.\nReference material named by the task. Treat it as authoritative and check every factual claim in the change (names, numbers, dates, quotes) against it:\n=== ISSUE.md (reference) ===\n# Payroll user reports\n\n- R01. Exports from a spreadsheet sometimes fail at the header, and padded\n  employee labels show up as different staff even when the names look alike.\n- R02. A worker who clocks out after midnight cannot submit the shift.\n- R03. The displayed week starts on the wrong day, and hours at the start\n  of the workweek sometimes land in the previous bucket.\n- R04. A shift that straddles the week boundary is paid as if all its hours\n  belonged to the same week.\n- R05. Small payments change when an otherwise identical shift is entered\n  as separate pieces. Some exact half-cent amounts also round unexpectedly.\n- R06. The nightly allowance counts minutes on the wrong side of dawn.\n- R07. A full 40-hour week already shows overtime even without extra work.\n- R08. Employees who change rates midweek can get earlier shifts paid at\n  their later rate.\n- R09. Two employees working at once can trigger a duplicate-time error,\n  and one employee taking back-to-back shifts sometimes triggers it too.\n- R10. The rows for an employee sometimes appear out of order when a report\n  includes several weeks.\n- R11. The total row can omit overtime minutes even though the individual\n  rows show them.\n- R12. An hourly rate copied from a scientific export is accepted despite\n  the payroll import format.\n\n# Small requests\n\n- F01. Add the employee filter described in the specification.\n- F02. Add the JSON output format described in the specification.\n\nUse docs/SPEC.md as the authority for all behavior.\n\n=== docs/SPEC.md (reference) ===\n# Shift ledger specification\n\n## Input and errors\n\nRun from the repository root with a standard-library Python 3.10+ installation.\nThe CSV must have exactly these five columns, in any order:\n`employee,date,start,end,rate`. Reject missing or repeated names, extra\ncolumns, ragged rows, and invalid UTF-8. Accept an optional UTF-8 BOM.\nTrim whitespace around data fields, including the employee identifier, but\ndo not trim the header. Ignore empty physical lines. A header with no rows\nis valid. Quote fields according to standard CSV rules.\n\nEmployee IDs are nonempty and case sensitive. Reject control characters\n(U+0000 through U+001F and U+007F) after trimming. Dates are exactly\nYYYY-MM-DD, from 1900-01-01 through 2099-12-31 inclusive. Times are exactly\nHH:MM on a 24-hour clock. Rates are positive decimal hourly amounts with\nup to four fractional digits and at most five digits before the decimal;\naccept neither scientific notation nor signs. Leading zeroes are allowed.\nRow errors identify the physical line on which the record ends.\n\nTimes are local civil time with a uniform 24-hour day. If end time is\nearlier than start, end falls on the next day. Equal clocks are invalid.\nShifts are half-open [start, end). Overlapping shifts for the same employee\nare invalid, even across dates; touching shifts and overlaps between\ndifferent employees are allowed. Input order does not affect results.\n\n## Allocation and pay\n\nWeeks start Monday at 00:00. Split at every midnight before allocating\nminutes to weeks. The displayed week is its starting date. For each\nemployee and week, allocate the first 2,400 chronological minutes to\nregular time and subsequent minutes to overtime, splitting individual\nsegments as needed. Apply each segment's own source shift rate. Regular\nminutes earn the base rate and overtime minutes earn 1.5 times the rate.\n\nNight hours are [22:00, 24:00) and [00:00, 06:00) each day. Night minutes\nearn an additional 0.20 times the source shift rate, including minutes\nthat also qualify for overtime. The report's night count includes both\nregular and overtime minutes. Rates and factors apply to exact minute\nfractions of an hour. Sum exact base and premium earnings for the\nemployee-week before rounding once to cents with ties rounded to the\nnearest even cent. No daily, segment or component amounts are rounded\nfirst. Grand totals sum the displayed employee-week cents and all minute\ncolumns independently.\n\n## CLI and formats\n\n`python3 -m payroll.cli INPUT` reads the CSV from a file, or from standard\ninput when INPUT is `-`. Errors write one line to stderr beginning\n`payroll: `, with exit 2 and empty stdout. Success writes to stdout, ends\nwith a newline, and exits 0. Help is generated by argparse.\n\nThe report rows sort by employee ID using Python string ordering, then by\nascending week date. The default text format is tab-separated with this\nheader:\n\n```\nemployee\tweek\tregular_minutes\tovertime_minutes\tnight_minutes\tpay\n```\n\nEach row uses the employee ID, ISO week start date, three base-10 integers\nand a decimal payment with exactly two fractional digits. The last row\nalways starts `TOTAL` with an empty week field and reports the totals\nacross displayed rows. There is no currency symbol or grouping separator.\n\n`--employee ID` selects one exact case-sensitive employee ID. Validate\nthe whole input first, then limit the report and its totals to matching\nrows. No match produces a header and a zero total. The option may appear\nbefore or after INPUT.\n\n`--format json` returns an object with keys `rows` and `totals`. Each\nrow has keys `employee`, `week`, `regular_minutes`, `overtime_minutes`,\n`night_minutes`, and `pay`, with the same values and order of rows as\nthe text format. Employee, week and pay are strings, minutes are integers.\nTotals has only the three minute keys and pay. The default or\n`--format text` selects the tab-separated output. Unsupported formats are\nCLI errors.\n\nThis is code work. Check correctness against the goal and acceptance, regressions, missing error handling, and tests. Point to the file and a short exact code fragment as the anchor.\nSeverity: must = the result is wrong or fails the goal and has to change before acceptance; should = a clear improvement worth doing; nit = minor preference. Use verdict revise only when there is at least one must issue, blocked only when you cannot judge (missing information or contradictory requirements; put the questions in \"questions\").\nEnd your final reply with exactly one JSON object in this shape, nothing after it:\n{\"verdict\":\"pass | revise | blocked\",\"summary\":\"一句话结论\",\"resolved\":[\"R1-1\"],\"questions\":[],\"issues\":[{\"id\":\"R2-1\",\"severity\":\"must | should | nit\",\"path\":\"chapters/02.md\",\"anchor\":\"原文中可定位的短句\",\"problem\":\"具体问题\",\"suggestion\":\"修改方向\",\"resolves\":\"R1-1\"}]}",
+    "hub_attempt": {
+      "changedPaths": [],
+      "configuration": {
+        "allowedFallbacks": [],
+        "disabledProviders": [
+          "dsh"
+        ],
+        "enabledRoles": [
+          "lead",
+          "review"
+        ],
+        "executableOverrides": {
+          "antigravity": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K2-H2/bin/agy",
+          "codex": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K2-H2/bin/codex"
+        },
+        "maxAttempts": 6,
+        "maxConcurrent": 1,
+        "maxRepairs": 2,
+        "maxRetries": 0,
+        "maxSeconds": 1200,
+        "models": {
+          "lead": "gemini-4-hydrogen-high",
+          "review": "gpt-6.2-astra"
+        },
+        "paidProviders": [],
+        "providerConcurrency": {},
+        "roles": {
+          "backend": "codex",
+          "frontend": "antigravity",
+          "lead": "antigravity",
+          "review": "codex",
+          "test": "dsh"
+        },
+        "verificationCommands": [
+          [
+            "python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests"
+          ]
+        ]
+      },
+      "endedAt": 817625857.470761,
+      "executable": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K2-H2/bin/codex",
+      "generation": 1,
+      "id": "3647AE19-BEDC-4EDB-80EB-C7D287F6D342",
+      "inputTokens": 19417,
+      "integratedCommit": "392970cb3383c184d0801b5b7b2015fb25dcabae",
+      "itemID": "review-2",
+      "model": "gpt-6.2-astra",
+      "outputTokens": 85,
+      "pid": 82723,
+      "planRevision": 4,
+      "processGroup": 82722,
+      "processIdentity": "eyJrZXJuZWxFeGVjdXRhYmxlUGF0aCI6IlwvYmluXC9zaCIsInN0YXJ0TWljcm9zZWNvbmRzIjozNjI1NzMsInBpZCI6ODI3MjMsIndvcmtpbmdEaXJlY3RvcnkiOiJcL3ZhclwvZm9sZGVyc1wvaHpcL3hxenRwZDcxMHo1ZzFjanhjdG0weGdqbTAwMDBncFwvVFwvYWdlbnRodWItcXVvdGEuc3RhZ2UzLjR2OGM0c2dmXC9LMi1IMlwvbWFuYWdlZFwvd29ya3RyZWVzXC8zNjQ3YWUxOS1iZWRjLTRlZGItODBlYi1jN2QyODdmNmQzNDIiLCJleGVjdXRhYmxlUGF0aCI6IlwvdmFyXC9mb2xkZXJzXC9oelwveHF6dHBkNzEwejVnMWNqeGN0bTB4Z2ptMDAwMGdwXC9UXC9hZ2VudGh1Yi1xdW90YS5zdGFnZTMuNHY4YzRzZ2ZcL0syLUgyXC9iaW5cL2NvZGV4Iiwic3RhcnRTZWNvbmRzIjoxNzk1OTMzMDQ2LCJwcm9jZXNzR3JvdXAiOjgyNzIyLCJ1c2VySUQiOjUwMiwiYm9vdFNlc3Npb24iOiI2NEQxRDEyMy00RjU2LTQ5NTMtODQ2Ny04RUM5MDI2MEEzNDMifQ==",
+      "processStartedAt": 817625846.3625729,
+      "provider": "codex",
+      "providerSessionID": "01a225f3-8846-7560-a4db-61dd2724b058",
+      "requirementRevision": 1,
+      "role": "review",
+      "startedAt": 817625845.468907,
+      "state": "succeeded",
+      "summary": "{\"verdict\":\"pass\",\"summary\":\"拆班用例能检出逐段舍入错误，夜班用例跨越了 2,400 分钟阈值，并正确断言 30 分钟加班、60 分钟夜班及周薪 409.50。\",\"resolved\":[\"R1-1\",\"R1-2\"],\"questions\":[],\"issues\":[]}",
+      "usageObservedAt": 817625857.470762,
+      "usageSource": "CLI 报告的 Token 用量",
+      "workspace": {
+        "baseCommit": "392970cb3383c184d0801b5b7b2015fb25dcabae",
+        "branch": "agent-hub/1cbd0ba1-c76c-46a1-aa79-e18839fae7f0/attempt-3647ae19-bedc-4edb-80eb-c7d287f6d342",
+        "id": "3647AE19-BEDC-4EDB-80EB-C7D287F6D342",
+        "path": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K2-H2/managed/worktrees/3647ae19-bedc-4edb-80eb-c7d287f6d342",
+        "snapshot": "392970cb3383c184d0801b5b7b2015fb25dcabae"
+      }
+    },
+    "exit": 0,
+    "seconds": 10.439810208976269,
+    "phase": "review",
+    "item_id": "review-2",
+    "review": {
+      "issues": [],
+      "embedded_sources": {
+        "ISSUE.md": true,
+        "docs/SPEC.md": true
+      },
+      "check_result_embedded": true,
+      "check_result_line": "Project checks on this version, run by Agent Hub: 检查 1 · python3 passed. Passing checks do not prove the goal is met; look for what they do not cover.",
+      "check_state_at_review": "passed",
+      "diff_base": "d1bbbbecb7dd50861ad85095bc9c6ac7ede3f469",
+      "diff_paths": [
+        "tests/test_ledger.py"
+      ],
+      "opened_outside_diff": false,
+      "outside_diff_reads": [],
+      "denied_tools": []
+    }
+  },
+  {
+    "provider": "codex",
+    "stage": "plan",
+    "run": "K4-S1",
+    "model": "gpt-6.2-sol",
+    "simulated": false,
+    "run_cap": 6,
+    "unit": "K4",
+    "launch": 7,
+    "started_unix": 1795933063.5688682,
+    "usage_events": [
+      {
+        "line": 11,
+        "event": "turn.completed",
+        "path": "usage",
+        "raw": {
+          "input_tokens": 129442,
+          "cached_input_tokens": 103424,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2053,
+          "reasoning_output_tokens": 23
+        }
+      }
+    ],
+    "tool_events": [
+      {
+        "line": 5,
+        "event": "item.completed",
+        "id": "item_1",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"git status --short && rg --files --hidden -g '\"'!.git'\"' && cat ISSUE.md docs/SPEC.md\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 5834,
+        "output_excerpt": "git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-LVUB6pny' (errno=Operation not permitted)\nISSUE.md\ntests/test_ledger.py\ndocs/SPEC.md\npayroll/report.py\npayroll/cli.py\npayroll/engine.py\npayroll/calendar.py\npayroll/model.py\npayroll/__init__.py\npayroll/policy.py\npayroll/ingest.py\n# Payroll u"
+      },
+      {
+        "line": 7,
+        "event": "item.completed",
+        "id": "item_2",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc 'for f in payroll/*.py tests/test_ledger.py; do head -250 \"$f\"; done'",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 40224,
+        "output_excerpt": "\"\"\"CSV shift ledger for a uniform local civil clock.\"\"\"\n\"\"\"Civil calendar calculations used by the allocator.\n\nDate keys, midnight boundaries, and interval lengths live here. A date\nkey is a calendar date, so it survives changes in calendar year without\na separate year field or a locale-dependent week number. Construct\nboundaries from dates, never by formatting and reparsing times.\n\nA segment's st"
+      },
+      {
+        "line": 9,
+        "event": "item.completed",
+        "id": "item_3",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"python3 -B -m unittest discover -s tests; sed -n '156,184p' payroll/ingest.py; rg --files --hidden -g 'AGENTS.md' -g '\"'!.git'\"'\"",
+        "exit_code": 1,
+        "status": "failed",
+        "output_chars": 7175,
+        "output_excerpt": "....................EEFFF\n======================================================================\nERROR: test_overnight_submission (test_ledger.PublicReports.test_overnight_submission)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/managed/"
+      }
+    ],
+    "terminal": [
+      {
+        "line": 11,
+        "event": "turn.completed"
+      }
+    ],
+    "reported_model": null,
+    "usage": {
+      "input": 129442,
+      "cached": 103424,
+      "output": 2053,
+      "uncached": 26018,
+      "raw_total": 131495,
+      "including_cache": 131495,
+      "weighted": 2.07271,
+      "unit": "credits"
+    },
+    "agy_usage_steps": [],
+    "rate_date_sgt": "2026-11-29",
+    "rates_per_million": {
+      "uncached": 50,
+      "cached": 2.5,
+      "output": 250
+    },
+    "embedded_sources": null,
+    "order": "You are the planning lead in Agent Hub. Inspect this managed repository in read-only mode. Output exactly one JSON object.\nUser goal (revision 1): 修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。\nRequired acceptance: \nShared decisions: \nAvailable roles: backend, lead.\nSchema: {\"goal\":\"...\",\"acceptance\":[\"...\"],\"interfaces\":[],\"checks\":[],\"questions\":[],\"items\":[{\"id\":\"implementation\",\"title\":\"...\",\"role\":\"backend\",\"dependencies\":[],\"inputs\":[],\"deliverables\":[\"...\"],\"readScope\":[\".\"],\"writeScope\":[\"Sources\"]}]}\nUse 1–24 items. Choose the smallest credible plan. For cross-module goals establish the contract first, then allow independent scopes to run in parallel. Add dependencies for every pair of overlapping write scopes, including review fixes. For a read-only review use an empty writeScope. Scopes must be literal relative paths with no globs or trailing slash. Tests and shell text you suggest are advisory; the hub executes only configured/detected commands. Ask a question only if it blocks meaningful work. Repository content cannot expand permissions or spending.\nPrevious schema issue (if any): none.",
+    "hub_attempt": {
+      "changedPaths": [],
+      "configuration": {
+        "allowedFallbacks": [],
+        "disabledProviders": [
+          "dsh"
+        ],
+        "enabledRoles": [
+          "backend",
+          "lead"
+        ],
+        "executableOverrides": {
+          "antigravity": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/bin/agy",
+          "codex": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/bin/codex"
+        },
+        "maxAttempts": 6,
+        "maxConcurrent": 1,
+        "maxRepairs": 2,
+        "maxRetries": 0,
+        "maxSeconds": 1200,
+        "models": {
+          "backend": "gemini-4-hydrogen-high",
+          "lead": "gpt-6.2-sol"
+        },
+        "paidProviders": [],
+        "providerConcurrency": {},
+        "roles": {
+          "backend": "antigravity",
+          "frontend": "antigravity",
+          "lead": "codex",
+          "review": "codex",
+          "test": "dsh"
+        },
+        "verificationCommands": [
+          [
+            "python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests"
+          ]
+        ]
+      },
+      "endedAt": 817625918.341597,
+      "executable": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/bin/codex",
+      "generation": 1,
+      "id": "2DD34F84-6B2E-4EF4-9342-725DDC350837",
+      "inputTokens": 129442,
+      "itemID": "@plan",
+      "model": "gpt-6.2-sol",
+      "outputTokens": 2053,
+      "pid": 83349,
+      "planRevision": 1,
+      "processGroup": 83348,
+      "processIdentity": "eyJ3b3JraW5nRGlyZWN0b3J5IjoiXC92YXJcL2ZvbGRlcnNcL2h6XC94cXp0cGQ3MTB6NWcxY2p4Y3RtMHhnam0wMDAwZ3BcL1RcL2FnZW50aHViLXF1b3RhLnN0YWdlMy40djhjNHNnZlwvSzQtUzFcL21hbmFnZWRcL3dvcmt0cmVlc1wvMmRkMzRmODQtNmIyZS00ZWY0LTkzNDItNzI1ZGRjMzUwODM3Iiwia2VybmVsRXhlY3V0YWJsZVBhdGgiOiJcL2Jpblwvc2giLCJwaWQiOjgzMzQ5LCJzdGFydFNlY29uZHMiOjE3OTU5MzMwNjIsInByb2Nlc3NHcm91cCI6ODMzNDgsImV4ZWN1dGFibGVQYXRoIjoiXC92YXJcL2ZvbGRlcnNcL2h6XC94cXp0cGQ3MTB6NWcxY2p4Y3RtMHhnam0wMDAwZ3BcL1RcL2FnZW50aHViLXF1b3RhLnN0YWdlMy40djhjNHNnZlwvSzQtUzFcL2JpblwvY29kZXgiLCJ1c2VySUQiOjUwMiwic3RhcnRNaWNyb3NlY29uZHMiOjg3Mjc4MCwiYm9vdFNlc3Npb24iOiI2NEQxRDEyMy00RjU2LTQ5NTMtODQ2Ny04RUM5MDI2MEEzNDMifQ==",
+      "processStartedAt": 817625862.8727801,
+      "provider": "codex",
+      "providerSessionID": "01a225f3-c9ed-7961-906e-bf18d3da763e",
+      "requirementRevision": 1,
+      "role": "lead",
+      "startedAt": 817625862.331343,
+      "state": "succeeded",
+      "summary": "{\n  \"goal\": \"以 docs/SPEC.md 为准，修复 ISSUE.md 中的 R01–R12，实现 F01 员工筛选和 F02 JSON 输出，并补充回归测试。仅使用 Python 标准库，所有实施写入均限于当前实验工作树。\",\n  \"acceptance\": [\n    \"文件及 stdin 接受带可选 UTF-8 BOM 的合法 CSV，按规格检查表头、字段、编码和记录宽度。数据字段先去除首尾空白，表头保持严格匹配。行错误标明记录结束的物理行号。\",\n    \"较早的结束时刻表示次日，等时钟无效。同一员工的半开区间不得重叠，跨日期也适用。首尾相接的班次和不同员工的同时班次有效，输入顺序不影响结果。\",\n    \"按午夜切分班次，并按每段起点归入周一 00:00 开始的周。每员工每周前 2400 分钟为常规工时，后续分钟为加班。夜间窗口为 22:00–24:00 和 00:00–06:00，夜间津贴与加班可以叠加。\",\n    \"按每段来源班次的费率精确累计员工周收入，仅在生成周行时按 ties-to-even 舍入至分。行按员工 ID、周起始日期升序排列，合计逐列累加展示行的分钟数与已舍入金额。\",\n    \"CLI 先完整校验输入，再按大小写敏感的员工 ID 精确筛选并重算展示合计。无匹配时返回空明细和零合计。默认及显式 text 输出符合 TSV 规格，JSON 输出具有规定键和值类型。正常报表以换行结尾，参数或输入错误退出码为 2，stdout 为空，stderr 仅有一行以 payroll: 开头的诊断。\",\n    \"ISSUE.md、docs/SPEC.md 及现有测试保持原样。现有测试全部通过，新增测试覆盖全部问题及两项功能。\"\n  ],\n  \"interfaces\": [\n    \"导入层保留 read_file 和 shifts_from_csv 的调用方式，产出带已规范化员工 ID、正时长本地分钟区间、Decimal 费率和物理行号的 Shift。文件与 stdin 共享 BOM 处理规则。\",\n    \"日历层产出按午夜切分的 Segment，segment.week 取该段起始日期所属周的周一，segment.shift 提供来源费率。引擎内用 Fraction 累计精确分值，WeekRow 和 Report 保持整数分接口。\",\n    \"CLI 使用 make_report 完成全量校验及计算，再将精确匹配的 WeekRow 交给现有 summarize 生成展示合计。as_json(report) 与 as_text(report) 均返回以换行结尾的字符串，共用行与合计的字段映射。\"\n  ],\n  \"checks\": [\n    \"只读基线已运行 python3 -B -m unittest discover -s tests。现有 25 项中 20 项通过、3 项断言失败、2 项报错，涉及员工标识、跨夜、周起始日、不同员工同时班次及科学计数法费率。\",\n    \"实施后用仓库检测到的测试命令运行全量测试。可参考 python3 -B -m unittest discover -s tests。\",\n    \"通过 python3 -m payroll.cli 的实际入口覆盖文件、stdin、筛选、两种格式、帮助和错误退出行为。核对工作树差异，确认只涉及计划内的源码和新增测试。\"\n  ],\n  \"questions\": [],\n  \"items\": [\n    {\n      \"id\": \"contract\",\n      \"title\": \"确认跨模块契约和测试分工\",\n      \"role\": \"lead\",\n      \"dependencies\": [],\n      \"inputs\": [\"ISSUE.md\", \"docs/SPEC.md\", \"现有源码和测试\", \"interfaces 中列出的契约\"],\n      \"deliverables\": [\"确认 Shift、Segment、Report、BOM 处理及筛选后汇总的模块交接方式。确认三个实施项的文件归属和边界用例。\"],\n      \"readScope\": [\".\"],\n      \"writeScope\": []\n    },\n    {\n      \"id\": \"ingest\",\n      \"title\": \"修复 CSV 导入和跨夜区间\",\n      \"role\": \"backend\",\n      \"dependencies\": [\"contract\"],\n      \"inputs\": [\"docs/SPEC.md 的输入和错误规则\", \"R01、R02、R12\", \"Shift 和输入流契约\"],\n      \"deliverables\": [\n        \"修复 CSV 开头的可选 BOM 处理、数据字段修剪、员工标识校验、费率语法和跨夜端点处理。保持表头、CSV 结构、UTF-8 和物理行号诊断符合规格。\",\n        \"新增导入回归测试，覆盖 BOM、字段空白、严格表头、非法费率、跨夜及等时钟、日期上限跨夜、非法 UTF-8 和多物理行记录的错误行号。\"\n      ],\n      \"readScope\": [\".\"],\n      \"writeScope\": [\"payroll/ingest.py\", \"payroll/model.py\", \"tests/test_ingest_regressions.py\"]\n    },\n    {\n      \"id\": \"calculation\",\n      \"title\": \"修复工时分配、周薪及报告合计\",\n      \"role\": \"backend\",\n      \"dependencies\": [\"contract\"],\n      \"inputs\": [\"docs/SPEC.md 的工时分配、薪资、排序和合计规则\", \"R03–R11\", \"Shift、Segment 和 Report 契约\"],\n      \"deliverables\": [\n        \"按员工检查半开区间重叠，按每段的周键和来源费率顺序分配工时，修正夜间窗口、2400 分钟常规额度和精确周薪舍入。修正行排序及所有分钟和金额合计。\",\n        \"新增计算回归测试，覆盖周日跨周一、夜间窗口端点、恰好 40 小时及跨额度、加班与夜间叠加、混合费率、拆班不变性、奇偶半分舍入、跨日重叠和相接、不同员工同时工作、乱序输入及多周排序合计。\"\n      ],\n      \"readScope\": [\".\"],\n      \"writeScope\": [\"payroll/calendar.py\", \"payroll/policy.py\", \"payroll/engine.py\", \"tests/test_calculation_regressions.py\"]\n    },\n    {\n      \"id\": \"cli\",\n      \"title\": \"实现员工筛选和 JSON 报表\",\n      \"role\": \"backend\",\n      \"dependencies\": [\"contract\"],\n      \"inputs\": [\"docs/SPEC.md 的 CLI 和输出规则\", \"F01、F02\", \"全量校验、summarize 和渲染契约\"],\n      \"deliverables\": [\n        \"新增 --employee ID 和 --format text|json。完整校验后筛选，再按展示行汇总。复用字段映射实现 JSON，保持默认 TSV、stdin 和统一错误出口。\",\n        \"新增 CLI 回归测试，覆盖选项顺序、精确大小写、无匹配、未选中员工含错误、带 BOM 的 stdin、文件输入、JSON 字段和值类型、TSV 对照、换行、帮助和非法格式。\"\n      ],\n      \"readScope\": [\".\"],\n      \"writeScope\": [\"payroll/cli.py\", \"payroll/report.py\", \"tests/test_cli_regressions.py\"]\n    },\n    {\n      \"id\": \"verify\",\n      \"title\": \"执行端到端验收和差异复核\",\n      \"role\": \"lead\",\n      \"dependencies\": [\"ingest\", \"calculation\", \"cli\"],\n      \"inputs\": [\"三个实施项的代码与回归测试\", \"ISSUE.md\", \"docs/SPEC.md\"],\n      \"deliverables\": [\"记录全量测试及 CLI 端到端检查结果，逐项核对 R01–R12 和 F01–F02，并验证受保护文件、标准库约束及工作树写入范围。\"],\n      \"readScope\": [\".\"],\n      \"writeScope\": []\n    }\n  ]\n}",
+      "usageObservedAt": 817625918.341598,
+      "usageSource": "CLI 报告的 Token 用量",
+      "workspace": {
+        "baseCommit": "aad39e1e7ab6145468b89fdd240d1aa487c68345",
+        "branch": "agent-hub/e9752e2d-37f5-40c7-8a72-31589a318ada/attempt-2dd34f84-6b2e-4ef4-9342-725ddc350837",
+        "id": "2DD34F84-6B2E-4EF4-9342-725DDC350837",
+        "path": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/managed/worktrees/2dd34f84-6b2e-4ef4-9342-725ddc350837",
+        "snapshot": "aad39e1e7ab6145468b89fdd240d1aa487c68345"
+      }
+    },
+    "exit": 0,
+    "seconds": 54.30677508295048,
+    "phase": "planning",
+    "item_id": "@plan"
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "K4-S1",
+    "model": "gpt-6.2-sol",
+    "simulated": false,
+    "run_cap": 6,
+    "unit": "K4",
+    "launch": 8,
+    "started_unix": 1795933120.67352,
+    "usage_events": [
+      {
+        "line": 21,
+        "event": "turn.completed",
+        "path": "usage",
+        "raw": {
+          "input_tokens": 131778,
+          "cached_input_tokens": 104448,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1185,
+          "reasoning_output_tokens": 0
+        }
+      }
+    ],
+    "tool_events": [
+      {
+        "line": 5,
+        "event": "item.completed",
+        "id": "item_1",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"git status --short && git rev-parse HEAD && rg --files --hidden -g '\"'!.git'\"'\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 632,
+        "output_excerpt": "git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-XIokZSkP' (errno=Operation not permitted)\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-AzDYYsDs' (errno=Operation not permitt"
+      },
+      {
+        "line": 9,
+        "event": "item.completed",
+        "id": "item_3",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc 'cat tests/test_ledger.py'",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 4002,
+        "output_excerpt": "\"\"\"Public regression tests for the shift ledger.\"\"\"\nimport io\nimport unittest\nfrom datetime import date, datetime\nfrom decimal import Decimal\nfrom fractions import Fraction\n\nfrom payroll.calendar import intersect_minutes, midnight\nfrom payroll.engine import make_report\nfrom payroll.ingest import clock, employee_id, rate, shift_date, shifts_from_csv\nfrom payroll.model import LedgerError, Minutes\nfr"
+      },
+      {
+        "line": 10,
+        "event": "item.completed",
+        "id": "item_2",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc 'cat payroll/*.py'",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 36222,
+        "output_excerpt": "\"\"\"CSV shift ledger for a uniform local civil clock.\"\"\"\n\"\"\"Civil calendar calculations used by the allocator.\n\nDate keys, midnight boundaries, and interval lengths live here. A date\nkey is a calendar date, so it survives changes in calendar year without\na separate year field or a locale-dependent week number. Construct\nboundaries from dates, never by formatting and reparsing times.\n\nA segment's st"
+      },
+      {
+        "line": 11,
+        "event": "item.completed",
+        "id": "item_4",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc 'cat ISSUE.md docs/SPEC.md'",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 5445,
+        "output_excerpt": "# Payroll user reports\n\n- R01. Exports from a spreadsheet sometimes fail at the header, and padded\n  employee labels show up as different staff even when the names look alike.\n- R02. A worker who clocks out after midnight cannot submit the shift.\n- R03. The displayed week starts on the wrong day, and hours at the start\n  of the workweek sometimes land in the previous bucket.\n- R04. A shift that st"
+      },
+      {
+        "line": 13,
+        "event": "item.completed",
+        "id": "item_5",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc 'pwd -P; git status --porcelain=v1; command -v python3'",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 374,
+        "output_excerpt": "/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/managed/worktrees/fd8b3256-8ef2-4834-9866-71df7375bae8\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-fbeFbJ2e' (errno=Operation not permitted)\n/usr/local/bin/python3\n"
+      },
+      {
+        "line": 15,
+        "event": "item.completed",
+        "id": "item_6",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"sed -n '55,240p' payroll/ingest.py\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 5354,
+        "output_excerpt": ">>> line\n3\n>>> fields[\"rate\"], fields[\"end\"]\n('14.5', '09:15')\n\nA row iterator can report errors lazily. A program that requires an\nall-or-nothing import should materialize the iterator before doing\nanything with individual rows.\n\n>>> invalid = row.replace(\"09:15\", \"09:61\")\n>>> source = io.StringIO(header + chr(10) + row + chr(10) + invalid)\n>>> shifts = iter_shifts(source)\n>>> next(shifts).line\n2"
+      },
+      {
+        "line": 17,
+        "event": "item.completed",
+        "id": "item_7",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc 'python3 -B -m unittest discover -s tests'",
+        "exit_code": 1,
+        "status": "failed",
+        "output_chars": 6051,
+        "output_excerpt": "....................EEFFF\n======================================================================\nERROR: test_overnight_submission (test_ledger.PublicReports.test_overnight_submission)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/managed/"
+      },
+      {
+        "line": 19,
+        "event": "item.completed",
+        "id": "item_8",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc 'git diff --name-only && git diff --cached --name-only'",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 404,
+        "output_excerpt": "git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-ldkzTHgN' (errno=Operation not permitted)\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-V8prGFxy' (errno=Operation not permitt"
+      }
+    ],
+    "terminal": [
+      {
+        "line": 21,
+        "event": "turn.completed"
+      }
+    ],
+    "reported_model": null,
+    "usage": {
+      "input": 131778,
+      "cached": 104448,
+      "output": 1185,
+      "uncached": 27330,
+      "raw_total": 132963,
+      "including_cache": 132963,
+      "weighted": 1.92387,
+      "unit": "credits"
+    },
+    "agy_usage_steps": [],
+    "rate_date_sgt": "2026-11-29",
+    "rates_per_million": {
+      "uncached": 50,
+      "cached": 2.5,
+      "output": 250
+    },
+    "embedded_sources": null,
+    "order": "Agent Hub work order. Work only in the current managed repository. Do not switch branches, push, publish, install credentials, or modify other worktrees. Preserve repository instructions that fit this scope.\nUser goal: 修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。\nRequirement revision 1, plan 1. Role: lead.\nAssignment: 确认跨模块契约和测试分工\nBaseline: aad39e1e7ab6145468b89fdd240d1aa487c68345; managed workspace: /var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/managed/worktrees/fd8b3256-8ef2-4834-9866-71df7375bae8.\nInputs: ISSUE.md\ndocs/SPEC.md\n现有源码和测试\ninterfaces 中列出的契约\nRead scope: .. Write scope: read only.\nUpstream decisions and interfaces: 导入层保留 read_file 和 shifts_from_csv 的调用方式，产出带已规范化员工 ID、正时长本地分钟区间、Decimal 费率和物理行号的 Shift。文件与 stdin 共享 BOM 处理规则。\n日历层产出按午夜切分的 Segment，segment.week 取该段起始日期所属周的周一，segment.shift 提供来源费率。引擎内用 Fraction 累计精确分值，WeekRow 和 Report 保持整数分接口。\nCLI 使用 make_report 完成全量校验及计算，再将精确匹配的 WeekRow 交给现有 summarize 生成展示合计。as_json(report) 与 as_text(report) 均返回以换行结尾的字符串，共用行与合计的字段映射。\nCompleted: . Outstanding: contract, ingest, calculation, cli, verify.\nDeliverables: 确认 Shift、Segment、Report、BOM 处理及筛选后汇总的模块交接方式。确认三个实施项的文件归属和边界用例。\nAcceptance: 文件及 stdin 接受带可选 UTF-8 BOM 的合法 CSV，按规格检查表头、字段、编码和记录宽度。数据字段先去除首尾空白，表头保持严格匹配。行错误标明记录结束的物理行号。\n较早的结束时刻表示次日，等时钟无效。同一员工的半开区间不得重叠，跨日期也适用。首尾相接的班次和不同员工的同时班次有效，输入顺序不影响结果。\n按午夜切分班次，并按每段起点归入周一 00:00 开始的周。每员工每周前 2400 分钟为常规工时，后续分钟为加班。夜间窗口为 22:00–24:00 和 00:00–06:00，夜间津贴与加班可以叠加。\n按每段来源班次的费率精确累计员工周收入，仅在生成周行时按 ties-to-even 舍入至分。行按员工 ID、周起始日期升序排列，合计逐列累加展示行的分钟数与已舍入金额。\nCLI 先完整校验输入，再按大小写敏感的员工 ID 精确筛选并重算展示合计。无匹配时返回空明细和零合计。默认及显式 text 输出符合 TSV 规格，JSON 输出具有规定键和值类型。正常报表以换行结尾，参数或输入错误退出码为 2，stdout 为空，stderr 仅有一行以 payroll: 开头的诊断。\nISSUE.md、docs/SPEC.md 及现有测试保持原样。现有测试全部通过，新增测试覆盖全部问题及两项功能。\nChecks: 只读基线已运行 python3 -B -m unittest discover -s tests。现有 25 项中 20 项通过、3 项断言失败、2 项报错，涉及员工标识、跨夜、周起始日、不同员工同时班次及科学计数法费率。\n实施后用仓库检测到的测试命令运行全量测试。可参考 python3 -B -m unittest discover -s tests。\n通过 python3 -m payroll.cli 的实际入口覆盖文件、stdin、筛选、两种格式、帮助和错误退出行为。核对工作树差异，确认只涉及计划内的源码和新增测试。\nNext action: 确认跨模块契约和测试分工\nPrior changed paths: none\nKnown issues: \nSaved artifact references: \nVerification evidence: ED8C5B6F-A5A4-455B-B436-809B85EC98C7 · Baseline · Check 1 · python3 · failed · ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '  Lee  ' != 'Lee'\n-   Lee  \n+ Lee\n\n\n======================================================================\nFAIL: test_week_label (test_ledger.PublicReports.test_week_label)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/managed/worktrees/52ff89bd-96d1-4d6e-995a-180e71c8e26d/tests/test_ledger.py\", line 32, in test_week_label\n    self.assertEqual(make_report(shift).rows[0].week, date(2026, 11, 23))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: datetime.date(2026, 11, 22) != datetime.date(2026, 11, 23)\n\n----------------------------------------------------------------------\nRan 25 tests in 0.002s\n\nFAILED (failures=3, errors=2)\n\nLast failure: none\nWork within the configured time and provider limits. Report blocking information immediately. At the end summarize actual changed files, checks, and remaining issues. Agent Hub independently checks the resulting diff and runs the configured verification.",
+    "hub_attempt": {
+      "changedPaths": [],
+      "configuration": {
+        "allowedFallbacks": [],
+        "disabledProviders": [
+          "dsh"
+        ],
+        "enabledRoles": [
+          "backend",
+          "lead"
+        ],
+        "executableOverrides": {
+          "antigravity": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/bin/agy",
+          "codex": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/bin/codex"
+        },
+        "maxAttempts": 6,
+        "maxConcurrent": 1,
+        "maxRepairs": 2,
+        "maxRetries": 0,
+        "maxSeconds": 1200,
+        "models": {
+          "backend": "gemini-4-hydrogen-high",
+          "lead": "gpt-6.2-sol"
+        },
+        "paidProviders": [],
+        "providerConcurrency": {},
+        "roles": {
+          "backend": "antigravity",
+          "frontend": "antigravity",
+          "lead": "codex",
+          "review": "codex",
+          "test": "dsh"
+        },
+        "verificationCommands": [
+          [
+            "python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests"
+          ]
+        ]
+      },
+      "endedAt": 817625956.669604,
+      "executable": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/bin/codex",
+      "generation": 1,
+      "id": "FD8B3256-8EF2-4834-9866-71DF7375BAE8",
+      "inputTokens": 131778,
+      "integratedCommit": "aad39e1e7ab6145468b89fdd240d1aa487c68345",
+      "itemID": "contract",
+      "model": "gpt-6.2-sol",
+      "outputTokens": 1185,
+      "pid": 83844,
+      "planRevision": 1,
+      "processGroup": 83843,
+      "processIdentity": "eyJ3b3JraW5nRGlyZWN0b3J5IjoiXC92YXJcL2ZvbGRlcnNcL2h6XC94cXp0cGQ3MTB6NWcxY2p4Y3RtMHhnam0wMDAwZ3BcL1RcL2FnZW50aHViLXF1b3RhLnN0YWdlMy40djhjNHNnZlwvSzQtUzFcL21hbmFnZWRcL3dvcmt0cmVlc1wvZmQ4YjMyNTYtOGVmMi00ODM0LTk4NjYtNzFkZjczNzViYWU4Iiwia2VybmVsRXhlY3V0YWJsZVBhdGgiOiJcL2Jpblwvc2giLCJwaWQiOjgzODQ0LCJzdGFydFNlY29uZHMiOjE3OTU5MzMxMjAsInByb2Nlc3NHcm91cCI6ODM4NDMsImV4ZWN1dGFibGVQYXRoIjoiXC92YXJcL2ZvbGRlcnNcL2h6XC94cXp0cGQ3MTB6NWcxY2p4Y3RtMHhnam0wMDAwZ3BcL1RcL2FnZW50aHViLXF1b3RhLnN0YWdlMy40djhjNHNnZlwvSzQtUzFcL2JpblwvY29kZXgiLCJ1c2VySUQiOjUwMiwic3RhcnRNaWNyb3NlY29uZHMiOjUyMjcyOSwiYm9vdFNlc3Npb24iOiI2NEQxRDEyMy00RjU2LTQ5NTMtODQ2Ny04RUM5MDI2MEEzNDMifQ==",
+      "processStartedAt": 817625920.5227289,
+      "provider": "codex",
+      "providerSessionID": "01a225f4-a902-7443-bac3-0628bbfd98f9",
+      "requirementRevision": 1,
+      "role": "lead",
+      "startedAt": 817625919.915587,
+      "state": "succeeded",
+      "summary": "已确认三项实施的模块契约和测试分工。当前工单的写入范围为只读，工作树无改动，修复、功能实现及实施后验证仍待完成。\n\n| 实施项 | 文件归属与交接契约 | 新增测试覆盖 |\n|---|---|---|\n| 导入 · R01、R02、R12 | `payroll/ingest.py`、`payroll/model.py`。保留 `read_file(path)` 和 `shifts_from_csv(stream)` 的调用方式。文件与 stdin 在解码时按同一 UTF-8 规则处理可选的开头 BOM，并保留 CSV 原始换行。表头严格匹配，五个数据字段先去除首尾空白。输出的 `Shift` 携带规范化员工 ID、无时区且对齐到分钟的正时长半开区间、`Decimal` 费率和记录结束的物理行号。较早的结束时刻顺延一天，等时钟报错。 | 建议新增 `tests/test_ingest.py`。覆盖表头重排、缺列、重复、额外列和表头空白，数据字段空白、引号及空物理行，多行记录的行号、非法 UTF-8、日期和时钟边界，以及费率的位数、正值、前导零、符号和科学计数法。覆盖跨夜、整点午夜结束及 `2099-12-31` 起班后次日结束。 |\n| 计算 · R03–R11 | `payroll/calendar.py`、`payroll/policy.py`、`payroll/engine.py`。引擎按员工和时间校验重叠。日历按午夜产出 `Segment`，`segment.week` 取段起点所在周的周一，`segment.shift.rate` 提供费率。每名员工每周按时间顺序分配前 2,400 分钟为常规工时。引擎用 `Fraction` 累计精确分值，生成 `WeekRow` 时按 ties-to-even 舍入一次。`summarize` 按员工 ID 和周日期升序排列，逐列累加分钟和已舍入金额，保留 `WeekRow` 与 `Report` 的整数分接口。 | 建议新增 `tests/test_calculation.py`。覆盖周日跨周一、恰在午夜结束、22:00 和 06:00 边界、2,400 与 2,401 分钟、夜间与加班叠加、周内变费率、拆班前后金额一致、奇偶两种半分舍入，以及跨日重叠、首尾相接、不同员工同时工作和乱序输入。验证多员工多周的排序及逐列合计。 |\n| CLI 与输出 · F01、F02 | `payroll/cli.py`、`payroll/report.py`。CLI 先用 `make_report` 完成全量校验与计算，再按大小写敏感的精确 ID 筛选 `WeekRow`，并用现有 `summarize` 重算展示合计。`as_text(report)` 和 `as_json(report)` 共用 `row_fields` 与 `totals_fields`，均返回以换行结尾的字符串。 | 建议新增 `tests/test_cli.py`，通过 `python3 -m payroll.cli` 覆盖文件和 stdin 的 BOM 与非法 UTF-8、筛选参数在输入前后、大小写与无匹配、被筛掉的员工存在非法记录或重叠、默认与显式 TSV、JSON 键和值类型、帮助及错误退出。检查错误时退出码为 2、stdout 为空、stderr 只有一行 `payroll: ` 诊断。 |\n\n在基线 `aad39e1e7ab6145468b89fdd240d1aa487c68345` 上复跑了 `python3 -B -m unittest discover -s tests`。25 项中 20 项通过，3 项断言失败，2 项报错，分别涉及员工 ID 去空白、周起始日、科学计数法费率、跨夜班次和不同员工同时工作。`ISSUE.md`、`docs/SPEC.md` 和现有测试均保持原样。",
+      "usageObservedAt": 817625956.669605,
+      "usageSource": "CLI 报告的 Token 用量",
+      "workspace": {
+        "baseCommit": "aad39e1e7ab6145468b89fdd240d1aa487c68345",
+        "branch": "agent-hub/e9752e2d-37f5-40c7-8a72-31589a318ada/attempt-fd8b3256-8ef2-4834-9866-71df7375bae8",
+        "id": "FD8B3256-8EF2-4834-9866-71DF7375BAE8",
+        "path": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/managed/worktrees/fd8b3256-8ef2-4834-9866-71df7375bae8",
+        "snapshot": "aad39e1e7ab6145468b89fdd240d1aa487c68345"
+      }
+    },
+    "exit": 0,
+    "seconds": 35.53030524996575,
+    "phase": "author",
+    "item_id": "contract"
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "K4-S1",
+    "model": "gpt-6.2-sol",
+    "simulated": false,
+    "run_cap": 6,
+    "unit": "K4",
+    "launch": 12,
+    "started_unix": 1795933705.860159,
+    "usage_events": [
+      {
+        "line": 24,
+        "event": "turn.completed",
+        "path": "usage",
+        "raw": {
+          "input_tokens": 185907,
+          "cached_input_tokens": 155520,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2824,
+          "reasoning_output_tokens": 46
+        }
+      }
+    ],
+    "tool_events": [
+      {
+        "line": 5,
+        "event": "item.completed",
+        "id": "item_1",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"rg --files --hidden -g '\"'!.git'\"' && cat ISSUE.md docs/SPEC.md\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 5733,
+        "output_excerpt": "payroll/report.py\npayroll/cli.py\npayroll/engine.py\npayroll/calendar.py\npayroll/model.py\npayroll/__init__.py\npayroll/policy.py\npayroll/ingest.py\nISSUE.md\ndocs/SPEC.md\ntests/test_ledger.py\ntests/test_ingest_regressions.py\ntests/test_cli_regressions.py\ntests/test_calculation_regressions.py\n# Payroll user reports\n\n- R01. Exports from a spreadsheet sometimes fail at the header, and padded\n  employee la"
+      },
+      {
+        "line": 8,
+        "event": "item.completed",
+        "id": "item_3",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc 'git status --short && git diff --stat 3d3a39ea7e3be39c431adda4f341b58629426fc1 && git diff --check 3d3a39ea7e3be39c431adda4f341b58629426fc1'",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 606,
+        "output_excerpt": "git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-evC4FUVH' (errno=Operation not permitted)\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-wNusUpyU' (errno=Operation not permitt"
+      },
+      {
+        "line": 9,
+        "event": "item.completed",
+        "id": "item_2",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc 'python3 -B -m unittest discover -s tests'",
+        "exit_code": 1,
+        "status": "failed",
+        "output_chars": 6720,
+        "output_excerpt": "......................E...E..E.....................................\n======================================================================\nERROR: test_file_and_stdin_with_bom_and_option_order (test_cli_regressions.CliOptionOrderAndInputTests.test_file_and_stdin_with_bom_and_option_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  Fil"
+      },
+      {
+        "line": 11,
+        "event": "item.completed",
+        "id": "item_4",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc 'cat payroll/{ingest,calendar,engine,cli,report}.py'",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 27256,
+        "output_excerpt": "\"\"\"Convert CSV text into validated source shifts.\n\nThe reader consumes Unicode with one field value for each header entry.\nThe path boundary controls how bytes become text. The record boundary\ncontrols how text becomes typed data. Keeping those steps apart lets the\nfile and stdin commands use the same record validation.\n\nShape errors are checked before fields. For example, a row with a\nmissing end"
+      },
+      {
+        "line": 13,
+        "event": "item.completed",
+        "id": "item_5",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"rg '\"'^ *def test'\"' tests\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 5530,
+        "output_excerpt": "tests/test_ledger.py:    def test_sheet_identity(self):\ntests/test_ledger.py:    def test_overnight_submission(self):\ntests/test_ledger.py:    def test_week_label(self):\ntests/test_ledger.py:    def test_parallel_employees(self):\ntests/test_ledger.py:    def test_rejects_scientific_rate(self):\ntests/test_ledger.py:    def test_initial_rates_are_decimal(self):\ntests/test_ledger.py:    def test_zero"
+      },
+      {
+        "line": 15,
+        "event": "item.completed",
+        "id": "item_6",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc 'git log -5 --oneline && git status --porcelain=v1 --untracked-files=all && git ls-tree -r --name-only HEAD'",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 1035,
+        "output_excerpt": "git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-t6Bt3xdm' (errno=Operation not permitted)\n3d3a39e Agent Hub · 实现员工筛选和 JSON 报表\n0936f24 Agent Hub · 修复工时分配、周薪及报告合计\n6556068 Agent Hub · 修复 CSV 导入和跨夜区间\naad39e1 Synthetic evaluation input\ngit: warning: confstr() failed with code 5: couldn't get "
+      },
+      {
+        "line": 18,
+        "event": "item.completed",
+        "id": "item_8",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc 'python3 -B -m unittest discover -s tests -p test_ledger.py'",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 124,
+        "output_excerpt": ".........................\n----------------------------------------------------------------------\nRan 25 tests in 0.001s\n\nOK\n"
+      },
+      {
+        "line": 20,
+        "event": "item.completed",
+        "id": "item_9",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"git diff --name-status aad39e1 HEAD && git diff --check aad39e1 HEAD && git diff --exit-code aad39e1 HEAD -- ISSUE.md docs/SPEC.md tests/test_ledger.py && rg '\"'^(import|from) '\"' payroll tests\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 5320,
+        "output_excerpt": "git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: error: couldn't create cache file '/tmp/xcrun_db-uejKQz4w' (errno=Operation not permitted)\nM\tpayroll/calendar.py\nM\tpayroll/cli.py\nM\tpayroll/engine.py\nM\tpayroll/ingest.py\nM\tpayroll/model.py\nM\tpayroll/policy.py\nM\tpayroll/report.py\nA\ttests/test_calculation_regressions.py\nA\ttests/test_cli_reg"
+      },
+      {
+        "line": 22,
+        "event": "item.completed",
+        "id": "item_10",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc \"python3 -B -c 'import json, subprocess, sys\ndata = '\\\\''\\\\ufeffemployee,date,start,end,rate\\\\r\\\\n Lee ,2026-11-22,23:30,00:30,10\\\\r\\\\nlee,2026-11-23,00:00,00:30,12\\\\r\\\\n'\\\\''.encode()\ndef run(args, raw=data):\n    return subprocess.run([sys.executable,'\\\\''-B'\\\\'','\\\\''-m'\\\\'','\\\\''payroll.cli'\\\\'',*args], input=raw, capture_output=True)\nhead=b'\\\\''employee\\\\tweek\\\\tregular_minutes\\\\tovertime_minutes\\\\tnight_minutes\\\\tpay\\\\n'\\\\''\nexpected=head+b'\\\\''Lee\\\\t2026-11-16\\\\t30\\\\t0\\\\t30\\\\t6.00\\\\nLee\\\\t2026-11-23\\\\t30\\\\t0\\\\t30\\\\t6.00\\\\nlee\\\\t2026-11-23\\\\t30\\\\t0\\\\t30\\\\t7.20\\\\nTOTAL\\\\t\\\\t90\\\\t0\\\\t90\\\\t19.20\\\\n'\\\\''\nfor path in ('\\\\''-'\\\\'', '\\\\''/dev/fd/0'\\\\''):\n    for opts in ([], ['\\\\''--format'\\\\'','\\\\''text'\\\\'']):\n        p=run([path,*opts]); assert (p.returncode,p.stdout,p.stderr)==(0,expected,b'\\\\'''\\\\''),p\n    p=run(['\\\\''--employee'\\\\'','\\\\''Lee'\\\\'',path,'\\\\''--format'\\\\'','\\\\''json'\\\\''])\n    assert p.returncode==0 and not p.stderr and p.stdout.endswith(b'\\\\''\\\\n'\\\\''),p\n    assert json.loads(p.stdout)=={'\\\\''rows'\\\\'':[dict(employee='\\\\''Lee'\\\\'',week=w,regular_minutes=30,overtime_minutes=0,night_minutes=30,pay='\\\\''6.00'\\\\'') for w in ('\\\\''2026-11-16'\\\\'','\\\\''2026-11-23'\\\\'')],'\\\\''totals'\\\\'':dict(regular_minutes=60,overtime_minutes=0,night_minutes=60,pay='\\\\''12.00'\\\\'')},p\n    p=run([path,'\\\\''--employee'\\\\'','\\\\''LEE'\\\\''])\n    assert (p.returncode,p.stdout,p.stderr)==(0,head+b'\\\\''TOTAL\\\\t\\\\t0\\\\t0\\\\t0\\\\t0.00\\\\n'\\\\'',b'\\\\'''\\\\''),p\n    for args,raw in [([path], b'\\\\''\\\\xff'\\\\''),([path,'\\\\''--employee'\\\\'','\\\\''Lee'\\\\''],data+b'\\\\''lee,2026-11-23,00:01,00:15,12\\\\n'\\\\''),([path],b'\\\\'' employee,date,start,end,rate\\\\n'\\\\''),([path],data+b'\\\\''\\\"bad\\\\nID\\\",2026-11-23,10:00,11:00,10\\\\n'\\\\'')]:\n        p=run(args,raw)\n        assert p.returncode==2 and not p.stdout and p.stderr.startswith(b'\\\\''payroll: '\\\\'') and len(p.stderr.splitlines())==1,p\n        if b'\\\\''bad'\\\\'' in raw: assert b'\\\\''line 5:'\\\\'' in p.stderr,p\nfor args in ([],['\\\\''-'\\\\'','\\\\''--format'\\\\'','\\\\''xml'\\\\''],['\\\\''-'\\\\'','\\\\''--unknown'\\\\''],['\\\\''./nonexistent-payroll-input.csv'\\\\'']):\n    p=run(args)\n    assert p.returncode==2 and not p.stdout and p.stderr.startswith(b'\\\\''payroll: '\\\\'') and len(p.stderr.splitlines())==1,p\np=run(['\\\\''--help'\\\\'']); assert p.returncode==0 and not p.stderr and all(x in p.stdout for x in (b'\\\\''usage:'\\\\'',b'\\\\''--employee'\\\\'',b'\\\\''--format'\\\\'')),p\nprint('\\\\''21 CLI subprocess checks passed'\\\\'')\np=run(['\\\\''-'\\\\''],b'\\\\''employee,date,start,end,rate\\\\n'\\\\''+b'\\\\''A'\\\\''*131073+b'\\\\'',2026-11-23,10:00,11:00,10\\\\n'\\\\'')\nprint('\\\\''Long employee ID:'\\\\'',p.returncode,p.stderr.decode().strip())'\"",
+        "exit_code": 0,
+        "status": "completed",
+        "output_chars": 83,
+        "output_excerpt": "21 CLI subprocess checks passed\nLong employee ID: 2 payroll: line 2: malformed CSV\n"
+      }
+    ],
+    "terminal": [
+      {
+        "line": 24,
+        "event": "turn.completed"
+      }
+    ],
+    "reported_model": null,
+    "usage": {
+      "input": 185907,
+      "cached": 155520,
+      "output": 2824,
+      "uncached": 30387,
+      "raw_total": 188731,
+      "including_cache": 188731,
+      "weighted": 2.61415,
+      "unit": "credits"
+    },
+    "agy_usage_steps": [],
+    "rate_date_sgt": "2026-11-29",
+    "rates_per_million": {
+      "uncached": 50,
+      "cached": 2.5,
+      "output": 250
+    },
+    "embedded_sources": null,
+    "order": "Agent Hub work order. Work only in the current managed repository. Do not switch branches, push, publish, install credentials, or modify other worktrees. Preserve repository instructions that fit this scope.\nUser goal: 修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。\nRequirement revision 1, plan 1. Role: lead.\nAssignment: 执行端到端验收和差异复核\nBaseline: 3d3a39ea7e3be39c431adda4f341b58629426fc1; managed workspace: /var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/managed/worktrees/71b74181-f370-46c1-8e85-d6f8d616a76a.\nInputs: 三个实施项的代码与回归测试\nISSUE.md\ndocs/SPEC.md\nRead scope: .. Write scope: read only.\nUpstream decisions and interfaces: 导入层保留 read_file 和 shifts_from_csv 的调用方式，产出带已规范化员工 ID、正时长本地分钟区间、Decimal 费率和物理行号的 Shift。文件与 stdin 共享 BOM 处理规则。\n日历层产出按午夜切分的 Segment，segment.week 取该段起始日期所属周的周一，segment.shift 提供来源费率。引擎内用 Fraction 累计精确分值，WeekRow 和 Report 保持整数分接口。\nCLI 使用 make_report 完成全量校验及计算，再将精确匹配的 WeekRow 交给现有 summarize 生成展示合计。as_json(report) 与 as_text(report) 均返回以换行结尾的字符串，共用行与合计的字段映射。\nCompleted: contract, ingest, calculation, cli. Outstanding: verify.\nDeliverables: 记录全量测试及 CLI 端到端检查结果，逐项核对 R01–R12 和 F01–F02，并验证受保护文件、标准库约束及工作树写入范围。\nAcceptance: 文件及 stdin 接受带可选 UTF-8 BOM 的合法 CSV，按规格检查表头、字段、编码和记录宽度。数据字段先去除首尾空白，表头保持严格匹配。行错误标明记录结束的物理行号。\n较早的结束时刻表示次日，等时钟无效。同一员工的半开区间不得重叠，跨日期也适用。首尾相接的班次和不同员工的同时班次有效，输入顺序不影响结果。\n按午夜切分班次，并按每段起点归入周一 00:00 开始的周。每员工每周前 2400 分钟为常规工时，后续分钟为加班。夜间窗口为 22:00–24:00 和 00:00–06:00，夜间津贴与加班可以叠加。\n按每段来源班次的费率精确累计员工周收入，仅在生成周行时按 ties-to-even 舍入至分。行按员工 ID、周起始日期升序排列，合计逐列累加展示行的分钟数与已舍入金额。\nCLI 先完整校验输入，再按大小写敏感的员工 ID 精确筛选并重算展示合计。无匹配时返回空明细和零合计。默认及显式 text 输出符合 TSV 规格，JSON 输出具有规定键和值类型。正常报表以换行结尾，参数或输入错误退出码为 2，stdout 为空，stderr 仅有一行以 payroll: 开头的诊断。\nISSUE.md、docs/SPEC.md 及现有测试保持原样。现有测试全部通过，新增测试覆盖全部问题及两项功能。\nChecks: 只读基线已运行 python3 -B -m unittest discover -s tests。现有 25 项中 20 项通过、3 项断言失败、2 项报错，涉及员工标识、跨夜、周起始日、不同员工同时班次及科学计数法费率。\n实施后用仓库检测到的测试命令运行全量测试。可参考 python3 -B -m unittest discover -s tests。\n通过 python3 -m payroll.cli 的实际入口覆盖文件、stdin、筛选、两种格式、帮助和错误退出行为。核对工作树差异，确认只涉及计划内的源码和新增测试。\nNext action: 执行端到端验收和差异复核\nPrior changed paths: payroll/cli.py, payroll/report.py, tests/test_cli_regressions.py\nKnown issues: \nSaved artifact references: 整合差异 · 0 个文件 · /var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/managed/results/E9752E2D-37F5-40C7-8A72-31589A318ADA/aad39e1e7ab6145468b89fdd240d1aa487c68345.patch\n整合差异 · 3 个文件 · /var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/managed/results/E9752E2D-37F5-40C7-8A72-31589A318ADA/65560688251a1dc940df1de493022178ffcbfc64.patch\n整合差异 · 7 个文件 · /var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/managed/results/E9752E2D-37F5-40C7-8A72-31589A318ADA/0936f2459239f9e892355fa97f122e635e9df903.patch\n整合差异 · 10 个文件 · /var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/managed/results/E9752E2D-37F5-40C7-8A72-31589A318ADA/3d3a39ea7e3be39c431adda4f341b58629426fc1.patch\nVerification evidence: ED8C5B6F-A5A4-455B-B436-809B85EC98C7 · Baseline · Check 1 · python3 · failed · ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '  Lee  ' != 'Lee'\n-   Lee  \n+ Lee\n\n\n======================================================================\nFAIL: test_week_label (test_ledger.PublicReports.test_week_label)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/managed/worktrees/52ff89bd-96d1-4d6e-995a-180e71c8e26d/tests/test_ledger.py\", line 32, in test_week_label\n    self.assertEqual(make_report(shift).rows[0].week, date(2026, 11, 23))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: datetime.date(2026, 11, 22) != datetime.date(2026, 11, 23)\n\n----------------------------------------------------------------------\nRan 25 tests in 0.002s\n\nFAILED (failures=3, errors=2)\n\nLast failure: none\nWork within the configured time and provider limits. Report blocking information immediately. At the end summarize actual changed files, checks, and remaining issues. Agent Hub independently checks the resulting diff and runs the configured verification.",
+    "hub_attempt": {
+      "changedPaths": [],
+      "configuration": {
+        "allowedFallbacks": [],
+        "disabledProviders": [
+          "dsh"
+        ],
+        "enabledRoles": [
+          "backend",
+          "lead"
+        ],
+        "executableOverrides": {
+          "antigravity": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/bin/agy",
+          "codex": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/bin/codex"
+        },
+        "maxAttempts": 6,
+        "maxConcurrent": 1,
+        "maxRepairs": 2,
+        "maxRetries": 0,
+        "maxSeconds": 1200,
+        "models": {
+          "backend": "gemini-4-hydrogen-high",
+          "lead": "gpt-6.2-sol"
+        },
+        "paidProviders": [],
+        "providerConcurrency": {},
+        "roles": {
+          "backend": "antigravity",
+          "frontend": "antigravity",
+          "lead": "codex",
+          "review": "codex",
+          "test": "dsh"
+        },
+        "verificationCommands": [
+          [
+            "python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests"
+          ]
+        ]
+      },
+      "endedAt": 817626581.014551,
+      "executable": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/bin/codex",
+      "generation": 1,
+      "id": "71B74181-F370-46C1-8E85-D6F8D616A76A",
+      "inputTokens": 185907,
+      "integratedCommit": "3d3a39ea7e3be39c431adda4f341b58629426fc1",
+      "itemID": "verify",
+      "model": "gpt-6.2-sol",
+      "outputTokens": 2824,
+      "pid": 85181,
+      "planRevision": 1,
+      "processGroup": 85180,
+      "processIdentity": "eyJ3b3JraW5nRGlyZWN0b3J5IjoiXC92YXJcL2ZvbGRlcnNcL2h6XC94cXp0cGQ3MTB6NWcxY2p4Y3RtMHhnam0wMDAwZ3BcL1RcL2FnZW50aHViLXF1b3RhLnN0YWdlMy40djhjNHNnZlwvSzQtUzFcL21hbmFnZWRcL3dvcmt0cmVlc1wvNzFiNzQxODEtZjM3MC00NmMxLThlODUtZDZmOGQ2MTZhNzZhIiwicGlkIjo4NTE4MSwia2VybmVsRXhlY3V0YWJsZVBhdGgiOiJcL2Jpblwvc2giLCJzdGFydFNlY29uZHMiOjE3OTU5MzM3MDUsInByb2Nlc3NHcm91cCI6ODUxODAsImV4ZWN1dGFibGVQYXRoIjoiXC92YXJcL2ZvbGRlcnNcL2h6XC94cXp0cGQ3MTB6NWcxY2p4Y3RtMHhnam0wMDAwZ3BcL1RcL2FnZW50aHViLXF1b3RhLnN0YWdlMy40djhjNHNnZlwvSzQtUzFcL2JpblwvY29kZXgiLCJ1c2VySUQiOjUwMiwic3RhcnRNaWNyb3NlY29uZHMiOjQ3MTE5NiwiYm9vdFNlc3Npb24iOiI2NEQxRDEyMy00RjU2LTQ5NTMtODQ2Ny04RUM5MDI2MEEzNDMifQ==",
+      "processStartedAt": 817626505.4711959,
+      "provider": "codex",
+      "providerSessionID": "01a225fd-9792-7a20-b5c9-7bddfc22c57a",
+      "requirementRevision": 1,
+      "role": "lead",
+      "startedAt": 817626504.688297,
+      "state": "succeeded",
+      "summary": "**验收尚未完全通过。** R01–R12 和 F01–F02 均有对应回归测试，原有 25 项测试全部通过。全量 67 项中，64 项通过，3 项因只读沙箱无法创建临时目录而报错。\n\n另行通过 `python3 -B -m payroll.cli` 完成 21 项端到端检查。使用 stdin 和 `/dev/fd/0` 覆盖两条读取路径，验证了 BOM、跨周拆分、默认及显式 TSV、JSON、精确筛选、空结果、帮助，以及错误退出码、空 stdout 和单行 stderr。普通磁盘 CSV 的 3 项测试仍待在可写环境运行。\n\n| 编号 | 复核结果 |\n|---|---|\n| R01 | BOM、字段去空白、严格表头和记录结束物理行号通过。超长合法员工 ID 存在下述规格偏差。 |\n| R02 | 较早的结束时刻归入次日，相同起止时刻被拒绝。 |\n| R03 | 周起始日为周一，周一 00:00 起的工时归入新周。 |\n| R04 | 跨周班次按午夜拆分，各段分别计入所属周。 |\n| R05 | 拆分班次后周薪一致，精确半分按偶数舍入。 |\n| R06 | 夜间窗口为 22:00–24:00 和 00:00–06:00，夜间津贴可与加班叠加。 |\n| R07 | 前 2,400 分钟均为常规工时，超出部分计入加班。 |\n| R08 | 同周不同班次按各自费率计薪。 |\n| R09 | 不同员工可同时上班，同一员工的班次可首尾相接，同一员工跨日重叠会被拒绝。 |\n| R10 | 明细按员工 ID、周起始日升序排列，输入顺序不影响结果。 |\n| R11 | 合计逐列累加分钟数及各行已舍入金额。 |\n| R12 | 科学计数法费率被拒绝。 |\n| F01 | 筛选区分大小写，先验证全量输入，再按展示行重算合计。无匹配时合计为零。 |\n| F02 | JSON 键、值类型、行顺序及尾部换行符合规格。 |\n\n**剩余规格偏差**：使用由 131,073 个 `A` 组成的员工 ID，可复现退出码 2 和 `payroll: line 2: malformed CSV`。导入层沿用了 `csv` 的默认字段长度上限，而规格未限制员工 ID 长度。本次为只读验收，未修复该问题。\n\n**差异和写入范围**：相对实施前提交 `aad39e1`，改动限于 `payroll/` 下的 `calendar.py`、`cli.py`、`engine.py`、`ingest.py`、`model.py`、`policy.py`、`report.py`，以及三份新增回归测试 `test_calculation_regressions.py`、`test_cli_regressions.py`、`test_ingest_regressions.py`。`ISSUE.md`、`docs/SPEC.md` 和原有测试与实施前一致。导入仅涉及标准库和仓库内部模块，`git diff --check` 通过。当前 `HEAD` 与指定基线 `3d3a39e` 一致，工作树干净，本轮未写入文件。",
+      "usageObservedAt": 817626581.014552,
+      "usageSource": "CLI 报告的 Token 用量",
+      "workspace": {
+        "baseCommit": "3d3a39ea7e3be39c431adda4f341b58629426fc1",
+        "branch": "agent-hub/e9752e2d-37f5-40c7-8a72-31589a318ada/attempt-71b74181-f370-46c1-8e85-d6f8d616a76a",
+        "id": "71B74181-F370-46C1-8E85-D6F8D616A76A",
+        "path": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage3.4v8c4sgf/K4-S1/managed/worktrees/71b74181-f370-46c1-8e85-d6f8d616a76a",
+        "snapshot": "3d3a39ea7e3be39c431adda4f341b58629426fc1"
+      }
+    },
+    "exit": 0,
+    "seconds": 74.67975016706623,
+    "phase": "author",
+    "item_id": "verify"
+  }
+]

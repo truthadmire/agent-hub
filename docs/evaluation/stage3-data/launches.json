@@ -1,0 +1,222 @@
+[
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "K0-S1",
+    "model": "gpt-6.2-sol",
+    "simulated": false,
+    "run_cap": 3,
+    "unit": "K0",
+    "launch": 1,
+    "started_unix": 1795928797.194172
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "K0-S2",
+    "model": "gpt-6.2-sol",
+    "simulated": false,
+    "run_cap": 3,
+    "unit": "K0",
+    "launch": 2,
+    "started_unix": 1795928909.765952
+  },
+  {
+    "provider": "agy",
+    "stage": "draft",
+    "run": "K0-H1",
+    "model": "gemini-4-hydrogen-high",
+    "simulated": false,
+    "run_cap": 3,
+    "unit": "K0",
+    "launch": 3,
+    "started_unix": 1795929018.730568
+  },
+  {
+    "provider": "agy",
+    "stage": "draft",
+    "run": "K0-H2",
+    "model": "gemini-4-hydrogen-high",
+    "simulated": false,
+    "run_cap": 3,
+    "unit": "K0",
+    "launch": 4,
+    "started_unix": 1795929212.658779
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "K0-L1",
+    "model": "gpt-6-luna",
+    "simulated": false,
+    "run_cap": 3,
+    "unit": "K0",
+    "launch": 5,
+    "started_unix": 1795929446.011626
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "K0-L2",
+    "model": "gpt-6-luna",
+    "simulated": false,
+    "run_cap": 3,
+    "unit": "K0",
+    "launch": 6,
+    "started_unix": 1795929579.64434
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "K0-A1",
+    "model": "gpt-6.2-astra",
+    "simulated": false,
+    "run_cap": 3,
+    "unit": "K0",
+    "launch": 7,
+    "started_unix": 1795929700.229418
+  },
+  {
+    "provider": "agy",
+    "stage": "review-1",
+    "run": "K1-L1",
+    "model": "gemini-4-carbon-medium",
+    "simulated": false,
+    "run_cap": 5,
+    "unit": "K1",
+    "launch": 8,
+    "started_unix": 1795929795.655908
+  },
+  {
+    "provider": "codex",
+    "stage": "revise-1",
+    "run": "K1-L1",
+    "model": "gpt-6-luna",
+    "simulated": false,
+    "run_cap": 5,
+    "unit": "K1",
+    "launch": 9,
+    "started_unix": 1795930209.43645
+  },
+  {
+    "provider": "agy",
+    "stage": "review-2",
+    "run": "K1-L1",
+    "model": "gemini-4-carbon-medium",
+    "simulated": false,
+    "run_cap": 5,
+    "unit": "K1",
+    "launch": 10,
+    "started_unix": 1795930319.8017862
+  },
+  {
+    "provider": "agy",
+    "stage": "review-1",
+    "run": "K1-L2",
+    "model": "gemini-4-carbon-medium",
+    "simulated": false,
+    "run_cap": 5,
+    "unit": "K1",
+    "launch": 11,
+    "started_unix": 1795930542.7379708
+  },
+  {
+    "provider": "codex",
+    "stage": "revise-1",
+    "run": "K1-L2",
+    "model": "gpt-6-luna",
+    "simulated": false,
+    "run_cap": 5,
+    "unit": "K1",
+    "launch": 12,
+    "started_unix": 1795930980.938517
+  },
+  {
+    "provider": "agy",
+    "stage": "review-2",
+    "run": "K1-L2",
+    "model": "gemini-4-carbon-medium",
+    "simulated": false,
+    "run_cap": 5,
+    "unit": "K1",
+    "launch": 13,
+    "started_unix": 1795931123.562006
+  },
+  {
+    "provider": "codex",
+    "stage": "review-1",
+    "run": "K2-H2",
+    "model": "gpt-6.2-astra",
+    "simulated": false,
+    "run_cap": 5,
+    "unit": "K2",
+    "launch": 14,
+    "started_unix": 1795931305.608093
+  },
+  {
+    "provider": "agy",
+    "stage": "revise-1",
+    "run": "K2-H2",
+    "model": "gemini-4-hydrogen-high",
+    "simulated": false,
+    "run_cap": 5,
+    "unit": "K2",
+    "launch": 15,
+    "started_unix": 1795931337.957987
+  },
+  {
+    "provider": "codex",
+    "stage": "review-1",
+    "run": "K3-L1",
+    "model": "gpt-6.2-astra",
+    "simulated": false,
+    "run_cap": 3,
+    "unit": "K3",
+    "launch": 16,
+    "started_unix": 1795931600.909296
+  },
+  {
+    "provider": "codex",
+    "stage": "revise-1",
+    "run": "K3-L1",
+    "model": "gpt-6.2-astra",
+    "simulated": false,
+    "run_cap": 3,
+    "unit": "K3",
+    "launch": 17,
+    "started_unix": 1795931634.733088
+  },
+  {
+    "provider": "codex",
+    "stage": "review-1",
+    "run": "K3-L2",
+    "model": "gpt-6.2-astra",
+    "simulated": false,
+    "run_cap": 3,
+    "unit": "K3",
+    "launch": 18,
+    "started_unix": 1795931678.032979
+  },
+  {
+    "provider": "codex",
+    "stage": "revise-1",
+    "run": "K3-L2",
+    "model": "gpt-6.2-astra",
+    "simulated": false,
+    "run_cap": 3,
+    "unit": "K3",
+    "launch": 19,
+    "started_unix": 1795932010.476606
+  },
+  {
+    "provider": "codex",
+    "stage": "plan",
+    "run": "K4-S1",
+    "model": "gpt-6.2-sol",
+    "simulated": false,
+    "run_cap": 6,
+    "unit": "K4",
+    "launch": 20,
+    "started_unix": 1795932059.988777
+  }
+]

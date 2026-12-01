@@ -291,6 +291,21 @@ public final class HubStore: @unchecked Sendable {
         }
     }
 
+    /// A named record in the `config` table other than the global configuration.
+    func configRecord<T: Decodable>(_ type: T.Type, id: String) throws -> T? {
+        try synchronized {
+            try query("SELECT payload FROM config WHERE id=?", [.text(id)]) { try decoded(T.self, $0) }.first
+        }
+    }
+
+    func saveConfigRecord<T: Encodable>(_ value: T, id: String) throws {
+        precondition(id != "global")
+        try transaction {
+            try write("INSERT INTO config(id,payload) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload",
+                      [.text(id), try encoded(value)])
+        }
+    }
+
     public func effectiveConfiguration(for task: HubTask) throws -> HubConfiguration {
         try synchronized {
             if let snapshot = task.runtimeConfig { return snapshot }
@@ -349,6 +364,11 @@ public final class HubStore: @unchecked Sendable {
         guard let previous = try query("SELECT task_id,operation FROM requests WHERE id=?", [.text(id)], row: { (string($0, 0), string($0, 1)) }).first else { return nil }
         guard previous.1 == operation else { throw HubStoreError.invalid("请求编号已由其他操作使用。") }
         return previous.0
+    }
+
+    /// The task an idempotent create request already produced, if any.
+    public func taskID(forCreateRequest id: String) throws -> String? {
+        try synchronized { try priorRequest(id, operation: "create") }
     }
 
     private func recordRequest(_ id: String?, taskID: String, operation: String) throws {

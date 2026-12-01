@@ -1,0 +1,28 @@
+{
+  "id": "E1-L2",
+  "unit": "E1",
+  "lead": {
+    "provider": "codex",
+    "model": "gpt-6-luna"
+  },
+  "baseline": "aad39e1e7ab6145468b89fdd240d1aa487c68345",
+  "seed_tree": "9b6555c98a8628da7454750130f0742c3263297a",
+  "start": {
+    "commit": "e6dd4c9e8b8a34e8b9c2c02965c93adfba318a3e",
+    "tree": "16b63c2cab8248b11aeb135d4b88448af9da4220"
+  },
+  "pair": "K0-L2",
+  "roles": {
+    "lead": {
+      "provider": "codex",
+      "model": "gpt-6-luna"
+    },
+    "review": {
+      "provider": "codex",
+      "model": "gpt-6.2-astra"
+    }
+  },
+  "launch_cap": 3,
+  "review_rounds": 1,
+  "reviewer_revises": true
+}

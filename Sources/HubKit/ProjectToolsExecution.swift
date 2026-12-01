@@ -27,7 +27,7 @@ struct ProjectCommandContext {
     let profile: String
 
     static func prepare(argv: [String], root: URL, relativeDirectory: String,
-                        environmentOverrides: [String: String] = [:], port: UInt16? = nil) async throws -> Self {
+                        environmentOverrides: [String: String] = [:], port: UInt16? = nil, loopback: Bool = false) async throws -> Self {
         var resolved = argv
         var swiftSDK: String?
         // Apple's /usr/bin/swift is an xcrun shim which writes a global cache.
@@ -48,10 +48,11 @@ struct ProjectCommandContext {
         }
         try Task.checkCancellation()
         return try Self(argv: resolved, root: root, relativeDirectory: relativeDirectory,
-                        environmentOverrides: environmentOverrides, port: port, swiftSDK: swiftSDK)
+                        environmentOverrides: environmentOverrides, port: port, swiftSDK: swiftSDK, loopback: loopback)
     }
 
-    private init(argv: [String], root: URL, relativeDirectory: String, environmentOverrides: [String: String] = [:], port: UInt16?, swiftSDK: String?) throws {
+    private init(argv: [String], root: URL, relativeDirectory: String, environmentOverrides: [String: String] = [:], port: UInt16?, swiftSDK: String?,
+                 loopback: Bool = false) throws {
         guard let first = argv.first, !first.isEmpty, argv.allSatisfy({ !$0.utf8.contains(0) }),
               argv.reduce(0, { $0 + $1.utf8.count }) < 131_072 else {
             throw ProjectToolsError.invalid("请指定可执行文件，并检查命令参数是否有效。")
@@ -159,6 +160,9 @@ struct ProjectCommandContext {
         if let port {
             policy += "\n(allow network-bind network-inbound (local tcp \"localhost:\(port)\"))"
         }
+        if loopback {
+            policy += "\n(allow network-bind network-inbound (local ip \"localhost:*\"))\n(allow network-outbound (remote ip \"localhost:*\"))"
+        }
         self.profile = policy
     }
 
@@ -182,7 +186,7 @@ extension ProjectTools {
                 throw ProjectToolsError.invalid("验证超时时间必须大于零。")
             }
             let context = try await ProjectCommandContext.prepare(argv: command.argv, root: root, relativeDirectory: command.workingDirectory,
-                                                    environmentOverrides: command.environment)
+                                                    environmentOverrides: command.environment, loopback: command.loopback)
             defer { context.cleanUp() }
             result.directory = context.directory.path
             result.toolVersion = ProcessInfo.processInfo.operatingSystemVersionString + " · " + context.executable.path

@@ -1,0 +1,57 @@
+{
+  "commit": "dc4840eb2eb8d21ea21fdf3e2722d341c4b6f8ff",
+  "branch": "review-loop-clarity",
+  "macOS": "26.6.2",
+  "swift": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)\nTarget: arm64-apple-macosx26.0",
+  "test_summaries": [
+    [
+      "passed",
+      "Executed 11 tests, with 3 tests skipped and 0 failures (0 unexpected) in 0.483 (0.486) seconds"
+    ],
+    [
+      "passed",
+      "Executed 16 tests, with 0 failures (0 unexpected) in 6.014 (6.020) seconds"
+    ],
+    [
+      "passed",
+      "Executed 46 tests, with 0 failures (0 unexpected) in 160.950 (160.958) seconds"
+    ],
+    [
+      "passed",
+      "Executed 7 tests, with 0 failures (0 unexpected) in 22.864 (22.867) seconds"
+    ]
+  ],
+  "test_log_sha256": "c47ec66e4f1f20a2d2e848746c7144fa0214ee79d830c16f17c0ab4dd396b4a7",
+  "limit": 45,
+  "source_line_audit": {
+    "cli_streams": 24,
+    "byte_identical_events": 122
+  },
+  "first_build_sandbox": {
+    "sha256": "a4a59136d875402afdbe6f05a4340969f518ba0ff01b0445089d9e7cf1903541",
+    "diagnostic": [
+      "sandbox-exec: sandbox_apply: Operation not permitted"
+    ]
+  },
+  "build": {
+    "exit": 0,
+    "sha256": "d360b278a473869e1ed36d8cb1ed63b54cbf1cb8e9726d68b8f6adf5f0fad65f",
+    "summary": [
+      "Build complete! (0.68 sec)"
+    ]
+  },
+  "test": {
+    "exit": 0,
+    "sha256": "c47ec66e4f1f20a2d2e848746c7144fa0214ee79d830c16f17c0ab4dd396b4a7",
+    "summary": [
+      "Test Suite 'All tests' started at 2026-11-29 00:23:32.385.",
+      "Executed 7 tests, with 0 failures (0 unexpected) in 22.864 (22.865) seconds",
+      "Executed 7 tests, with 0 failures (0 unexpected) in 22.864 (22.866) seconds",
+      "Test Suite 'All tests' passed at 2026-11-29 00:23:55.252.",
+      "Executed 7 tests, with 0 failures (0 unexpected) in 22.864 (22.867) seconds"
+    ],
+    "review_denial_fixture": [
+      "Test Case '-[HubKitTests.EngineLifecycleTests testWritingReviewSkipsPlanningAndKeepsVerdictDespiteRefusedTool]' passed (10.676 seconds)."
+    ]
+  }
+}

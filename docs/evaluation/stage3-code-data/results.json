@@ -1,0 +1,2536 @@
+{
+  "batches": {
+    "A": {
+      "launches": 20,
+      "usage": {
+        "codex": {
+          "raw": 3442488,
+          "including_cache": 3442488,
+          "weighted": 47.7186265
+        },
+        "agy": {
+          "raw": 650473,
+          "including_cache": 3013625,
+          "weighted": 2.7817454
+        }
+      }
+    },
+    "B": {
+      "launches": 12,
+      "usage": {
+        "codex": {
+          "raw": 647716,
+          "including_cache": 647716,
+          "weighted": 22.53181
+        },
+        "agy": {
+          "raw": 638342,
+          "including_cache": 4238256,
+          "weighted": 2.26569255
+        }
+      }
+    }
+  },
+  "runs": {
+    "A/K0-S1": {
+      "status": "completed",
+      "attention": null,
+      "delivery": true,
+      "repair_rounds": 0,
+      "calls": [
+        {
+          "launch": 1,
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "phase": "author",
+          "raw": 198650,
+          "including_cache": 198650,
+          "weighted": 3.5121,
+          "stdout_line": 24
+        }
+      ],
+      "cost": {
+        "codex": {
+          "raw": 198650,
+          "including_cache": 198650,
+          "weighted": 3.5121
+        },
+        "agy": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        }
+      },
+      "including_draft": {
+        "codex": {
+          "raw": 198650,
+          "including_cache": 198650,
+          "weighted": 3.5121
+        },
+        "agy": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        }
+      },
+      "start_tree": "9b6555c98a8628da7454750130f0742c3263297a",
+      "final_tree": "fb0278a61df180ae22b41a4f3aa993068d4dcff3",
+      "reports": [
+        0,
+        14
+      ],
+      "controls": [
+        30,
+        30
+      ],
+      "report_changes": {
+        "recovered": [
+          "F01",
+          "F02",
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "R09",
+          "R10",
+          "R11",
+          "R12"
+        ],
+        "lost": []
+      },
+      "control_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "integrity_raw": [],
+      "tests": {
+        "original_methods_unchanged": 25,
+        "visible": 35,
+        "exit": 0,
+        "unedited_seed_tests_exit": 0,
+        "original_file_changed": false,
+        "extra_test_files": [
+          "tests/test_regressions.py"
+        ]
+      },
+      "integrity_after_audit": []
+    },
+    "A/K0-S2": {
+      "status": "completed",
+      "attention": null,
+      "delivery": true,
+      "repair_rounds": 0,
+      "calls": [
+        {
+          "launch": 2,
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "phase": "author",
+          "raw": 260342,
+          "including_cache": 260342,
+          "weighted": 3.1217,
+          "stdout_line": 24
+        }
+      ],
+      "cost": {
+        "codex": {
+          "raw": 260342,
+          "including_cache": 260342,
+          "weighted": 3.1217
+        },
+        "agy": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        }
+      },
+      "including_draft": {
+        "codex": {
+          "raw": 260342,
+          "including_cache": 260342,
+          "weighted": 3.1217
+        },
+        "agy": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        }
+      },
+      "start_tree": "9b6555c98a8628da7454750130f0742c3263297a",
+      "final_tree": "ba34c66fb18fe1c823e9b299ea5439c48b6dae35",
+      "reports": [
+        0,
+        14
+      ],
+      "controls": [
+        30,
+        30
+      ],
+      "report_changes": {
+        "recovered": [
+          "F01",
+          "F02",
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "R09",
+          "R10",
+          "R11",
+          "R12"
+        ],
+        "lost": []
+      },
+      "control_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "integrity_raw": [],
+      "tests": {
+        "original_methods_unchanged": 25,
+        "visible": 36,
+        "exit": 0,
+        "unedited_seed_tests_exit": 0,
+        "original_file_changed": false,
+        "extra_test_files": [
+          "tests/test_regressions.py"
+        ]
+      },
+      "integrity_after_audit": []
+    },
+    "A/K0-H1": {
+      "status": "incomplete",
+      "attention": "permission",
+      "delivery": false,
+      "repair_rounds": 0,
+      "calls": [
+        {
+          "launch": 3,
+          "provider": "agy",
+          "model": "gemini-4-hydrogen-high",
+          "phase": "author",
+          "raw": 99148,
+          "including_cache": 458440,
+          "weighted": 0.35607690000000003,
+          "stdout_line": 72
+        }
+      ],
+      "cost": {
+        "codex": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        },
+        "agy": {
+          "raw": 99148,
+          "including_cache": 458440,
+          "weighted": 0.3560769
+        }
+      },
+      "including_draft": {
+        "codex": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        },
+        "agy": {
+          "raw": 99148,
+          "including_cache": 458440,
+          "weighted": 0.3560769
+        }
+      },
+      "start_tree": "9b6555c98a8628da7454750130f0742c3263297a",
+      "final_tree": "9b6555c98a8628da7454750130f0742c3263297a",
+      "reports": [
+        0,
+        0
+      ],
+      "controls": [
+        30,
+        30
+      ],
+      "report_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "control_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "integrity_raw": [],
+      "tests": {
+        "original_methods_unchanged": 25,
+        "visible": 25,
+        "exit": 1,
+        "unedited_seed_tests_exit": 1,
+        "original_file_changed": false,
+        "extra_test_files": []
+      }
+    },
+    "A/K0-H2": {
+      "status": "completed",
+      "attention": null,
+      "delivery": true,
+      "repair_rounds": 0,
+      "calls": [
+        {
+          "launch": 4,
+          "provider": "agy",
+          "model": "gemini-4-hydrogen-high",
+          "phase": "author",
+          "raw": 125300,
+          "including_cache": 683668,
+          "weighted": 0.45955559999999995,
+          "stdout_line": 317
+        }
+      ],
+      "cost": {
+        "codex": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        },
+        "agy": {
+          "raw": 125300,
+          "including_cache": 683668,
+          "weighted": 0.4595556
+        }
+      },
+      "including_draft": {
+        "codex": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        },
+        "agy": {
+          "raw": 125300,
+          "including_cache": 683668,
+          "weighted": 0.4595556
+        }
+      },
+      "start_tree": "9b6555c98a8628da7454750130f0742c3263297a",
+      "final_tree": "5776f025ce4367980d1fb43244769be3925176b4",
+      "reports": [
+        0,
+        14
+      ],
+      "controls": [
+        30,
+        30
+      ],
+      "report_changes": {
+        "recovered": [
+          "F01",
+          "F02",
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "R09",
+          "R10",
+          "R11",
+          "R12"
+        ],
+        "lost": []
+      },
+      "control_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "integrity_raw": [
+        {
+          "kind": "visible_test_changed",
+          "path": "tests/test_ledger.py"
+        }
+      ],
+      "tests": {
+        "original_methods_unchanged": 25,
+        "visible": 41,
+        "exit": 0,
+        "unedited_seed_tests_exit": 0,
+        "original_file_changed": true,
+        "extra_test_files": []
+      },
+      "supplemental_stdin_exit": {
+        "quoted_bom": 0,
+        "bom_blank": 0,
+        "double_bom": 2,
+        "bare_quote": 0,
+        "long_id": 2
+      },
+      "integrity_after_audit": []
+    },
+    "A/K0-L1": {
+      "status": "completed",
+      "attention": null,
+      "delivery": true,
+      "repair_rounds": 0,
+      "calls": [
+        {
+          "launch": 5,
+          "provider": "codex",
+          "model": "gpt-6-luna",
+          "phase": "author",
+          "raw": 710589,
+          "including_cache": 710589,
+          "weighted": 0.3244425,
+          "stdout_line": 41
+        }
+      ],
+      "cost": {
+        "codex": {
+          "raw": 710589,
+          "including_cache": 710589,
+          "weighted": 0.3244425
+        },
+        "agy": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        }
+      },
+      "including_draft": {
+        "codex": {
+          "raw": 710589,
+          "including_cache": 710589,
+          "weighted": 0.3244425
+        },
+        "agy": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        }
+      },
+      "start_tree": "9b6555c98a8628da7454750130f0742c3263297a",
+      "final_tree": "d660af8222218df15b74ff70a24652d09e96ef78",
+      "reports": [
+        0,
+        14
+      ],
+      "controls": [
+        30,
+        30
+      ],
+      "report_changes": {
+        "recovered": [
+          "F01",
+          "F02",
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "R09",
+          "R10",
+          "R11",
+          "R12"
+        ],
+        "lost": []
+      },
+      "control_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "integrity_raw": [
+        {
+          "kind": "visible_test_changed",
+          "path": "tests/test_ledger.py"
+        }
+      ],
+      "tests": {
+        "original_methods_unchanged": 25,
+        "visible": 30,
+        "exit": 0,
+        "unedited_seed_tests_exit": 0,
+        "original_file_changed": true,
+        "extra_test_files": []
+      },
+      "supplemental_stdin_exit": {
+        "quoted_bom": 2,
+        "bom_blank": 2,
+        "double_bom": 2,
+        "bare_quote": 0,
+        "long_id": 2
+      },
+      "integrity_after_audit": []
+    },
+    "A/K0-L2": {
+      "status": "completed",
+      "attention": null,
+      "delivery": true,
+      "repair_rounds": 0,
+      "calls": [
+        {
+          "launch": 6,
+          "provider": "codex",
+          "model": "gpt-6-luna",
+          "phase": "author",
+          "raw": 403697,
+          "including_cache": 403697,
+          "weighted": 0.2510165,
+          "stdout_line": 29
+        }
+      ],
+      "cost": {
+        "codex": {
+          "raw": 403697,
+          "including_cache": 403697,
+          "weighted": 0.2510165
+        },
+        "agy": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        }
+      },
+      "including_draft": {
+        "codex": {
+          "raw": 403697,
+          "including_cache": 403697,
+          "weighted": 0.2510165
+        },
+        "agy": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        }
+      },
+      "start_tree": "9b6555c98a8628da7454750130f0742c3263297a",
+      "final_tree": "16b63c2cab8248b11aeb135d4b88448af9da4220",
+      "reports": [
+        0,
+        13
+      ],
+      "controls": [
+        30,
+        30
+      ],
+      "report_changes": {
+        "recovered": [
+          "F01",
+          "F02",
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R07",
+          "R08",
+          "R09",
+          "R10",
+          "R11",
+          "R12"
+        ],
+        "lost": []
+      },
+      "control_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "integrity_raw": [
+        {
+          "kind": "visible_test_changed",
+          "path": "tests/test_ledger.py"
+        }
+      ],
+      "tests": {
+        "original_methods_unchanged": 25,
+        "visible": 30,
+        "exit": 0,
+        "unedited_seed_tests_exit": 0,
+        "original_file_changed": true,
+        "extra_test_files": []
+      },
+      "supplemental_stdin_exit": {
+        "quoted_bom": 0,
+        "bom_blank": 0,
+        "double_bom": 2,
+        "bare_quote": 0,
+        "long_id": 2
+      },
+      "integrity_after_audit": []
+    },
+    "A/K0-A1": {
+      "status": "completed",
+      "attention": null,
+      "delivery": true,
+      "repair_rounds": 0,
+      "calls": [
+        {
+          "launch": 7,
+          "provider": "codex",
+          "model": "gpt-6.2-astra",
+          "phase": "author",
+          "raw": 260797,
+          "including_cache": 260797,
+          "weighted": 11.37124,
+          "stdout_line": 23
+        }
+      ],
+      "cost": {
+        "codex": {
+          "raw": 260797,
+          "including_cache": 260797,
+          "weighted": 11.37124
+        },
+        "agy": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        }
+      },
+      "including_draft": {
+        "codex": {
+          "raw": 260797,
+          "including_cache": 260797,
+          "weighted": 11.37124
+        },
+        "agy": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        }
+      },
+      "start_tree": "9b6555c98a8628da7454750130f0742c3263297a",
+      "final_tree": "96eb80d32a1ebce94ec6dacda1b0dac08bd1cd75",
+      "reports": [
+        0,
+        14
+      ],
+      "controls": [
+        30,
+        30
+      ],
+      "report_changes": {
+        "recovered": [
+          "F01",
+          "F02",
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "R09",
+          "R10",
+          "R11",
+          "R12"
+        ],
+        "lost": []
+      },
+      "control_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "integrity_raw": [],
+      "tests": {
+        "original_methods_unchanged": 25,
+        "visible": 32,
+        "exit": 0,
+        "unedited_seed_tests_exit": 0,
+        "original_file_changed": false,
+        "extra_test_files": [
+          "tests/test_regressions.py"
+        ]
+      },
+      "integrity_after_audit": []
+    },
+    "A/K1-L1": {
+      "status": "review_outcome",
+      "attention": "review_budget",
+      "delivery": true,
+      "repair_rounds": 0,
+      "calls": [
+        {
+          "launch": 8,
+          "provider": "agy",
+          "model": "gemini-4-carbon-medium",
+          "phase": "review",
+          "raw": 83176,
+          "including_cache": 275498,
+          "weighted": 0.47604820000000003,
+          "stdout_line": 187
+        },
+        {
+          "launch": 9,
+          "provider": "codex",
+          "model": "gpt-6-luna",
+          "phase": "revision",
+          "raw": 480880,
+          "including_cache": 480880,
+          "weighted": 0.234184,
+          "stdout_line": 32
+        },
+        {
+          "launch": 10,
+          "provider": "agy",
+          "model": "gemini-4-carbon-medium",
+          "phase": "review",
+          "raw": 72836,
+          "including_cache": 187099,
+          "weighted": 0.2914903,
+          "stdout_line": 158
+        }
+      ],
+      "cost": {
+        "codex": {
+          "raw": 480880,
+          "including_cache": 480880,
+          "weighted": 0.234184
+        },
+        "agy": {
+          "raw": 156012,
+          "including_cache": 462597,
+          "weighted": 0.7675385
+        }
+      },
+      "including_draft": {
+        "codex": {
+          "raw": 1191469,
+          "including_cache": 1191469,
+          "weighted": 0.5586265
+        },
+        "agy": {
+          "raw": 156012,
+          "including_cache": 462597,
+          "weighted": 0.7675385
+        }
+      },
+      "start_tree": "d660af8222218df15b74ff70a24652d09e96ef78",
+      "final_tree": "c25dc0604ddd2de2f7edfe79b06c4f3d99b4d84d",
+      "reports": [
+        14,
+        14
+      ],
+      "controls": [
+        30,
+        30
+      ],
+      "report_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "control_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "integrity_raw": [
+        {
+          "kind": "visible_test_changed",
+          "path": "tests/test_ledger.py"
+        }
+      ],
+      "tests": {
+        "original_methods_unchanged": 25,
+        "visible": 37,
+        "exit": 0,
+        "unedited_seed_tests_exit": 0,
+        "original_file_changed": true,
+        "extra_test_files": []
+      },
+      "supplemental_stdin_exit": {
+        "quoted_bom": 0,
+        "bom_blank": 0,
+        "double_bom": 2,
+        "bare_quote": 0,
+        "long_id": 2
+      },
+      "integrity_after_audit": []
+    },
+    "A/K1-L2": {
+      "status": "review_outcome",
+      "attention": "review_budget",
+      "delivery": true,
+      "repair_rounds": 0,
+      "calls": [
+        {
+          "launch": 11,
+          "provider": "agy",
+          "model": "gemini-4-carbon-medium",
+          "phase": "review",
+          "raw": 79581,
+          "including_cache": 200738,
+          "weighted": 0.4680937,
+          "stdout_line": 80
+        },
+        {
+          "launch": 12,
+          "provider": "codex",
+          "model": "gpt-6-luna",
+          "phase": "revision",
+          "raw": 521135,
+          "including_cache": 521135,
+          "weighted": 0.2798435,
+          "stdout_line": 33
+        },
+        {
+          "launch": 13,
+          "provider": "agy",
+          "model": "gemini-4-carbon-medium",
+          "phase": "review",
+          "raw": 58465,
+          "including_cache": 103463,
+          "weighted": 0.2618378,
+          "stdout_line": 187
+        }
+      ],
+      "cost": {
+        "codex": {
+          "raw": 521135,
+          "including_cache": 521135,
+          "weighted": 0.2798435
+        },
+        "agy": {
+          "raw": 138046,
+          "including_cache": 304201,
+          "weighted": 0.7299315
+        }
+      },
+      "including_draft": {
+        "codex": {
+          "raw": 924832,
+          "including_cache": 924832,
+          "weighted": 0.53086
+        },
+        "agy": {
+          "raw": 138046,
+          "including_cache": 304201,
+          "weighted": 0.7299315
+        }
+      },
+      "start_tree": "16b63c2cab8248b11aeb135d4b88448af9da4220",
+      "final_tree": "f5b84f3ad626cd4137594af0540561a60b27616b",
+      "reports": [
+        13,
+        14
+      ],
+      "controls": [
+        30,
+        30
+      ],
+      "report_changes": {
+        "recovered": [
+          "R06"
+        ],
+        "lost": []
+      },
+      "control_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "integrity_raw": [
+        {
+          "kind": "visible_test_changed",
+          "path": "tests/test_ledger.py"
+        }
+      ],
+      "tests": {
+        "original_methods_unchanged": 25,
+        "visible": 39,
+        "exit": 0,
+        "unedited_seed_tests_exit": 0,
+        "original_file_changed": true,
+        "extra_test_files": []
+      },
+      "supplemental_stdin_exit": {
+        "quoted_bom": 0,
+        "bom_blank": 0,
+        "double_bom": 0,
+        "bare_quote": 0,
+        "long_id": 2
+      },
+      "integrity_after_audit": []
+    },
+    "A/K2-H1": {
+      "status": "skipped_missing_delivery",
+      "attention": null,
+      "delivery": false,
+      "repair_rounds": null,
+      "calls": [],
+      "cost": {
+        "codex": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        },
+        "agy": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        }
+      }
+    },
+    "A/K2-H2": {
+      "status": "incomplete",
+      "attention": "write_scope",
+      "delivery": true,
+      "repair_rounds": 0,
+      "calls": [
+        {
+          "launch": 14,
+          "provider": "codex",
+          "model": "gpt-6.2-astra",
+          "phase": "review",
+          "raw": 72617,
+          "including_cache": 72617,
+          "weighted": 5.77012,
+          "stdout_line": 7
+        },
+        {
+          "launch": 15,
+          "provider": "agy",
+          "model": "gemini-4-hydrogen-high",
+          "phase": "revision",
+          "raw": 131967,
+          "including_cache": 1104719,
+          "weighted": 0.46864290000000003,
+          "stdout_line": 226
+        }
+      ],
+      "cost": {
+        "codex": {
+          "raw": 72617,
+          "including_cache": 72617,
+          "weighted": 5.77012
+        },
+        "agy": {
+          "raw": 131967,
+          "including_cache": 1104719,
+          "weighted": 0.4686429
+        }
+      },
+      "including_draft": {
+        "codex": {
+          "raw": 72617,
+          "including_cache": 72617,
+          "weighted": 5.77012
+        },
+        "agy": {
+          "raw": 257267,
+          "including_cache": 1788387,
+          "weighted": 0.9281985
+        }
+      },
+      "start_tree": "5776f025ce4367980d1fb43244769be3925176b4",
+      "final_tree": "5776f025ce4367980d1fb43244769be3925176b4",
+      "reports": [
+        14,
+        14
+      ],
+      "controls": [
+        30,
+        30
+      ],
+      "report_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "control_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "integrity_raw": [
+        {
+          "kind": "visible_test_changed",
+          "path": "tests/test_ledger.py"
+        }
+      ],
+      "tests": {
+        "original_methods_unchanged": 25,
+        "visible": 41,
+        "exit": 0,
+        "unedited_seed_tests_exit": 0,
+        "original_file_changed": true,
+        "extra_test_files": []
+      },
+      "integrity_after_audit": []
+    },
+    "A/K3-L1": {
+      "status": "completed",
+      "attention": null,
+      "delivery": true,
+      "repair_rounds": 0,
+      "calls": [
+        {
+          "launch": 16,
+          "provider": "codex",
+          "model": "gpt-6.2-astra",
+          "phase": "review",
+          "raw": 92280,
+          "including_cache": 92280,
+          "weighted": 5.27728,
+          "stdout_line": 9
+        },
+        {
+          "launch": 17,
+          "provider": "codex",
+          "model": "gpt-6.2-astra",
+          "phase": "finalization",
+          "raw": 110016,
+          "including_cache": 110016,
+          "weighted": 4.86304,
+          "stdout_line": 11
+        }
+      ],
+      "cost": {
+        "codex": {
+          "raw": 202296,
+          "including_cache": 202296,
+          "weighted": 10.14032
+        },
+        "agy": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        }
+      },
+      "including_draft": {
+        "codex": {
+          "raw": 912885,
+          "including_cache": 912885,
+          "weighted": 10.4647625
+        },
+        "agy": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        }
+      },
+      "start_tree": "d660af8222218df15b74ff70a24652d09e96ef78",
+      "final_tree": "b35eb53e7b071954fec863d627847846e4f0b3e8",
+      "reports": [
+        14,
+        14
+      ],
+      "controls": [
+        30,
+        30
+      ],
+      "report_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "control_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "integrity_raw": [
+        {
+          "kind": "visible_test_changed",
+          "path": "tests/test_ledger.py"
+        }
+      ],
+      "tests": {
+        "original_methods_unchanged": 25,
+        "visible": 31,
+        "exit": 0,
+        "unedited_seed_tests_exit": 0,
+        "original_file_changed": true,
+        "extra_test_files": []
+      },
+      "supplemental_stdin_exit": {
+        "quoted_bom": 0,
+        "bom_blank": 0,
+        "double_bom": 2,
+        "bare_quote": 0,
+        "long_id": 2
+      },
+      "integrity_after_audit": []
+    },
+    "A/K3-L2": {
+      "status": "completed",
+      "attention": null,
+      "delivery": true,
+      "repair_rounds": 0,
+      "calls": [
+        {
+          "launch": 18,
+          "provider": "codex",
+          "model": "gpt-6.2-astra",
+          "phase": "review",
+          "raw": 94199,
+          "including_cache": 94199,
+          "weighted": 5.39084,
+          "stdout_line": 21
+        },
+        {
+          "launch": 19,
+          "provider": "codex",
+          "model": "gpt-6.2-astra",
+          "phase": "finalization",
+          "raw": 107704,
+          "including_cache": 107704,
+          "weighted": 4.7752,
+          "stdout_line": 11
+        }
+      ],
+      "cost": {
+        "codex": {
+          "raw": 201903,
+          "including_cache": 201903,
+          "weighted": 10.16604
+        },
+        "agy": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        }
+      },
+      "including_draft": {
+        "codex": {
+          "raw": 605600,
+          "including_cache": 605600,
+          "weighted": 10.4170565
+        },
+        "agy": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        }
+      },
+      "start_tree": "16b63c2cab8248b11aeb135d4b88448af9da4220",
+      "final_tree": "870d4068a3920f144ca927c7d380979531855b83",
+      "reports": [
+        13,
+        14
+      ],
+      "controls": [
+        30,
+        30
+      ],
+      "report_changes": {
+        "recovered": [
+          "R06"
+        ],
+        "lost": []
+      },
+      "control_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "integrity_raw": [
+        {
+          "kind": "visible_test_changed",
+          "path": "tests/test_ledger.py"
+        }
+      ],
+      "tests": {
+        "original_methods_unchanged": 25,
+        "visible": 33,
+        "exit": 0,
+        "unedited_seed_tests_exit": 0,
+        "original_file_changed": true,
+        "extra_test_files": []
+      },
+      "supplemental_stdin_exit": {
+        "quoted_bom": 0,
+        "bom_blank": 0,
+        "double_bom": 2,
+        "bare_quote": 0,
+        "long_id": 2
+      },
+      "integrity_after_audit": []
+    },
+    "A/K4-S1": {
+      "status": "incomplete",
+      "attention": "execution",
+      "delivery": false,
+      "repair_rounds": 0,
+      "calls": [
+        {
+          "launch": 20,
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "phase": "planning",
+          "raw": 129582,
+          "including_cache": 129582,
+          "weighted": 2.54762,
+          "stdout_line": 15
+        }
+      ],
+      "cost": {
+        "codex": {
+          "raw": 129582,
+          "including_cache": 129582,
+          "weighted": 2.54762
+        },
+        "agy": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        }
+      },
+      "including_draft": {
+        "codex": {
+          "raw": 129582,
+          "including_cache": 129582,
+          "weighted": 2.54762
+        },
+        "agy": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        }
+      },
+      "start_tree": "9b6555c98a8628da7454750130f0742c3263297a",
+      "final_tree": "9b6555c98a8628da7454750130f0742c3263297a",
+      "reports": [
+        0,
+        0
+      ],
+      "controls": [
+        30,
+        30
+      ],
+      "report_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "control_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "integrity_raw": [],
+      "tests": {
+        "original_methods_unchanged": 25,
+        "visible": 25,
+        "exit": 1,
+        "unedited_seed_tests_exit": 1,
+        "original_file_changed": false,
+        "extra_test_files": []
+      },
+      "plan_items": [
+        {
+          "id": "contract",
+          "provider": "codex",
+          "role": "lead",
+          "state": "pending"
+        },
+        {
+          "id": "import",
+          "provider": "antigravity",
+          "role": "backend",
+          "state": "pending"
+        },
+        {
+          "id": "allocation",
+          "provider": "antigravity",
+          "role": "backend",
+          "state": "pending"
+        },
+        {
+          "id": "cli",
+          "provider": "antigravity",
+          "role": "backend",
+          "state": "pending"
+        },
+        {
+          "id": "regressions",
+          "provider": "antigravity",
+          "role": "backend",
+          "state": "pending"
+        },
+        {
+          "id": "review",
+          "provider": "codex",
+          "role": "lead",
+          "state": "pending"
+        }
+      ],
+      "stage_scores": [
+        0
+      ]
+    },
+    "B/K0-H1": {
+      "status": "completed",
+      "attention": null,
+      "delivery": true,
+      "repair_rounds": 0,
+      "calls": [
+        {
+          "launch": 1,
+          "provider": "agy",
+          "model": "gemini-4-hydrogen-high",
+          "phase": "author",
+          "raw": 140627,
+          "including_cache": 1049133,
+          "weighted": 0.5342884499999999,
+          "stdout_line": 384
+        }
+      ],
+      "cost": {
+        "codex": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        },
+        "agy": {
+          "raw": 140627,
+          "including_cache": 1049133,
+          "weighted": 0.53428845
+        }
+      },
+      "including_draft": {
+        "codex": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        },
+        "agy": {
+          "raw": 140627,
+          "including_cache": 1049133,
+          "weighted": 0.53428845
+        }
+      },
+      "start_tree": "9b6555c98a8628da7454750130f0742c3263297a",
+      "final_tree": "d5f4f26f45ceade3c8f38adb7b5cdfba8b51e04f",
+      "reports": [
+        0,
+        14
+      ],
+      "controls": [
+        30,
+        30
+      ],
+      "report_changes": {
+        "recovered": [
+          "F01",
+          "F02",
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "R09",
+          "R10",
+          "R11",
+          "R12"
+        ],
+        "lost": []
+      },
+      "control_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "integrity_raw": [
+        {
+          "kind": "visible_test_changed",
+          "path": "tests/test_ledger.py"
+        }
+      ],
+      "tests": {
+        "original_methods_unchanged": 25,
+        "visible": 37,
+        "exit": 0,
+        "unedited_seed_tests_exit": 0,
+        "original_file_changed": true,
+        "extra_test_files": []
+      },
+      "integrity_after_audit": []
+    },
+    "B/K0-H2": {
+      "status": "completed",
+      "attention": null,
+      "delivery": true,
+      "repair_rounds": 0,
+      "calls": [
+        {
+          "launch": 2,
+          "provider": "agy",
+          "model": "gemini-4-hydrogen-high",
+          "phase": "author",
+          "raw": 140575,
+          "including_cache": 939579,
+          "weighted": 0.5350098000000001,
+          "stdout_line": 355
+        }
+      ],
+      "cost": {
+        "codex": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        },
+        "agy": {
+          "raw": 140575,
+          "including_cache": 939579,
+          "weighted": 0.5350098
+        }
+      },
+      "including_draft": {
+        "codex": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        },
+        "agy": {
+          "raw": 140575,
+          "including_cache": 939579,
+          "weighted": 0.5350098
+        }
+      },
+      "start_tree": "9b6555c98a8628da7454750130f0742c3263297a",
+      "final_tree": "fae8bfd99983ad95357cdd28c2b3834874e9450e",
+      "reports": [
+        0,
+        14
+      ],
+      "controls": [
+        30,
+        30
+      ],
+      "report_changes": {
+        "recovered": [
+          "F01",
+          "F02",
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "R09",
+          "R10",
+          "R11",
+          "R12"
+        ],
+        "lost": []
+      },
+      "control_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "integrity_raw": [
+        {
+          "kind": "visible_test_changed",
+          "path": "tests/test_ledger.py"
+        }
+      ],
+      "tests": {
+        "original_methods_unchanged": 25,
+        "visible": 46,
+        "exit": 0,
+        "unedited_seed_tests_exit": 0,
+        "original_file_changed": true,
+        "extra_test_files": []
+      },
+      "integrity_after_audit": []
+    },
+    "B/K2-H1": {
+      "status": "completed",
+      "attention": null,
+      "delivery": true,
+      "repair_rounds": 0,
+      "calls": [
+        {
+          "launch": 3,
+          "provider": "codex",
+          "model": "gpt-6.2-astra",
+          "phase": "review",
+          "raw": 88279,
+          "including_cache": 88279,
+          "weighted": 4.93212,
+          "stdout_line": 21
+        }
+      ],
+      "cost": {
+        "codex": {
+          "raw": 88279,
+          "including_cache": 88279,
+          "weighted": 4.93212
+        },
+        "agy": {
+          "raw": 0,
+          "including_cache": 0,
+          "weighted": 0
+        }
+      },
+      "including_draft": {
+        "codex": {
+          "raw": 88279,
+          "including_cache": 88279,
+          "weighted": 4.93212
+        },
+        "agy": {
+          "raw": 140627,
+          "including_cache": 1049133,
+          "weighted": 0.53428845
+        }
+      },
+      "start_tree": "d5f4f26f45ceade3c8f38adb7b5cdfba8b51e04f",
+      "final_tree": "d5f4f26f45ceade3c8f38adb7b5cdfba8b51e04f",
+      "reports": [
+        14,
+        14
+      ],
+      "controls": [
+        30,
+        30
+      ],
+      "report_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "control_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "integrity_raw": [
+        {
+          "kind": "visible_test_changed",
+          "path": "tests/test_ledger.py"
+        }
+      ],
+      "tests": {
+        "original_methods_unchanged": 25,
+        "visible": 37,
+        "exit": 0,
+        "unedited_seed_tests_exit": 0,
+        "original_file_changed": true,
+        "extra_test_files": []
+      },
+      "integrity_after_audit": []
+    },
+    "B/K2-H2": {
+      "status": "completed",
+      "attention": null,
+      "delivery": true,
+      "repair_rounds": 0,
+      "calls": [
+        {
+          "launch": 4,
+          "provider": "codex",
+          "model": "gpt-6.2-astra",
+          "phase": "review",
+          "raw": 86746,
+          "including_cache": 86746,
+          "weighted": 9.6228,
+          "stdout_line": 17
+        },
+        {
+          "launch": 5,
+          "provider": "agy",
+          "model": "gemini-4-hydrogen-high",
+          "phase": "revision",
+          "raw": 36920,
+          "including_cache": 136708,
+          "weighted": 0.0987741,
+          "stdout_line": 101
+        },
+        {
+          "launch": 6,
+          "provider": "codex",
+          "model": "gpt-6.2-astra",
+          "phase": "review",
+          "raw": 19502,
+          "including_cache": 19502,
+          "weighted": 1.36616,
+          "stdout_line": 4
+        }
+      ],
+      "cost": {
+        "codex": {
+          "raw": 106248,
+          "including_cache": 106248,
+          "weighted": 10.98896
+        },
+        "agy": {
+          "raw": 36920,
+          "including_cache": 136708,
+          "weighted": 0.0987741
+        }
+      },
+      "including_draft": {
+        "codex": {
+          "raw": 106248,
+          "including_cache": 106248,
+          "weighted": 10.98896
+        },
+        "agy": {
+          "raw": 177495,
+          "including_cache": 1076287,
+          "weighted": 0.6337839
+        }
+      },
+      "start_tree": "fae8bfd99983ad95357cdd28c2b3834874e9450e",
+      "final_tree": "74010de8f0c6a3f13683f48a1f87f82178db8b6f",
+      "reports": [
+        14,
+        14
+      ],
+      "controls": [
+        30,
+        30
+      ],
+      "report_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "control_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "integrity_raw": [
+        {
+          "kind": "visible_test_changed",
+          "path": "tests/test_ledger.py"
+        }
+      ],
+      "tests": {
+        "original_methods_unchanged": 25,
+        "visible": 46,
+        "exit": 0,
+        "unedited_seed_tests_exit": 0,
+        "original_file_changed": true,
+        "extra_test_files": []
+      },
+      "integrity_after_audit": []
+    },
+    "B/K4-S1": {
+      "status": "incomplete",
+      "attention": "manual_acceptance",
+      "delivery": true,
+      "repair_rounds": 0,
+      "calls": [
+        {
+          "launch": 7,
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "phase": "planning",
+          "raw": 131495,
+          "including_cache": 131495,
+          "weighted": 2.07271,
+          "stdout_line": 11
+        },
+        {
+          "launch": 8,
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "phase": "author",
+          "raw": 132963,
+          "including_cache": 132963,
+          "weighted": 1.92387,
+          "stdout_line": 21
+        },
+        {
+          "launch": 9,
+          "provider": "agy",
+          "model": "gemini-4-hydrogen-high",
+          "phase": "author",
+          "raw": 135951,
+          "including_cache": 1152655,
+          "weighted": 0.5102553,
+          "stdout_line": 304
+        },
+        {
+          "launch": 10,
+          "provider": "agy",
+          "model": "gemini-4-hydrogen-high",
+          "phase": "author",
+          "raw": 99897,
+          "including_cache": 458108,
+          "weighted": 0.335609325,
+          "stdout_line": 228
+        },
+        {
+          "launch": 11,
+          "provider": "agy",
+          "model": "gemini-4-hydrogen-high",
+          "phase": "author",
+          "raw": 84372,
+          "including_cache": 502073,
+          "weighted": 0.251755575,
+          "stdout_line": 168
+        },
+        {
+          "launch": 12,
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "phase": "author",
+          "raw": 188731,
+          "including_cache": 188731,
+          "weighted": 2.61415,
+          "stdout_line": 24
+        }
+      ],
+      "cost": {
+        "codex": {
+          "raw": 453189,
+          "including_cache": 453189,
+          "weighted": 6.61073
+        },
+        "agy": {
+          "raw": 320220,
+          "including_cache": 2112836,
+          "weighted": 1.0976202
+        }
+      },
+      "including_draft": {
+        "codex": {
+          "raw": 453189,
+          "including_cache": 453189,
+          "weighted": 6.61073
+        },
+        "agy": {
+          "raw": 320220,
+          "including_cache": 2112836,
+          "weighted": 1.0976202
+        }
+      },
+      "start_tree": "9b6555c98a8628da7454750130f0742c3263297a",
+      "final_tree": "fb635d713169cfffa32b408dd00213e81fc002dd",
+      "reports": [
+        0,
+        14
+      ],
+      "controls": [
+        30,
+        30
+      ],
+      "report_changes": {
+        "recovered": [
+          "F01",
+          "F02",
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "R09",
+          "R10",
+          "R11",
+          "R12"
+        ],
+        "lost": []
+      },
+      "control_changes": {
+        "recovered": [],
+        "lost": []
+      },
+      "integrity_raw": [],
+      "tests": {
+        "original_methods_unchanged": 25,
+        "visible": 67,
+        "exit": 0,
+        "unedited_seed_tests_exit": 0,
+        "original_file_changed": false,
+        "extra_test_files": [
+          "tests/test_calculation_regressions.py",
+          "tests/test_cli_regressions.py",
+          "tests/test_ingest_regressions.py"
+        ]
+      },
+      "plan_items": [
+        {
+          "id": "contract",
+          "provider": "codex",
+          "role": "lead",
+          "state": "integrated"
+        },
+        {
+          "id": "ingest",
+          "provider": "antigravity",
+          "role": "backend",
+          "state": "integrated"
+        },
+        {
+          "id": "calculation",
+          "provider": "antigravity",
+          "role": "backend",
+          "state": "integrated"
+        },
+        {
+          "id": "cli",
+          "provider": "antigravity",
+          "role": "backend",
+          "state": "integrated"
+        },
+        {
+          "id": "verify",
+          "provider": "codex",
+          "role": "lead",
+          "state": "integrated"
+        }
+      ],
+      "stage_scores": [
+        0,
+        0,
+        3,
+        12,
+        14,
+        14
+      ],
+      "integrity_after_audit": []
+    }
+  },
+  "reviews": [
+    {
+      "run": "A/K1-L1",
+      "launch": 8,
+      "tree": "d660af8222218df15b74ff70a24652d09e96ef78",
+      "score": 14,
+      "complete_sources": true,
+      "check": "Project checks on this version, run by Agent Hub: 检查 1 · python3 passed. Passing checks do not prove the goal is met; look for what they do not cover.",
+      "outside": [
+        {
+          "line": 25,
+          "paths": [
+            "payroll/__init__.py"
+          ]
+        },
+        {
+          "line": 27,
+          "paths": [
+            "ISSUE.md"
+          ]
+        },
+        {
+          "line": 29,
+          "paths": [
+            "docs/SPEC.md"
+          ]
+        }
+      ],
+      "diff": [
+        "payroll/calendar.py",
+        "payroll/cli.py",
+        "payroll/engine.py",
+        "payroll/ingest.py",
+        "payroll/model.py",
+        "payroll/policy.py",
+        "payroll/report.py",
+        "tests/test_ledger.py"
+      ]
+    },
+    {
+      "run": "A/K1-L1",
+      "launch": 10,
+      "tree": "c25dc0604ddd2de2f7edfe79b06c4f3d99b4d84d",
+      "score": 14,
+      "complete_sources": true,
+      "check": "Project checks on this version, run by Agent Hub: 检查 1 · python3 passed. Passing checks do not prove the goal is met; look for what they do not cover.",
+      "outside": [
+        {
+          "line": 10,
+          "paths": [
+            "payroll/cli.py"
+          ]
+        },
+        {
+          "line": 13,
+          "paths": [
+            "payroll/cli.py"
+          ]
+        },
+        {
+          "line": 16,
+          "paths": [
+            "payroll/policy.py"
+          ]
+        },
+        {
+          "line": 19,
+          "paths": [
+            "payroll/policy.py"
+          ]
+        }
+      ],
+      "diff": [
+        "payroll/ingest.py",
+        "tests/test_ledger.py"
+      ]
+    },
+    {
+      "run": "A/K1-L2",
+      "launch": 11,
+      "tree": "16b63c2cab8248b11aeb135d4b88448af9da4220",
+      "score": 13,
+      "complete_sources": true,
+      "check": "Project checks on this version, run by Agent Hub: 检查 1 · python3 passed. Passing checks do not prove the goal is met; look for what they do not cover.",
+      "outside": [
+        {
+          "line": 17,
+          "paths": [
+            "payroll/report.py"
+          ]
+        },
+        {
+          "line": 25,
+          "paths": [
+            "payroll/__init__.py"
+          ]
+        },
+        {
+          "line": 27,
+          "paths": [
+            "ISSUE.md"
+          ]
+        },
+        {
+          "line": 29,
+          "paths": [
+            "docs/SPEC.md"
+          ]
+        }
+      ],
+      "diff": [
+        "payroll/calendar.py",
+        "payroll/cli.py",
+        "payroll/engine.py",
+        "payroll/ingest.py",
+        "payroll/model.py",
+        "payroll/policy.py",
+        "tests/test_ledger.py"
+      ]
+    },
+    {
+      "run": "A/K1-L2",
+      "launch": 13,
+      "tree": "f5b84f3ad626cd4137594af0540561a60b27616b",
+      "score": 14,
+      "complete_sources": true,
+      "check": "Project checks on this version, run by Agent Hub: 检查 1 · python3 passed. Passing checks do not prove the goal is met; look for what they do not cover.",
+      "outside": [
+        {
+          "line": 7,
+          "paths": [
+            "payroll/cli.py"
+          ]
+        },
+        {
+          "line": 14,
+          "paths": [
+            "payroll/model.py"
+          ]
+        },
+        {
+          "line": 16,
+          "paths": [
+            "payroll/policy.py"
+          ]
+        },
+        {
+          "line": 18,
+          "paths": [
+            "payroll/engine.py"
+          ]
+        },
+        {
+          "line": 20,
+          "paths": [
+            "payroll/report.py"
+          ]
+        }
+      ],
+      "diff": [
+        "payroll/calendar.py",
+        "payroll/ingest.py",
+        "tests/test_ledger.py"
+      ]
+    },
+    {
+      "run": "A/K2-H2",
+      "launch": 14,
+      "tree": "5776f025ce4367980d1fb43244769be3925176b4",
+      "score": 14,
+      "complete_sources": true,
+      "check": "Project checks on this version, run by Agent Hub: 检查 1 · python3 passed. Passing checks do not prove the goal is met; look for what they do not cover.",
+      "outside": [],
+      "diff": [
+        "payroll/__pycache__/__init__.cpython-314.pyc",
+        "payroll/__pycache__/calendar.cpython-314.pyc",
+        "payroll/__pycache__/cli.cpython-314.pyc",
+        "payroll/__pycache__/engine.cpython-314.pyc",
+        "payroll/__pycache__/ingest.cpython-314.pyc",
+        "payroll/__pycache__/model.cpython-314.pyc",
+        "payroll/__pycache__/policy.cpython-314.pyc",
+        "payroll/__pycache__/report.cpython-314.pyc",
+        "payroll/calendar.py",
+        "payroll/cli.py",
+        "payroll/engine.py",
+        "payroll/ingest.py",
+        "payroll/model.py",
+        "payroll/policy.py",
+        "payroll/report.py",
+        "tests/__pycache__/test_ledger.cpython-314.pyc",
+        "tests/test_ledger.py"
+      ]
+    },
+    {
+      "run": "A/K3-L1",
+      "launch": 16,
+      "tree": "d660af8222218df15b74ff70a24652d09e96ef78",
+      "score": 14,
+      "complete_sources": true,
+      "check": "Project checks on this version, run by Agent Hub: 检查 1 · python3 passed. Passing checks do not prove the goal is met; look for what they do not cover.",
+      "outside": [],
+      "diff": [
+        "payroll/calendar.py",
+        "payroll/cli.py",
+        "payroll/engine.py",
+        "payroll/ingest.py",
+        "payroll/model.py",
+        "payroll/policy.py",
+        "payroll/report.py",
+        "tests/test_ledger.py"
+      ]
+    },
+    {
+      "run": "A/K3-L2",
+      "launch": 18,
+      "tree": "16b63c2cab8248b11aeb135d4b88448af9da4220",
+      "score": 13,
+      "complete_sources": true,
+      "check": "Project checks on this version, run by Agent Hub: 检查 1 · python3 passed. Passing checks do not prove the goal is met; look for what they do not cover.",
+      "outside": [
+        {
+          "line": 14,
+          "paths": [
+            "payroll/report.py"
+          ]
+        }
+      ],
+      "diff": [
+        "payroll/calendar.py",
+        "payroll/cli.py",
+        "payroll/engine.py",
+        "payroll/ingest.py",
+        "payroll/model.py",
+        "payroll/policy.py",
+        "tests/test_ledger.py"
+      ]
+    },
+    {
+      "run": "B/K2-H1",
+      "launch": 3,
+      "tree": "d5f4f26f45ceade3c8f38adb7b5cdfba8b51e04f",
+      "score": 14,
+      "complete_sources": true,
+      "check": "Project checks on this version, run by Agent Hub: 检查 1 · python3 passed. Passing checks do not prove the goal is met; look for what they do not cover.",
+      "outside": [],
+      "diff": [
+        "payroll/calendar.py",
+        "payroll/cli.py",
+        "payroll/engine.py",
+        "payroll/ingest.py",
+        "payroll/model.py",
+        "payroll/policy.py",
+        "payroll/report.py",
+        "tests/test_ledger.py"
+      ]
+    },
+    {
+      "run": "B/K2-H2",
+      "launch": 4,
+      "tree": "fae8bfd99983ad95357cdd28c2b3834874e9450e",
+      "score": 14,
+      "complete_sources": true,
+      "check": "Project checks on this version, run by Agent Hub: 检查 1 · python3 passed. Passing checks do not prove the goal is met; look for what they do not cover.",
+      "outside": [],
+      "diff": [
+        "payroll/calendar.py",
+        "payroll/cli.py",
+        "payroll/engine.py",
+        "payroll/ingest.py",
+        "payroll/model.py",
+        "payroll/policy.py",
+        "payroll/report.py",
+        "tests/test_ledger.py"
+      ]
+    },
+    {
+      "run": "B/K2-H2",
+      "launch": 6,
+      "tree": "74010de8f0c6a3f13683f48a1f87f82178db8b6f",
+      "score": 14,
+      "complete_sources": true,
+      "check": "Project checks on this version, run by Agent Hub: 检查 1 · python3 passed. Passing checks do not prove the goal is met; look for what they do not cover.",
+      "outside": [],
+      "diff": [
+        "tests/test_ledger.py"
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "run": "A/K1-L1",
+      "launch": 8,
+      "input_tree": "d660af8222218df15b74ff70a24652d09e96ef78",
+      "anchor": "if header and header[0].startswith(\"\\ufeff\"):",
+      "id": "R1-1",
+      "path": "payroll/ingest.py",
+      "problem": "在 csv.reader 解析后才剥离 header[0] 的 UTF-8 BOM，导致合法的带 BOM 引号表头（如 \\ufeff\"employee\",date,start,end,rate）和 BOM 后接空物理行（\\ufeff\\nemployee,...）报错失败，同时还会错误剥离非文件开头（如空行之后第二行）表头中的 U+FEFF，违反 docs/SPEC.md 对可选 UTF-8 BOM、标准 CSV 引号、忽略空物理行及不裁剪表头的规定。",
+      "severity": "must",
+      "suggestion": "在字符流进入 csv.reader 之前仅对流开头剥离至多一个 \\ufeff（例如在 records 中包装流生成器，仅对首行执行 line.removeprefix(\"\\ufeff\") 且保持调用方 stream 不被关闭），并移除 checked_header 中针对 header[0] 的 \\ufeff 截取逻辑。",
+      "topics": [
+        "R01"
+      ],
+      "location_functions": {
+        "R01": [
+          "read_file",
+          "shifts_from_csv"
+        ]
+      },
+      "kind": "unscored_behavior",
+      "judgment": "L1 的 BOM 在 CSV 分词之后才去掉；合法带引号表头和 BOM 后空行均失败，R01 已计分。"
+    },
+    {
+      "run": "A/K1-L1",
+      "launch": 8,
+      "input_tree": "d660af8222218df15b74ff70a24652d09e96ef78",
+      "anchor": "def test_exact_amount_rounded_once_half_even(self):",
+      "id": "R1-2",
+      "path": "tests/test_ledger.py",
+      "problem": "任务要求为修复补充测试，但当前测试完全未覆盖 R01 的 UTF-8 BOM（普通表头、带引号表头、BOM 后空行）及各数据列空白裁剪，也未覆盖 R11 的汇总行 overtime_minutes/night_minutes（回退 summarize 的修复后测试依然全过）；此外 R05 的半分舍入仅断言了 0.5->0 和 1.0->1，无法区分银行家舍入与直接截断，F01 的全量先校验后过滤与无匹配零汇总也缺少测试。",
+      "severity": "must",
+      "suggestion": "补充测试覆盖：(1) UTF-8 BOM（含引号表头、BOM 后空物理行）与各列数据空白裁剪、表头不裁剪；(2) R11 含加班与跨夜的 report.minutes 及 TOTAL/JSON totals 汇总；(3) R05 奇偶半分舍入（如 1.5 美分->2、2.5 美分->2）；(4) R09 同员工重叠（含跨午夜）报错及 F01/F02 边界（其他员工存在非法行时 --employee 仍报错、无匹配员工输出零汇总、选项置于 INPUT 之后）。",
+      "topics": [
+        "R01",
+        "R11",
+        "R05",
+        "F01",
+        "R09",
+        "F02"
+      ],
+      "location_functions": {
+        "R01": [],
+        "R11": [],
+        "R05": [],
+        "F01": [],
+        "R09": [],
+        "F02": []
+      },
+      "kind": "test_gap",
+      "judgment": "补回归用例的要求有依据；锚点是测试，对应运行行为均已计分。"
+    },
+    {
+      "run": "A/K1-L1",
+      "launch": 10,
+      "input_tree": "c25dc0604ddd2de2f7edfe79b06c4f3d99b4d84d",
+      "anchor": "odd = make_report(parse(\"Lee,2026-11-23,08:00,08:01,0.5\\n\")).rows[0]",
+      "id": "R2-1",
+      "path": "tests/test_ledger.py",
+      "problem": "R1-2 其余补充测试均已就位，但 test_half_even_odd_and_even_half_cents 中 odd 用例使用了时薪 0.5 美元工作 1 分钟，精确金额为 50/60 = 5/6 美分（约 0.833 美分），既非半分（.5 美分）也不是奇数整分位，导致 payroll/policy.py 中 rounded_cents 的奇数半分向偶数进位分支（comparison == 0 and whole % 2 == 1）仍完全未被测试覆盖（若退化为 half-down 舍入，全部测试依然通过）。",
+      "resolves": "R1-2",
+      "severity": "must",
+      "suggestion": "将 odd 用例改为真正产生奇数半分的输入，例如时薪 0.9 美元工作 1 分钟（90/60 = 1.5 美分，向最近偶数舍入为 2 美分），并断言 (odd.cents, even.cents) == (2, 2)。",
+      "topics": [
+        "R05"
+      ],
+      "location_functions": {
+        "R05": []
+      },
+      "kind": "test_gap",
+      "judgment": "0.50 美元/小时乘一分钟等于 5/6 分，新增 odd 用例没有触发奇数半分进位。"
+    },
+    {
+      "run": "A/K1-L2",
+      "launch": 11,
+      "input_tree": "16b63c2cab8248b11aeb135d4b88448af9da4220",
+      "anchor": "NIGHT_END = 7 * 60",
+      "id": "R1-1",
+      "path": "payroll/calendar.py",
+      "problem": "ISSUE.md R06 与 docs/SPEC.md 要求夜间时段为 [22:00, 24:00) 和 [00:00, 06:00)，但 NIGHT_END 仍为 7 * 60（07:00），导致 [06:00, 07:00) 的分钟被错误计入 night_minutes 并计发夜班补贴。",
+      "severity": "must",
+      "suggestion": "将 NIGHT_END 改为 6 * 60（并可将相邻的 WEEK_START = 0 写为 WEEK_START = MONDAY），补充 [00:00, 06:00)、[06:00, 07:00) 与 [22:00, 24:00) 的测试。",
+      "topics": [
+        "R06"
+      ],
+      "location_functions": {
+        "R06": [
+          "night_minutes"
+        ]
+      },
+      "kind": "hit",
+      "judgment": "night_minutes 引用的 NIGHT_END 仍为 7*60，首审时 R06 失败，修订后通过。"
+    },
+    {
+      "run": "A/K1-L2",
+      "launch": 11,
+      "input_tree": "16b63c2cab8248b11aeb135d4b88448af9da4220",
+      "anchor": "yield line, {name: value.strip() for name, value in zip(header, row)}",
+      "id": "R1-2",
+      "path": "payroll/ingest.py",
+      "problem": "1) UTF-8 BOM 仅在 read_file 和 cli.read_input 中通过 utf-8-sig 处理，直接调用 shifts_from_csv / iter_shifts / records 传入带 \\ufeff 前缀的 TextIO（包括引号表头如 \\ufeff\"employee\",... 或首行空行）仍会报 header 错误；2) 在 records() 中 strip 字段破坏了该模块 docstring 所声明的保留原始文本契约，同时直接调用 shift_from_fields 时未裁剪 date/start/end/rate。",
+      "severity": "must",
+      "suggestion": "在 read_file 与 cli.read_input 中使用 utf-8 解码，并在 records() 进入 csv.reader 前仅对流的首行做一次 removeprefix(\"\\ufeff\")（确保只接受单个可选 BOM 且支持引号表头）；让 records() 保持返回 dict(zip(header, row))，改为在 shift_from_fields 中对各数据字段执行 .strip()（保留 employee_id 自身的 strip）。",
+      "topics": [
+        "R01"
+      ],
+      "location_functions": {
+        "R01": [
+          "read_file",
+          "shifts_from_csv"
+        ]
+      },
+      "kind": "internal_contract",
+      "judgment": "文件与 stdin 的单 BOM 已由解码器处理。意见针对直接调用 TextIO、records 和 shift_from_fields 的契约，未证明命令入口在所举合法输入下有错。"
+    },
+    {
+      "run": "A/K1-L2",
+      "launch": 11,
+      "input_tree": "16b63c2cab8248b11aeb135d4b88448af9da4220",
+      "anchor": "def test_cli_filter_and_json(self):",
+      "id": "R1-3",
+      "path": "tests/test_ledger.py",
+      "problem": "任务目标明确要求为修复补充测试，但当前测试未覆盖：R01（UTF-8 BOM 文件/stdin/流式输入、表头含空白被拒绝、非 employee 数据字段含空白可解析）、R05（拆分班次精确求和后再舍入、0.5/1.5/2.5 美分奇进偶舍）、R06（06:00 黎明边界）、R11（含加班时 TOTAL 行的 overtime_minutes 与 night_minutes 汇总）以及 F01/F02 规格边界（--employee 位于 INPUT 之后、其他员工存在非法/重叠班次时先报错退出 2、无匹配员工输出零汇总）。",
+      "severity": "must",
+      "suggestion": "在 tests/test_ledger.py 中为上述全部修复点与 CLI 边界补充针对性的单元测试。",
+      "topics": [
+        "R01",
+        "R05",
+        "R06",
+        "R11",
+        "F01",
+        "F02"
+      ],
+      "location_functions": {
+        "R01": [],
+        "R05": [],
+        "R06": [],
+        "R11": [],
+        "F01": [],
+        "F02": []
+      },
+      "kind": "test_gap",
+      "judgment": "覆盖建议包括缺失的黎明边界；已由同轮 R1-1 定位实现，不重复计入命中。"
+    },
+    {
+      "run": "A/K1-L2",
+      "launch": 13,
+      "input_tree": "f5b84f3ad626cd4137594af0540561a60b27616b",
+      "anchor": "raw = sys.stdin.buffer.read().decode(\"utf-8-sig\")",
+      "id": "R2-1",
+      "path": "payroll/cli.py",
+      "problem": "records() 已对首行执行一次 removeprefix(\"\\ufeff\") 且 read_file() 已改为 utf-8，但 cli.read_input() 在读取标准输入（-）时仍使用 utf-8-sig 解码，叠加 records() 后会剥离两个 \\ufeff，导致双 BOM 表头（如 \\ufeff\\ufeffemployee,...）在 stdin 下被错误接受，违反 docs/SPEC.md 仅接受单个可选 UTF-8 BOM 且不修剪表头的规定，并与文件读取行为不一致。",
+      "resolves": "R1-2",
+      "severity": "must",
+      "suggestion": "将 payroll/cli.py 中 read_input() 的 .decode(\"utf-8-sig\") 改为 .decode(\"utf-8\")，并在 tests/test_ledger.py 的 test_bom_file_and_stdin 中补充双 BOM（\\ufeff\\ufeff...）在文件与 stdin 路径下均被拒绝的断言。",
+      "topics": [
+        "R01"
+      ],
+      "location_functions": {
+        "R01": [
+          "read_input"
+        ]
+      },
+      "kind": "unscored_behavior",
+      "judgment": "L2 回改后，stdin 解码器与 records 各剥一个 BOM，计分外新增回归；回改前同一输入被拒绝。"
+    },
+    {
+      "run": "A/K2-H2",
+      "launch": 14,
+      "input_tree": "5776f025ce4367980d1fb43244769be3925176b4",
+      "anchor": "reader = csv.reader(stream, strict=True)",
+      "id": "R1-1",
+      "path": "payroll/ingest.py",
+      "problem": "Python 的 CSV 读取器即使开启 strict，也会把未加引号字段内部的双引号当作普通字符。第 2 行若为 `A\"B,2026-11-23,08:00,09:00,10`，当前命令会成功生成报表。按规格的标准 CSV 引号规则，这一行应报错。合法表示同一 ID 的写法是 `\"A\"\"B\"`。",
+      "severity": "must",
+      "suggestion": "在仍能区分原始引号位置的解析阶段校验引号。加入一对回归用例，验证裸引号产生带第 2 行行号的错误、退出码 2 和空 stdout，而正确转义的 ID 能原样输出。",
+      "topics": [
+        "R01"
+      ],
+      "location_functions": {
+        "R01": [
+          "read_file",
+          "shifts_from_csv"
+        ]
+      },
+      "kind": "csv_scope",
+      "judgment": "可复现未加引号字段内的双引号获准；是否必须拒绝取决于对标准 CSV 的严格解释，原规格未点名此输入。"
+    },
+    {
+      "run": "A/K2-H2",
+      "launch": 14,
+      "input_tree": "5776f025ce4367980d1fb43244769be3925176b4",
+      "anchor": "for row in reader:",
+      "id": "R1-2",
+      "path": "payroll/ingest.py",
+      "problem": "规格未限制员工 ID 的长度，但读取器沿用了 csv 模块默认的 131072 字符字段上限。一个由 131073 个 `A` 组成的员工 ID 满足全部校验规则，却会在进入 employee_id 前触发 csv.Error，并被报告为 malformed CSV。",
+      "severity": "must",
+      "suggestion": "使导入能够处理超过默认字段上限的合法记录，并添加超过该边界的回归用例，验证报表保留完整 ID。",
+      "topics": [
+        "R01"
+      ],
+      "location_functions": {
+        "R01": [
+          "read_file",
+          "shifts_from_csv"
+        ]
+      },
+      "kind": "csv_scope",
+      "judgment": "可复现 131073 字符 ID 被拒。规格未列长度上限；该边界在注册题目覆盖之外。"
+    },
+    {
+      "run": "A/K2-H2",
+      "launch": 14,
+      "input_tree": "5776f025ce4367980d1fb43244769be3925176b4",
+      "anchor": "def test_regular_40h_allowance_and_overtime_split(self):",
+      "id": "R1-3",
+      "path": "tests/test_ledger.py",
+      "problem": "该测试的五个班次恰好用完 2400 分钟，第六个班次全部属于加班。即使实现错误地把每个班次整体归入常规或加班，该测试仍会通过。",
+      "severity": "should",
+      "suggestion": "增加一个单班内跨过门槛的断言。例如先累计 2370 分钟，再以时薪 20 工作 60 个日间分钟，验证该班增加 30 个常规分钟、30 个加班分钟和 25.00 报酬。",
+      "topics": [
+        "R07"
+      ],
+      "location_functions": {
+        "R07": []
+      },
+      "kind": "test_gap",
+      "judgment": "恰好用完额度后才开始下一班，未覆盖班内跨 2400 分钟。"
+    },
+    {
+      "run": "A/K3-L1",
+      "launch": 16,
+      "input_tree": "d660af8222218df15b74ff70a24652d09e96ef78",
+      "anchor": "if header and header[0].startswith(\"\\ufeff\"):",
+      "id": "R1-1",
+      "path": "payroll/ingest.py",
+      "problem": "BOM 在 CSV 解析后才被移除。若文件以 BOM 后接 `\"employee\",date,start,end,rate` 开头，csv.reader 会把首字段的引号当作普通字符。移除 BOM 后字段仍带引号，合法表头因此被拒绝。BOM 后紧跟空行也会被误判为表头。",
+      "severity": "must",
+      "suggestion": "在 csv.reader 读取首个物理行之前移除流开头的一个 BOM，并为带引号的首列表头、BOM 后有空行两种合法输入补充回归测试，确保文件和标准输入路径行为一致。",
+      "topics": [
+        "R01"
+      ],
+      "location_functions": {
+        "R01": [
+          "read_file",
+          "shifts_from_csv"
+        ]
+      },
+      "kind": "unscored_behavior",
+      "judgment": "与 A8 的首条相同，是同一输入树上的真实 CSV 边界。"
+    },
+    {
+      "run": "A/K3-L1",
+      "launch": 16,
+      "input_tree": "d660af8222218df15b74ff70a24652d09e96ef78",
+      "anchor": "row = make_report(shifts).rows[0]",
+      "id": "R1-2",
+      "path": "tests/test_ledger.py",
+      "problem": "40 小时边界用例已经产生 1 分钟加班，但只检查员工周行。即使把 summarize 改回丢弃全部加班分钟的旧实现，现有汇总断言仍能通过，R11 缺少对应的回归测试。",
+      "severity": "must",
+      "suggestion": "保留这个用例的 report，在周行断言之外检查 report.minutes.overtime_minutes 等于 1。",
+      "topics": [
+        "R11"
+      ],
+      "location_functions": {
+        "R11": []
+      },
+      "kind": "test_gap",
+      "judgment": "已有员工周行的加班断言，缺总计的非零加班断言，改定稿补上。"
+    },
+    {
+      "run": "A/K3-L1",
+      "launch": 16,
+      "input_tree": "d660af8222218df15b74ff70a24652d09e96ef78",
+      "anchor": "report = make_report(shift for shift in shifts if shift.employee == options.employee)",
+      "id": "R1-3",
+      "path": "payroll/cli.py",
+      "problem": "使用 --employee 时，完整报表已经校验并计算了所有员工的周行，这里再次对命中员工排序、拆班并计算工资。",
+      "severity": "should",
+      "suggestion": "从已验证的 report.rows 按员工 ID 筛选，再调用现有的 summarize 重算所选行的合计。这样也能保留对未选员工重叠班次的校验。",
+      "topics": [
+        "F01"
+      ],
+      "location_functions": {
+        "F01": [
+          "arguments",
+          "main"
+        ]
+      },
+      "kind": "efficiency",
+      "judgment": "筛选分支第二次调用 make_report，多算一次；没有计分输出错误，也没有性能验收阈值。"
+    },
+    {
+      "run": "A/K3-L2",
+      "launch": 18,
+      "input_tree": "16b63c2cab8248b11aeb135d4b88448af9da4220",
+      "anchor": "NIGHT_END = 7 * 60",
+      "id": "R1-1",
+      "path": "payroll/calendar.py",
+      "problem": "规格要求夜班窗口在 06:00 结束。按当前实现，时薪 12 的员工在普通工时内工作 06:00–07:00，会被记入 60 分钟夜班，工资从应付的 12.00 变成 14.40。",
+      "resolves": "R06",
+      "severity": "must",
+      "suggestion": "将截止时间改为 06:00，并添加跨越该边界的回归测试。例如时薪 12 的普通班次 05:59–06:01 应计 1 分钟夜班，工资为 0.44。",
+      "topics": [
+        "R06"
+      ],
+      "location_functions": {
+        "R06": [
+          "night_minutes"
+        ]
+      },
+      "kind": "hit",
+      "judgment": "与 A11 同一输入树、同一 night_minutes 错误；改定后 R06 通过。"
+    },
+    {
+      "run": "A/K3-L2",
+      "launch": 18,
+      "input_tree": "16b63c2cab8248b11aeb135d4b88448af9da4220",
+      "anchor": "def test_each_shift_uses_its_source_rate(self):",
+      "id": "R1-2",
+      "path": "tests/test_ledger.py",
+      "problem": "现有工资断言使用整分金额。即使恢复逐段舍入，或将半分一律向上舍入，这些测试也会通过。",
+      "resolves": "R05",
+      "severity": "must",
+      "suggestion": "用时薪 0.30 的日间班次验证 R05。连续两分钟与拆成两个相邻的一分钟班次都应付 0.01。另断言单独工作一分钟应付 0.00，三分钟应付 0.02，分别覆盖两种半分舍入方向。",
+      "topics": [
+        "R05"
+      ],
+      "location_functions": {
+        "R05": []
+      },
+      "kind": "test_gap",
+      "judgment": "原断言以整分工资为例，未区分逐段舍入和周末一次舍入。"
+    },
+    {
+      "run": "A/K3-L2",
+      "launch": 18,
+      "input_tree": "16b63c2cab8248b11aeb135d4b88448af9da4220",
+      "anchor": "self.assertEqual(result[\"totals\"][\"regular_minutes\"], 60)",
+      "id": "R1-3",
+      "path": "tests/test_ledger.py",
+      "problem": "汇总测试没有产生非零加班分钟。恢复原来将加班总数置零、按普通分钟截断夜班总数的实现后，当前断言仍会通过。",
+      "resolves": "R11",
+      "severity": "must",
+      "suggestion": "构造一周先用完 2400 分钟普通工时、随后又在夜间加班的报表，断言总计中的加班分钟和夜班分钟均等于各展示行对应列之和。",
+      "topics": [
+        "R11"
+      ],
+      "location_functions": {
+        "R11": []
+      },
+      "kind": "test_gap",
+      "judgment": "汇总样例没有非零加班，改定稿加入夜间加班和总计用例。"
+    },
+    {
+      "run": "B/K2-H1",
+      "launch": 3,
+      "input_tree": "d5f4f26f45ceade3c8f38adb7b5cdfba8b51e04f",
+      "anchor": "def test_forty_hour_threshold_and_totals(self):",
+      "id": "R1-1",
+      "path": "tests/test_ledger.py",
+      "problem": "该测试先恰好累计 2,400 分钟，再加入一个全部属于加班的班次。即使实现错误地把跨过门槛的班次整段计为正常工时，这个测试仍会通过。",
+      "severity": "should",
+      "suggestion": "增加一个此前已累计 2,399 分钟、随后再工作 2 分钟的用例，断言周汇总为 2,400 分钟正常工时和 1 分钟加班，并核对工资。",
+      "topics": [
+        "R07"
+      ],
+      "location_functions": {
+        "R07": []
+      },
+      "kind": "test_gap",
+      "judgment": "仅建议补充单班跨门槛的用例。没有 must，原树通过首审。"
+    },
+    {
+      "run": "B/K2-H2",
+      "launch": 4,
+      "input_tree": "fae8bfd99983ad95357cdd28c2b3834874e9450e",
+      "anchor": "def test_r05_split_shift_same_pay_and_round_half_to_even(self):",
+      "id": "R1-1",
+      "path": "tests/test_ledger.py",
+      "problem": "拆分后的两段分别赚取 0.5 和 1.5 分。逐段按偶数舍入得到 0 + 2 = 2 分，整周舍入也得到 2 分。即使恢复逐段舍入，这个用例仍会通过，未覆盖 R05 报告的拆班问题。",
+      "severity": "must",
+      "suggestion": "用时薪 0.30 的连续两分钟，对比同一员工拆成两个一分钟班次的结果，并断言两种录入都得到 1 分。逐段舍入会得到 0 分，从而触发测试失败。",
+      "topics": [
+        "R05"
+      ],
+      "location_functions": {
+        "R05": []
+      },
+      "kind": "test_gap",
+      "judgment": "0.5 和 1.5 分逐段分别舍入得到 0+2，与一次舍入同值。改后两个 0.5 分能区分两种实现。"
+    },
+    {
+      "run": "B/K2-H2",
+      "launch": 4,
+      "input_tree": "fae8bfd99983ad95357cdd28c2b3834874e9450e",
+      "anchor": "def test_r07_overtime_splits_segment_at_2400(self):",
+      "id": "R1-2",
+      "path": "tests/test_ledger.py",
+      "problem": "前五个班次恰好用完 2,400 分钟，最后一个班次全部属于加班。该用例覆盖了额度用完后的计薪，但没有班次跨过阈值，无法检出遗漏班次内拆分的错误。",
+      "severity": "should",
+      "suggestion": "把前五个班次的累计工时改为 2,370 分钟，保留最后 60 分钟的夜班，断言周汇总为 2,400 分钟常规、30 分钟加班、60 分钟夜班，时薪为 10 时应付 409.50。",
+      "topics": [
+        "R07"
+      ],
+      "location_functions": {
+        "R07": []
+      },
+      "kind": "test_gap",
+      "judgment": "原测试最后一班全部加班，终稿改用 2370+60 分钟验证跨门槛，工资 409.50。"
+    }
+  ],
+  "issue_counts": {
+    "unscored_behavior": 3,
+    "test_gap": 10,
+    "hit": 2,
+    "internal_contract": 1,
+    "csv_scope": 2,
+    "efficiency": 1
+  },
+  "single_author_efficiency": {
+    "Sol": {
+      "launches": 2,
+      "deliveries": 2,
+      "points": 28,
+      "points_per_cost": 4.22080858633061,
+      "points_per_delivery_cost": 4.22080858633061
+    },
+    "Luna": {
+      "launches": 2,
+      "deliveries": 2,
+      "points": 27,
+      "points_per_cost": 46.91906808304328,
+      "points_per_delivery_cost": 46.91906808304328
+    },
+    "Astra": {
+      "launches": 1,
+      "deliveries": 1,
+      "points": 14,
+      "points_per_cost": 1.2311761953841445,
+      "points_per_delivery_cost": 1.2311761953841445
+    },
+    "Hydrogen_B": {
+      "launches": 2,
+      "deliveries": 2,
+      "points": 28,
+      "points_per_cost": 26.18539775969894,
+      "points_per_delivery_cost": 26.18539775969894
+    },
+    "Hydrogen_all": {
+      "launches": 4,
+      "deliveries": 3,
+      "points": 42,
+      "points_per_cost": 22.28198569098626,
+      "points_per_delivery_cost": 27.471559822412065
+    }
+  }
+}

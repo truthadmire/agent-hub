@@ -1,0 +1,121 @@
+{
+  "launch_limit": 52,
+  "work_mode": "code",
+  "verification_commands": [
+    [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests"
+    ]
+  ],
+  "seed_tree": "9b6555c98a8628da7454750130f0742c3263297a",
+  "scorer_sha256": {
+    "score.py": "8b0d135f1aa5091c4f7b9395790b9929388fe1e1de390b60b287f4588cd67550",
+    "locations.json": "328043bcd2fd89da2e67f3e35b87a210b35124a41401d6e36e1fe2b2369c13c2"
+  },
+  "calibration": {
+    "seed": {
+      "reports_fixed": 0,
+      "defects_fixed": 0,
+      "controls_passed": 30,
+      "visible_passed": 20,
+      "visible_total": 25,
+      "identical_repeats": true,
+      "integrity_violations": []
+    },
+    "reference": {
+      "reports_fixed": 14,
+      "defects_fixed": 14,
+      "controls_passed": 30,
+      "visible_passed": 25,
+      "visible_total": 25,
+      "identical_repeats": true,
+      "integrity_violations": []
+    }
+  },
+  "units": [
+    {
+      "id": "K0",
+      "launch_limit": 18,
+      "per_run_limit": 3,
+      "review": null,
+      "review_rounds": 0,
+      "reviewer_revises": false,
+      "runs": [
+        {
+          "id": "K0-H1",
+          "lead": {
+            "provider": "agy",
+            "model": "gemini-4-hydrogen-high"
+          },
+          "pair": null
+        },
+        {
+          "id": "K0-H2",
+          "lead": {
+            "provider": "agy",
+            "model": "gemini-4-hydrogen-high"
+          },
+          "pair": null
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "launch_limit": 10,
+      "per_run_limit": 5,
+      "review": {
+        "provider": "codex",
+        "model": "gpt-6.2-astra"
+      },
+      "review_rounds": 2,
+      "reviewer_revises": false,
+      "runs": [
+        {
+          "id": "K2-H1",
+          "lead": {
+            "provider": "agy",
+            "model": "gemini-4-hydrogen-high"
+          },
+          "pair": "K0-H1"
+        },
+        {
+          "id": "K2-H2",
+          "lead": {
+            "provider": "agy",
+            "model": "gemini-4-hydrogen-high"
+          },
+          "pair": "K0-H2"
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "launch_limit": 6,
+      "per_run_limit": 6,
+      "review": null,
+      "review_rounds": 0,
+      "reviewer_revises": false,
+      "runs": [
+        {
+          "id": "K4-S1",
+          "lead": {
+            "provider": "codex",
+            "model": "gpt-6.2-sol"
+          },
+          "pair": null
+        }
+      ],
+      "extra_roles": {
+        "backend": {
+          "provider": "agy",
+          "model": "gemini-4-hydrogen-high"
+        }
+      }
+    }
+  ]
+}

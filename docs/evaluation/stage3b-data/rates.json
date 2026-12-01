@@ -1,0 +1,62 @@
+{
+  "codex": {
+    "unit": "credits",
+    "rate_unit": "credits per million tokens",
+    "source": "https://learn.chatgpt.com/docs/pricing#token-rates",
+    "archive": "economy-pair-data/credit-rates.json",
+    "as_of": "2026-11-29",
+    "models": {
+      "gpt-6.2-astra": {
+        "uncached": 200,
+        "cached": 10,
+        "output": 1000
+      },
+      "gpt-6-luna": {
+        "uncached": 2.5,
+        "cached": 0.25,
+        "output": 12.5
+      },
+      "gpt-6.2-sol": {
+        "uncached": 50,
+        "cached": 2.5,
+        "output": 250,
+        "source": "https://learn.chatgpt.com/docs/pricing#token-rates",
+        "queried_sgt": "2026-11-29"
+      }
+    }
+  },
+  "agy": {
+    "unit": "USD",
+    "rate_unit": "USD per million tokens",
+    "source": "https://cloud.google.com/model-garden/pricing?hl=pt-br",
+    "queried_sgt": "2026-11-29",
+    "scope": "Gemini Enterprise Agent Platform API, Standard, Global, text output including reasoning, implicit cache reads. Carbon rate displayed through 2026-11-30; promotion shown as credits back.",
+    "usage_schema": "https://antigravity.google/docs/cli/headless/",
+    "models": {
+      "gemini-4-hydrogen-high": {
+        "api_model": "gemini-4-hydrogen",
+        "uncached": 1.5,
+        "cached": 0.075,
+        "output": 7.5
+      },
+      "gemini-4-neon-high": {
+        "api_model": "gemini-4-neon",
+        "uncached": 3,
+        "cached": 0.15,
+        "output": 15
+      },
+      "gemini-4-carbon-medium": {
+        "api_model": "gemini-4-carbon",
+        "uncached": 2,
+        "cached": 0.1,
+        "output": 10,
+        "from_2026_12_01": {
+          "uncached": 4,
+          "cached": 0.2,
+          "output": 20
+        }
+      }
+    }
+  },
+  "actual_subscription_debit": null
+}

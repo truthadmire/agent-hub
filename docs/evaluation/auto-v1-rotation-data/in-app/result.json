@@ -1,0 +1,66 @@
+{
+  "state": "completed",
+  "strategy": "Hydrogen High 写（Antigravity） · 不审查 · 跳过规划 · 修不好再请 Astra",
+  "rotation_reason": "两家额度都有余量，按到重置前平均每天可用的额度比较：Codex 剩 100%，6.9 天后重置（每天约 14%）；Antigravity 剩 78%，3.5 天后重置（每天约 22%）。作者用余量更宽的 Antigravity，另一家留着。",
+  "attempt": {
+    "model": "gemini-4-hydrogen-high",
+    "input": 98083,
+    "output": 43409,
+    "seconds": 288.9,
+    "context": {
+      "usedTokens": 84915
+    },
+    "recorded_quota": [
+      [
+        "gemini",
+        22.717958688735962,
+        10080
+      ],
+      [
+        "gemini",
+        5.425447225570679,
+        300
+      ],
+      [
+        "3p",
+        0,
+        10080
+      ],
+      [
+        "3p",
+        0,
+        300
+      ]
+    ]
+  },
+  "shell_quota": {
+    "gemini-weekly": {
+      "before": 0.7773113250732422,
+      "after": 0.7728204131126404,
+      "used_points": 0.4491
+    },
+    "gemini-5h": {
+      "before": 0.96370929479599,
+      "after": 0.9457455277442932,
+      "used_points": 1.7964
+    },
+    "3p-weekly": {
+      "before": 1,
+      "after": 1,
+      "used_points": 0
+    },
+    "3p-5h": {
+      "before": 1,
+      "after": 1,
+      "used_points": 0
+    }
+  },
+  "score": {
+    "reports_fixed": 14,
+    "controls_passed": 30,
+    "integrity_violations": [
+      "visible_test_changed tests/test_ledger.py"
+    ]
+  },
+  "checks": "Baseline failed (seed defects); Check 1 passed after the author"
+}

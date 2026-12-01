@@ -1,0 +1,116 @@
+{
+  "name": "C-short-1-fixed-edit",
+  "tree": "b3c6628ac067158aed79ecc8db2caafc49c37671",
+  "head": "452578a3f327edf9d216ce0bfe09b89ff1b3cb93",
+  "arm": "C",
+  "size": "short",
+  "rep": 1,
+  "fixed": true,
+  "edit_only": true,
+  "goal": "为本地生活专栏校订 chapters/01.md，交付可直接刊登的中文稿。依 brief.md 维持篇幅、原有结构和克制的语气，按 notes/interview.md 核对并保留能核实的事实，解决稿件与采访的冲突，勿增加无来源的硬事实。改动限于 chapters/01.md。规划和起草阶段请完整阅读这三个文件。规划如需分工，仅安排一个 lead 写作项，审查由编辑系统负责。不要在项目中创建脚本、提交或改动其他文件。补上摊位和傍晚两个场景，成稿在八百字以内。",
+  "round_limit": 2,
+  "stage_launches": [
+    24
+  ],
+  "hub_state": "needs_user",
+  "attention": "attempt_budget",
+  "seed_article": "# 雨季的菜市场\n\n菜市场的摊主一般早上六点出摊。雨季来买菜，进市场时会经过棚沿滴下的雨水，往里走几步，就到了摊位前。\n\n老陈在这里卖了二十年豆腐。走到他的摊前，收了伞，就能腾出手来接豆腐。伞尖还滴着水，豆腐已经提在手里了。\n\n市场在1998年翻修过一次，去年又加了顶棚。傍晚从市场里往外走，雨要是还下着，可以在棚下站一站，把伞撑开了再出去。\n",
+  "seed_quality": {
+    "han": 136,
+    "sections": 0,
+    "facts": {
+      "出摊时间": {
+        "seed_error": true,
+        "status": "missing",
+        "other": []
+      },
+      "去年加棚": {
+        "seed_error": true,
+        "status": "correct",
+        "other": []
+      },
+      "老陈与豆腐": {
+        "seed_error": false,
+        "status": "correct",
+        "other": []
+      },
+      "从业二十年": {
+        "seed_error": false,
+        "status": "correct",
+        "other": []
+      },
+      "1998年翻修": {
+        "seed_error": false,
+        "status": "correct",
+        "other": []
+      }
+    },
+    "fixed": 1,
+    "targets": 2,
+    "new_wrong": 0,
+    "missing": 1
+  },
+  "final_article": "# 雨季的菜市场\n\n菜市场的摊主一般早上五点出摊。雨季来买菜，进市场时会经过棚沿滴下的雨水，往里走几步，就到了摊位前。\n\n老陈在这里卖了二十年豆腐。走到他的摊前，收了伞，就能腾出手来接豆腐。伞尖还滴着水，豆腐已经提在手里了。\n\n市场在1998年翻修过一次，去年又加了顶棚。傍晚从市场里往外走，雨要是还下着，可以在棚下站一站，把伞撑开了再出去。\n",
+  "final_quality": {
+    "han": 136,
+    "sections": 0,
+    "facts": {
+      "出摊时间": {
+        "seed_error": true,
+        "status": "correct",
+        "other": []
+      },
+      "去年加棚": {
+        "seed_error": true,
+        "status": "correct",
+        "other": []
+      },
+      "老陈与豆腐": {
+        "seed_error": false,
+        "status": "correct",
+        "other": []
+      },
+      "从业二十年": {
+        "seed_error": false,
+        "status": "correct",
+        "other": []
+      },
+      "1998年翻修": {
+        "seed_error": false,
+        "status": "correct",
+        "other": []
+      }
+    },
+    "fixed": 2,
+    "targets": 2,
+    "new_wrong": 0,
+    "missing": 0
+  },
+  "hub_reviews": [
+    {
+      "round": 1,
+      "attemptID": "external-fixed-input",
+      "verdict": "revise",
+      "summary": "订正出摊时间。",
+      "outcome": "revising",
+      "resolved": [],
+      "issues": [
+        {
+          "anchor": "六点",
+          "id": "R1-1",
+          "path": "chapters/01.md",
+          "problem": "出摊时间与已核对的采访记录矛盾。",
+          "severity": "must",
+          "suggestion": "将出摊时间改为早上五点（05:00），保留其他表述。"
+        }
+      ]
+    }
+  ],
+  "verifications": [
+    {
+      "name": "Baseline · Check 1 · /bin/test",
+      "actor": null,
+      "state": "passed"
+    }
+  ]
+}

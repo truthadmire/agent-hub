@@ -1,0 +1,258 @@
+{
+  "rollout-2026-11-29T21-08-48-01a2276c-1c5c-7500-83f4-6b028179d588.jsonl": [
+    {
+      "timestamp": "2026-11-29T13:08:58.043Z",
+      "info": {
+        "total_token_usage": {
+          "input_tokens": 21990,
+          "cached_input_tokens": 13696,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 114,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 22104
+        },
+        "last_token_usage": {
+          "input_tokens": 21990,
+          "cached_input_tokens": 13696,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 114,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 22104
+        },
+        "last_usage_includes_reasoning": true,
+        "model_context_window": 258400
+      },
+      "rate_limits": {
+        "limit_id": "codex",
+        "limit_name": null,
+        "primary": {
+          "used_percent": 76.0,
+          "window_minutes": 10080,
+          "resets_at": 1796199342
+        },
+        "secondary": null,
+        "credits": {
+          "has_credits": false,
+          "unlimited": false,
+          "balance": "0"
+        },
+        "individual_limit": null,
+        "spend_control_reached": null,
+        "plan_type": "prolite",
+        "rate_limit_reached_type": null
+      }
+    },
+    {
+      "timestamp": "2026-11-29T13:09:11.231Z",
+      "info": {
+        "total_token_usage": {
+          "input_tokens": 54344,
+          "cached_input_tokens": 35712,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 681,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 55025
+        },
+        "last_token_usage": {
+          "input_tokens": 32354,
+          "cached_input_tokens": 22016,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 567,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 32921
+        },
+        "last_usage_includes_reasoning": true,
+        "model_context_window": 258400
+      },
+      "rate_limits": {
+        "limit_id": "codex",
+        "limit_name": null,
+        "primary": {
+          "used_percent": 76.0,
+          "window_minutes": 10080,
+          "resets_at": 1796199342
+        },
+        "secondary": null,
+        "credits": {
+          "has_credits": false,
+          "unlimited": false,
+          "balance": "0"
+        },
+        "individual_limit": null,
+        "spend_control_reached": null,
+        "plan_type": "prolite",
+        "rate_limit_reached_type": null
+      }
+    }
+  ],
+  "rollout-2026-11-29T21-09-16-01a2276c-920d-7432-87da-a0d6af37a0c8.jsonl": [
+    {
+      "timestamp": "2026-11-29T13:09:25.317Z",
+      "info": {
+        "total_token_usage": {
+          "input_tokens": 17634,
+          "cached_input_tokens": 13696,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 69,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 17703
+        },
+        "last_token_usage": {
+          "input_tokens": 17634,
+          "cached_input_tokens": 13696,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 69,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 17703
+        },
+        "last_usage_includes_reasoning": true,
+        "model_context_window": 258400
+      },
+      "rate_limits": {
+        "limit_id": "codex",
+        "limit_name": null,
+        "primary": {
+          "used_percent": 76.0,
+          "window_minutes": 10080,
+          "resets_at": 1796199342
+        },
+        "secondary": null,
+        "credits": {
+          "has_credits": false,
+          "unlimited": false,
+          "balance": "0"
+        },
+        "individual_limit": null,
+        "spend_control_reached": null,
+        "plan_type": "prolite",
+        "rate_limit_reached_type": null
+      }
+    },
+    {
+      "timestamp": "2026-11-29T13:09:29.804Z",
+      "info": {
+        "total_token_usage": {
+          "input_tokens": 39180,
+          "cached_input_tokens": 27392,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 125,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 39305
+        },
+        "last_token_usage": {
+          "input_tokens": 21546,
+          "cached_input_tokens": 13696,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 56,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 21602
+        },
+        "last_usage_includes_reasoning": true,
+        "model_context_window": 258400
+      },
+      "rate_limits": {
+        "limit_id": "codex",
+        "limit_name": null,
+        "primary": {
+          "used_percent": 76.0,
+          "window_minutes": 10080,
+          "resets_at": 1796199342
+        },
+        "secondary": null,
+        "credits": {
+          "has_credits": false,
+          "unlimited": false,
+          "balance": "0"
+        },
+        "individual_limit": null,
+        "spend_control_reached": null,
+        "plan_type": "prolite",
+        "rate_limit_reached_type": null
+      }
+    },
+    {
+      "timestamp": "2026-11-29T13:09:38.626Z",
+      "info": {
+        "total_token_usage": {
+          "input_tokens": 60806,
+          "cached_input_tokens": 48896,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 478,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 61284
+        },
+        "last_token_usage": {
+          "input_tokens": 21626,
+          "cached_input_tokens": 21504,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 353,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 21979
+        },
+        "last_usage_includes_reasoning": true,
+        "model_context_window": 258400
+      },
+      "rate_limits": {
+        "limit_id": "codex",
+        "limit_name": null,
+        "primary": {
+          "used_percent": 76.0,
+          "window_minutes": 10080,
+          "resets_at": 1796199342
+        },
+        "secondary": null,
+        "credits": {
+          "has_credits": false,
+          "unlimited": false,
+          "balance": "0"
+        },
+        "individual_limit": null,
+        "spend_control_reached": null,
+        "plan_type": "prolite",
+        "rate_limit_reached_type": null
+      }
+    },
+    {
+      "timestamp": "2026-11-29T13:09:47.469Z",
+      "info": {
+        "total_token_usage": {
+          "input_tokens": 83008,
+          "cached_input_tokens": 70784,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 757,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 83765
+        },
+        "last_token_usage": {
+          "input_tokens": 22202,
+          "cached_input_tokens": 21888,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 279,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 22481
+        },
+        "last_usage_includes_reasoning": true,
+        "model_context_window": 258400
+      },
+      "rate_limits": {
+        "limit_id": "codex",
+        "limit_name": null,
+        "primary": {
+          "used_percent": 76.0,
+          "window_minutes": 10080,
+          "resets_at": 1796199342
+        },
+        "secondary": null,
+        "credits": {
+          "has_credits": false,
+          "unlimited": false,
+          "balance": "0"
+        },
+        "individual_limit": null,
+        "spend_control_reached": null,
+        "plan_type": "prolite",
+        "rate_limit_reached_type": null
+      }
+    }
+  ]
+}

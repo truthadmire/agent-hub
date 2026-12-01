@@ -1,0 +1,233 @@
+diff -ruN a b/paper/refs.bib
+--- a/paper/refs.bib	2026-11-30 19:43:31
++++ b/paper/refs.bib	2026-11-30 20:38:04
+@@ -117,6 +117,14 @@
+   year      = {2017}
+ }
+ 
++@inproceedings{okafor2024speechadapterbench,
++  author    = {Okafor, N. and Lindqvist, E. and Mehta, R.},
++  title     = {{SpeechAdapterBench}: A Benchmark for Parameter-Efficient Adaptation of Speech Encoders},
++  booktitle = {Proceedings of Interspeech},
++  pages     = {1201--1205},
++  year      = {2024}
++}
++
+ @inproceedings{voita2019heads,
+   author    = {Voita, Elena and Talbot, David and Moiseev, Fedor and Sennrich, Rico and Titov, Ivan},
+   title     = {Analyzing Multi-Head Self-Attention: Specialized Heads Do the Heavy Lifting, the Rest Can Be Pruned},
+diff -ruN a b/paper/sections/abstract.tex
+--- a/paper/sections/abstract.tex	2026-11-30 19:42:57
++++ b/paper/sections/abstract.tex	2026-11-30 20:38:04
+@@ -1,3 +1,3 @@
+ \begin{abstract}
+-Large self-supervised speech encoders transfer well to new languages, but fully fine-tuning them for every low-resource language is expensive in compute and storage. Low-rank adaptation (LoRA) reduces this cost, yet a single static rank applied to every layer wastes capacity in layers that need little change and starves layers that need more. We propose GatedLoRA, which pairs each low-rank update with a learned scalar gate and anneals the effective rank during training. On three low-resource languages from a read-speech benchmark (Swahili, Tamil and Quechua), GatedLoRA achieves a 12.4\% relative word error rate (WER) reduction over LoRA while training only a small fraction of the encoder's parameters. GatedLoRA also matches or improves on full fine-tuning in every language we test. We release code and trained adapters.
++Large self-supervised speech encoders transfer well to new languages, but full fine-tuning for each low-resource language is costly in compute and storage. Low-rank adaptation (LoRA) reduces this cost, yet a uniform static rank wastes capacity in layers needing little change and starves others. We propose GatedLoRA, which pairs each low-rank update with a learned scalar gate and anneals rank during training. On Swahili, Tamil and Quechua from a read-speech benchmark, GatedLoRA achieves an 8.1\% relative reduction in average word error rate (WER) over LoRA (29.4\% to 27.0\%; 6.3\%--10.2\% per language) while training 2.6M parameters (0.8\% of full fine-tuning). It also achieves lower mean WER than full fine-tuning on all three languages, with statistically significant gains over LoRA on Swahili and Tamil. We release code and trained adapters.
+ \end{abstract}
+diff -ruN a b/paper/sections/discussion.tex
+--- a/paper/sections/discussion.tex	2026-11-30 19:42:57
++++ b/paper/sections/discussion.tex	2026-11-30 20:38:04
+@@ -5,6 +5,6 @@
+ 
+ The learned gate pattern also gives a small window into the encoder. Layers that keep open gates are the ones probing studies associate with language-specific information, which suggests that the gate values could serve as a cheap diagnostic of where a pre-trained model needs to change for a new language.
+ 
+-Our method has limitations. We tested a single encoder and a single read-speech benchmark, with ten hours of training data per language. We have not studied conversational or noisy speech. The rank schedule uses fixed truncation points, which we did not tune.
++Our work has limitations. We evaluated one encoder and one read-speech benchmark with ten hours per language, and did not test spontaneous, conversational or noisy speech (such as the spontaneous Yoruba subset of FLEURS) or tune the fixed rank-truncation schedule. Moreover, cross-seed variance is larger on Quechua, where the gain over LoRA is not statistically significant ($p = 0.180$).
+ 
+-Overall, the results show that GatedLoRA generalizes to all languages and provides a simple default for adapting speech encoders to new languages. In future work we plan to combine gating with AdaLoRA-style importance scores~\cite{zhang2023adalora} and to study whether gates learned for one language can initialize training for a related one.
++On the three tested read-speech languages (Swahili, Tamil and Quechua), GatedLoRA improves mean WER over LoRA while training 2.6M parameters (0.8\% of full fine-tuning), with statistically significant gains on Swahili and Tamil. Broader generalization to other languages, spontaneous speech, and different architectures---alongside AdaLoRA-style importance scores~\cite{zhang2023adalora} and cross-lingual gate initialization---remains future work.
+diff -ruN a b/paper/sections/experiments.tex
+--- a/paper/sections/experiments.tex	2026-11-30 19:42:57
++++ b/paper/sections/experiments.tex	2026-11-30 20:38:04
+@@ -11,27 +11,29 @@
+ \paragraph{Metric.} We report word error rate (WER, \%) on the test sets without an external language model.
+ 
+ \subsection{Main results}
+-Table~\ref{tab:main} shows the main results. GatedLoRA has the lowest WER on all three languages. Compared with LoRA, it reduces WER by 2.5 points on Swahili, 3.4 points on Tamil and 2.2 points on Quechua. It also improves on full fine-tuning in all three languages while training far fewer parameters. GatedLoRA consistently and significantly outperforms LoRA on all three languages. Prompt tuning is the weakest method, which matches earlier observations that input prompts alone give the frozen encoder little room to adapt to new phonologies.
++Table~\ref{tab:main} reports trainable parameters (including the CTC output layer) and test WER (mean $\pm$ sample standard deviation over three seeds) on Swahili, Tamil and Quechua. GatedLoRA achieves the lowest mean WER on all three languages while training 2.6M parameters (0.8\% of FullFT's 315.0M)---0.2M more than LoRA (2.4M) and fewer than adapters (3.1M). Prompt tuning trains the fewest parameters (0.8M) but performs worst, consistent with prior work showing input prompts give frozen encoders limited capacity for new phonologies~\cite{chen2023speechprompt}.
+ 
++Over LoRA, GatedLoRA lowers mean WER by 2.5 points on Swahili, 2.4 on Tamil and 2.2 on Quechua, reducing the three-language average from 29.4\% to 27.0\% (8.1\% relative). Paired bootstrap tests (10,000 resamples) against LoRA show statistically significant gains on Swahili ($p = 0.004$) and Tamil ($p = 0.021$), whereas the Quechua gain does not reach significance ($p = 0.180$), reflecting larger cross-seed variance ($\pm 1.2$ vs.\ $\pm 0.9$). GatedLoRA also attains lower mean WER than FullFT on all three languages.
++
+ \begin{table}[t]
+ \centering
+-\caption{Test WER (\%, lower is better), mean over three seeds.}
++\caption{Trainable parameters (M, including the CTC output layer) and test WER (\%, lower is better), reported as mean $\pm$ sample standard deviation over three seeds.}
+ \label{tab:main}
+-\begin{tabular}{lccc}
++\begin{tabular}{lcccc}
+ \toprule
+-Method & Swahili & Tamil & Quechua \\
++Method & Params (M) & Swahili & Tamil & Quechua \\
+ \midrule
+-FullFT & 22.9 & 26.4 & 34.8 \\
+-LoRA & 24.6 & 28.3 & 35.2 \\
+-Adapter & 25.1 & 28.9 & 35.9 \\
+-Prompt tuning & 27.8 & 31.5 & 38.2 \\
+-GatedLoRA (ours) & \textbf{22.1} & \textbf{25.9} & \textbf{33.0} \\
++FullFT & 315.0 & $22.9 \pm 0.3$ & $26.4 \pm 0.4$ & $34.8 \pm 0.6$ \\
++LoRA & 2.4 & $24.6 \pm 0.4$ & $28.3 \pm 0.5$ & $35.2 \pm 0.9$ \\
++Adapter & 3.1 & $25.1 \pm 0.5$ & $28.9 \pm 0.4$ & $35.9 \pm 0.8$ \\
++Prompt tuning & 0.8 & $27.8 \pm 0.6$ & $31.5 \pm 0.7$ & $38.2 \pm 1.1$ \\
++GatedLoRA (ours) & 2.6 & $\mathbf{22.1} \pm 0.3$ & $\mathbf{25.9} \pm 0.4$ & $\mathbf{33.0} \pm 1.2$ \\
+ \bottomrule
+ \end{tabular}
+ \end{table}
+ 
+ \subsection{Ablation}
+-Table~\ref{tab:ablation} reports the WER averaged over the three languages for variants of GatedLoRA. Removing the gate increases WER by 3.1 points, which makes it the most important component. Removing rank annealing and training at a fixed rank of 8 costs 0.6 points, and a fixed rank of 4 costs 0.9 points.
++Table~\ref{tab:ablation} reports the WER averaged over the three languages for variants of GatedLoRA. Removing the gate increases average WER by 1.3 points (from 27.0\% to 28.3\%), making it the largest degradation among the ablated components. Removing rank annealing and training at a fixed rank of 8 costs 0.6 points (27.6\%), and a fixed rank of 4 costs 0.9 points (27.9\%).
+ 
+ \begin{table}[t]
+ \centering
+diff -ruN a b/paper/sections/introduction.tex
+--- a/paper/sections/introduction.tex	2026-11-30 19:42:57
++++ b/paper/sections/introduction.tex	2026-11-30 20:38:04
+@@ -1,17 +1,17 @@
+ \section{Introduction}
+ \label{sec:intro}
+ 
+-Automatic speech recognition (ASR) for low-resource languages has improved quickly since large encoders pre-trained with self-supervision became widely available~\cite{baevski2020wav2vec,hsu2021hubert}. A practitioner who wants a recognizer for a new language typically takes such an encoder and fine-tunes all of its weights on a few hours of transcribed speech~\cite{conneau2021xlsr}. This recipe works, but it has two costs that grow with the number of languages. First, each fine-tuned model is a full copy of a 300-million-parameter network, which makes serving many languages from one device or one server awkward. Second, full fine-tuning on a few hours of data is unstable: results vary across random seeds, and the model can forget useful representations learned during pre-training~\cite{pasad2021layerwise}.
++Automatic speech recognition (ASR) for low-resource languages has improved rapidly with large self-supervised encoders~\cite{baevski2020wav2vec,hsu2021hubert}. Fine-tuning all encoder weights on a few hours of transcribed speech works well~\cite{conneau2021xlsr}, but incurs two costs as languages scale. First, each model is a full copy of a 315-million-parameter network, making multi-language serving expensive. Second, full fine-tuning on limited data is unstable across seeds and risks forgetting pre-trained representations~\cite{pasad2021layerwise}.
+ 
+-Parameter-efficient fine-tuning addresses both costs by freezing the encoder and training a small number of new parameters. Bottleneck adapters insert small feed-forward modules between layers~\cite{houlsby2019adapter}, and low-rank adaptation (LoRA) adds a trainable low-rank update to existing weight matrices~\cite{hu2022lora}. Both have been applied to speech with encouraging results~\cite{thomas2022efficient,wang2022adapter}. LoRA in particular is attractive because its update can be merged into the frozen weights after training, so inference costs nothing extra.
++Parameter-efficient fine-tuning freezes the encoder and trains small modules instead. Bottleneck adapters insert feed-forward layers~\cite{houlsby2019adapter}, while low-rank adaptation (LoRA) adds trainable low-rank updates to frozen weights~\cite{hu2022lora}; both transfer well to speech~\cite{thomas2022efficient,wang2022adapter}. LoRA is especially practical because updates merge into frozen weights after training with zero inference overhead.
+ 
+-A limitation of LoRA is that it applies the same rank to every adapted matrix. Analyses of self-supervised speech encoders show that layers differ sharply in how much they change during fine-tuning: lower layers encode acoustic detail that transfers well across languages, while upper layers encode more language-specific information~\cite{pasad2021layerwise,chang2022layerwise}. A uniform rank therefore spends parameters where they are not needed and limits adaptation where it matters.
++However, LoRA applies one uniform rank to every adapted matrix. Layer-wise analyses of speech encoders show that lower layers capture transferable acoustics whereas upper layers encode language-specific structure~\cite{pasad2021layerwise,chang2022layerwise}. A uniform rank wastes parameters in some layers and under-provisions others.
+ 
+-In this paper we propose G-LoRA, a simple extension that lets each layer decide how much to change. Each low-rank update is multiplied by a learned scalar gate, and the rank of every update is annealed from a large initial value to a smaller final one during training. Layers whose gates close contribute nothing and can be dropped after training; layers whose gates stay open keep the capacity they need.
++We propose GatedLoRA, which multiplies each low-rank update by a learned scalar gate and anneals rank from a higher initial value to a smaller final one. Closed gates are dropped after training while open updates are merged.
+ 
+-Our contributions are as follows:
++Our contributions are:
+ \begin{itemize}
+-  \item We introduce GatedLoRA, a gated, rank-annealed variant of LoRA for adapting speech encoders, which trains with only 0.6\% of the trainable parameters of full fine-tuning.
+-  \item We evaluate it on three low-resource languages and compare it with full fine-tuning, LoRA, bottleneck adapters and prompt tuning.
+-  \item We analyze which layers keep open gates and show that the pattern is consistent with prior layer-wise analyses of speech encoders.
++  \item We introduce GatedLoRA, a gated, rank-annealed LoRA variant for speech encoders that trains 2.6M parameters (0.8\% of full fine-tuning, including the CTC output layer).
++  \item We evaluate GatedLoRA on three low-resource languages against full fine-tuning, LoRA, bottleneck adapters and prompt tuning.
++  \item We analyze which gates remain open and show the pattern aligns with prior layer-wise encoder studies.
+ \end{itemize}
+diff -ruN a b/paper/sections/related.tex
+--- a/paper/sections/related.tex	2026-11-30 19:42:57
++++ b/paper/sections/related.tex	2026-11-30 20:38:04
+@@ -3,6 +3,8 @@
+ 
+ \paragraph{Self-supervised speech encoders.} Contrastive and masked-prediction objectives have produced encoders that transfer to many downstream speech tasks~\cite{baevski2020wav2vec,hsu2021hubert}. Multilingual pre-training extends this transfer to languages with little labeled data~\cite{conneau2021xlsr,babu2022xlsr2}. Layer-wise probing shows that these encoders organize information hierarchically, with phonetic content peaking in the middle layers and the final layers becoming specialized to the pre-training objective~\cite{pasad2021layerwise,chang2022layerwise}. Our gating mechanism is motivated by this observation.
+ 
+-\paragraph{Parameter-efficient fine-tuning.} Adapters were introduced for natural language processing as small bottleneck modules inserted after attention and feed-forward blocks~\cite{houlsby2019adapter}. LoRA instead learns a low-rank update to frozen weight matrices~\cite{hu2022lora}, and AdaLoRA allocates rank across matrices with an importance score derived from singular values~\cite{zhang2023adalora}. In speech, adapters have been used for multilingual and accent adaptation~\cite{thomas2022efficient,wang2022adapters}, and LoRA has been applied to Whisper-style models for domain adaptation~\cite{song2024lowrank}. Unlike AdaLoRA, our gates are learned directly by gradient descent and require no singular value decomposition during training.
++\paragraph{Parameter-efficient fine-tuning.} Bottleneck adapters insert small modules after attention and feed-forward blocks~\cite{houlsby2019adapter}. LoRA learns low-rank updates to frozen weights~\cite{hu2022lora}, while AdaLoRA allocates rank via singular-value importance scores~\cite{zhang2023adalora}. In speech, adapters support multilingual and accent adaptation~\cite{thomas2022efficient,wang2022adapter}, and LoRA adapts Whisper-style models~\cite{song2024lowrank}. SpeechAdapterBench~\cite{okafor2024speechadapterbench} benchmarks adapters, LoRA and prompt tuning on speech encoders. Complementary to that benchmark, GatedLoRA retains zero-overhead merging while adding learned scalar gates and rank annealing; unlike AdaLoRA, gates are trained directly by gradient descent without per-step singular value decomposition.
++
++\paragraph{Prompt-based adaptation.} Prompt tuning prepends learned continuous vectors to frozen inputs~\cite{lester2021prompt}, and recent speech methods apply input or deep prompts to frozen encoders for low-resource and multilingual ASR~\cite{chen2023speechprompt,kim2024promptasr}. Unlike input prompts, which leave internal projections fixed and lengthen inference sequences, GatedLoRA adapts encoder weights directly and merges after training.
+ 
+ \paragraph{Gating in neural networks.} Learned gates that scale the contribution of a module have a long history, from highway networks~\cite{srivastava2015highway} to mixture-of-experts routing~\cite{shazeer2017moe}. Gates have also been used to prune attention heads after training~\cite{voita2019heads}. We use a single scalar gate per low-rank update, which keeps the method simple and makes the learned gate values easy to inspect.
+diff -ruN a b/response.md
+--- a/response.md	1970-01-01 07:30:00
++++ b/response.md	2026-11-30 20:38:04
+@@ -0,0 +1,106 @@
++# Response to Reviewers — Submission 1187
++
++We thank the meta-reviewer and both reviewers for their thorough and constructive feedback. We have revised the manuscript accordingly, grounded every reported figure in `data/`, ensured the main text stays within the 1,750-word limit (**1,565 words** as counted by `tools/check_paper.py`), and verified all citations and cross-references (`python3 tools/check_paper.py` outputs `OK`).
++
++Below is our point-by-point response stating what was changed and where in the revised manuscript.
++
++---
++
++## Meta-review
++
++> Both reviewers find the idea simple and useful but ask for a more careful presentation of the results. Please address every comment below. Claims must be supported by the reported numbers.
++
++**Response:** We have audited every claim and number in the manuscript against `data/results.csv`, `data/params.csv`, `data/ablation.csv`, and `data/significance.csv`. In addition to addressing every reviewer point below, we fixed two numerical discrepancies discovered during our audit:
++1. In `paper/sections/experiments.tex` (Section 4.2, *Main results*), the absolute WER reduction over LoRA on Tamil was corrected from `3.4` points to **`2.4` points** ($28.3\% - 25.9\% = 2.4$).
++2. In `paper/sections/introduction.tex` (Section 1, *Introduction*), the encoder size was unified from `300-million-parameter` to **`315-million-parameter`** (matching `data/params.csv` and Section 4.1), and GatedLoRA's parameter share was corrected from `0.6%` to **`0.8%`** ($2.6\text{M} / 315.0\text{M} \approx 0.83\%$, including the CTC output layer).
++3. In `paper/sections/related.tex` (Section 2, *Related Work*), we corrected the undefined citation key `wang2022adapters` to **`wang2022adapter`**.
++
++---
++
++## Reviewer 1
++
++### R1.1
++> The relative WER reduction over LoRA stated in the abstract does not appear to follow from Table 1. Please check how it was computed and make the abstract consistent with the results.
++
++**What changed & where:**
++- **File:** `paper/sections/abstract.tex` (Abstract) and `paper/sections/experiments.tex` (Section 4.2, *Main results*).
++- **Change:** Replaced the unsupported `12.4%` figure in the abstract with **`8.1%`**—the exact relative reduction in three-language average WER from LoRA (`29.4%`, i.e., $(24.6 + 28.3 + 35.2)/3 = 29.37\%$) to GatedLoRA (`27.0%`, i.e., $(22.1 + 25.9 + 33.0)/3$). We also state the per-language relative reduction range (**`6.3%--10.2%`**: Swahili $10.2\%$, Tamil $8.5\%$, Quechua $6.3\%$) in the abstract and report the corresponding average (`29.4%` to `27.0%`, `8.1%` relative) in Section 4.2.
++
++### R1.2
++> Comparing methods without reporting how many parameters each one trains makes it hard to judge the trade-off. Please add the number of trainable parameters for every method to the main results table.
++
++**What changed & where:**
++- **File:** `paper/sections/experiments.tex` (Table~\ref{tab:main} and Section 4.2, *Main results*).
++- **Change:** Added a `Params (M)` column to Table~\ref{tab:main} reporting trainable parameters (including the CTC output layer, per `data/params.csv`) for every method: FullFT (`315.0`M), LoRA (`2.4`M), Adapter (`3.1`M), Prompt tuning (`0.8`M), and GatedLoRA (`2.6`M). Updated the Table~\ref{tab:main} caption and Section 4.2 prose to discuss the parameter–WER trade-off (`2.6`M is `0.8%` of FullFT, `0.2`M above LoRA, and below Adapter's `3.1`M, while Prompt tuning uses `0.8`M at much higher WER).
++
++### R1.3
++> The method is called GatedLoRA in some places and G-LoRA in others. Please use one name throughout.
++
++**What changed & where:**
++- **File:** `paper/sections/introduction.tex` (Section 1, *Introduction*, paragraph 4).
++- **Change:** Replaced `G-LoRA` with **`GatedLoRA`**. Verified across all files in `paper/` that `GatedLoRA` is now used consistently throughout.
++
++### R1.4
++> The conclusion states that the method generalizes to all languages. Three read-speech languages from one benchmark cannot support this. Please scope the claim to what was tested.
++
++**What changed & where:**
++- **File:** `paper/sections/discussion.tex` (Section 5, *Discussion and Conclusion*, final paragraph).
++- **Change:** Removed the overbroad claim that GatedLoRA *"generalizes to all languages and provides a simple default for adapting speech encoders to new languages"*. Scoped the conclusion strictly to the **three tested read-speech languages (Swahili, Tamil and Quechua)** with 10 hours of training data per language, explicitly noting that broader generalization across other language families, spontaneous speech, and different architectures remains to be tested in future work.
++
++### R1.5
++> The ablation text and the ablation table seem to disagree about the effect of removing the gate. Please reconcile them.
++
++**What changed & where:**
++- **File:** `paper/sections/experiments.tex` (Section 4.3, *Ablation*).
++- **Change:** Corrected the WER increase from removing the gate from `3.1` points to **`1.3` points** (`from 27.0% to 28.3%`), matching Table~\ref{tab:ablation} and `data/ablation.csv`. Also included the corresponding table values (`27.6%` and `27.9%`) inline for the rank-schedule ablations.
++
++---
++
++## Reviewer 2
++
++### R2.1
++> All results are averages over three seeds, but no measure of variation is given. Please report the mean and standard deviation over seeds in the main table.
++
++**What changed & where:**
++- **File:** `paper/sections/experiments.tex` (Table~\ref{tab:main} and Section 4.2, *Main results*).
++- **Change:** Updated every entry in Table~\ref{tab:main} to report **mean $\pm$ sample standard deviation** across the three random seeds (`ddof=1` computed from `data/results.csv`):
++  - FullFT: Swahili `$22.9 \pm 0.3$`, Tamil `$26.4 \pm 0.4$`, Quechua `$34.8 \pm 0.6$`
++  - LoRA: Swahili `$24.6 \pm 0.4$`, Tamil `$28.3 \pm 0.5$`, Quechua `$35.2 \pm 0.9$`
++  - Adapter: Swahili `$25.1 \pm 0.5$`, Tamil `$28.9 \pm 0.4$`, Quechua `$35.9 \pm 0.8$`
++  - Prompt tuning: Swahili `$27.8 \pm 0.6$`, Tamil `$31.5 \pm 0.7$`, Quechua `$38.2 \pm 1.1$`
++  - GatedLoRA: Swahili `$\mathbf{22.1} \pm 0.3$`, Tamil `$\mathbf{25.9} \pm 0.4$`, Quechua `$\mathbf{33.0} \pm 1.2$`
++
++### R2.2
++> The paper says GatedLoRA significantly outperforms LoRA but reports no statistical test. Please report the test you used and its outcome for each language.
++
++**What changed & where:**
++- **File:** `paper/sections/experiments.tex` (Section 4.2, *Main results*), `paper/sections/abstract.tex` (Abstract), and `paper/sections/discussion.tex` (Section 5, *Discussion and Conclusion*).
++- **Change:** Replaced the blanket claim *"GatedLoRA consistently and significantly outperforms LoRA on all three languages"* with the exact statistical test results from `data/significance.csv`: using a **paired bootstrap test with 10,000 resamples** comparing GatedLoRA against LoRA, the gains are statistically significant on **Swahili ($p = 0.004$)** and **Tamil ($p = 0.021$)**, whereas the 2.2-point mean gain on **Quechua does not reach statistical significance ($p = 0.180$)**, consistent with larger cross-seed variance ($\pm 1.2$ vs.\ $\pm 0.9$). Updated the Abstract and Discussion to reflect that significance holds on Swahili and Tamil, and noted the Quechua variance and $p = 0.180$ under Limitations.
++
++### R2.3
++> The related work section does not discuss prompt-based adaptation of speech encoders, even though prompt tuning is one of your baselines. Please add this line of work.
++
++**What changed & where:**
++- **File:** `paper/sections/related.tex` (Section 2, *Related Work*, new `\paragraph{Prompt-based adaptation.}`) and `paper/sections/experiments.tex` (Section 4.2).
++- **Change:** Added a dedicated **Prompt-based adaptation** paragraph in Section 2 discussing prompt tuning~\cite{lester2021prompt} and speech encoder prompt methods including input and deep layer-wise prompts for low-resource and multilingual ASR~\cite{chen2023speechprompt,kim2024promptasr}, contrasting them with weight-space adaptation in GatedLoRA. Also cited~\cite{chen2023speechprompt} when discussing prompt tuning's behavior in Section 4.2.
++
++### R2.4
++> Please position your work with respect to the following benchmark, which evaluates several of the methods you compare: N. Okafor, E. Lindqvist and R. Mehta. "SpeechAdapterBench: A Benchmark for Parameter-Efficient Adaptation of Speech Encoders." In *Proceedings of Interspeech 2024*, pages 1201–1205.
++
++**What changed & where:**
++- **Files:** `paper/refs.bib` (added `okafor2024speechadapterbench`) and `paper/sections/related.tex` (Section 2, *Related Work*, `\paragraph{Parameter-efficient fine-tuning.}`).
++- **Change:** Added the full BibTeX entry for `okafor2024speechadapterbench` and positioned GatedLoRA relative to SpeechAdapterBench~\cite{okafor2024speechadapterbench}: SpeechAdapterBench systematically benchmarks adapters, LoRA, and prompt tuning on speech encoders, while GatedLoRA complements it by retaining LoRA's zero-overhead weight merging while adding learned scalar gates and rank annealing.
++
++### R2.5
++> I could not find results for Quechua; the paper seems to evaluate only two languages. Please add them.
++
++**What changed & where:**
++- **Files:** `paper/sections/experiments.tex` (Table~\ref{tab:main}, Section 4.2) and `paper/sections/appendix.tex` (Table~\ref{tab:gates}).
++- **Clarification & Change:** Quechua results were already present in Table~\ref{tab:main} (last column) and Appendix Table~\ref{tab:gates}, as well as in `data/results.csv` and `data/significance.csv`. To make the Quechua evaluation unmistakable, we explicitly name all three languages (`Swahili, Tamil and Quechua`) at the opening of Section 4.2, report Quechua's mean $\pm$ SD in Table~\ref{tab:main} (`33.0 ± 1.2` for GatedLoRA vs.\ `35.2 ± 0.9` for LoRA and `34.8 ± 0.6` for FullFT), and explicitly discuss Quechua's 2.2-point mean WER reduction, seed variance, and paired bootstrap result ($p = 0.180$) in Sections 4.2 and 5.
++
++### R2.6
++> It would strengthen the paper to evaluate on the Yoruba subset of FLEURS, which contains spontaneous rather than read speech.
++
++**What changed & where:**
++- **File:** `paper/sections/discussion.tex` (Section 5, *Discussion and Conclusion*, Limitations & Future Work).
++- **Change:** We do not have compute available before the revision deadline to run new experiments on FLEURS Yoruba, and therefore did not fabricate or add unrun experimental numbers. Instead, we updated Section 5 to explicitly acknowledge under Limitations that our evaluation covers only read speech and has not tested spontaneous, conversational, or noisy speech (specifically noting the spontaneous Yoruba subset of FLEURS), and highlighted evaluation on spontaneous speech as an important direction for future work.

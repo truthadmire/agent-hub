@@ -149,6 +149,15 @@ public struct HubProject: Identifiable, Codable, Equatable, Sendable {
     public var isDirty = false
     public var instructions: [String] = []
     public var configuration = HubConfiguration()
+    /// Optional project-level settings stay outside `HubConfiguration`, whose strict decoder
+    /// would make new keys unreadable to earlier versions.
+    public var workMode: HubWorkMode?
+    /// Review rounds for new tasks: 0 turns the review gate off. Capped at 4.
+    public var reviewRounds: Int?
+    /// Prefer a reviewer on a different connection from the authors when one is available.
+    public var crossReview: Bool?
+    /// The reviewer fixes must-fix issues itself instead of sending them back to the author.
+    public var reviewerRevises: Bool?
     public var createdAt = Date()
     public init(id: String = UUID().uuidString, name: String, path: String) {
         self.id = id
@@ -183,6 +192,12 @@ public struct WorkItem: Identifiable, Codable, Equatable, Sendable {
     public var writeScope: [String] = []
     public var state: WorkItemState = .pending
     public var workspace: WorkspaceReference?
+    /// Fixed model for this item, e.g. from a preset stage. "" means the CLI's default; nil uses the role's model.
+    public var model: String?
+    /// Reasoning effort for CLIs that accept one (Codex). Nil uses the CLI's default.
+    public var effort: String?
+    /// Step acceptance commands run in the item's worktree on its delivered snapshot, before integration.
+    public var checks: [[String]]?
     public init(id: String = UUID().uuidString, title: String, role: String, provider: ProviderID) {
         self.id = id
         self.title = title
@@ -214,6 +229,9 @@ public struct HubAttempt: Identifiable, Codable, Equatable, Sendable {
     public var provider: ProviderID
     public var role: String
     public var model: String?
+    public var effort: String?
+    /// Size of the work order sent to the CLI, in UTF-8 bytes.
+    public var promptBytes: Int?
     public var requirementRevision: Int
     public var planRevision: Int
     public var generation: Int
@@ -237,6 +255,9 @@ public struct HubAttempt: Identifiable, Codable, Equatable, Sendable {
     public var inputTokens: Int?
     public var outputTokens: Int?
     public var modelRequestCount: Int?
+    /// Context held on the latest model request, and the account quota the CLI reported afterwards.
+    public var context: ContextUse?
+    public var quota: ProviderQuota?
     public var processIdentity: Data?
     public var pid: Int32?
     public var processGroup: Int32?
@@ -360,6 +381,27 @@ public struct HubTask: Identifiable, Codable, Equatable, Sendable {
     public var handoffs: [HubHandoff] = []
     public var artifacts: [HubArtifact] = []
     public var decisions: [String] = []
+    /// Review gate settings captured when the task was created. Nil means no review gate.
+    public var reviewRounds: Int?
+    public var crossReview: Bool?
+    public var reviewerRevises: Bool?
+    public var reviews: [HubReview]?
+    /// Set when the task requires a final review: completion then needs a passing review, or an explicit
+    /// human confirmation, on the exact delivered snapshot. Nil keeps the earlier behaviour.
+    public var finalReview: HubFinalReviewRule?
+    /// The workflow preset this task was created from, frozen at creation.
+    public var preset: HubWorkflowPreset?
+    /// True sends the earlier full work order (all evidence, artifacts and lists) instead of the default
+    /// slim one. Kept for measuring the difference.
+    public var fullHandoff: Bool?
+    /// Checks may use localhost networking (set by a preset that needs it, e.g. web checks).
+    public var loopbackChecks: Bool?
+    /// SYN / ACK / NACK / done records of every hand-over in this task.
+    public var receipts: [HubReceipt]?
+    /// The external conversation that dispatched this task, if any.
+    public var origin: HubTaskOrigin?
+    /// The plan chosen at creation (automatic or manual) and its reasons. Nil for tasks from earlier versions.
+    public var strategy: HubStrategy?
     public var workspace: WorkspaceReference?
     public var retryCount = 0
     public var repairCount = 0

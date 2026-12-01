@@ -1,0 +1,52 @@
+{
+  "exit_code": 0,
+  "state": "needs_user",
+  "attention": "permission",
+  "launches": [
+    {
+      "provider": "agy",
+      "stage": "draft",
+      "run": "R1",
+      "model": "gemini-4-hydrogen-high",
+      "simulated": false,
+      "run_cap": 5,
+      "unit": "R1",
+      "launch": 1,
+      "started_unix": 1796000838.235887
+    }
+  ],
+  "delivery": null,
+  "score": null,
+  "quota_delta": {
+    "gemini-weekly": {
+      "before": 0.7861127853393555,
+      "after": 0.7763673067092896,
+      "used_points": 0.9745
+    },
+    "gemini-5h": {
+      "before": 0.9989150762557983,
+      "after": 0.9799333214759827,
+      "used_points": 1.8982
+    },
+    "3p-weekly": {
+      "before": 1,
+      "after": 1,
+      "used_points": 0
+    },
+    "3p-5h": {
+      "before": 1,
+      "after": 1,
+      "used_points": 0
+    }
+  },
+  "attempts": [
+    {
+      "id": "B7D8A005-01A4-4E28-952B-65870D0D9635",
+      "provider": "antigravity",
+      "model": "gemini-4-hydrogen-high",
+      "state": "failed",
+      "usage": null,
+      "quota": null
+    }
+  ]
+}

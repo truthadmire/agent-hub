@@ -24,7 +24,18 @@ struct BoardNewTask: View {
     @State private var includeChanges = false
     @State private var creating = false
     @State private var error = ""
+    @State private var reviewRounds: Int?
+    @State private var manualPlan = false
+    @State private var facts: RepositoryFacts?
+    @State private var showReasons = false
     @FocusState private var goalFocused: Bool
+    @State private var presets: [HubWorkflowPreset] = []
+    @State private var presetID = ""
+    /// The chosen preset as this task will run it; the preview sheet may adjust its write scopes.
+    @State private var working: HubWorkflowPreset?
+    @State private var pack: TaskPackPreview?
+    @State private var lastPack: TaskPackPreview?
+    @State private var packChanges: [String] = []
 
     private var budgetError: String? {
         for text in [budget, reservation] where !text.isEmpty {
@@ -40,8 +51,8 @@ struct BoardNewTask: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 11) {
-                Image(systemName: "square.and.pencil").font(.title3).foregroundStyle(HubDesign.accent)
-                    .frame(width: 36, height: 36).background(HubDesign.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 9))
+                Image(systemName: "square.and.pencil").font(.title3).foregroundStyle(HubDesign.ink)
+                    .frame(width: 36, height: 36).background(HubDesign.fill, in: RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous))
                 VStack(alignment: .leading, spacing: 3) {
                     Text("新建任务").font(.title2.bold())
                     Text(project.name).font(.caption).foregroundStyle(HubDesign.muted)
@@ -81,6 +92,8 @@ struct BoardNewTask: View {
                                 .buttonStyle(.plain).accessibilityLabel("移除参考文件 " + item)
                         }
                     }
+                    presetControl
+                    if working == nil { strategyControl }
                     Divider()
                     DisclosureGroup(isExpanded: $baseline) {
                         VStack(alignment: .leading, spacing: 8) {
@@ -153,14 +166,145 @@ struct BoardNewTask: View {
             HStack {
                 if creating { ProgressView().controlSize(.small); Text("正在创建…").font(.caption) }
                 Spacer()
+                Button("预览任务包") { previewPack() }.disabled(!valid).accessibilityIdentifier("task.preview")
                 Button("创建并待开始") { submit(start: false) }.disabled(!valid).accessibilityIdentifier("task.create")
                 Button("创建并开始") { submit(start: true) }.buttonStyle(.borderedProminent)
                     .keyboardShortcut(.return, modifiers: .command).disabled(!valid).accessibilityIdentifier("task.start")
             }.padding(16)
         }
         .frame(minWidth: 440, idealWidth: 535, maxWidth: 650, minHeight: 410, idealHeight: 535, maxHeight: 760)
-        .onAppear { goalFocused = true }
+        .onAppear {
+            goalFocused = true
+            manualPlan = hub.usesManualPlan(projectID: project.id)
+        }
+        .task { facts = await hub.repositoryFacts(projectID: project.id) }
+        .onAppear { presets = hub.presets() }
+        .sheet(item: $pack) { current in
+            TaskPackSheet(preview: current, changes: packChanges, preset: $working, repreview: previewPack,
+                          dispatch: { pack = nil; submit(start: true) })
+        }
         .interactiveDismissDisabled(creating)
+    }
+
+    private var rounds: Int { reviewRounds ?? project.reviewRounds ?? 0 }
+
+    private var overrides: HubConfiguration {
+        var config = HubConfiguration()
+        for (role, raw) in selectedRoles { config.roles[role] = ProviderID(rawValue: raw) }
+        return config
+    }
+
+    private var fullGoal: String {
+        var text = goal.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !references.isEmpty { text += "\n\n参考文件（项目相对路径）\n" + references.joined(separator: "\n") }
+        return text
+    }
+
+    /// The plan this task would get right now; it follows the goal, references and role choices as they change.
+    private var plan: HubStrategy? {
+        guard let facts else { return nil }
+        let draft = HubTask(projectID: project.id, title: "", goal: fullGoal, overrides: overrides)
+        return hub.strategy(for: draft, facts: facts, manualReviewRounds: manualPlan ? rounds : nil)
+    }
+
+    /// Automatic plan: who writes, whether anyone reviews, and why. Manual keeps the project's review setup.
+    private var strategyControl: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: manualPlan ? "slider.horizontal.3" : "wand.and.stars")
+                    .foregroundStyle(HubDesign.muted).frame(width: 18).padding(.top, 2)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(manualPlan ? "手动方案" : "自动方案").font(.callout.weight(.semibold))
+                    Text(plan?.summary ?? "正在读取项目…")
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("task.strategy.summary")
+                }
+                Spacer()
+                Picker("方案", selection: $manualPlan) {
+                    Text("自动").tag(false)
+                    Text("手动").tag(true)
+                }
+                .pickerStyle(.segmented).labelsHidden().fixedSize()
+                .accessibilityIdentifier("task.strategy.mode")
+            }
+            if manualPlan { reviewControl }
+            if let plan, !plan.reasons.isEmpty {
+                DisclosureGroup(isExpanded: $showReasons) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        ForEach(Array(plan.reasons.enumerated()), id: \.offset) { _, reason in
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                Text("•").foregroundStyle(HubDesign.muted)
+                                Text(reason).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                    .font(.caption).foregroundStyle(.secondary).padding(.top, 5)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } label: {
+                    Text("为什么这样安排").font(.caption.weight(.semibold))
+                }
+            }
+        }
+        .padding(12)
+        .background(HubDesign.canvas, in: RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous))
+    }
+
+    /// An explicitly chosen workflow preset runs its own planner, steps and final review.
+    private var presetControl: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "point.3.connected.trianglepath.dotted").foregroundStyle(HubDesign.muted).frame(width: 18).padding(.top, 2)
+            VStack(alignment: .leading, spacing: 3) {
+                Picker("工作流预设", selection: Binding(get: { presetID }, set: { id in
+                    presetID = id
+                    working = presets.first { $0.id == id }
+                    lastPack = nil
+                })) {
+                    Text("不使用预设").tag("")
+                    ForEach(presets) { Text("\($0.name) · v\($0.version)").tag($0.id) }
+                }.accessibilityIdentifier("task.preset")
+                if let working {
+                    Text(PresetSummary.line(working)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(12)
+        .background(HubDesign.canvas, in: RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous))
+    }
+
+    private func previewPack() {
+        error = ""
+        let acceptance = criteria.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        Task {
+            do {
+                let next = try await hub.previewTask(projectID: project.id, goal: fullGoal, acceptance: acceptance, overrides: overrides,
+                                                     reviewRounds: manualPlan ? rounds : nil, preset: working)
+                packChanges = lastPack.map { next.changes(from: $0) } ?? []
+                lastPack = next
+                pack = next
+            } catch { self.error = error.localizedDescription }
+        }
+    }
+
+    /// Cross review: another connection reads the result and the author revises, within a round limit.
+    private var reviewControl: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(HubDesign.muted).frame(width: 18).padding(.top, 2)
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle(isOn: Binding(get: { rounds > 0 }, set: { reviewRounds = $0 ? max(2, project.reviewRounds ?? 2) : 0 })) {
+                    Text("交叉审查后再交付").font(.callout.weight(.semibold))
+                }.toggleStyle(.switch).controlSize(.small).tint(HubDesign.successFill)
+                Text(rounds > 0
+                     ? "完成后由另一个连接审查，有必改问题时交回作者修改，最多 \(rounds) 轮。会多花调用。"
+                     : "关闭时，整合后直接进入验证。")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer()
+            if rounds > 0 {
+                Stepper("\(rounds) 轮", value: Binding(get: { rounds }, set: { reviewRounds = $0 }), in: 1...4).fixedSize()
+            }
+        }
+        .padding(10)
+        .background(HubDesign.fill, in: RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous))
     }
 
     private func loadChanges() {
@@ -195,20 +339,19 @@ struct BoardNewTask: View {
     private func submit(start: Bool) {
         guard valid else { return }
         creating = true; error = ""
-        var config = HubConfiguration()
-        for (role, raw) in selectedRoles { config.roles[role] = ProviderID(rawValue: raw) }
+        var config = overrides
         if concurrency > 0 { config.maxConcurrent = concurrency }
         if attempts > 0 { config.maxAttempts = attempts }
         config.maxCostUSD = Double(budget)
         config.reservedCostUSD = Double(reservation)
-        var fullGoal = goal.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !references.isEmpty { fullGoal += "\n\n参考文件（项目相对路径）\n" + references.joined(separator: "\n") }
+        let fullGoal = fullGoal
         let acceptance = criteria.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         Task {
             defer { creating = false }
             do {
                 let task = try await hub.createTask(projectID: project.id, goal: fullGoal, acceptance: acceptance,
-                                                    priority: priority, overrides: config, includeUncommitted: includeChanges)
+                                                    priority: priority, overrides: config, includeUncommitted: includeChanges,
+                                                    reviewRounds: manualPlan ? rounds : nil, preset: working)
                 created(task, start)
             } catch { self.error = error.localizedDescription }
         }

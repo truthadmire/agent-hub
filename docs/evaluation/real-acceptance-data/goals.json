@@ -1,0 +1,2 @@
+{"academic": "按 reviews/reviews.md 的审稿意见完成这篇论文的大修：修改 paper/ 下的正文、表格和参考文献，并在仓库根目录写 response.md 逐条回复审稿意见（每条说明改了什么、改在哪里）。所有数字以 data/ 为准，不能编造实验结果或文献。提交前运行 python3 tools/check_paper.py，必须输出 OK。",
+ "code": "完成 docs/issues.md 里 1.3.0 里程碑的全部问题：#142 候补名单功能，以及 #139、#140、#141 三个缺陷。遵守 CONTRIBUTING.md：补单元测试、同步 README 和 CHANGELOG、为现有数据库写迁移。完成前运行 python3 -B -m unittest discover -s tests -t .，必须通过。"}

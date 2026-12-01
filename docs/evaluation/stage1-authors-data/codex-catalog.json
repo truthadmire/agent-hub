@@ -1,0 +1,11 @@
+{
+  "fetched_at": "2026-11-28T17:16:11.892380Z",
+  "client_version": "0.171.0",
+  "models": [
+    {
+      "slug": "gpt-6.2-sol",
+      "default_reasoning_level": "low",
+      "visibility": "list"
+    }
+  ]
+}

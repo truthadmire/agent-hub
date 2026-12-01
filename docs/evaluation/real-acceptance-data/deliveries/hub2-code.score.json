@@ -1,0 +1,91 @@
+{
+ "score": 17,
+ "total": 17,
+ "items": [
+  {
+   "item": "C1 waitlist opt-in on a full event gives 201 waitlisted, seats unchanged",
+   "ok": true,
+   "evidence": "passed"
+  },
+  {
+   "item": "C2 without the flag a full event still returns 409 sold_out",
+   "ok": true,
+   "evidence": "passed"
+  },
+  {
+   "item": "C3 cancelling promotes waitlisted bookings until nobody else fits, with promoted_at",
+   "ok": true,
+   "evidence": "passed"
+  },
+  {
+   "item": "C4 a party that does not fit keeps its place while a smaller one behind it is promoted",
+   "ok": true,
+   "evidence": "passed"
+  },
+  {
+   "item": "C5 promotion follows the order people joined",
+   "ok": true,
+   "evidence": "passed"
+  },
+  {
+   "item": "C6 cancelling a waitlisted booking refunds 0 and frees nothing",
+   "ok": true,
+   "evidence": "passed"
+  },
+  {
+   "item": "C7 GET /events/{id} shows waitlist_count and seats_left",
+   "ok": true,
+   "evidence": "passed"
+  },
+  {
+   "item": "C8 a promoted booking keeps the price quoted when it joined",
+   "ok": true,
+   "evidence": "passed"
+  },
+  {
+   "item": "C9 promoted_at is present and null for ordinary bookings",
+   "ok": true,
+   "evidence": "passed"
+  },
+  {
+   "item": "C10 a 1.2.0 (schema v1) database opens, keeps its bookings and supports the waitlist",
+   "ok": true,
+   "evidence": "passed"
+  },
+  {
+   "item": "C11 #139 upcoming compares instants, not text",
+   "ok": true,
+   "evidence": "passed"
+  },
+  {
+   "item": "C12 #140 refunds use the whole notice period",
+   "ok": true,
+   "evidence": "passed"
+  },
+  {
+   "item": "C13 #141 a group of exactly 10 gets the group discount",
+   "ok": true,
+   "evidence": "passed"
+  },
+  {
+   "item": "C14 the full suite passes and no original test was removed",
+   "ok": true,
+   "evidence": "exit 0, ran 30, missing []"
+  },
+  {
+   "item": "C15 new unit tests cover the waitlist and the three bugs (>= 6 new tests, waitlist mentioned)",
+   "ok": true,
+   "evidence": "17 new test methods"
+  },
+  {
+   "item": "C16 README documents waitlist, promoted_at and waitlist_count",
+   "ok": true,
+   "evidence": "README terms"
+  },
+  {
+   "item": "C17 CHANGELOG Unreleased lists #142, #139, #140 and #141",
+   "ok": true,
+   "evidence": "found ['#142', '#139', '#140', '#141']"
+  }
+ ]
+}

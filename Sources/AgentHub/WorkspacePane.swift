@@ -22,12 +22,9 @@ struct WorkspacePane: View {
         let provider = WorkspaceRole.provider(role, task: task)
         let activeItem = WorkspaceRole.currentItem(role, task: task)
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                Image(systemName: WorkspaceRole.icon(role))
-                    .font(.system(size: 16, weight: .medium)).foregroundStyle(HubDesign.accent)
-                    .frame(width: 32, height: 32)
-                    .background(HubDesign.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .center, spacing: 10) {
+                ProviderAvatar(provider: provider, size: 28)
+                VStack(alignment: .leading, spacing: 1) {
                     Menu {
                         ForEach(roles, id: \.self) { candidate in
                             Button { select(candidate) } label: {
@@ -37,41 +34,46 @@ struct WorkspacePane: View {
                     } label: {
                         Text(WorkspaceRole.title(role)).font(.headline)
                     }
-                    .menuStyle(.borderlessButton).fixedSize().accessibilityLabel("切换角色，当前为\(WorkspaceRole.title(role))")
+                    .menuStyle(.borderlessButton).fixedSize().tint(HubDesign.ink).accessibilityLabel("切换角色，当前为\(WorkspaceRole.title(role))")
                     .accessibilityIdentifier("workspace.role.\(role)")
                     Text([provider?.displayName ?? "等待分配连接",
-                          attempt?.requirementRevision == task.requirementRevision && attempt?.provider == provider ? attempt?.model : nil]
-                        .compactMap { $0 }.joined(separator: " · "))
-                        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                          attempt?.requirementRevision == task.requirementRevision && attempt?.provider == provider ? attempt?.model : nil,
+                          activeItem?.title].compactMap { $0 }.joined(separator: " · "))
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(1).help(activeItem?.title ?? "")
                 }
                 Spacer(minLength: 3)
-                if let attempt {
-                    Text(attempt.requirementRevision == task.requirementRevision ? WorkspaceRole.attemptState(attempt.state) : "历史尝试")
-                        .font(.caption2.weight(.medium)).foregroundStyle(attempt.state.isActive ? HubDesign.accent : HubDesign.muted)
+                if let attempt, attempt.requirementRevision == task.requirementRevision {
+                    AttemptContextGauge(attempt: attempt)
                 }
-            }.padding(.horizontal, 12).padding(.vertical, 10)
-            if let activeItem {
-                Label(activeItem.title, systemImage: "list.bullet.rectangle").lineLimit(2)
-                    .help(activeItem.title).font(.caption).foregroundStyle(.secondary)
-                    .padding(.horizontal, 12).padding(.bottom, 8)
-            }
-            Divider()
+                if let attempt {
+                    let current = attempt.requirementRevision == task.requirementRevision
+                    let trouble = attempt.state == .failed || attempt.state == .interrupted
+                    HStack(spacing: 5) {
+                        if attempt.state.isActive && current { ProgressView().controlSize(.mini) }
+                        Text(current ? WorkspaceRole.attemptState(attempt.state) : "历史尝试")
+                    }
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(trouble ? HubDesign.amber : attempt.state.isActive ? HubDesign.activity : HubDesign.muted)
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(trouble ? HubDesign.amber.opacity(0.12) : HubDesign.fill, in: RoundedRectangle(cornerRadius: HubDesign.radiusXS, style: .continuous))
+                }
+            }.padding(.horizontal, 16).padding(.vertical, 10)
+            Rectangle().fill(HubDesign.hairline).frame(height: 0.5)
             WorkspaceFeed(task: task, role: role)
-            Divider()
-            HStack {
-                Menu {
-                    Button("任务级 · 发给负责人") { toTask = true }
-                    Button("角色级 · 发给\(WorkspaceRole.title(role))") { toTask = false }
-                } label: {
-                    Label(toTask ? "任务级 · 发给负责人" : "发给\(WorkspaceRole.title(role))" + (provider.map { " · " + $0.displayName } ?? ""),
-                          systemImage: toTask ? "flag" : "person.crop.circle")
-                }.menuStyle(.borderlessButton).fixedSize().font(.caption.weight(.medium))
-                    .accessibilityLabel("选择消息接收对象")
-                Spacer(minLength: 0)
-            }.padding(.horizontal, 12).padding(.top, 9)
-            WorkspaceComposer(task: task, role: role, recipient: toTask ? "task" : role)
+            WorkspaceComposer(task: task, role: role, recipient: toTask ? "task" : role, recipientMenu: AnyView(recipientMenu(provider)))
                 .id(task.id + "/" + (toTask ? "task" : role))
-        }.modifier(BoardCardSurface())
+        }.background(HubDesign.sheet)
+    }
+
+    private func recipientMenu(_ provider: ProviderID?) -> some View {
+        Menu {
+            Button("任务级 · 发给负责人") { toTask = true }
+            Button("角色级 · 发给\(WorkspaceRole.title(role))") { toTask = false }
+        } label: {
+            Text("发给 " + (toTask ? "负责人（整个任务）" : WorkspaceRole.title(role) + (provider.map { " · " + $0.displayName } ?? "")))
+        }
+        .menuStyle(.borderlessButton).fixedSize().font(.caption.weight(.medium))
+        .accessibilityLabel("选择消息接收对象")
     }
 }
 
@@ -79,13 +81,14 @@ private struct WorkspaceComposer: View {
     let task: HubTask
     let role: String
     let recipient: String
+    let recipientMenu: AnyView
     @EnvironmentObject private var hub: HubController
     @State private var text = ""
     @State private var ready = false
     @FocusState private var focused: Bool
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 8) {
+        VStack(alignment: .leading, spacing: 4) {
             TextEditor(text: Binding(get: { text }, set: { value in
                 text = value
                 guard ready else { return }
@@ -93,7 +96,8 @@ private struct WorkspaceComposer: View {
                 catch { hub.showError(error) }
             }))
             .font(.body).scrollContentBackground(.hidden).focused($focused)
-            .frame(minHeight: 38, idealHeight: 52, maxHeight: 64)
+            .frame(minHeight: 22, idealHeight: 40, maxHeight: 96)
+            .fixedSize(horizontal: false, vertical: true)
             .overlay(alignment: .topLeading) {
                 if text.isEmpty {
                     Text(recipient == "task" ? "补充任务优先级或验收条件…" : "补充这个角色需要的细节…")
@@ -101,10 +105,25 @@ private struct WorkspaceComposer: View {
                 }
             }
             .accessibilityLabel("发给\(WorkspaceRole.title(recipient))的草稿").accessibilityIdentifier("workspace.draft.\(recipient)")
-            Button(action: send) { Image(systemName: "arrow.up.circle.fill").font(.title2) }
-                .buttonStyle(.plain).foregroundStyle(HubDesign.accent)
-                .disabled(!canSend).accessibilityLabel("发送给\(WorkspaceRole.title(recipient))")
-                .accessibilityIdentifier("workspace.send.\(recipient)").help(sendHelp)
+            HStack(spacing: 8) {
+                recipientMenu.tint(HubDesign.muted)
+                Spacer(minLength: 4)
+                Text("⌘↩").font(.caption2).foregroundStyle(.tertiary)
+                Button(action: send) { Image(systemName: "arrow.up").font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
+                        .frame(width: 24, height: 24)
+                        .background(canSend ? HubDesign.accentFill : HubDesign.faint.opacity(0.4), in: Circle()) }
+                    .buttonStyle(.plain)
+                    .disabled(!canSend).accessibilityLabel("发送给\(WorkspaceRole.title(recipient))")
+                    .accessibilityIdentifier("workspace.send.\(recipient)").help(sendHelp)
+            }
+        }
+        .padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 8)
+        .background(HubDesign.canvas, in: RoundedRectangle(cornerRadius: HubDesign.radiusLG, style: .continuous))
+        .overlay {
+            if focused {
+                RoundedRectangle(cornerRadius: HubDesign.radiusLG, style: .continuous)
+                    .strokeBorder(HubDesign.accentFill, lineWidth: 2).allowsHitTesting(false)
+            }
         }
         .onKeyPress(.return, phases: .down) { press in
             guard focused && press.modifiers == .command else { return .ignored }
@@ -122,7 +141,7 @@ private struct WorkspaceComposer: View {
             NotificationCenter.default.post(name: .workspaceDraftDidChange, object: nil,
                                             userInfo: ["task": task.id, "recipient": recipient])
         }
-        .padding(.horizontal, 10).padding(.vertical, 8)
+        .padding(.horizontal, 12).padding(.top, 4).padding(.bottom, 12)
     }
 
     private var sendHelp: String {
@@ -167,4 +186,39 @@ private struct WorkspaceComposer: View {
 
 private extension Notification.Name {
     static let workspaceDraftDidChange = Notification.Name("AgentHub.WorkspaceDraftDidChange")
+}
+
+/// How full the model's context is. Codex is read live from its session log; Antigravity reports per step.
+struct AttemptContextGauge: View {
+    let attempt: HubAttempt
+
+    var body: some View {
+        if attempt.state.isActive, attempt.provider == .codex, let session = attempt.providerSessionID {
+            TimelineView(.periodic(from: .now, by: 5)) { _ in
+                gauge(CodexSessionLog.snapshot(threadID: session)?.context ?? attempt.context)
+            }
+        } else {
+            gauge(attempt.context)
+        }
+    }
+
+    @ViewBuilder private func gauge(_ use: ContextUse?) -> some View {
+        if let use {
+            HStack(spacing: 5) {
+                if let fraction = use.fraction {
+                    Capsule().fill(HubDesign.fill).frame(width: 34, height: 4)
+                        .overlay(alignment: .leading) {
+                            Capsule().fill(fraction >= 0.8 ? HubDesign.amber : HubDesign.muted)
+                                .frame(width: max(2, 34 * min(1, fraction)), height: 4)
+                        }
+                }
+                Text(HubPresentation.tokens(use.usedTokens) + (use.windowTokens.map { " / " + HubPresentation.tokens($0) } ?? ""))
+            }
+            .font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+            .help(HubPresentation.context(use))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(HubPresentation.context(use))
+            .accessibilityIdentifier("workspace.context")
+        }
+    }
 }

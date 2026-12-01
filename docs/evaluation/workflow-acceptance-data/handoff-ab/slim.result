@@ -1,0 +1,5 @@
+codex exit 0
+GET /api/message -> ready
+check exit 0
+e2e: API ready, page reads /api/message into #message
+e2e exit 0
