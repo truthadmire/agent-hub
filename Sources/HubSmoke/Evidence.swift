@@ -134,7 +134,7 @@ extension HubSmoke {
             } else if scenario == "gallery" {
                 try require(Set(result["diffFiles"] as? [String] ?? []) == Set(["catalog.py","page.py","tests/test_filter.py"]),
                             "Gallery contributions missing from integrated diff")
-                try require(Set(task.attempts.map(\.provider)) == Set(ProviderID.allCases) && !task.handoffs.isEmpty,
+                try require(Set(task.attempts.map(\.provider)) == Set(SmokeCase.galleryProviders) && !task.handoffs.isEmpty,
                             "Gallery did not use all three fixture protocols or did not record its handoff")
                 try await verifyGalleryPreview(task: task, root: URL(fileURLWithPath: work.path), output: files.root)
                 print("Preview from \(work.path) with python3 -B server.py --port 8765")

@@ -14,6 +14,10 @@ func require(_ condition: Bool, _ message: String) throws {
 }
 
 enum SmokeCase {
+    /// The protocols the fixture CLI speaks. WorkBuddy is left out: the fixture has no stream-json mode and the
+    /// automatic plan never picks WorkBuddy, so the gallery covers the three providers it can route to.
+    static let galleryProviders: [ProviderID] = [.codex, .antigravity, .dsh]
+
     case fixture(String)
     case live(ProviderID)
     case liveTeam
@@ -99,7 +103,7 @@ struct SmokeFiles {
             try fm.copyItem(at: Self.examples.appendingPathComponent("Gallery/solution"),
                             to: fixtures.appendingPathComponent("solution"))
         }
-        let providers: [ProviderID] = scenario == "gallery" ? ProviderID.allCases :
+        let providers: [ProviderID] = scenario == "gallery" ? SmokeCase.galleryProviders :
             (["quota", "review"].contains(scenario) ? [.codex, .antigravity] : [.codex])
         var installed: [String:URL] = [:]
         for provider in providers {
