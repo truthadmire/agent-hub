@@ -88,7 +88,11 @@ private struct SettingsConnectionRow: View {
             return HubPresentation.quota(quota) + plan + "，读于 " + quota.observedAt.formatted(date: .omitted, time: .shortened)
                 + (local.map { "。" + $0 } ?? "")
         }
-        let missing = id == .antigravity ? "尚未读到额度（agy -p /usage），连接检测完成后显示" : "尚未读到额度，运行一次任务后显示"
+        let missing = switch id {
+        case .antigravity: "尚未读到额度（agy -p /usage），连接检测完成后显示"
+        case .workbuddy: "CLI 不报告剩余 credits，不参与自动方案的额度轮换"
+        default: "尚未读到额度，运行一次任务后显示"
+        }
         return missing + (local.map { "。" + $0 } ?? "")
     }
 

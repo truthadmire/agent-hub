@@ -64,6 +64,7 @@ enum HubDesign {
         case .codex: return "Cx"
         case .antigravity: return "Ag"
         case .dsh: return "DS"
+        case .workbuddy: return "WB"
         case nil: return "·"
         }
     }

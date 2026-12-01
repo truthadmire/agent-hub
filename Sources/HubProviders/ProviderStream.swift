@@ -105,6 +105,9 @@ public struct ProviderStreamDecoder: Sendable {
         if failure != nil { return result }
         if exitCode != 0 {
             result += fail(Self.classify(lastStderr), lastStderr.isEmpty ? "CLI 退出 (\(exitCode))。" : lastStderr)
+        } else if !terminal && id == .workbuddy && !lastStderr.isEmpty {
+            // CodeBuddy exits 0 when it fails before its first frame; stderr is the only account of why.
+            result += fail(Self.classify(lastStderr), lastStderr)
         } else if !terminal {
             result += fail(.protocolError, "CLI 已退出，但缺少成功终止事件。")
         } else {
@@ -137,6 +140,7 @@ public struct ProviderStreamDecoder: Sendable {
         case .codex: events = codex(type, object)
         case .antigravity: events = agy(type, object)
         case .dsh: events = dsh(type, object)
+        case .workbuddy: events = workbuddy(type, object)
         }
         let source = redact(String(type.prefix(100)))
         return events.map { event in
@@ -302,6 +306,72 @@ public struct ProviderStreamDecoder: Sendable {
         case "error":
             let reason = object["message"] as? String ?? "DSH 报告执行错误。"
             return fail(Self.classify(reason), reason)
+        default: return unknown(type)
+        }
+    }
+
+    /// CodeBuddy Code's stream-json (the engine inside WorkBuddy). The result frame decides the outcome: a run whose
+    /// model call failed still exits 0 and says so only there.
+    private mutating func workbuddy(_ type: String, _ object: [String:Any]) -> [ProviderEvent] {
+        switch type {
+        case "system":
+            return object["subtype"] as? String == "init" ? session(object["session_id"]) : []
+        case "assistant":
+            guard let reply = object["message"] as? [String:Any] else { return [] }
+            var events: [ProviderEvent] = []
+            if let use = reply["usage"] as? [String:Any], let input = token(use["input_tokens"]) {
+                let held = input + (token(use["cache_read_input_tokens"]) ?? 0) + (token(use["cache_creation_input_tokens"]) ?? 0)
+                if held != lastContext {
+                    lastContext = held
+                    var event = ProviderEvent(.context, "上下文 \(held) token")
+                    event.contextTokens = held
+                    events.append(event)
+                }
+            }
+            let key = reply["id"] as? String ?? "message"
+            var texts: [String] = []
+            for block in reply["content"] as? [[String:Any]] ?? [] {
+                switch block["type"] as? String {
+                case "text":
+                    if let text = block["text"] as? String, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { texts.append(text) }
+                case "tool_use":
+                    let name = block["name"] as? String ?? "tool"
+                    let input = block["input"] as? [String:Any] ?? [:]
+                    let target = ["file_path", "path", "command", "pattern", "url"].lazy.compactMap { input[$0] as? String }.first
+                    let id = block["id"] as? String
+                    events.append(ProviderEvent(.tool, redact(target.map { "\(name) · \(String($0.prefix(150)))" } ?? name), id:id))
+                    if ["Write", "Edit", "MultiEdit", "NotebookEdit"].contains(name), let path = input["file_path"] as? String ?? input["notebook_path"] as? String {
+                        events.append(ProviderEvent(.file, redact(path), id:id))
+                    }
+                default: break
+                }
+            }
+            if !texts.isEmpty { events += message(texts.joined(separator: "\n\n"), key:key) }
+            return events
+        case "result":
+            var events = session(object["session_id"])
+            if let use = object["usage"] as? [String:Any] {
+                let parts = ["input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"].compactMap { token(use[$0]) }
+                events += usageSnapshot(input: parts.isEmpty ? nil : boundedSum(parts), output: token(use["output_tokens"]))
+            }
+            guard object["is_error"] as? Bool == true else {
+                terminal = true
+                if let answer = object["result"] as? String, !answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    events += message(answer, key:lastMessageID ?? "response")
+                }
+                return events
+            }
+            let info = (object["errors_info"] as? [[String:Any]]) ?? []
+            let detail = (object["errors"] as? [Any])?.compactMap { $0 as? String }.first
+                ?? info.compactMap { $0["details"] as? String }.first
+                ?? object["subtype"] as? String ?? "WorkBuddy 未完成本轮。"
+            if detail.range(of: #"model \[[^\]]+\] service info not found"#, options: [.regularExpression, .caseInsensitive]) != nil {
+                return events + fail(.incompatible, "这个账号没有所选模型。\(detail)")
+            }
+            let kind = info.compactMap { ($0["category"] as? String).flatMap(WorkBuddyCLI.failure(category:)) }.first
+            return events + fail(kind ?? Self.classify(detail), detail)
+        case "user", "stream_event", "rate_limit_event", "file-history-snapshot":
+            return []
         default: return unknown(type)
         }
     }

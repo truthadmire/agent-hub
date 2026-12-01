@@ -41,7 +41,7 @@ nohup codex exec -m gpt-6.2-sol -c model_reasoning_effort='"medium"' -C "$PWD" -
 
 我读完报告后再决定下一步。
 
-## 4. 提交记录（都在 `review-loop-clarity` 上，未推送）
+## 4. 提交记录（都在 `review-loop-clarity` 上；截至 `4ca4cda` 已推送）
 
 | 提交 | 内容 |
 |---|---|
@@ -256,3 +256,13 @@ nohup codex exec -m gpt-6.2-sol -c model_reasoning_effort='"medium"' -C "$PWD" -
 - 结果：Hub 自动方案两次都选 Hydrogen High 单写（轮换），学术 19/19 ×2，代码 17/17 ×2，每次 1 次启动、约 4 分钟、9–10 万输入 token；基线学术 18/19（凭记忆加了 3 篇材料外文献）、代码 17/17，分别用了 106 和 56 credits，耗时 20 和 17 分钟。直接 agy 两项都失败（headless 下命令权限被自动拒绝）。
 - 发现的问题：自动方案任务的预览不显示实际方案；LaTeX 仓库被判为 code；`tools/check_paper.py` 未被识别为检查；数据目录 755 时派单入口不启动（这四项已修，用户：“Fix them here”，见报告“修复与复验”）；方案理由的额度读数略旧（用户：“修这个”，已修：决定方案前等待首次连接检测，并刷新超过 60 秒的额度读数）。
 - Codex 百分比读数受账号上其他会话干扰，以 token 为准。
+
+## 17. 接入 WorkBuddy（2026-12-01，用户：“研究一下其他类似app是怎么接入workbuddy的”→“先整合能力，我还没实装测试”）
+
+- WorkBuddy 没有自己的 CLI 或公开 API；桌面端在后台跑 CodeBuddy Code CLI（`codebuddy --serve`，本地 ACP）。参照 OpenAgents（openagents-org/openagents#654，headless `-p --output-format stream-json`，对真实 2.142.0 验证）和 Codync（leepokai/Codync#215，用 app 内置 CLI + `CODEBUDDY_FORCE_LITE_WB_BUNDLE=1`）。
+- 新增 `ProviderID.workbuddy`（`Sources/HubProviders/WorkBuddy.swift`）：先找 `/Applications`、`~/Applications` 下 `WorkBuddy.app` / `WorkBuddy AI.app` 里的 `Contents/Resources/app.asar.unpacked/cli/bin/codebuddy`（用桌面端账号，加 lite bundle 环境变量），再找 PATH 上的 `codebuddy`（npm `@tencent-ai/codebuddy-code`）。
+- 启动：提示词走 stdin；写作步骤 `-y`（bypassPermissions，无沙箱，`scopeEnforcement = .unsupported`），只读步骤 `--permission-mode plan`；`--resume <session>`；`--disallowedTools` 禁 AskUserQuestion、微信/企业微信/推送、Cron。
+- 解析：结果帧决定成败（失败时退出码仍是 0）；`errors_info[].category` 映射 auth/quota/network/model_service；“model [x] service info not found”记为 incompatible；无帧时读 stderr。
+- 登录：CLI 无状态命令。内置 CLI 视为用桌面端账号（未登录要到第一次运行才报错）；独立 CLI 看 `~/Library/Application Support/CodeBuddyExtension/Data/Public/auth/` 是否有文件。
+- 不读额度（CLI 不报告 credits），不在 `StrategyRules.autoProviders` 里：只在用户把作者或其他角色指定为 WorkBuddy 时使用。
+- **未实测**：本机没有 WorkBuddy 和 codebuddy。待用户安装后验证：检测（`--version`/`--help` 输出、Node 是否可用）、内置 CLI 的 `-p` 是否需要桌面端在运行、一次真实短请求和一次真实任务。
