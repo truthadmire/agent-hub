@@ -37,7 +37,7 @@ struct BoardWelcome: View {
                         .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 10) {
                         Button(action: importProject) { Text("导入项目…") }
-                            .buttonStyle(.borderedProminent).accessibilityIdentifier("board.import")
+                            .buttonStyle(.hubPrimary).accessibilityIdentifier("board.import")
                         Button(action: newProject) { Text("新建项目…") }
                             .accessibilityIdentifier("board.newProject")
                         if importing { ProgressView().controlSize(.small) }

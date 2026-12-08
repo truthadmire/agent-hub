@@ -23,7 +23,7 @@ struct WorkspacePane: View {
         let activeItem = WorkspaceRole.currentItem(role, task: task)
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 10) {
-                ProviderAvatar(provider: provider, size: 28)
+                ProviderAvatar(provider: provider, size: 26)
                 VStack(alignment: .leading, spacing: 1) {
                     Menu {
                         ForEach(roles, id: \.self) { candidate in
@@ -35,6 +35,7 @@ struct WorkspacePane: View {
                         Text(WorkspaceRole.title(role)).font(.headline)
                     }
                     .menuStyle(.borderlessButton).fixedSize().tint(HubDesign.ink).accessibilityLabel("切换角色，当前为\(WorkspaceRole.title(role))")
+                    .padding(.leading, -3) // the borderless menu insets its label
                     .accessibilityIdentifier("workspace.role.\(role)")
                     Text([provider?.displayName ?? "等待分配连接",
                           attempt?.requirementRevision == task.requirementRevision && attempt?.provider == provider ? attempt?.model : nil,
@@ -54,10 +55,8 @@ struct WorkspacePane: View {
                     }
                     .font(.caption.weight(.medium))
                     .foregroundStyle(trouble ? HubDesign.amber : attempt.state.isActive ? HubDesign.activity : HubDesign.muted)
-                    .padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(trouble ? HubDesign.amber.opacity(0.12) : HubDesign.fill, in: RoundedRectangle(cornerRadius: HubDesign.radiusXS, style: .continuous))
                 }
-            }.padding(.horizontal, 16).padding(.vertical, 10)
+            }.padding(.horizontal, 16).padding(.vertical, 7)
             Rectangle().fill(HubDesign.hairline).frame(height: 0.5)
             WorkspaceFeed(task: task, role: role)
             WorkspaceComposer(task: task, role: role, recipient: toTask ? "task" : role, recipientMenu: AnyView(recipientMenu(provider)))
@@ -88,36 +87,46 @@ private struct WorkspaceComposer: View {
     @FocusState private var focused: Bool
 
     var body: some View {
+        // At rest the composer is one line, so it does not take space from the record above it.
+        let resting = text.isEmpty && !focused
         VStack(alignment: .leading, spacing: 4) {
-            TextEditor(text: Binding(get: { text }, set: { value in
-                text = value
-                guard ready else { return }
-                do { try hub.store?.saveDraft(taskID: task.id, recipient: recipient, text: value) }
-                catch { hub.showError(error) }
-            }))
-            .font(.body).scrollContentBackground(.hidden).focused($focused)
-            .frame(minHeight: 22, idealHeight: 40, maxHeight: 96)
-            .fixedSize(horizontal: false, vertical: true)
-            .overlay(alignment: .topLeading) {
-                if text.isEmpty {
-                    Text(recipient == "task" ? "补充任务优先级或验收条件…" : "补充这个角色需要的细节…")
-                        .font(.body).foregroundStyle(.tertiary).padding(.leading, 5).allowsHitTesting(false)
+            HStack(alignment: .center, spacing: 8) {
+                TextEditor(text: Binding(get: { text }, set: { value in
+                    text = value
+                    guard ready else { return }
+                    do { try hub.store?.saveDraft(taskID: task.id, recipient: recipient, text: value) }
+                    catch { hub.showError(error) }
+                }))
+                .font(.body).scrollContentBackground(.hidden).focused($focused)
+                .frame(minHeight: 18, idealHeight: resting ? 18 : 40, maxHeight: resting ? 18 : 96)
+                .fixedSize(horizontal: false, vertical: true)
+                .overlay(alignment: .topLeading) {
+                    if text.isEmpty {
+                        Text(recipient == "task" ? "补充任务优先级或验收条件…" : "补充这个角色需要的细节…")
+                            .font(.body).foregroundStyle(HubDesign.muted).lineLimit(1)
+                            .padding(.leading, 5).allowsHitTesting(false)
+                    }
                 }
+                .accessibilityLabel("发给\(WorkspaceRole.title(recipient))的草稿").accessibilityIdentifier("workspace.draft.\(recipient)")
+                if resting { recipientMenu.tint(HubDesign.muted) }
             }
-            .accessibilityLabel("发给\(WorkspaceRole.title(recipient))的草稿").accessibilityIdentifier("workspace.draft.\(recipient)")
-            HStack(spacing: 8) {
-                recipientMenu.tint(HubDesign.muted)
-                Spacer(minLength: 4)
-                Text("⌘↩").font(.caption2).foregroundStyle(.tertiary)
-                Button(action: send) { Image(systemName: "arrow.up").font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
-                        .frame(width: 24, height: 24)
-                        .background(canSend ? HubDesign.accentFill : HubDesign.faint.opacity(0.4), in: Circle()) }
+            if !resting {
+                HStack(spacing: 8) {
+                    recipientMenu.tint(HubDesign.muted)
+                    Spacer(minLength: 4)
+                    Text("⌘↩").font(.caption2).foregroundStyle(HubDesign.muted)
+                    Button(action: send) {
+                        Image(systemName: "arrow.up").font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
+                            .frame(width: 24, height: 24)
+                            .background(canSend ? HubDesign.accentFill : HubDesign.faint.opacity(0.4), in: Circle())
+                    }
                     .buttonStyle(.plain)
                     .disabled(!canSend).accessibilityLabel("发送给\(WorkspaceRole.title(recipient))")
                     .accessibilityIdentifier("workspace.send.\(recipient)").help(sendHelp)
+                }
             }
         }
-        .padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 8)
+        .padding(.horizontal, 10).padding(.vertical, 8)
         .background(HubDesign.canvas, in: RoundedRectangle(cornerRadius: HubDesign.radiusLG, style: .continuous))
         .overlay {
             if focused {

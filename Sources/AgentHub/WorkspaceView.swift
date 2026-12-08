@@ -133,20 +133,16 @@ private struct WorkspaceDetail: View {
                 HStack { tabs; Spacer(minLength: 8); tools }
             }
         }
-        .padding(.horizontal, narrow ? 12 : 18).padding(.top, 12).padding(.bottom, 12)
+        .padding(.horizontal, narrow ? 12 : 18).padding(.vertical, 8)
     }
 
+    /// The window title already names the task. This says where it stands and what was asked.
     private var title: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(task.title).font(.system(size: 21, weight: .semibold)).tracking(0.2).foregroundStyle(HubDesign.ink)
-                    .lineLimit(1).truncationMode(.tail).help(task.title).accessibilityAddTraits(.isHeader)
-                    .layoutPriority(1)
-                HubStateBadge(state: task.state, detail: task.state == .running ? phaseDetail : nil).fixedSize()
-            }
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            HubStateBadge(state: task.state, detail: task.state == .running ? phaseDetail : nil).fixedSize()
             if task.goal != task.title {
                 Text(task.goal).font(.callout).lineLimit(1).truncationMode(.tail)
-                    .foregroundStyle(.secondary).help(task.goal)
+                    .foregroundStyle(HubDesign.muted).help(task.goal)
             }
         }
     }
@@ -162,11 +158,9 @@ private struct WorkspaceDetail: View {
 
     @ViewBuilder private func viewTools(progressFits: Bool, progress: Bool, both: Bool, paneArea: CGFloat) -> some View {
         if roles.count > 1 && !both {
-            Picker("当前面板", selection: $selectedPane) {
-                Text(WorkspaceRole.title(leftRole)).tag(0)
-                Text(WorkspaceRole.title(rightRole)).tag(1)
-            }
-            .labelsHidden().pickerStyle(.segmented).fixedSize().controlSize(.small)
+            HubSegments(items: [("0", WorkspaceRole.title(leftRole)), ("1", WorkspaceRole.title(rightRole))],
+                        selection: String(selectedPane)) { selectedPane = Int($0) ?? 0 }
+            .accessibilityElement(children: .contain)
             .accessibilityLabel("切换当前角色面板")
         }
         HStack(spacing: 2) {
@@ -194,10 +188,10 @@ private struct WorkspaceDetail: View {
     private var controls: some View {
         HStack(spacing: 8) {
             switch task.state {
-            case .queued: Button { run(.start) } label: { Label("开始任务", systemImage: "play.fill") }.buttonStyle(.borderedProminent)
+            case .queued: Button { run(.start) } label: { Label("开始任务", systemImage: "play.fill") }.buttonStyle(.hubPrimary)
             case .running: Button { run(.pause) } label: { Label("暂停", systemImage: "pause.fill") }
             case .pausing: Label("正在暂停", systemImage: "hourglass").font(.caption).foregroundStyle(.secondary)
-            case .paused: Button { run(.resume) } label: { Label("继续", systemImage: "play.fill") }.buttonStyle(.borderedProminent)
+            case .paused: Button { run(.resume) } label: { Label("继续", systemImage: "play.fill") }.buttonStyle(.hubPrimary)
             case .needsUser, .completed, .cancelled: EmptyView()
             }
             Menu {
@@ -211,7 +205,7 @@ private struct WorkspaceDetail: View {
                     Button("取消任务…", role: .destructive) { confirmCancel = true }
                 }
             } label: { Image(systemName: "ellipsis.circle").font(.system(size: 15)) }
-            .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+            .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().tint(HubDesign.muted)
             .help("任务操作").accessibilityLabel("任务操作")
         }.controlSize(.regular).fixedSize().disabled(busy)
     }

@@ -78,9 +78,9 @@ struct BoardNewTask: View {
                             .accessibilityLabel("验收标准").accessibilityIdentifier("task.acceptance")
                     }
                     HStack {
-                        Picker("优先级", selection: $priority) {
-                            Text("低").tag(-1); Text("普通").tag(0); Text("高").tag(1)
-                        }.fixedSize()
+                        Text("优先级").font(.headline)
+                        HubSegments(items: [("-1", "低"), ("0", "普通"), ("1", "高")], selection: String(priority)) { priority = Int($0) ?? 0 }
+                            .accessibilityElement(children: .contain).accessibilityLabel("优先级")
                         Spacer()
                         Button { chooseReferences() } label: { Label("添加项目参考文件…", systemImage: "paperclip") }
                     }
@@ -168,7 +168,7 @@ struct BoardNewTask: View {
                 Spacer()
                 Button("预览任务包") { previewPack() }.disabled(!valid).accessibilityIdentifier("task.preview")
                 Button("创建并待开始") { submit(start: false) }.disabled(!valid).accessibilityIdentifier("task.create")
-                Button("创建并开始") { submit(start: true) }.buttonStyle(.borderedProminent)
+                Button("创建并开始") { submit(start: true) }.buttonStyle(.hubPrimary)
                     .keyboardShortcut(.return, modifiers: .command).disabled(!valid).accessibilityIdentifier("task.start")
             }.padding(16)
         }
@@ -220,12 +220,9 @@ struct BoardNewTask: View {
                         .accessibilityIdentifier("task.strategy.summary")
                 }
                 Spacer()
-                Picker("方案", selection: $manualPlan) {
-                    Text("自动").tag(false)
-                    Text("手动").tag(true)
-                }
-                .pickerStyle(.segmented).labelsHidden().fixedSize()
-                .accessibilityIdentifier("task.strategy.mode")
+                HubSegments(items: [("auto", "自动"), ("manual", "手动")], selection: manualPlan ? "manual" : "auto") { manualPlan = $0 == "manual" }
+                    .accessibilityElement(children: .contain).accessibilityLabel("方案")
+                    .accessibilityIdentifier("task.strategy.mode")
             }
             if manualPlan { reviewControl }
             if let plan, !plan.reasons.isEmpty {

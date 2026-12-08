@@ -210,7 +210,7 @@ private struct SettingsProjectEditor: View {
                 Text(statusMessage).font(.callout).foregroundStyle(isError ? HubDesign.amber : .secondary)
                     .textSelection(.enabled)
                 Spacer()
-                Button("保存项目设置", action: save).buttonStyle(.borderedProminent)
+                Button("保存项目设置", action: save).buttonStyle(.hubPrimary)
             }
             .padding(.horizontal, 20).padding(.vertical, 11).background(.regularMaterial)
             .overlay(alignment: .top) { Divider() }

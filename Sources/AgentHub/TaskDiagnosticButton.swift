@@ -36,7 +36,7 @@ struct TaskDiagnosticButton: View {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(report ?? "", forType: .string)
                     }
-                    Button("存储 JSON…") { save() }.buttonStyle(.borderedProminent)
+                    Button("存储 JSON…") { save() }.buttonStyle(.hubPrimary)
                 }
             }.padding(20).frame(minWidth: 440, idealWidth: 590, minHeight: 310, idealHeight: 430)
         }

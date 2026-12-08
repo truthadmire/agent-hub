@@ -133,10 +133,10 @@ struct WorkspaceFeed: View {
                                                detail: "对话、工具操作和文件变更会显示在这里。")
                             } else {
                                 LazyVStack(alignment: .leading, spacing: 2) {
-                                    ForEach(FeedRow.condensed(page.entries)) { entry in
-                                        FeedRow(entry: entry, role: role, currentRevision: task.requirementRevision,
-                                                provider: provider(for: entry))
-                                            .id(entry.id)
+                                    ForEach(FeedRow.folded(page.entries)) { item in
+                                        FeedRow(entry: item.entry, steps: item.steps, role: role,
+                                                currentRevision: task.requirementRevision, provider: provider(for: item.entry))
+                                            .id(item.id)
                                     }
                                 }.scrollTargetLayout().padding(.vertical, 10)
                             }
@@ -259,12 +259,13 @@ struct WorkspaceFeed: View {
 
 private struct FeedRow: View {
     let entry: FeedEntry
+    let steps: [HubEvent]
     let role: String
     let currentRevision: Int
     let provider: ProviderID?
     @State private var expanded = false
 
-    private enum Style { case userMessage, agentMessage, tool, file, problem, detail, milestone, system, hidden }
+    private enum Style { case userMessage, agentMessage, tool, file, problem, detail, milestone, system }
 
     private static let milestones: Set<String> = [
         "provider.completed", "attempt.started", "attempt.finished", "attempt.prepared", "task.created", "task.started",
@@ -278,18 +279,27 @@ private struct FeedRow: View {
 
     private var style: Style { Self.style(of: entry) }
 
-    /// Runs of identical bookkeeping read as noise: keep the first of consecutive equal milestones
-    /// and of consecutive runtime details.
-    static func condensed(_ entries: [FeedEntry]) -> [FeedEntry] {
-        var result: [FeedEntry] = []
-        var previous: (Style, String)?
+    /// What the feed shows: an entry, or a run of runtime bookkeeping folded into one line.
+    struct Item: Identifiable {
+        var entry: FeedEntry
+        var steps: [HubEvent] = []
+        /// The first entry's ID, so a run keeps its identity and scroll anchor while it grows.
+        var id: String { entry.id }
+    }
+
+    /// Dispatching, starting, integrating and runtime details say little one by one and used to bury the
+    /// conversation. Consecutive ones become one expandable line.
+    static func folded(_ entries: [FeedEntry]) -> [Item] {
+        var result: [Item] = []
         for entry in entries {
-            let style = style(of: entry)
-            let key: String
-            if case .event(let event) = entry { key = event.kind } else { key = "" }
-            if let previous, previous.0 == style, (style == .detail || (style == .milestone && previous.1 == key)) { continue }
-            previous = (style, key)
-            result.append(entry)
+            guard case .event(let event) = entry, [.milestone, .detail].contains(style(of: entry)) else {
+                result.append(Item(entry: entry))
+                continue
+            }
+            // "Integration finished" follows at once and says it all.
+            if event.kind == "integration.started" { continue }
+            if let last = result.last, !last.steps.isEmpty { result[result.count - 1].steps.append(event) }
+            else { result.append(Item(entry: entry, steps: [event])) }
         }
         return result
     }
@@ -352,7 +362,7 @@ private struct FeedRow: View {
     }
 
     private var time: some View {
-        Text(entry.date, format: .dateTime.hour().minute()).font(.caption2.monospacedDigit()).foregroundStyle(.tertiary)
+        Text(entry.date, format: .dateTime.hour().minute()).font(.caption2.monospacedDigit()).foregroundStyle(HubDesign.muted)
             .help(entry.date.formatted(date: .abbreviated, time: .standard))
     }
 
@@ -363,11 +373,11 @@ private struct FeedRow: View {
         Group {
             switch entry {
             case .message(let message): messageRow(message)
-            case .event(let event): eventRow(event)
+            case .event(let event): if steps.isEmpty { eventRow(event) } else { stepsRow }
             }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, [.tool, .file, .detail].contains(style) ? 1.5 : style == .milestone ? 7 : 9)
+        .padding(.vertical, [.tool, .file].contains(style) ? 1.5 : steps.isEmpty ? 9 : 4)
     }
 
     private func speaker(_ name: String) -> some View {
@@ -415,6 +425,42 @@ private struct FeedRow: View {
         }
     }
 
+    private var stepsRow: some View {
+        // Runtime details have no name of their own; the line is named by the steps around them.
+        let named = steps.filter { !Self.technical.contains($0.kind) && Self.style(of: .event($0)) == .milestone }.map { eventTitle($0.kind) }
+        let summary = named.last ?? "运行详情"
+        return VStack(alignment: .leading, spacing: 6) {
+            Button { expanded.toggle() } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "chevron.right").font(.system(size: 8, weight: .semibold))
+                        .rotationEffect(.degrees(expanded ? 90 : 0)).frame(width: 12)
+                    Text(summary + (steps.count > 1 ? " · 共 \(steps.count) 步" : "")).font(.caption).lineLimit(1)
+                    Spacer(minLength: 3)
+                    time
+                }.foregroundStyle(HubDesign.muted).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).accessibilityLabel("运行记录，\(summary)，共 \(steps.count) 步")
+            .accessibilityValue(expanded ? "已展开" : "已折叠")
+            if expanded {
+                VStack(alignment: .leading, spacing: 5) {
+                    ForEach(steps) { step in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(step.createdAt, format: .dateTime.hour().minute().second()).font(.caption2.monospacedDigit())
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(Self.style(of: .event(step)) == .detail ? "运行详情" : eventTitle(step.kind)).font(.caption)
+                                if !step.detail.isEmpty {
+                                    Text(step.detail).font(.system(.caption2, design: .monospaced)).textSelection(.enabled)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                        }
+                    }
+                }.foregroundStyle(HubDesign.muted).padding(.leading, 18)
+            }
+        }
+        .padding(.leading, Self.gutter)
+    }
+
     @ViewBuilder private func eventRow(_ event: HubEvent) -> some View {
         switch style {
         case .agentMessage:
@@ -446,24 +492,8 @@ private struct FeedRow: View {
             .padding(10)
             .background(HubDesign.canvas, in: RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous))
             .padding(.leading, Self.gutter)
-        case .detail:
-            DisclosureGroup(isExpanded: $expanded) {
-                Text(event.detail).font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary)
-                    .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
-            } label: {
-                HStack { Text("运行详情").font(.caption).foregroundStyle(.tertiary); Spacer(minLength: 3); time }
-            }
-            .padding(.leading, Self.gutter)
-        case .milestone:
-            HStack(spacing: 8) {
-                Rectangle().fill(HubDesign.hairline).frame(height: 0.5)
-                (Text(eventTitle(event.kind) + " · ").font(.caption2).foregroundStyle(.tertiary)
-                    + Text(event.createdAt, format: .dateTime.hour().minute()).font(.caption2.monospacedDigit()).foregroundStyle(.tertiary))
-                    .lineLimit(1).fixedSize()
-                Rectangle().fill(HubDesign.hairline).frame(height: 0.5)
-            }.help(event.detail).accessibilityElement(children: .combine)
-        case .hidden:
-            EmptyView()
+        case .detail, .milestone:
+            EmptyView() // Always folded into `stepsRow`.
         case .system, .userMessage:
             VStack(alignment: .leading, spacing: 3) {
                 HStack {

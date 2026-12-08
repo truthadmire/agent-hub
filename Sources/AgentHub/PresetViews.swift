@@ -123,7 +123,7 @@ struct PresetEditor: View {
             HStack {
                 Spacer()
                 Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("保存") { error = save(preset) ?? "" }.buttonStyle(.borderedProminent).accessibilityIdentifier("preset.save")
+                Button("保存") { error = save(preset) ?? "" }.buttonStyle(.hubPrimary).accessibilityIdentifier("preset.save")
             }.padding(14)
         }
         .frame(minWidth: 620, minHeight: 560)
@@ -250,7 +250,7 @@ struct TaskPackSheet: View {
                 Button("返回修改") { dismiss() }
                 Spacer()
                 if preset != nil { Button("按修改重新预览", action: repreview).accessibilityIdentifier("pack.repreview") }
-                Button("正式派发") { dispatch() }.buttonStyle(.borderedProminent).accessibilityIdentifier("pack.dispatch")
+                Button("正式派发") { dispatch() }.buttonStyle(.hubPrimary).accessibilityIdentifier("pack.dispatch")
             }.padding(14)
         }
         .frame(minWidth: 600, minHeight: 560)

@@ -3,8 +3,6 @@ import HubKit
 import HubProviders
 import SwiftUI
 
-/// System semantic colors first. The brand accent is reserved for selection and primary actions,
-/// task state uses the standard macOS status hues, and neutral surfaces follow the system appearance.
 /// The Clarity design system: near-white and near-black grounds, one blue accent reserved for
 /// things you can click, the platform sans, large soft corners, and separation by surface rather
 /// than by lines or shadows. Every value below is a Clarity token (light, dark).
@@ -285,9 +283,56 @@ struct BoardCardSurface: ViewModifier {
     }
 }
 
+/// Clarity's pill. macOS draws bordered buttons with its own corners whatever border shape is asked for,
+/// so the shape is drawn here. One blue fill per area for the primary action; everything else is gray.
+struct HubButtonStyle: ButtonStyle {
+    var primary = false
+    @Environment(\.controlSize) private var size
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let small = size == .small || size == .mini
+        let ink = primary ? Color.white : configuration.role == .destructive ? HubDesign.red : HubDesign.ink
+        configuration.label
+            .font(small ? .caption.weight(.medium) : .callout.weight(.medium))
+            .lineLimit(1)
+            .foregroundStyle(ink)
+            .padding(.horizontal, small ? 10 : 14).padding(.vertical, small ? 3 : 5)
+            .background(primary ? HubDesign.accentFill : HubDesign.fill, in: Capsule())
+            .overlay { Capsule().fill(HubDesign.ink.opacity(configuration.isPressed ? 0.12 : 0)) }
+            .contentShape(Capsule())
+            .opacity(enabled ? 1 : 0.4)
+    }
+}
+
+extension ButtonStyle where Self == HubButtonStyle {
+    static var hub: HubButtonStyle { HubButtonStyle() }
+    static var hubPrimary: HubButtonStyle { HubButtonStyle(primary: true) }
+}
+
 /// Clarity's controls app-wide: pill buttons, the blue fill for the primary action, green switches.
 struct ClarityControls: ViewModifier {
     func body(content: Content) -> some View {
-        content.tint(HubDesign.accentFill).buttonBorderShape(.capsule)
+        content.tint(HubDesign.accentFill).buttonStyle(.hub)
+    }
+}
+
+/// How long ago, to the minute. A clock that ticks every second on every card pulls the eye from the content.
+struct HubRelativeTime: View {
+    let date: Date
+    var body: some View {
+        TimelineView(.everyMinute) { _ in Text(Self.text(date, now: Date())) }
+            .help(date.formatted(date: .complete, time: .standard))
+    }
+
+    static func text(_ date: Date, now: Date) -> String {
+        let seconds = now.timeIntervalSince(date)
+        switch seconds {
+        case ..<60: return "刚刚"
+        case ..<3600: return "\(Int(seconds / 60)) 分钟前"
+        case ..<86_400: return "\(Int(seconds / 3600)) 小时前"
+        case ..<604_800: return "\(Int(seconds / 86_400)) 天前"
+        default: return date.formatted(.dateTime.month().day().locale(Locale(identifier: "zh-Hans")))
+        }
     }
 }

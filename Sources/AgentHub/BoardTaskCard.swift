@@ -7,6 +7,8 @@ struct BoardTaskCard: View {
     let task: HubTask
     let open: () -> Void
     var selected = false
+    /// Under a state heading the card need not repeat the state.
+    var grouped = true
     @State private var busy = false
     @State private var confirmCancel = false
     @State private var hovering = false
@@ -17,66 +19,72 @@ struct BoardTaskCard: View {
         return ProviderID.allCases.filter { known.contains($0) }
     }
 
-    private var roleSummary: String {
-        var roles = task.plan?.items.map(\.role) ?? []
-        if roles.isEmpty { roles = task.attempts.map(\.role) }
-        if roles.isEmpty { roles = Array(task.overrides.roles.keys.sorted()) }
-        var seen = Set<String>()
-        return roles.filter { seen.insert($0).inserted }.map(boardRoleName).joined(separator: "、")
+    /// The second line: what the task needs, is doing, or did.
+    private var note: (text: String, color: Color)? {
+        if let reason = task.attentionReason, !reason.isEmpty, task.state == .needsUser {
+            return (HubPresentation.attentionTitle(reason), HubDesign.amber)
+        }
+        switch task.state {
+        case .running: return ("正在" + HubDesign.phaseTitle(task.phase), HubDesign.ink)
+        case .pausing, .paused: return (HubDesign.stateTitle(task.state), HubDesign.muted)
+        case .queued where task.priority != 0: return (task.priority > 0 ? "优先" : "靠后", HubDesign.muted)
+        case .queued: return grouped ? nil : (HubDesign.stateTitle(.queued), HubDesign.muted)
+        default:
+            let outcome = Self.outcome(task.summary)
+            let state = grouped ? nil : HubDesign.stateTitle(task.state)
+            let text = [state, outcome.isEmpty ? nil : outcome].compactMap { $0 }.joined(separator: " · ")
+            return text.isEmpty ? nil : (text, HubDesign.muted)
+        }
     }
 
-    private var statusDetail: String? {
-        switch task.state {
-        case .running: return HubDesign.phaseTitle(task.phase)
-        case .queued where task.priority != 0: return task.priority > 0 ? "优先" : "靠后"
-        default: return nil
-        }
+    /// The engine's summary ends with the branch name, which the results page shows; the card keeps the outcome.
+    static func outcome(_ summary: String) -> String {
+        let first = summary.components(separatedBy: "结果保存在").first ?? summary
+        return first.replacingOccurrences(of: "（其中 0 项已豁免）", with: "")
+            .trimmingCharacters(in: CharacterSet(charactersIn: "。 \n"))
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 4) {
-                HubStateBadge(state: task.state, detail: statusDetail)
-                Spacer(minLength: 0)
-                if busy { ProgressView().controlSize(.mini) }
-                Menu { actions } label: {
-                    Image(systemName: "ellipsis").foregroundStyle(.secondary).frame(width: 18, height: 14)
-                }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                    .accessibilityLabel("任务操作").help("任务操作")
-            }
+        let providers = Self.providers(in: task)
+        HStack(alignment: .top, spacing: 9) {
+            Circle().fill(HubDesign.stateColor(task.state)).frame(width: 7, height: 7).padding(.top, 5)
+                .help(HubDesign.stateTitle(task.state)).accessibilityHidden(true)
             Button(action: open) {
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(task.title).font(.body.weight(.semibold)).foregroundStyle(HubDesign.ink)
-                        .multilineTextAlignment(.leading).lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                    if let reason = task.attentionReason, !reason.isEmpty, task.state != .completed {
-                        Text(HubPresentation.attentionTitle(reason))
-                            .font(.callout).foregroundStyle(HubDesign.amber).lineLimit(3)
-                    } else if !task.summary.isEmpty {
-                        Text(task.summary).font(.callout).foregroundStyle(.secondary).lineLimit(2)
-                    }
-                    HStack(alignment: .center, spacing: 6) {
-                        let providers = Self.providers(in: task)
-                        if !providers.isEmpty {
-                            HStack(spacing: -5) {
-                                ForEach(providers, id: \.self) { ProviderAvatar(provider: $0, size: 17).overlay { Circle().strokeBorder(selected ? HubDesign.accentSoft : HubDesign.canvas, lineWidth: 1.5) } }
-                            }.accessibilityLabel(providers.map(\.displayName).joined(separator: "、"))
-                        }
-                        if !roleSummary.isEmpty {
-                            Text(roleSummary).lineLimit(1).truncationMode(.tail)
-                        }
-                        Spacer(minLength: 4)
-                        if task.isArchived { Image(systemName: "archivebox").accessibilityLabel("已归档") }
-                        Text(task.updatedAt, style: .relative).monospacedDigit()
-                            .help(task.updatedAt.formatted(date: .complete, time: .standard))
-                    }.font(.caption).foregroundStyle(.tertiary).padding(.top, 2)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(task.title).font(.callout.weight(selected || task.state == .needsUser ? .semibold : .medium))
+                        .foregroundStyle(HubDesign.ink).multilineTextAlignment(.leading).lineLimit(2)
+                    if let note { Text(note.text).font(.caption).foregroundStyle(note.color).lineLimit(1).help(note.text) }
                 }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-            }.buttonStyle(.plain).help(task.goal).accessibilityLabel("打开任务，" + task.title)
-            if !task.isArchived { quickAction }
+            }
+            .buttonStyle(.plain).help(task.goal)
+            .accessibilityLabel("打开任务，" + task.title).accessibilityValue(HubDesign.stateTitle(task.state))
+            VStack(alignment: .trailing, spacing: 4) {
+                HubRelativeTime(date: task.updatedAt).font(.caption).foregroundStyle(HubDesign.muted)
+                    .opacity(hovering || busy ? 0 : 1)
+                if !task.isArchived, let quick = quickAction {
+                    Button(quick.title, action: quick.run).buttonStyle(HubButtonStyle(primary: task.state == .needsUser))
+                        .controlSize(.small).disabled(busy)
+                } else if !providers.isEmpty {
+                    HStack(spacing: 3) { ForEach(providers, id: \.self) { ProviderAvatar(provider: $0, size: 16) } }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(providers.map(\.displayName).joined(separator: "、"))
+                }
+            }.fixedSize()
         }
-        .padding(.horizontal, 12).padding(.vertical, 10)
+        .padding(.horizontal, 10).padding(.vertical, 8)
+        .overlay(alignment: .topTrailing) {
+            Group {
+                if busy { ProgressView().controlSize(.mini) } else {
+                    Menu { actions } label: { Image(systemName: "ellipsis").frame(width: 18, height: 14) }
+                        .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().tint(HubDesign.muted)
+                        .accessibilityLabel("任务操作").help("任务操作").opacity(hovering ? 1 : 0)
+                }
+            }.padding(.top, 8).padding(.trailing, 10)
+        }
         .background {
             RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous)
                 .fill(selected ? HubDesign.accentSoft : hovering ? HubDesign.fill.opacity(0.6) : .clear)
+                .onTapGesture(perform: open)
         }
         .onHover { hovering = $0 }
         .contextMenu { actions }
@@ -87,28 +95,14 @@ struct BoardTaskCard: View {
     }
 
     /// The one next step for states that wait on the user, so it can be taken from the board.
-    @ViewBuilder private var quickAction: some View {
-        let button: (String, () -> Void)? = {
-            switch task.state {
-            case .needsUser:
-                if let title = AttentionGuide.quickResume(for: task) { return (title, { perform(.resume) }) }
-                return ("打开处理", open)
-            case .paused: return ("继续", { perform(.resume) })
-            case .queued: return ("开始", { perform(.start) })
-            default: return nil
-            }
-        }()
-        if let button {
-            HStack(spacing: 8) {
-                if task.state == .needsUser {
-                    Button(button.0, action: button.1).buttonStyle(.borderedProminent)
-                } else {
-                    Button(button.0, action: button.1)
-                }
-                if task.state == .needsUser && AttentionGuide.quickResume(for: task) != nil {
-                    Button("查看", action: open)
-                }
-            }.controlSize(.small).disabled(busy).padding(.top, 2)
+    private var quickAction: (title: String, run: () -> Void)? {
+        switch task.state {
+        case .needsUser:
+            if let title = AttentionGuide.quickResume(for: task) { return (title, { perform(.resume) }) }
+            return ("处理", open)
+        case .paused: return ("继续", { perform(.resume) })
+        case .queued: return ("开始", { perform(.start) })
+        default: return nil
         }
     }
 

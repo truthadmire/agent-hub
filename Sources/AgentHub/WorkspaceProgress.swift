@@ -144,7 +144,7 @@ struct WorkspaceAttentionCard: View {
                 HStack(spacing: 8) {
                     ForEach(Array(actions.enumerated()), id: \.element) { index, action in
                         if index == 0 {
-                            Button(action.title) { perform(action) }.buttonStyle(.borderedProminent)
+                            Button(action.title) { perform(action) }.buttonStyle(.hubPrimary)
                         } else {
                             Button(action.title) { perform(action) }
                         }
@@ -240,7 +240,7 @@ struct WorkspaceProgressList: View {
     }
 
     private func row(selected: Bool, status: RowStatus, title: String, subtitle: String?, note: String?,
-                     help: String, provider: ProviderID? = nil, pill: (String, Color)? = nil, last: Bool = false,
+                     help: String, pill: (String, Color)? = nil, last: Bool = false,
                      action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(alignment: .top, spacing: 10) {
@@ -254,16 +254,13 @@ struct WorkspaceProgressList: View {
                         if let pill { HubPill(text: pill.0, color: pill.1) }
                     }
                     if let subtitle {
-                        HStack(spacing: 5) {
-                            if let provider { Circle().fill(HubDesign.providerColor(provider)).frame(width: 6, height: 6) }
-                            Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                        }
+                        Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                     }
                     if let note {
                         Text(note).font(.caption).foregroundStyle(status == .failed ? HubDesign.amber : HubDesign.muted).lineLimit(3)
                     }
                 }
-                .padding(.bottom, last ? 0 : 16)
+                .padding(.bottom, last ? 0 : 10)
             }
             .padding(.horizontal, 8).padding(.top, 7).padding(.bottom, 1)
             .background(selected ? HubDesign.accentSoft : .clear, in: RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous))
@@ -297,7 +294,7 @@ struct WorkspaceProgressList: View {
         let provider = attempt?.provider ?? WorkspaceRole.provider("lead", task: task)
         return row(selected: false, status: status, title: "规划",
                    subtitle: "负责人" + (provider.map { " · " + $0.displayName } ?? ""),
-                   note: note, help: "查看负责人的输出", provider: provider, action: { showRole("lead") })
+                   note: note, help: "查看负责人的输出", action: { showRole("lead") })
     }
 
     private func itemRow(_ item: WorkItem, all: [WorkItem]) -> some View {
@@ -336,7 +333,7 @@ struct WorkspaceProgressList: View {
             if review.selfReview { subtitle += " · 同一连接自审" }
         }
         return row(selected: visibleRoles.contains(item.role) && item.state == .running, status: status, title: item.title,
-                   subtitle: subtitle, note: note, help: help, provider: latest?.provider ?? item.provider, pill: pill,
+                   subtitle: subtitle, note: note, help: help, pill: pill,
                    action: { item.id.hasPrefix("review-") && item.state == .integrated ? showResults() : showRole(item.role) })
     }
 

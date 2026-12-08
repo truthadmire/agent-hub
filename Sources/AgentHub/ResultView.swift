@@ -130,7 +130,7 @@ struct ResultView: View {
             if let snapshot {
                 moreMenu(snapshot)
                 Button("采用成果…") { adopt = true }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.hubPrimary)
                     .disabled(working || !snapshot.adoptionBlockers(task: task).isEmpty)
                     .help(snapshot.adoptionBlockers(task: task).joined(separator: "；"))
             } else {

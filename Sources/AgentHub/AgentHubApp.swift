@@ -57,7 +57,6 @@ private struct BoardMainScene: View {
 
     var body: some View {
         BoardRoot()
-            .modifier(ClarityControls())
             .background(BoardWindowReader { window in
                 delegate.attach(to: hub, mainWindow: window) { openWindow(id: "hub-main") }
             })
@@ -72,7 +71,10 @@ private struct BoardWindowReader: NSViewRepresentable {
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
-            if let window { attach?(window) }
+            guard let window else { return }
+            attach?(window)
+            // Open on the content, not with the caret and focus ring in the search field.
+            DispatchQueue.main.async { if window.firstResponder is NSTextView { window.makeFirstResponder(nil) } }
         }
     }
     func makeNSView(context: Context) -> ReaderView {

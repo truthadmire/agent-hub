@@ -23,11 +23,12 @@ struct BoardRoot: View {
 
     private var project: HubProject? { hub.projects.first { $0.id == hub.selectedProjectID } }
     private var projectTasks: [HubTask] { hub.tasks.filter { $0.projectID == project?.id } }
+    private var openTask: HubTask? { projectTasks.first { $0.id == hub.selectedTaskID } }
     private var showingHistory: Bool { destination == BoardDestination.history.rawValue }
 
     var body: some View {
         NavigationSplitView(columnVisibility: $visibility) {
-            taskColumn.navigationSplitViewColumnWidth(min: 260, ideal: 310, max: 420)
+            taskColumn.modifier(ClarityControls()).navigationSplitViewColumnWidth(min: 260, ideal: 310, max: 420)
         } detail: {
             Group {
                 if project == nil {
@@ -47,7 +48,10 @@ struct BoardRoot: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(HubDesign.surface)
-            .navigationTitle(project?.name ?? "Agent Hub")
+            .modifier(ClarityControls()) // Inside the toolbar, whose buttons keep the system's look.
+            .toolbarBackground(HubDesign.canvas, for: .windowToolbar)
+            .toolbarBackground(.visible, for: .windowToolbar)
+            .navigationTitle(openTask?.title ?? project?.name ?? "Agent Hub")
             .navigationSubtitle(subtitle)
             .toolbar {
                 ToolbarItemGroup(placement: .primaryAction) {
@@ -71,6 +75,7 @@ struct BoardRoot: View {
         .focusedSceneValue(\.boardMenu, sheet == nil ? BoardMenuActions(newTask: { sheet = .create },
             importProject: { chooseDirectory(.open) }, quickJump: { sheet = .jump }, canCreateTask: project != nil) : nil)
         .sheet(item: $sheet) { item in
+          Group {
             switch item {
             case .create:
                 if let project {
@@ -88,6 +93,7 @@ struct BoardRoot: View {
                     if let taskID { hub.selectedTaskID = taskID }
                 }
             }
+          }.modifier(ClarityControls())
         }
         .alert("操作未完成", isPresented: Binding(get: { hub.errorMessage != nil && sheet == nil }, set: { if !$0 { hub.errorMessage = nil } })) {
             Button("好") { hub.errorMessage = nil }
@@ -96,7 +102,7 @@ struct BoardRoot: View {
 
     private var subtitle: String {
         guard let project else { return "" }
-        return [project.branch, project.isDirty ? "有未提交更改" : nil].compactMap { $0 }.joined(separator: " · ")
+        return [openTask == nil ? nil : project.name, project.branch, project.isDirty ? "有未提交更改" : nil].compactMap { $0 }.joined(separator: " · ")
     }
 
     private var taskColumn: some View {
@@ -121,7 +127,8 @@ struct BoardRoot: View {
                 Spacer()
             }
         }
-        .frame(maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(HubDesign.canvas.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
                 Divider()
@@ -146,7 +153,7 @@ struct BoardRoot: View {
                     Button(action: showConnections) {
                         HStack(spacing: 5) {
                             Circle().fill(readyCount > 0 ? HubDesign.green : HubDesign.faint).frame(width: 6, height: 6)
-                            Text("已连接 \(readyCount)/3").monospacedDigit()
+                            Text("已连接 \(readyCount)/\(ProviderID.allCases.count)").monospacedDigit()
                         }
                     }.buttonStyle(.plain)
                         .help("已配置 \(readyCount) 个编码工具，打开连接设置")
@@ -197,7 +204,7 @@ struct BoardRoot: View {
                 Image(systemName: "chevron.up.chevron.down").font(.caption).foregroundStyle(.secondary)
             }.contentShape(Rectangle())
         }
-        .menuStyle(.borderlessButton).menuIndicator(.hidden)
+        .menuStyle(.borderlessButton).menuIndicator(.hidden).tint(HubDesign.ink)
         .accessibilityLabel("当前项目：" + (project?.name ?? "无") + "，切换或添加项目")
         .help(project?.path ?? "导入一个 Git 项目")
     }

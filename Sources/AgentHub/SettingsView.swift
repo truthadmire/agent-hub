@@ -16,7 +16,7 @@ private enum SettingsSection: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .connections: return "cable.connector"
-        case .team: return "person.3"
+        case .team: return "person.2"
         case .project: return "folder"
         case .general: return "slider.horizontal.3"
         }
@@ -36,12 +36,12 @@ struct HubSettingsView: View {
                     set: { if let newValue = $0 { section = newValue } }
                 )) {
                     ForEach(SettingsSection.allCases) { item in
-                        Label(item.title, systemImage: item.icon).tag(item)
+                        Label(item.title, systemImage: item.icon).listItemTint(.monochrome).tag(item)
                     }
-                }.listStyle(.sidebar)
+                }.listStyle(.sidebar).scrollContentBackground(.hidden)
             }
             .frame(width: 168)
-            .background(.regularMaterial)
+            .background(HubDesign.canvas)
             Divider()
             VStack(alignment: .leading, spacing: 0) {
                 Text(section.title)

@@ -33,6 +33,7 @@ struct BoardTaskList: View {
     let open: (HubTask) -> Void
     let relocate: () -> Void
     @State private var missingDirectory = false
+    @FocusState private var searching: Bool
 
     private var scoped: [HubTask] { tasks.filter { history == ($0.isArchived || $0.state == .cancelled) } }
     private var filtered: [HubTask] {
@@ -57,12 +58,20 @@ struct BoardTaskList: View {
                     }.font(.callout)
                 }
                 HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass").font(.callout).foregroundStyle(HubDesign.muted).accessibilityHidden(true)
                     TextField("搜索任务", text: $query, prompt: Text("搜索任务"))
-                        .textFieldStyle(.roundedBorder).accessibilityLabel("搜索任务")
+                        .textFieldStyle(.plain).focused($searching).accessibilityLabel("搜索任务")
                     filterMenu
                 }
-            }.padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 8)
-            Divider()
+                .padding(.horizontal, 10).padding(.vertical, 5)
+                .background(HubDesign.fill, in: RoundedRectangle(cornerRadius: HubDesign.radiusSM, style: .continuous))
+                .overlay {
+                    if searching {
+                        RoundedRectangle(cornerRadius: HubDesign.radiusSM, style: .continuous)
+                            .strokeBorder(HubDesign.accentFill, lineWidth: 2).allowsHitTesting(false)
+                    }
+                }
+            }.padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 4)
             if hasFilters && items.isEmpty {
                 ContentUnavailableView {
                     Label("没有匹配的任务", systemImage: "magnifyingglass")
@@ -77,12 +86,12 @@ struct BoardTaskList: View {
                 } description: {
                     Text("描述一个开发目标。Agent Hub 会规划分工、在隔离的工作树中执行，并运行项目检查。")
                 } actions: {
-                    Button("新建任务…", action: create).buttonStyle(.borderedProminent)
+                    Button("新建任务…", action: create).buttonStyle(.hubPrimary)
                         .accessibilityIdentifier("board.createTask")
                 }.frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 6) {
+                    LazyVStack(alignment: .leading, spacing: 2) {
                         if history {
                             ForEach(items.sorted { $0.updatedAt > $1.updatedAt }) { card($0) }
                         } else {
@@ -123,7 +132,7 @@ struct BoardTaskList: View {
     }
 
     private func card(_ task: HubTask) -> some View {
-        BoardTaskCard(task: task, open: { open(task) }, selected: task.id == selectedTaskID)
+        BoardTaskCard(task: task, open: { open(task) }, selected: task.id == selectedTaskID, grouped: !history)
     }
 
     private func header(_ group: BoardGroup, _ members: [HubTask]) -> some View {
@@ -137,7 +146,7 @@ struct BoardTaskList: View {
             }
             Spacer()
         }
-        .padding(.horizontal, 4).padding(.top, 12).padding(.bottom, 4)
+        .padding(.horizontal, 10).padding(.top, 14).padding(.bottom, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -159,6 +168,7 @@ struct BoardTaskList: View {
                   ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
         }
         .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+        .tint(stateFilter.isEmpty && providerFilter.isEmpty ? HubDesign.muted : HubDesign.accent)
         .help("按状态或工具筛选").accessibilityLabel("筛选任务")
     }
 

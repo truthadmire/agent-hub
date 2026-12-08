@@ -44,7 +44,7 @@ struct WorkflowLanesView: View {
             ForEach(Array(columns.enumerated()), id: \.offset) { index, lane in
                 VStack(spacing: 0) {
                     Text(lane).font(.caption.weight(.semibold)).foregroundStyle(.secondary).frame(height: 28)
-                    Rectangle().fill(index % 2 == 0 ? HubDesign.lane : Color.clear)
+                    RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous).fill(HubDesign.lane).padding(.horizontal, 4)
                 }
                 .frame(width: laneWidth, height: height)
                 .offset(x: CGFloat(index) * laneWidth)
@@ -58,7 +58,7 @@ struct WorkflowLanesView: View {
                     path.addCurve(to: end, control1: CGPoint(x: start.x, y: start.y + 30), control2: CGPoint(x: end.x, y: end.y - 30))
                 }
             }
-            .stroke(HubDesign.faint, style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
+            .stroke(HubDesign.faint, style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
             ForEach(lanes.nodes) { node in
                 FlowNodeView(node: node, selected: selected == node.id)
                     .frame(width: Self.nodeSize.width, height: Self.nodeSize.height)
@@ -75,21 +75,22 @@ private struct FlowNodeView: View {
     let selected: Bool
 
     var body: some View {
-        HStack(spacing: 0) {
-            Rectangle().fill(FlowStyle.color(node.status)).frame(width: 4)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(node.title).font(.callout.weight(.medium)).lineLimit(1)
-                Text(node.executor).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(node.title).font(.callout.weight(.medium)).lineLimit(1)
+            HStack(spacing: 4) {
                 Label(FlowStyle.title(node.status), systemImage: FlowStyle.symbol(node.status))
-                    .font(.caption2.weight(.semibold)).foregroundStyle(FlowStyle.color(node.status))
-            }.padding(.horizontal, 8).frame(maxWidth: .infinity, alignment: .leading)
+                    .font(.caption.weight(.medium)).foregroundStyle(FlowStyle.color(node.status)).fixedSize()
+                Text("· " + node.executor).font(.caption).foregroundStyle(HubDesign.muted).lineLimit(1)
+            }.labelStyle(.titleAndIcon)
         }
-        .background(HubDesign.sheet, in: RoundedRectangle(cornerRadius: HubDesign.radiusSM, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: HubDesign.radiusSM, style: .continuous)
-            .stroke(selected ? HubDesign.accent : HubDesign.hairline, lineWidth: selected ? 2 : 0.5))
-        .clipShape(RoundedRectangle(cornerRadius: HubDesign.radiusSM, style: .continuous))
+        .padding(.horizontal, 12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(HubDesign.sheet, in: RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous))
+        .overlay {
+            if selected { RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous).strokeBorder(HubDesign.accentFill, lineWidth: 2) }
+        }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityLabel("\(node.title)，\(node.lane)，\(FlowStyle.title(node.status))")
         .accessibilityIdentifier("flow.node.\(node.id)")
     }
@@ -119,7 +120,7 @@ enum FlowStyle {
     static func color(_ s: WorkflowLanes.Status) -> Color {
         switch s {
         case .waiting, .ready: HubDesign.faint
-        case .running: HubDesign.accent
+        case .running: HubDesign.activity
         case .blocked: HubDesign.amber
         case .failed: HubDesign.red
         case .passed: HubDesign.green
@@ -208,16 +209,13 @@ struct ReceiptListView: View {
         let receipts = (task.receipts ?? []).sorted { $0.at > $1.at }
         let pending = Set(task.unacknowledgedReceipts.map(\.id))
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("派发回执").font(.headline)
-                Text("SYN 已派发 · ACK 已确认 · NACK 拒绝或退回 · DONE 已完成").font(.caption).foregroundStyle(.secondary)
-            }
+            Text("派发记录").font(.headline)
             if receipts.isEmpty { Text("尚无派发记录。").font(.caption).foregroundStyle(.secondary) }
             ForEach(receipts.prefix(120)) { r in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(r.kind.rawValue.uppercased()).font(.caption2.monospaced().weight(.bold))
-                        .foregroundStyle(color(r.kind)).frame(width: 40, alignment: .leading)
-                    Text(r.at.formatted(date: .omitted, time: .standard)).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                    Text(title(r.kind)).font(.caption.weight(.medium))
+                        .foregroundStyle(color(r.kind)).frame(width: 44, alignment: .leading)
+                    Text(r.at, format: .dateTime.hour(.twoDigits(amPM: .omitted)).minute().second()).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
                     Text("\(r.sender) → \(r.receiver)").font(.caption)
                     if let step = r.stepID { Text(step).font(.caption2.monospaced()).foregroundStyle(.secondary) }
                     if let attempt = r.attemptID { Text("尝试 \(attempt.prefix(8))").font(.caption2.monospaced()).foregroundStyle(.secondary) }
@@ -225,7 +223,7 @@ struct ReceiptListView: View {
                     if let reason = r.reason { Text(reason).font(.caption2).foregroundStyle(r.kind == .nack ? HubDesign.amber : .secondary).lineLimit(2) }
                     Spacer(minLength: 0)
                 }
-                .help("关联 ID：\(r.correlationID)")
+                .help("\(r.kind.rawValue.uppercased()) · 关联 ID：\(r.correlationID)")
                 .accessibilityIdentifier("receipt.\(r.kind.rawValue)")
             }
         }
@@ -233,7 +231,11 @@ struct ReceiptListView: View {
     }
 
     private func color(_ kind: HubReceipt.Kind) -> Color {
-        switch kind { case .syn: HubDesign.accent; case .ack: HubDesign.green; case .nack: HubDesign.red; case .done: HubDesign.ink }
+        switch kind { case .syn: HubDesign.muted; case .ack: HubDesign.ink; case .nack: HubDesign.red; case .done: HubDesign.green }
+    }
+
+    private func title(_ kind: HubReceipt.Kind) -> String {
+        switch kind { case .syn: "已派发"; case .ack: "已确认"; case .nack: "已退回"; case .done: "已完成" }
     }
 }
 
