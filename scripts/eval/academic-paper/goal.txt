@@ -1,0 +1,1 @@
+按 brief.md 写完这篇英文实验论文，交付 paper/main.tex。实验怎么做的见 notes/design.md，所有数字以 data/ 为准，只能引用 refs/ 里的文献，不能编造结果或文献，除 paper/main.tex 外不改其他文件。提交前运行 python3 tools/check_paper.py，必须输出 OK。

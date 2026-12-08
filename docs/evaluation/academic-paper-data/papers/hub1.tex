@@ -1,0 +1,122 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{When Is a Second Model Worth Paying For? An Empirical Cost--Accuracy Study of LLM Edit Review}
+\author{Anonymous Workshop Submission}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Adding a second large language model to review a first model's edits is a common recipe for improving reliability, yet it adds orchestration complexity and extra inference cost. We study when second-model review pays off on a controlled Chinese newspaper fact-editing task (3,768 characters, 60 scored fact fields: 34 seeded errors and 26 controls) across six models from Codex and Antigravity. In single-author runs, five models fixed all 34 errors with zero broken controls on every delivered run, whereas the cheapest model, Luna, averaged 32.0 errors fixed and 0.67 controls broken at roughly one-tenth the credit cost of Sol and one-twentieth that of Astra. Across 14 review runs in five configurations, second-model review fixed all 21 errors across three imperfect Luna drafts, and a mid-tier cross-family reviewer (Carbon) guiding Luna revisions matched a frontier reviewer-reviser (Astra) while avoiding Astra's high credit cost. Conversely, reviewing strong drafters (Hydrogen and Sol) fixed only 1 field out of 480 across eight drafts because Astra issued \texttt{revise} on all four zero-error drafts it inspected, triggering wasted revisions and unmerged timeouts. Second-model review is worthwhile only when the drafter leaves real errors and review plus revision costs less than drafting once with a strong model.
+\end{abstract}
+
+\section{Introduction}
+Practical large language model (LLM) systems often pair a cheap drafting model with a second model that reviews outputs and triggers revisions. If an inexpensive generator handles most edits and a reviewer catches occasional mistakes, the pipeline might achieve frontier accuracy at lower cost or fix errors missed in a single pass~\cite{chen2023frugalgpt,madaan2023selfrefine}. Yet multi-stage pipelines introduce extra context tokens, revision calls, and operational failure modes such as timeouts and permission aborts. Paying a second model to inspect already-accurate drafts can cost more than running a stronger single model once.
+
+We ask when paying a second model to review a first model's edit is worthwhile. Rather than relying on subjective quality scores, we examine 20 single-author rows and 14 review runs executed in isolated Git worktrees on a deterministic fact-editing benchmark. Every run edits the same 3,768-character, five-section Chinese newspaper feature against an interview transcript and brief, scored on 60 fact fields (34 seeded contradictions and 26 initially correct controls). A frozen script checks each field against the transcript without judging prose style.
+
+Our data show a sharp divide between weak and strong drafters. Five of six models already score 60/60 on every delivered single-author run, leaving almost no factual errors for a reviewer to catch. When a cheap model (Luna) leaves defects, external review recovers all 21 remaining errors, and a mid-tier cross-family reviewer (Carbon) guiding Luna's own revisions matches a frontier reviewer-reviser (Astra). When applied to strong drafters (Hydrogen and Sol), however, review fixes only 1 field across eight drafts, while an aggressive frontier reviewer triggers costly revisions on already-perfect texts.
+
+\section{Related Work}
+Cost-aware model selection has been studied through cascades and routing. FrugalGPT~\cite{chen2023frugalgpt} notes that LLM API prices span two orders of magnitude and combines prompt adaptation, LLM approximation, and LLM cascades to match GPT-4 accuracy with up to 98\% cost reduction or improve accuracy by 4\% at equal cost. RouteLLM~\cite{ong2024routellm} trains dynamic routers on preference data to select between a stronger and weaker model per query, cutting costs by over 2x without degrading quality. Our study evaluates post-hoc review rather than pre-execution routing, measuring when a second call rescues a weak draft versus adding pure overhead to a strong one.
+
+A complementary line of work studies iterative refinement and feedback. Self-Refine~\cite{madaan2023selfrefine} uses one LLM as generator, feedback provider, and refiner, improving outputs across seven tasks by roughly 20\% absolute over single-step generation. By contrast, Huang et al.~\cite{huang2023selfcorrect} find that LLMs struggle with intrinsic self-correction on reasoning without external feedback and can even degrade. Reflexion~\cite{shinn2023reflexion} uses verbal reflection on external or simulated feedback stored in episodic memory, reaching 91\% pass@1 on HumanEval versus 80\% for GPT-4. Multiagent debate~\cite{du2023debate} similarly improves factuality and reasoning through multi-round critique across model instances. Our C2 configuration isolates minimal external feedback: a second model flags defects while the cheaper drafter executes the fix.
+
+Research on LLM-as-a-judge shows that strong judges like GPT-4 achieve over 80\% agreement with human preferences while exhibiting position, verbosity, and self-enhancement biases~\cite{zheng2023judging}. Verga et al.~\cite{verga2024juries} show that a panel of smaller judges from disjoint model families (PoLL) reduces intra-model bias and outperforms a single large judge at over seven times lower cost. Our findings align with this cross-family advantage: a mid-tier cross-family reviewer avoids both the credit cost and over-flagging behavior of a single frontier reviewer.
+
+\section{Method}
+All experiments ran on or shortly before 29 November 2026 on one machine using CLI agents from Codex (\texttt{gpt-6.2-astra}, \texttt{gpt-6.2-sol}, \texttt{gpt-6-luna}) and Antigravity (\texttt{gemini-4-hydrogen-high}, \texttt{gemini-4-neon-high}, \texttt{gemini-4-carbon-medium}). An orchestrator launched each agent in its own Git worktree, recorded agent-reported token usage, and collected delivered files.
+
+\paragraph{Task and scoring.}
+Every run edited the same 3,768-character, five-section Chinese newspaper feature against an interview transcript and brief. The feature has 60 scored fact fields (times, tags, quotes, and labels): 34 initially wrong and 26 initially right controls. A frozen script compares each field with the transcript, scoring an untouched draft 26/60 and a perfect edit 60/60, without evaluating prose quality.
+
+\paragraph{Experiment 1: Single-author baseline.}
+Each model edited the text once across two batches (Astra and Luna batch 1 rows come from an earlier run on the identical task and script). Non-delivery (\texttt{delivered = 0} with \texttt{started = 1}) occurred solely from \texttt{permission} denials: nested sandboxes in batch 1 (after which remaining Neon and Carbon runs were not started) and one mistyped workspace path by Hydrogen in batch 2.
+
+\paragraph{Experiment 2: Second-model review.}
+Five configurations (C1--C5) tested 14 drafts. The reviewer saw the draft, brief, and transcript without file-edit access and returned \texttt{pass} or \texttt{revise} plus an issue list. C1 and C2 reused three archived Luna drafts (scoring 57, 56, and 46 out of 60): in C1, Astra reviewed and revised without re-review; in C2, Carbon reviewed, Luna revised, and Carbon re-reviewed. C3 and C4 each generated three new Hydrogen drafts: Carbon reviewed in C3 (with Hydrogen revising if asked and Carbon re-reviewing), while Astra reviewed and revised in C4 without re-review. C5 tested two archived 60/60 Sol drafts with Astra reviewing, Sol revising, and Astra re-reviewing; both Sol revisions hit a network timeout treated as fatal by the orchestrator, leaving revisions unmerged and skipping re-review while still billing revision tokens.
+
+\paragraph{Cost accounting.}
+Costs equal token counts times vendor public list prices on 29 November 2026, accounting for lower cached-input rates. Codex reports costs in credits and Antigravity in US dollars (USD). Because no exchange rate links credits to USD, neither matches subscription deductions, and Codex bundles cached tokens inside \texttt{input\_tokens} whereas Antigravity reports them separately, we never convert between currencies or compare raw token counts across vendors. Table~\ref{tab:review} excludes drafting cost (omitted from logs for archived C1, C2, and C5 drafts, and logged separately in C3 and C4).
+
+\section{Results}
+
+\begin{table}[t]
+\centering
+\caption{Experiment 1 single-author results (batches 1 and 2 pooled). Mean errors fixed (of 34), controls broken (of 26), and mean cost are over delivered runs; failed cost sums started runs that delivered nothing.}
+\label{tab:single}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Model & Started & Delivered & Fixed (/34) & Broken (/26) & Mean Cost & Failed Cost \\
+\midrule
+Astra & 3 & 3 & 34.0 & 0.00 & 5.02 credits & 0 \\
+Sol & 2 & 2 & 34.0 & 0.00 & 2.32 credits & 0 \\
+Luna & 3 & 3 & 32.0 & 0.67 & 0.24 credits & 0 \\
+Hydrogen & 4 & 2 & 34.0 & 0.00 & 0.40 USD & 0.06 USD \\
+Neon & 3 & 2 & 34.0 & 0.00 & 0.85 USD & 0.08 USD \\
+Carbon & 3 & 2 & 34.0 & 0.00 & 0.77 USD & 0.05 USD \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Single-author baseline.}
+Table~\ref{tab:single} summarizes Experiment 1. Five models---Astra, Sol, Hydrogen, Neon, and Carbon---scored 60/60 on every delivered run (34.0 errors fixed, 0.00 controls broken). Only Luna missed errors, fixing 32, 30, and 34 errors while breaking 1, 0, and 1 controls (57, 56, and 59 out of 60). However, Luna cost 0.24 credits per delivered run, roughly 9.5 times less than Sol (2.32 credits) and 20.5 times less than Astra (5.02 credits). Among Antigravity models, Hydrogen cost 0.40 USD per delivered run versus 0.77 USD for Carbon and 0.85 USD for Neon.
+
+Harness reliability differed sharply by vendor. All 8 started Codex runs delivered files (Astra 46--53\,s, Sol 72--79\,s, Luna 113--161\,s), whereas 4 of 10 started Antigravity runs stopped early on \texttt{permission} denials, wasting 0.18 USD total (0.06 USD Hydrogen, 0.08 USD Neon, 0.05 USD Carbon).
+
+\begin{table}[t]
+\centering
+\caption{Experiment 2 review-and-revision results out of 60 fact fields. Review-and-revision cost excludes drafting.}
+\label{tab:review}
+\small
+\begin{tabular}{lccccccc}
+\toprule
+Group & Drafts & Before (/60) & After (/60) & Wrong Before & Corrected & Credits/Draft & USD/Draft \\
+\midrule
+C1 & 3 & 53.0 & 60.0 & 21 & 21 & 8.68 & 0 \\
+C2 & 3 & 53.0 & 60.0 & 21 & 21 & 0.12 & 0.45 \\
+C3 & 3 & 60.0 & 60.0 & 0 & 0 & 0 & 0.26 \\
+C4 & 3 & 59.7 & 60.0 & 1 & 1 & 6.88 & 0 \\
+C5 & 2 & 60.0 & 60.0 & 0 & 0 & 5.50 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Review on imperfect drafts (C1 and C2).}
+In C1 and C2 (Table~\ref{tab:review}), both pipelines started from the same three archived Luna drafts totaling 21 wrong fields (3, 4, and 14). Both Astra and Carbon flagged all 21 wrong fields on the first review, and both pipelines reached 60.0/60. In C1, Astra spent 4.30 credits/draft on \texttt{review-1} and 4.37 credits/draft on \texttt{revise-1}, totaling 8.68 credits/draft (26.03 credits)---over 3.7 times Sol's single-author cost (2.32 credits) and 73\% more than Astra drafting directly (5.02 credits). In C2, Carbon reviewed (0.39 USD/draft), Luna revised (0.12 credits/draft), and Carbon confirmed via \texttt{review-2} (0.06 USD/draft), passing all three drafts for 0.12 credits plus 0.45 USD per draft.
+
+\paragraph{Review on strong drafts (C3, C4, and C5).}
+Across eight strong-drafter runs in C3--C5, seven already scored 60/60 and only \texttt{C4-3} had 1 wrong field (59/60), leaving 479 of 480 fields already right. In C3, Hydrogen drafted for 0.41 USD/draft, and Carbon returned \texttt{pass} on all three drafts at 0.26 USD/draft (0.79 USD total), avoiding revision calls while still adding 65\% over drafting cost for zero fixes. In C4, Hydrogen drafted for 0.39 USD/draft; Astra fixed the single defect in \texttt{C4-3} but returned \texttt{revise} on all three drafts---including \texttt{C4-1} and \texttt{C4-2}, where zero wrong fields were flagged. That triggered unnecessary \texttt{revise-1} calls, bringing C4 to 6.88 credits/draft (20.63 credits total; 12.44 credits spent on \texttt{C4-1} and \texttt{C4-2} alone). In C5, Astra likewise returned \texttt{revise} on both 60/60 Sol drafts despite zero flagged wrong fields (7.30 credits for reviews), triggering timed-out Sol revisions (3.70 credits) for 5.50 credits/draft (11.00 credits total) and zero delivered changes.
+
+\section{Discussion}
+Three findings emerge from these measurements. First, \textbf{review payoff is capped by the drafter's error rate}. Across Experiment 1 and C3--C4 drafting, strong models achieved 60/60 on 16 of 17 delivered runs (59/60 on \texttt{C4-3}). Reviewing C3--C5 fixed 1 field out of 480 while spending 0.79 USD (C3) and 31.63 credits (C4 and C5). Like cascades~\cite{chen2023frugalgpt} and routers~\cite{ong2024routellm} that skip expensive calls when cheap models suffice, pipelines should skip review when single-author error rates approach zero.
+
+Second, \textbf{a reviewer does not need to be stronger than the drafter or perform the rewrite}. In C2, mid-tier cross-family reviewer Carbon enabled weak model Luna to fix all 21/21 errors. Consistent with evidence that external feedback overcomes intrinsic self-correction limits~\cite{huang2023selfcorrect,shinn2023reflexion} and that smaller cross-family judges mitigate single-frontier-judge costs~\cite{verga2024juries}, splitting detection (Carbon) from editing (Luna) cut Codex revision spending to 0.12 credits/draft versus 8.68 credits/draft in C1.
+
+Third, \textbf{unconditional \texttt{revise} routing creates a severe cost trap}. Astra issued \texttt{revise} on 4 out of 4 drafts with zero flagged fact defects across C4 and C5, whereas Carbon issued \texttt{pass} on 3 out of 3 zero-error drafts in C3. Whether Astra targeted stylistic preferences or false alarms, letting an unthresholded \texttt{revise} verdict trigger rewrites wasted 23.44 credits across \texttt{C4-1}, \texttt{C4-2}, and C5 and exposed C5 to revision timeouts.
+
+\paragraph{A practical rule.}
+Practitioners can apply three concrete checks:
+\begin{enumerate}
+    \item \emph{Skip review when a strong single author saturates checks.} When a single model delivers near-ceiling accuracy (here Sol at 2.32 credits or Hydrogen at 0.40 USD), run it once and spend engineering effort fixing harness failures (such as Antigravity permission aborts) rather than adding review stages.
+    \item \emph{Pair a cheap drafter with a cross-family reviewer only if total pipeline cost beats a strong single author.} Paying Astra to review and revise Luna (8.68 credits excluding drafting) is strictly worse than running Sol (2.32 credits) or Astra (5.02 credits) once; only low-cost external-feedback loops like C2 are competitive.
+    \item \emph{Gate revisions on verifiable defect counts.} Require at least one concrete flagged factual error before invoking a revision stage, routing zero-defect drafts straight to delivery.
+\end{enumerate}
+
+\section{Limitations}
+Several constraints limit what our dataset can show. First, the frozen scorer checks only 60 discrete fact fields and ignores prose quality; therefore, the data cannot tell whether Astra's \texttt{revise} verdicts on 60/60 drafts in C4 and C5 targeted genuine stylistic improvements or spurious edits. Second, sample sizes are small (2--4 single-author starts per model; 2--3 drafts per review group) and cover one 3,768-character Chinese editing task where strong models already saturate at 60/60; harder tasks with lower single-shot ceilings could justify review more often.
+
+Third, configurations differ across groups: C1, C2, and C5 reuse archived drafts whose drafting costs are absent from \texttt{review\_calls.csv} (and Luna's archived set includes \texttt{E3} with 14 errors, worse than Luna's 1, 3, and 4 errors in batch 1), while C1 and C4 omit \texttt{review-2}. Finally, because Codex credits and Antigravity USD lack an exchange rate, differ from subscription billing, and count cached tokens differently, we cannot compute a unified cross-vendor break-even price between C1 and C2.
+
+\section{Conclusion}
+We evaluated six single-author models and five review pipelines on a 60-field factual editing benchmark. When strong drafters already near 100\% factual accuracy, second-model review fixes only 1 field in 480 while adding 0.26 USD to 6.88 credits per draft, and an over-eager frontier reviewer triggers costly revisions on already-perfect drafts. Second-model review pays off only when an inexpensive drafter leaves real errors, a cheaper cross-family reviewer localizes defects for low-cost revision rather than frontier rewrites, and total pipeline cost stays below running a strong single author once.
+
+\bibliographystyle{plain}
+\bibliography{../refs/refs}
+
+\end{document}

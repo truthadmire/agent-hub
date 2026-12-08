@@ -1,0 +1,7 @@
+{"at": "2026-12-08T13:17:50", "label": "start", "agy_remaining": {"gemini-weekly": 89.316, "gemini-5h": 60.263, "3p-weekly": 100, "3p-5h": 100}, "codex_used": ["2026-12-08T05:17:45.618Z", 82.0]}
+{"at": "2026-12-08T13:18:15", "label": "before-hub1", "agy_remaining": {"gemini-weekly": 89.437, "gemini-5h": 60.746, "3p-weekly": 100, "3p-5h": 100}, "codex_used": ["2026-12-08T05:17:45.618Z", 82.0]}
+{"at": "2026-12-08T13:21:45", "label": "after-hub1", "agy_remaining": {"gemini-weekly": 89.437, "gemini-5h": 59.746, "3p-weekly": 100, "3p-5h": 100}, "codex_used": ["2026-12-08T05:21:38.058Z", 82.0]}
+{"at": "2026-12-08T13:21:58", "label": "before-hub2", "agy_remaining": {"gemini-weekly": 88.93, "gemini-5h": 58.847, "3p-weekly": 100, "3p-5h": 100}, "codex_used": ["2026-12-08T05:21:58.687Z", 82.0]}
+{"at": "2026-12-08T13:22:41", "label": "mid", "agy_remaining": {"gemini-weekly": 89.437, "gemini-5h": 59.746, "3p-weekly": 100, "3p-5h": 100}, "codex_used": ["2026-12-08T05:22:27.919Z", 82.0]}
+{"at": "2026-12-08T13:26:02", "label": "after-hub2", "agy_remaining": {"gemini-weekly": 89.437, "gemini-5h": 58.448, "3p-weekly": 100, "3p-5h": 100}, "codex_used": ["2026-12-08T05:25:54.426Z", 83.0]}
+{"at": "2026-12-08T13:42:06", "label": "after-astra1", "agy_remaining": {"gemini-weekly": 89.195, "gemini-5h": 57.904, "3p-weekly": 100, "3p-5h": 100}, "codex_used": ["2026-12-08T05:42:03.392Z", 84.0]}

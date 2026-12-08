@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{microtype}
+
+\title{When Is a Second Model Worth Paying for in Factual Editing?}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A newsroom can pay a second language model to check an edit against an interview transcript. We measure what that purchase buys on a Chinese newspaper feature with 60 scored fact fields. Two review workflows each corrected all 21 residual errors in the same three archived Luna drafts. One cost 8.68 credits per draft. The other used 0.12 credits and US\$0.45 per draft. Three Hydrogen drafts had just one error between them. Astra corrected it at a total review and revision cost of 20.63 credits. Astra also requested revisions on two Sol drafts that already had full scores. Both revisions timed out, leaving the editor with the original files. These results favor buying review when audits of similar first drafts show enough residual error to justify the cost of the entire workflow, including checks on drafts that already meet the standard.
+\end{abstract}
+
+\section{Introduction}
+
+An editor checking an interview feature has two obligations. A quotation or time that conflicts with the transcript needs a correction, while an attribution the reporter got right should survive the edit. The editor can hand the draft and transcript to a second reader, but has to pay for the reading before learning whether there is anything to fix. A recommendation to revise can then incur a further charge. Whether these purchases improve the article can be settled for some questions of fact by examining the file that reaches the editor.
+
+We study that decision at two points in the production of the same feature. Before drafting, an editor can choose an author on the basis of its delivery record, corrections and cost. Once a draft exists, its production cost has already been incurred. The decision then concerns the additional cost of checking and revising that particular file. An inexpensive first draft with several errors might justify substantial work at this point, even if commissioning a stronger author would have been a better choice at the outset.
+
+Our experiments connect those choices through a common, transcript-based score. The first records both successful edits and paid attempts that stopped early. The second follows each draft from its first review to the file retained at the end. Reusing the same Luna drafts lets us compare two ways of assigning the review and revision work while holding the text and its errors fixed.
+
+\section{Related Work}
+
+FrugalGPT learns which combinations of models to use for different queries in a cascade \cite{chen2023frugalgpt}. RouteLLM uses preference data to train a router to choose between stronger and weaker models \cite{ong2024routellm}. Both make the cost of the stronger model conditional on the input. In editing, the first model has already produced an artifact that can inform this decision. A discrepancy between the draft and a source passage gives an editor a reason to commission more work and a specific change against which to judge the expense.
+
+Self-Refine assigns generation, feedback and refinement to the same model and reports improvements across its evaluated tasks \cite{madaan2023selfrefine}. Huang and colleagues find that intrinsic self-correction can degrade reasoning performance when external feedback is absent \cite{huang2023selfcorrect}. Here the transcript gives either model access to evidence independent of its own wording. Returning issues to the author and letting the reviewer make the edits are therefore distinct ways to use the same source. They also incur charges from different models.
+
+The quality of a verdict poses a further measurement problem. Zheng and colleagues document position, verbosity and self-enhancement biases in model judgments of open-ended responses \cite{zheng2023judging}. Verga and colleagues find that panels of smaller evaluators can outperform a single larger judge in their evaluation settings \cite{verga2024juries}. Both studies examine how to evaluate an output. In a revision workflow the verdict also triggers an action. Scoring the saved file against the transcript allows us to observe what that action accomplished even when the reviewer recommended additional work.
+
+\section{Method}
+
+The starting feature contains 3,768 Chinese characters in five sections. Each agent received the editing brief, interview transcript and text relevant to its role. Of 60 scored fact fields, 34 initially contradicted the transcript and 26 were already correct. The errors concerned times, tags, quotations and labels. A frozen script checks each field against the transcript, giving the untouched article a score of 26. An edit earns a point for repairing a wrong field and loses a point for damaging a correct one. This scoring rule gives equal weight to every field.
+
+The runs took place on one machine on or shortly before 29 November 2026. An orchestrator gave each command-line agent its own Git worktree, recorded usage from its report and collected its output. The Codex models were \texttt{gpt-6.2-astra}, \texttt{gpt-6.2-sol} and \texttt{gpt-6-luna}. Antigravity ran \texttt{gemini-4-hydrogen-high}, \texttt{gemini-4-neon-high} and \texttt{gemini-4-carbon-medium}. In the single-author experiment each agent edited the feature once. We pooled the two batches, including the first-batch Astra and Luna runs from an earlier experiment on the same text with the same scorer. We average quality and cost over delivered files and sum charges separately for starts that yielded no file.
+
+In the review experiment the reviewer received the draft, brief and transcript in its prompt. It could return a pass or request a revision with a list of issues. File edits required a separate revision call. In C1, Astra reviewed and then revised three archived Luna drafts. In C2, Carbon reviewed those same drafts, Luna revised them, and Carbon reviewed them again. C3 assigned Carbon to review three new Hydrogen drafts, with Hydrogen available to revise on request and Carbon to check a revision. C4 gave Astra both review and revision duties on three other new Hydrogen drafts. C1 and C4 ended after revision. C5 assigned Astra to review two archived Sol drafts, Sol to revise and Astra to review again.
+
+We count a correction when a field that was wrong at review entry is right in the final file. All files retained at the end scored 60, so the entry and final scores suffice to identify how many such fields were repaired. Review costs include every recorded review, revision and repeat review, divided by the number of drafts entering the group. This includes spending on interrupted revisions. We exclude the initial drafting calls recorded for C3 and C4. The archived drafts in the other groups carried no drafting calls in the review ledger.
+
+Costs use the vendors' public list prices on 29 November 2026, applied to reported token usage. Cached input costs less. Codex includes cached tokens in its input count, whereas Antigravity reports them separately, so a raw input-token comparison would use different definitions. We report Codex credits and US dollars for Antigravity. The records supply no exchange rate. The resulting costs describe usage at those prices. Actual subscription deductions require separate billing information.
+
+\section{Results}
+
+Of 20 planned single-author runs, 18 started and 14 delivered a file (Table~\ref{tab:single}). Astra, Sol, Hydrogen, Neon and Carbon each fixed all 34 errors and preserved all 26 controls on every delivery. Sol did so on both starts at a mean of 2.32 credits. Hydrogen averaged US\$0.40 on its two deliveries, but four runs had started. In the first batch a nested sandbox blocked Hydrogen, Neon and Carbon, after which the remaining Neon and Carbon runs were never started. In the second batch Hydrogen mistyped its workspace path. These outcomes affect the cost of obtaining a file and give no score for the edit a stopped agent might have made.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Single-author edits pooled across batches. Quality and mean cost are conditional on delivery. The last column sums charges for starts that stopped without a file.}
+\label{tab:single}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Model & Started & Delivered & \shortstack[r]{Errors fixed\\(of 34)} & \shortstack[r]{Controls broken\\(of 26)} & \shortstack[r]{Mean cost\\per delivery} & \shortstack[r]{Total cost of\\failed starts} \\
+\midrule
+Astra & 3 & 3 & 34.0 & 0.00 & 5.02 credits & 0 \\
+Sol & 2 & 2 & 34.0 & 0.00 & 2.32 credits & 0 \\
+Luna & 3 & 3 & 32.0 & 0.67 & 0.24 credits & 0 \\
+Hydrogen & 4 & 2 & 34.0 & 0.00 & 0.40 USD & 0.06 USD \\
+Neon & 3 & 2 & 34.0 & 0.00 & 0.85 USD & 0.08 USD \\
+Carbon & 3 & 2 & 34.0 & 0.00 & 0.77 USD & 0.05 USD \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Luna averaged 0.24 credits per delivery, the lowest mean among the Codex authors. Its three final scores were 57, 56 and 59. The last draft repaired every original error but broke a control. The other two left some original errors in place. Retaining the controls in the score matters here because counting only repairs would have classified the last draft as perfect.
+
+The paired Luna comparison in Table~\ref{tab:review} began with scores of 57, 56 and 46. Both Astra and Carbon flagged every one of the 21 wrong fields on the first review, and both workflows delivered all three drafts with full scores. Astra's review and revision cost 8.68 credits per draft in C1. In C2 the author made the revisions for 0.12 credits per draft, and Carbon's reviews together cost US\$0.45 per draft. Carbon passed each revised file. The draft that entered at 46 accounted for 14 of the 21 corrections in each group. The mean gain of seven fields per draft in both groups thus depends heavily on a single archived article.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Review outcomes and incremental cost per entering draft. Correct-field scores are means out of 60. The two wrong-field columns are group totals. Costs include repeat reviews and interrupted revisions.}
+\label{tab:review}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Group & Drafts & \shortstack[r]{Correct\\before} & \shortstack[r]{Correct\\after} & \shortstack[r]{Wrong\\before} & \shortstack[r]{Wrong fields\\corrected} & \shortstack[r]{Cost\\(credits)} & \shortstack[r]{Cost\\(USD)} \\
+\midrule
+C1 & 3 & 53.0 & 60.0 & 21 & 21 & 8.68 & 0 \\
+C2 & 3 & 53.0 & 60.0 & 21 & 21 & 0.12 & 0.45 \\
+C3 & 3 & 60.0 & 60.0 & 0 & 0 & 0 & 0.26 \\
+C4 & 3 & 59.7 & 60.0 & 1 & 1 & 6.88 & 0 \\
+C5 & 2 & 60.0 & 60.0 & 0 & 0 & 5.50 & 0 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Carbon passed all three Hydrogen drafts in C3 on the first review. Each already scored 60, and checking them cost US\$0.26 per draft. In C4, Astra requested revisions on all three Hydrogen drafts, including the two that were already perfect on the scored fields. It flagged and repaired the one wrong field in the remaining draft. Spending across the group totaled 20.63 credits for that single correction. The two groups used different drafts, so their starting scores matter when interpreting the difference in gains.
+
+In C5, Astra requested revisions on both Sol drafts even though each scored 60. Both revision calls hit network timeouts that the orchestrator treated as fatal. Neither revision was merged and the planned repeat reviews never began. The recorded final scores belong to the original drafts. The mean of 5.50 credits includes the review and attempted revision of each file. Treating the scores alone as evidence of successful completion would credit the workflow with delivering edits that never reached the article.
+
+\section{Discussion}
+
+A practical purchasing rule is to estimate the value of the corrections a workflow will deliver across \emph{all} drafts sent to it. On comparable archived drafts, tally the net fields gained in the retained files. If the gain is positive, divide total review and revision spending by that gain, including the cost of passes and failures in the numerator. For a credit-only workflow, compare the result with the editor's willingness to spend credits for another correct field. In C1, 8.68 credits per draft bought seven repairs on average, or about 1.24 credits each. In C4, 6.88 credits per draft came to 20.63 credits per repair. An editor who values a correction above C1's cost and below C4's would buy the Luna repairs and decline routine review of these Hydrogen drafts. When a group gains no fields, the editor can still decide what a documented source check is worth.
+
+An editor who can run a trusted source check on the saved draft can apply the rule more selectively. Stop when all required fields agree with the transcript. If the remaining discrepancies justify the expense, send the draft with the disputed passages and verify that the repairs appear in the saved revision. A misquotation may warrant that expense on its own. Without a field checker, an editor could audit a sample of the author's recent work against transcripts to estimate the likely number and importance of residual errors. That estimate must be available before ordering the review. The reviewer's own verdict comes too late to determine whether to buy the initial call.
+
+For new commissions the single-author results provide another comparison. Sol's delivered edits cost 2.32 credits on average and already met the field standard. Rescuing an existing Luna draft through C1 averaged 8.68 credits for the additional work alone. For an editor who already holds a Luna draft, C2 offers a different allocation of the bill for the same observed repairs. Choosing it requires room in both the credit and dollar budgets. An overall price ordering of C1 and C2 would require the editor's own valuation of those resources.
+
+\section{Limitations}
+
+The runs repeat one Chinese feature against one transcript. Their shared facts limit what repetition can establish about other articles, languages or error types. The score measures agreement on designated fields. Of the seven drafts that entered review with full scores, four drew a request to revise. These requests incurred costs with no room for a \emph{scored} gain. Fluency, news judgment and the editorial merit of suggestions on unscored passages remain open. Assessing whether any of these requests improved the article in those respects would require a reader's judgment.
+
+Each review group contains only two or three drafts. The archived Luna set includes a substantially worse draft than any Luna delivery in the pooled baseline. It supports a comparison on identical inputs, but estimating typical savings would require a representative stream of drafts. The design also changes reviewer, reviser and repeat-review policy together. Separating the contribution of feedback from that of an extra editing pass would require giving the same drafts to a reviser with and without reviewer comments. Finally, the timeouts and permission failures show where this orchestrator lost work. More runs under comparable operating conditions would be needed to estimate delivery reliability.
+
+\section{Conclusion}
+
+On this feature, the case for a second model was strongest when the first draft contained several recoverable discrepancies. Checking and revising three near-perfect drafts cost 20.63 credits for a single additional correct field. An editor can use the first author's audited error record to decide when to buy review, and the transcript and retained file to decide what the purchase delivered.
+
+\bibliographystyle{unsrt}
+\bibliography{../refs/refs}
+\end{document}
