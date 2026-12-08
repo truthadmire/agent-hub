@@ -42,7 +42,9 @@ public enum ProviderDiscovery {
                 && !directory.boolValue && FileManager.default.isExecutableFile(atPath: path.path)
         }
         if let override { return check(override) ? override : nil }
-        var paths = searchDirectories.map { $0.appendingPathComponent(id.executableName) }
+        // WorkBuddy's own copy first: it uses the desktop app's account. Then CodeBuddy Code on PATH.
+        var paths = id == .workbuddy ? WorkBuddyCLI.bundledPaths() : []
+        paths += searchDirectories.map { $0.appendingPathComponent(id.executableName) }
         let env = ProcessEnvironment.clean()
         paths += (env["PATH"] ?? "").split(separator: ":").filter { $0.hasPrefix("/") }.map {
             URL(fileURLWithPath:String($0)).appendingPathComponent(id.executableName)
@@ -84,9 +86,14 @@ public enum ProviderDiscovery {
             var env = ProviderAdapter.environment(for:path)
             // Some DSH versions initialize their profile even on --help.
             if id == .dsh { env["DSH_HOME"] = temp.appendingPathComponent("dsh").path }
+            if id == .workbuddy { env.merge(WorkBuddyCLI.environment(for:path)) { _, new in new } }
             let report = try await run(path, ["--version"], cwd:temp, env:env)
-            version = report.ok ? semanticVersion(report.stdout) : nil
-            guard let version else { return connection(.unknown, "未识别 CLI 版本，请检查所选程序。") }
+            version = report.ok ? (id == .workbuddy ? WorkBuddyCLI.version(report.stdout) : semanticVersion(report.stdout)) : nil
+            guard let version else {
+                // The CLI inside WorkBuddy is a Node script (`#!/usr/bin/env node`).
+                let hint = id == .workbuddy && WorkBuddyCLI.isBundled(path) ? "WorkBuddy 自带的命令行需要本机装有 Node.js 18 或更高版本。" : ""
+                return connection(.unknown, "未识别 CLI 版本，请检查所选程序。" + hint)
+            }
             let args = id == .codex ? ["exec","--help"] : id == .dsh ? ["--profile","headless","--help"] : ["--help"]
             let help = try await run(path, args, cwd:temp, env:env)
             let flags: [String]
@@ -94,9 +101,10 @@ public enum ProviderDiscovery {
             case .codex: flags = ["--json","--sandbox","--ignore-user-config","resume"]
             case .antigravity: flags = ["--output-format","--input-format","--conversation","--sandbox","--disable-slash-commands"]
             case .dsh: flags = ["--json","--session-id"]
+            case .workbuddy: flags = ["--output-format","--resume","--permission-mode","--disallowed"]
             }
-            compatible = help.ok && flags.allSatisfy { help.both.contains($0) }
-                && (id != .dsh || version == "0.2.0-rc.2")
+            compatible = help.ok && flags.allSatisfy { help.both.lowercased().contains($0.lowercased()) }
+                && (id != .dsh || version == "0.2.0-rc.2") && (id != .workbuddy || WorkBuddyCLI.supported(version))
             guard compatible else { return connection(.unknown, "版本或参数与已验证协议不兼容。") }
             switch id {
             case .codex:
@@ -130,6 +138,15 @@ public enum ProviderDiscovery {
                 let available = try DeepSeekKeychain.hasKey()
                 return connection(available ? .apiKeySaved : .signedOut, available ? "钥匙串中已有 key。可运行短请求验证。" : "需要保存 DeepSeek API key。",
                                   ProviderAdapter.deepSeekModels)
+            case .workbuddy:
+                // The CLI has no login-status command; signing in is a slash command inside a session.
+                if WorkBuddyCLI.isBundled(path) {
+                    return connection(.subscription, "使用 WorkBuddy 桌面端的账号。CLI 不报告登录状态，未登录时第一次运行会报登录错误；可先发送一次测试确认。")
+                }
+                if WorkBuddyCLI.hasLoginFile() {
+                    return connection(.subscription, "找到 CodeBuddy Code 的登录文件。可发送一次测试确认账号可用。")
+                }
+                return connection(.signedOut, "在终端运行 codebuddy，输入 /login 登录，然后重新检测。")
             }
         } catch let error as ProviderProbeError { return connection(.unknown, error.description) }
         catch { return connection(.unknown, "无法完成本机检测，请检查可执行程序、钥匙串和 CLI 权限。") }

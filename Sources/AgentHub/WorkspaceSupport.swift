@@ -79,8 +79,8 @@ struct WorkspaceEmpty: View {
     var detail: String? = nil
     var body: some View {
         VStack(spacing: 8) {
-            Image(systemName: icon).font(.system(size: 22, weight: .light))
-                .foregroundStyle(HubDesign.accent).accessibilityHidden(true)
+            Image(systemName: icon).font(.system(size: 20, weight: .light))
+                .foregroundStyle(.tertiary).accessibilityHidden(true)
             Text(title).font(.callout.weight(.medium))
             if let detail {
                 Text(detail).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
@@ -95,11 +95,11 @@ struct WorkspaceSection<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label(title, systemImage: icon).font(.headline).foregroundStyle(HubDesign.ink)
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).font(.headline).foregroundStyle(HubDesign.ink).accessibilityAddTraits(.isHeader)
             content()
         }
-        .frame(maxWidth: .infinity, alignment: .leading).padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading).padding(14)
         .modifier(BoardCardSurface())
     }
 }

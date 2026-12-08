@@ -1,0 +1,16 @@
+{
+  "R01": {"payroll/ingest.py": ["read_file", "shifts_from_csv"], "payroll/cli.py": ["read_input"]},
+  "R02": {"payroll/ingest.py": ["shift_from_fields"], "payroll/model.py": ["Shift.__post_init__"]},
+  "R03": {"payroll/calendar.py": ["week_start"]},
+  "R04": {"payroll/calendar.py": ["split_shift"], "payroll/engine.py": ["rows_from_shifts"]},
+  "R05": {"payroll/engine.py": ["Week.add", "Week.close"], "payroll/policy.py": ["rounded_cents"]},
+  "R06": {"payroll/calendar.py": ["night_minutes"]},
+  "R07": {"payroll/policy.py": ["allocate"]},
+  "R08": {"payroll/engine.py": ["rows_from_shifts", "Week.add"]},
+  "R09": {"payroll/engine.py": ["reject_overlaps"]},
+  "R10": {"payroll/engine.py": ["summarize"]},
+  "R11": {"payroll/engine.py": ["summarize"]},
+  "R12": {"payroll/ingest.py": ["rate"]},
+  "F01": {"payroll/cli.py": ["arguments", "main"], "payroll/engine.py": ["make_report"]},
+  "F02": {"payroll/cli.py": ["arguments", "main"], "payroll/report.py": ["as_json"]}
+}

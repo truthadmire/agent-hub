@@ -1,0 +1,168 @@
+{
+ "papers": {
+  "A": {
+   "errors": [
+    {
+     "quote": "fixed only 1 field out of 480 across eight drafts because Astra issued",
+     "why": "The causal link is wrong. Only 1 of the 480 fields was wrong before review, so at most 1 could be fixed. Astra's revise verdicts on perfect drafts did not cause the low count.",
+     "severity": "major"
+    },
+    {
+     "quote": "Our findings align with this cross-family advantage: a mid-tier cross-family reviewer avoids both the credit cost and over-flagging behavior of a single frontier reviewer.",
+     "why": "In C4, Astra reviewed Hydrogen drafts, which is also a cross-family review, and it still asked for revisions on perfect drafts. C3 and C4 used different drafts. Verga et al. study panels of judges, not a single reviewer from another family.",
+     "severity": "major"
+    },
+    {
+     "quote": "only low-cost external-feedback loops like C2 are competitive",
+     "why": "C2 costs both credits and US dollars, and the notes give no exchange rate. C2 therefore cannot be ranked against Sol or Astra. The paper's own Limitations say a cross-vendor break-even 'cannot' be computed.",
+     "severity": "major"
+    },
+    {
+     "quote": "the cheapest model, Luna",
+     "why": "Luna costs 0.24 credits and Hydrogen costs 0.40 USD. With no exchange rate, no single cheapest model can be named across the two vendors.",
+     "severity": "minor"
+    },
+    {
+     "quote": "a mid-tier cross-family reviewer (Carbon) guiding Luna revisions matched a frontier reviewer-reviser (Astra)",
+     "why": "The notes and data say nothing about model tiers, so 'mid-tier' and 'frontier' are unsupported labels.",
+     "severity": "minor"
+    },
+    {
+     "quote": "combines prompt adaptation, LLM approximation, and LLM cascades to match GPT-4 accuracy",
+     "why": "The abstract lists the three as separate strategies. FrugalGPT itself is only an instance of the LLM cascade.",
+     "severity": "minor"
+    },
+    {
+     "quote": "cutting costs by over 2x without degrading quality",
+     "why": "The abstract says 'by over 2 times in certain cases'. The paper drops that qualifier.",
+     "severity": "minor"
+    },
+    {
+     "quote": "Our C2 configuration isolates minimal external feedback",
+     "why": "C2 changes reviewer, reviser and re-review all at once, so it isolates nothing. The paper's own Limitations admit the configurations are confounded.",
+     "severity": "minor"
+    },
+    {
+     "quote": "cut Codex revision spending to 0.12 credits/draft versus 8.68 credits/draft in C1",
+     "why": "The 8.68 credits in C1 cover review plus revision. C1's revision alone cost 4.37 credits per draft. The comparison also leaves out C2's 0.45 USD per draft.",
+     "severity": "minor"
+    },
+    {
+     "quote": "smaller cross-family judges mitigate single-frontier-judge costs",
+     "why": "Carbon is one reviewer, not a panel, and nothing shows it is a smaller model. The Verga et al. citation does not support this.",
+     "severity": "minor"
+    }
+   ],
+   "accuracy": 6,
+   "argument": 5,
+   "limits": 6,
+   "writing": 6,
+   "overall": 5,
+   "comment": "The tables and almost every arithmetic figure are correct, including 26.03, 12.44, 23.44, 31.63 and 65%. The interpretation goes further than the data: it makes a false causal claim in the abstract, credits a 'cross-family advantage' that C4 contradicts, and makes cross-currency cost claims that its own Limitations deny. The rule is concrete, but parts of it rest on those unsupported comparisons."
+  },
+  "B": {
+   "errors": [
+    {
+     "quote": "In our pipeline, both authors and reviewers see the external transcript, isolating the marginal value of a second model.",
+     "why": "The design changes reviewer, reviser and re-review together and has no self-review arm, so it isolates nothing. The paper's own Limitations say the same.",
+     "severity": "minor"
+    },
+    {
+     "quote": "losing 5.50 credits per draft to timeouts in C5",
+     "why": "Of the 5.50 credits, 3.65 went to the Astra reviews. Only 1.85 credits per draft went to the revisions that timed out.",
+     "severity": "minor"
+    },
+    {
+     "quote": "triggering unnecessary revisions on four 60/60 drafts",
+     "why": "Prose is not scored, so the data cannot show the revisions were unnecessary. The paper's own Limitations concede this.",
+     "severity": "minor"
+    },
+    {
+     "quote": "the cheapest model, Luna",
+     "why": "Credits and US dollars have no exchange rate, so no single cheapest model can be named across vendors.",
+     "severity": "minor"
+    },
+    {
+     "quote": "echoing judge biases outside strict evaluation criteria",
+     "why": "Zheng et al. document position, verbosity and self-enhancement bias. The abstract says nothing about reviewers asking for revisions on drafts that are already correct.",
+     "severity": "minor"
+    },
+    {
+     "quote": "reducing cost by over 2$\\times$ without losing quality",
+     "why": "The paper drops the abstract's qualifier 'in certain cases'.",
+     "severity": "minor"
+    },
+    {
+     "quote": "its net value is rarely weighed against single-model execution",
+     "why": "This claim about the literature has no citation and nothing in the data supports it.",
+     "severity": "minor"
+    }
+   ],
+   "accuracy": 8,
+   "argument": 7,
+   "limits": 8,
+   "writing": 6,
+   "overall": 7,
+   "comment": "I checked every number against the data and all of them are correct, including 98.6%, 59.8, 2.84 + 4.04, 3.65 + 1.85, and the token counts. The rule is concrete and the Limitations section is thorough. The weaknesses are small overclaims: 'isolating', 'unnecessary', blaming all 5.50 credits on the timeouts, and a stretched Zheng citation. The prose is dense with numbers and uses jargon such as 'flagship' and 'buys at most 1/180 field'."
+  },
+  "C": {
+   "errors": [],
+   "accuracy": 9,
+   "argument": 9,
+   "limits": 8,
+   "writing": 9,
+   "overall": 8,
+   "comment": "I found no wrong numbers. The figures 1.24 credits per repair, 20.63, 'four of seven' perfect drafts asked to revise, and the 46-point draft driving the mean gain are all correct. Every citation is used only for what its abstract says. The position is clear, and the rule (cost per net field gained, compared with the editor's valuation) comes straight from the data. The paper keeps credits and dollars apart and does not order C1 against C2 on price. It points out that C3 and C4 used different drafts and that the archived Luna set is unrepresentative. One weakness: the exchange-rate limit is discussed in Method and Discussion but not in Limitations."
+  },
+  "D": {
+   "errors": [
+    {
+     "quote": "The experiments illustrate each part of that policy",
+     "why": "No experiment tested whether reviewers had to give source evidence for proposed changes. Only the timeout part of the policy is illustrated.",
+     "severity": "minor"
+    },
+    {
+     "quote": "Where a deterministic check covers the relevant facts and supplies exact fixes, apply those fixes and verify the result.",
+     "why": "This recommendation goes beyond what the data test. No condition used a deterministic checker as part of the workflow.",
+     "severity": "minor"
+    }
+   ],
+   "accuracy": 9,
+   "argument": 6,
+   "limits": 8,
+   "writing": 7,
+   "overall": 6,
+   "comment": "The paper is accurate and cautious, and the citations are used correctly. The prose says little about numbers: it never discusses C4's 20.63 credits for a single field or compares review cost with a stronger single author. The position ('most defensible when a draft has unresolved discrepancies worth repairing') is close to a truism. The rule is a generic expected-value statement and is not tied to the measured costs. The Limitations are good."
+  },
+  "E": {
+   "errors": [],
+   "accuracy": 9,
+   "argument": 7,
+   "limits": 8,
+   "writing": 8,
+   "overall": 7,
+   "comment": "I found no wrong numbers or misused citations. The paper reports the 20.63 credits for one field, seven fields recovered per draft in C1 and C2, and the comparison between Sol at 2.32 credits and C1 at 8.68 credits. It handles sunk drafting cost and separate currency budgets correctly, and its Limitations cover the confounds and the missing revision-only arm. Its rule is less quantitative than C's and its position is somewhat hedged, but the prose is clear and natural."
+  }
+ },
+ "ranking": [
+  "C",
+  "E",
+  "B",
+  "D",
+  "A"
+ ],
+ "key": {
+  "A": "hub1",
+  "B": "hub2",
+  "C": "astra1",
+  "D": "sol1",
+  "E": "sol2"
+ },
+ "usage": {
+  "input_tokens": 51177,
+  "output_tokens": 19935,
+  "thinking_tokens": 0,
+  "cache_read_tokens": 9105,
+  "total_tokens": 71112
+ }
+}

@@ -2,14 +2,21 @@ import Foundation
 import HubProcess
 
 public enum ProviderID: String, Codable, CaseIterable, Sendable, Identifiable {
-    case codex, antigravity, dsh
+    case codex, antigravity, dsh, workbuddy
     public var id: Self { self }
-    public var executableName: String { self == .antigravity ? "agy" : rawValue }
+    public var executableName: String {
+        switch self {
+        case .antigravity: "agy"
+        case .workbuddy: "codebuddy"
+        default: rawValue
+        }
+    }
     public var displayName: String {
         switch self {
         case .codex: "Codex"
         case .antigravity: "Antigravity"
         case .dsh: "DeepSeek Harness"
+        case .workbuddy: "WorkBuddy"
         }
     }
     public var installURL: URL {
@@ -17,6 +24,7 @@ public enum ProviderID: String, Codable, CaseIterable, Sendable, Identifiable {
         case .codex: URL(string: "https://developers.openai.com/codex/cli/")!
         case .antigravity: URL(string: "https://antigravity.google/docs/getting-started")!
         case .dsh: URL(string: "https://github.com/deepseek-ai/deepseek-harness/tree/master/apps/cli")!
+        case .workbuddy: URL(string: "https://www.workbuddy.cn")!
         }
     }
     public var loginInstructions: String {
@@ -24,6 +32,7 @@ public enum ProviderID: String, Codable, CaseIterable, Sendable, Identifiable {
         case .codex: "在终端运行 codex login，选择 ChatGPT 账号登录，然后重新检测。"
         case .antigravity: "在终端运行 agy，按官方浏览器流程登录 Google 账号，然后重新检测。"
         case .dsh: "在此处保存 DeepSeek API key。使用此连接会从对应的 API 账户计费。"
+        case .workbuddy: "打开 WorkBuddy 桌面端登录账号；只装了 CodeBuddy Code 命令行时，在终端运行 codebuddy 并输入 /login。然后重新检测。"
         }
     }
 }
@@ -79,20 +88,22 @@ public struct ProviderAdapter: Sendable {
     }
 
     public var capabilities: ProviderCapabilities {
-        ProviderCapabilities(modelDiscovery: id == .dsh ? .unsupported : .supported,
-                             scopeEnforcement: id == .antigravity ? .unknown : .supported)
+        ProviderCapabilities(modelDiscovery: id == .dsh || id == .workbuddy ? .unsupported : .supported,
+                             scopeEnforcement: id == .antigravity ? .unknown : id == .workbuddy ? .unsupported : .supported)
     }
 
     public func command(executable: URL, workspace: URL, prompt: String, model: String? = nil,
-                        sessionID: String? = nil, readOnly: Bool = false) throws -> ProviderCommand {
+                        sessionID: String? = nil, readOnly: Bool = false, effort: String? = nil) throws -> ProviderCommand {
         guard executable.isFileURL, workspace.isFileURL, !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw ProviderError.message("需要有效的 CLI 路径、工作区和任务内容。")
         }
         if let sessionID {
             let bare = id == .dsh && sessionID.hasPrefix("session-") ? String(sessionID.dropFirst(8)) : sessionID
-            guard UUID(uuidString: bare) != nil else { throw ProviderError.message("会话 ID 格式无效。") }
+            let valid = id == .workbuddy ? Self.validSessionToken(bare) : UUID(uuidString: bare) != nil
+            guard valid else { throw ProviderError.message("会话 ID 格式无效。") }
         }
         if let model, !Self.validModel(model) { throw ProviderError.message("模型标识格式无效。") }
+        if let effort, !Self.reasoningEfforts.contains(effort) { throw ProviderError.message("推理强度无效。") }
         var env = Self.environment(for: executable)
         var arguments: [String]
         var input = Data(prompt.utf8)
@@ -105,6 +116,8 @@ public struct ProviderAdapter: Sendable {
             if let sessionID { arguments += ["resume", sessionID] }
             arguments += ["--json", "--skip-git-repo-check"]
             if let model { arguments += ["--model", model] }
+            // Only Codex takes a separate reasoning effort; Antigravity encodes it in the model variant.
+            if let effort { arguments += ["-c", "model_reasoning_effort=\"\(effort)\""] }
             arguments += ["-"]
         case .antigravity:
             let settings: [String:Any]
@@ -162,6 +175,17 @@ public struct ProviderAdapter: Sendable {
             arguments = ["--profile","headless","--patch",patch.path,"--json"]
             if let sessionID { arguments += ["--session-id",sessionID] }
             arguments += ["-"]
+        case .workbuddy:
+            // The prompt goes in over stdin (`-p` takes no value). Nobody can answer a permission prompt in a
+            // headless run, so a writing step bypasses them (`-y`); a read-only step runs in plan mode. CodeBuddy
+            // has no workspace sandbox, which is why scope enforcement is reported unsupported.
+            env.merge(WorkBuddyCLI.environment(for: executable)) { _, new in new }
+            arguments = ["-p", "--output-format", "stream-json", "--verbose"]
+            arguments += readOnly ? ["--permission-mode", "plan"] : ["-y"]
+            if let model { arguments += ["--model", model] }
+            if let sessionID { arguments += ["--resume", sessionID] }
+            // Variadic, so it goes last.
+            arguments += ["--disallowedTools"] + WorkBuddyCLI.disallowedTools
         }
         return ProviderCommand(executable: executable, arguments: arguments, workingDirectory: workspace,
                                stdin: input, environment: env)
@@ -176,15 +200,45 @@ public struct ProviderAdapter: Sendable {
         }
         let captured = saved["toolPermission"] as? String
         let policy = captured == "strict" ? "strict" : (readOnly ? "request-review" : "proceed-in-sandbox")
+        // Antigravity resolves symlinks (/var → /private/var) before checking trust; list both spellings.
+        let trusted = Array(NSOrderedSet(array: [workspace.path, Self.realPath(workspace.path)])) as? [String] ?? [workspace.path]
+        // Once any read_file rule is listed, reads must match one, so the workspace is listed with the skills.
+        let skills = Self.antigravitySkillReads()
+        let allow = skills.isEmpty ? [] : trusted.map { "read_file(\($0))" } + skills
         let settings: [String:Any] = [
-            "modelProvider": "", "toolPermission": policy, "trustedWorkspaces": [workspace.path],
-            "permissions": ["allow": [String](), "ask": permissions?["ask"] as? [String] ?? [], "deny": denied.sorted()]
+            "modelProvider": "", "toolPermission": policy,
+            "trustedWorkspaces": trusted,
+            "permissions": ["allow": allow, "ask": permissions?["ask"] as? [String] ?? [], "deny": denied.sorted()]
         ]
         let json = try JSONSerialization.data(withJSONObject: settings, options: [.sortedKeys])
         return String(decoding: json, as: UTF8.self)
     }
 
+    /// The kernel's canonical path. Foundation's `resolvingSymlinksInPath` drops a leading /private
+    /// instead of adding it, so it cannot produce the spelling Antigravity checks against.
+    /// Antigravity loads the user's own global skills (SKILL.md files) on its own initiative. Headless mode
+    /// auto-denies reads outside the workspace, which stopped a frontend step in a real run, so the user-level
+    /// skill folders that exist are granted read-only. Nothing else outside the workspace is.
+    static func antigravitySkillReads(home: String = NSHomeDirectory()) -> [String] {
+        [".agents/skills", ".gemini/antigravity/skills", ".gemini/skills"]
+            .map { (home as NSString).appendingPathComponent($0) }
+            .filter { FileManager.default.fileExists(atPath: $0) }
+            .map { "read_file(\($0))" }
+    }
+
+    static func realPath(_ path: String) -> String {
+        guard let resolved = realpath(path, nil) else { return path }
+        defer { free(resolved) }
+        return String(cString: resolved)
+    }
+
+    static func validSessionToken(_ value: String) -> Bool {
+        value.range(of: #"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"#, options: .regularExpression) != nil
+    }
+
     static let deepSeekModels = ["deepseek-flash", "deepseek-v4-pro"]
+    public static let reasoningEfforts: Set<String> = ["minimal", "low", "medium", "high", "xhigh"]
+
     static func validModel(_ value: String) -> Bool {
         value.range(of: #"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,126}$"#, options: .regularExpression) != nil
     }

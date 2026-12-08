@@ -1,0 +1,53 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Setup}
+\paragraph{Data.} We use the Swahili, Tamil and Quechua subsets of a read-speech benchmark, with ten hours of transcribed training speech per language and the official development and test splits. All three languages are absent from the encoder's pre-training data.
+
+\paragraph{Encoder.} All methods start from the same 315-million-parameter multilingual encoder~\cite{babu2022xlsr2}, which has 24 transformer layers.
+
+\paragraph{Baselines.} We compare against full fine-tuning (FullFT), LoRA with rank 8 on the same matrices as GatedLoRA~\cite{hu2022lora}, bottleneck adapters with a hidden size of 64~\cite{houlsby2019adapter}, and prompt tuning with 50 learned input vectors~\cite{lester2021prompt}. Every method is trained for 20k steps with AdamW and a learning rate tuned on the Swahili development set. We run each configuration with three random seeds.
+
+\paragraph{Metric.} We report word error rate (WER, \%) on the test sets without an external language model.
+
+\subsection{Main results}
+Table~\ref{tab:main} shows the main results. GatedLoRA has the lowest WER on all three languages. Compared with LoRA, it reduces WER by 2.5 points on Swahili, 3.4 points on Tamil and 2.2 points on Quechua. It also improves on full fine-tuning in all three languages while training far fewer parameters. GatedLoRA consistently and significantly outperforms LoRA on all three languages. Prompt tuning is the weakest method, which matches earlier observations that input prompts alone give the frozen encoder little room to adapt to new phonologies.
+
+\begin{table}[t]
+\centering
+\caption{Test WER (\%, lower is better), mean over three seeds.}
+\label{tab:main}
+\begin{tabular}{lccc}
+\toprule
+Method & Swahili & Tamil & Quechua \\
+\midrule
+FullFT & 22.9 & 26.4 & 34.8 \\
+LoRA & 24.6 & 28.3 & 35.2 \\
+Adapter & 25.1 & 28.9 & 35.9 \\
+Prompt tuning & 27.8 & 31.5 & 38.2 \\
+GatedLoRA (ours) & \textbf{22.1} & \textbf{25.9} & \textbf{33.0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ablation}
+Table~\ref{tab:ablation} reports the WER averaged over the three languages for variants of GatedLoRA. Removing the gate increases WER by 3.1 points, which makes it the most important component. Removing rank annealing and training at a fixed rank of 8 costs 0.6 points, and a fixed rank of 4 costs 0.9 points.
+
+\begin{table}[t]
+\centering
+\caption{Ablation: test WER (\%) averaged over the three languages.}
+\label{tab:ablation}
+\begin{tabular}{lc}
+\toprule
+Variant & Avg.\ WER \\
+\midrule
+GatedLoRA (full) & 27.0 \\
+w/o gate & 28.3 \\
+w/o rank schedule & 27.6 \\
+fixed rank 4 & 27.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Which gates stay open?}
+After training, between 38 and 45 of the 96 gates remain above the threshold, depending on the language. Open gates concentrate in layers 13 to 22, while most gates in the lowest eight layers close early in training. This agrees with layer-wise probing results showing that the lower layers of speech encoders carry language-independent acoustic features~\cite{pasad2021layerwise}. The feed-forward updates keep their gates open more often than the attention updates, a pattern we see in all three languages (Appendix~\ref{app:gates}).

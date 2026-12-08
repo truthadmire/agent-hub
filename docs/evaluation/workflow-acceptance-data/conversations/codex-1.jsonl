@@ -1,0 +1,4 @@
+{"type":"thread.started","thread_id":"01a22b46-2e2c-7513-91fa-c49325b79ed1"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"收到"}}
+{"type":"turn.completed","usage":{"input_tokens":26148,"cached_input_tokens":14976,"cache_write_input_tokens":0,"output_tokens":5,"reasoning_output_tokens":0}}

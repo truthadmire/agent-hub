@@ -100,11 +100,33 @@ extension HubEngine {
             return false
         }
         let active = jobs.values.filter { $0.taskID == t.id }
+        if t.plan == nil, let preset = t.preset {
+            // A preset fixes the steps. Its planner, when it has one, only refines them.
+            guard let planner = preset.planner else {
+                let draft = try PresetRules.plan(task: t, preset: preset, routes: assignments)
+                try store.updateTask(t.id, kind: "plan.created", detail: "按预设“\(preset.name)” v\(preset.version) 生成 \(draft.items.count) 个步骤，未调用 Planner。") {
+                    $0.plan = draft
+                    $0.phase = .implementing
+                }
+                return true
+            }
+            guard active.isEmpty else { return false }
+            var item = WorkItem(id: "@plan", title: "按预设“\(preset.name)”制定计划", role: "lead", provider: planner.provider)
+            item.readScope = ["."]
+            item.model = planner.model
+            item.effort = planner.effort
+            return try dispatch(t, item: item, config: config, ready: ready, routes: assignments, work: work)
+        }
         if t.plan == nil {
             let primaryRole = assignments["lead"] != nil ? "lead" : assignments.keys.sorted()[0]
-            if Set(assignments.values).count == 1 {
+            let solo = Set(assignments.values).count == 1
+            let automatic = t.strategy?.skipsPlanning == true
+            if solo || automatic || plansSingleAuthor(t, work: work) {
                 let draft = PlanRules.single(task: t, role: primaryRole, provider: assignments[primaryRole]!)
-                try store.updateTask(t.id, kind: "plan.created", detail: "当前只有一个可用连接，将在独立工作树中完成一项实现任务。") {
+                let detail = solo ? "当前只有一个可用连接，将在独立工作树中完成一项实现任务。"
+                    : automatic ? "自动方案：跳过规划，由\(HubPresentation.roleTitle(primaryRole))（\(assignments[primaryRole]!.displayName)）一人完成。"
+                    : "写作任务开启了交叉审查：跳过规划，由\(HubPresentation.roleTitle(primaryRole))直接撰写，完成后由另一个连接审查。"
+                try store.updateTask(t.id, kind: "plan.created", detail: detail) {
                     $0.plan = draft
                     $0.phase = .implementing
                 }
@@ -117,13 +139,21 @@ extension HubEngine {
         }
         guard let plan = t.plan else { return false }
         // Integrate delivered siblings serially, and dispatch dependents only after integration settles.
-        if let delivered = plan.items.first(where: { $0.state == .delivered }) {
-            try integrate(t, item: delivered, work: work)
-            return true
+        // A step with its own checks is accepted first; while they run, other delivered steps still integrate.
+        for delivered in plan.items where delivered.state == .delivered {
+            if Self.stepAccepted(t, item: delivered) {
+                try integrate(t, item: delivered, work: work)
+                return true
+            }
+            guard let attempt = Self.deliveredAttempt(t, item: delivered) else { continue }
+            let key = "step/" + attempt.id
+            if jobs[key] == nil { launch(taskID: t.id, key: key) { try await self.runStepChecks(t, item: delivered) } }
         }
         let integrated = Set(plan.items.filter { $0.state == .integrated }.map(\.id))
         if integrated.count == plan.items.count {
             guard active.isEmpty else { return false }
+            // Code with command checks verifies first; the verifier schedules the review once they pass.
+            if !reviewWaitsForChecks(t), try addReviewRoundIfNeeded(t, routes: assignments) { return true }
             if try addFollowUpIfNeeded(t, routes: assignments) { return true }
             launch(taskID: t.id, key: "verify/" + t.id) { try await self.verify(t, work: work, baseline: false) }
             return false
@@ -193,6 +223,16 @@ extension HubEngine {
         var attempt = HubAttempt(itemID: item.id, provider: provider, role: item.role, requirementRevision: t.requirementRevision,
                                  planRevision: t.planRevision, generation: t.generation)
         attempt.model = config.models[item.role] ?? config.models[provider.rawValue]
+        // The automatic plan picked its model for one connection; a fallback connection uses its own default.
+        if let plan = t.strategy, plan.source == .auto, let author = plan.authorProvider, author != provider,
+           attempt.model != nil, attempt.model == plan.authorModel {
+            attempt.model = config.models[provider.rawValue]
+        }
+        // A model fixed on the item (preset stage, or a reviewer moved to another connection) wins, unless a
+        // fallback connection replaced the item's own provider.
+        if let fixed = item.model, provider == item.provider { attempt.model = fixed.isEmpty ? nil : fixed }
+        else if item.model != nil, provider != item.provider { attempt.model = config.models[provider.rawValue] }
+        attempt.effort = provider == .codex ? item.effort : nil
         attempt.configuration = config
         attempt.previousID = previous?.id
         let git = try service()
@@ -212,15 +252,28 @@ extension HubEngine {
         let messages = try pendingMessages(t, item: item, solo: Set(routes.values).count == 1)
         let prompt: String
         if planned {
-            prompt = PlanRules.plannerPrompt(task: t, routes: routes, correction: previous?.failure) + Self.instructions(messages)
+            prompt = (t.preset.map { PresetRules.plannerPrompt(task: t, preset: $0, routes: routes, correction: previous?.failure) }
+                      ?? PlanRules.plannerPrompt(task: t, routes: routes, correction: previous?.failure)) + Self.instructions(messages)
+        } else if item.id.hasPrefix("review-") {
+            let correction = previous?.failureKind == "review_protocol" ? previous?.failure : nil
+            prompt = try reviewPrompt(t, item: item, correction: correction) + Self.instructions(messages)
+        } else if item.id.hasPrefix("revise-"), let order = revisePrompt(t, item: item) {
+            prompt = order + Self.instructions(messages)
         } else {
-            prompt = Self.brief(t, item: item, work: attemptWork, handoff: handoff) + Self.instructions(messages)
+            let order = t.fullHandoff == true ? Self.brief(t, item: item, work: attemptWork, handoff: handoff)
+                : Self.slimBrief(t, item: item, work: attemptWork, handoff: handoff, previous: previous)
+            prompt = order + Self.pathSlipCorrection(previous, work: attemptWork)
+                + Self.instructions(messages)
         }
+        attempt.promptBytes = prompt.utf8.count
         let snapshot = attempt
         try store.updateTask(t.id, kind: previous?.provider != nil && previous?.provider != provider ? "provider.switched" : "attempt.prepared", detail: "\(HubPresentation.roleTitle(item.role)) → \(provider.displayName) · \(item.title)") { task in
             guard task.state == .running, task.generation == t.generation, task.planRevision == t.planRevision,
                   task.requirementRevision == t.requirementRevision else { throw CancellationError() }
             if let previous, previous.provider != provider { task.switchCount += 1 }
+            task.addReceipt(HubReceipt(kind: .syn, sender: Self.sender(task, item: item), receiver: Self.receiver(item, provider: provider),
+                                       stepID: item.id, correlationID: Self.correlation(task, item: item), attemptID: snapshot.id,
+                                       reason: previous.map { "重试，接替尝试 \($0.id.prefix(8))" }))
             if source != nil || !task.decisions.isEmpty { task.handoffs.append(handoff) }
             task.phase = planned ? .planning : (repairing ? .repairing : .implementing)
             if let ix = task.plan?.items.firstIndex(where: { $0.id == item.id }) {
@@ -255,7 +308,10 @@ extension HubEngine {
 
     static func instructions(_ messages: [HubMessage]) -> String {
         guard !messages.isEmpty else { return "" }
-        return "\nUser follow-ups queued for this role:\n" + messages.map { String($0.text.prefix(3000)) }.joined(separator: "\n")
+        // Each follow-up keeps its number and recipient, so the step's summary can say how each was handled.
+        return "\nUser follow-ups for this step (answer each by number):\n" + messages.map {
+            "#\($0.sequence) → \($0.recipient == "task" ? "task" : HubPresentation.roleTitle($0.recipient)): " + String($0.text.prefix(3000))
+        }.joined(separator: "\n")
     }
 
     static func brief(_ task: HubTask, item: WorkItem, work: GitWorkspace, handoff: HubHandoff) -> String {

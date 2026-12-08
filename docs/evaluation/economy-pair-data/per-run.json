@@ -1,0 +1,585 @@
+[
+  {
+    "run": "A-long-1",
+    "arm": "A",
+    "delivered": true,
+    "state": "completed",
+    "attention": null,
+    "route": [
+      "draft"
+    ],
+    "calls": 1,
+    "input": 92602,
+    "cached": 77952,
+    "output": 1752,
+    "total": 94354,
+    "uncached": 14650,
+    "seconds": 53.30261045799125,
+    "draft": {
+      "fixed": 34,
+      "missed": 0,
+      "new_wrong": 0,
+      "missing": 0,
+      "broken_controls": 0,
+      "bad_controls": [],
+      "han": 3763,
+      "sections": 5,
+      "missed_fields": [],
+      "new_wrong_fields": [],
+      "missing_fields": []
+    },
+    "final": {
+      "fixed": 34,
+      "missed": 0,
+      "new_wrong": 0,
+      "missing": 0,
+      "broken_controls": 0,
+      "bad_controls": [],
+      "han": 3763,
+      "sections": 5,
+      "missed_fields": [],
+      "new_wrong_fields": [],
+      "missing_fields": []
+    },
+    "recovered": [],
+    "lost": [],
+    "reviews": []
+  },
+  {
+    "run": "A-long-2",
+    "arm": "A",
+    "delivered": true,
+    "state": "completed",
+    "attention": null,
+    "route": [
+      "draft"
+    ],
+    "calls": 1,
+    "input": 92079,
+    "cached": 81408,
+    "output": 1430,
+    "total": 93509,
+    "uncached": 10671,
+    "seconds": 53.007893666042946,
+    "draft": {
+      "fixed": 34,
+      "missed": 0,
+      "new_wrong": 0,
+      "missing": 0,
+      "broken_controls": 0,
+      "bad_controls": [],
+      "han": 3761,
+      "sections": 5,
+      "missed_fields": [],
+      "new_wrong_fields": [],
+      "missing_fields": []
+    },
+    "final": {
+      "fixed": 34,
+      "missed": 0,
+      "new_wrong": 0,
+      "missing": 0,
+      "broken_controls": 0,
+      "bad_controls": [],
+      "han": 3761,
+      "sections": 5,
+      "missed_fields": [],
+      "new_wrong_fields": [],
+      "missing_fields": []
+    },
+    "recovered": [],
+    "lost": [],
+    "reviews": []
+  },
+  {
+    "run": "A-long-3",
+    "arm": "A",
+    "delivered": true,
+    "state": "completed",
+    "attention": null,
+    "route": [
+      "draft"
+    ],
+    "calls": 1,
+    "input": 83792,
+    "cached": 67712,
+    "output": 1327,
+    "total": 85119,
+    "uncached": 16080,
+    "seconds": 45.95975600008387,
+    "draft": {
+      "fixed": 34,
+      "missed": 0,
+      "new_wrong": 0,
+      "missing": 0,
+      "broken_controls": 0,
+      "bad_controls": [],
+      "han": 3756,
+      "sections": 5,
+      "missed_fields": [],
+      "new_wrong_fields": [],
+      "missing_fields": []
+    },
+    "final": {
+      "fixed": 34,
+      "missed": 0,
+      "new_wrong": 0,
+      "missing": 0,
+      "broken_controls": 0,
+      "bad_controls": [],
+      "han": 3756,
+      "sections": 5,
+      "missed_fields": [],
+      "new_wrong_fields": [],
+      "missing_fields": []
+    },
+    "recovered": [],
+    "lost": [],
+    "reviews": []
+  },
+  {
+    "run": "E-long-1",
+    "arm": "E",
+    "delivered": false,
+    "state": "needs_user",
+    "attention": "review_budget",
+    "route": [
+      "draft",
+      "review-1",
+      "revise-1",
+      "review-2"
+    ],
+    "calls": 4,
+    "input": 647309,
+    "cached": 567808,
+    "output": 10930,
+    "total": 658239,
+    "uncached": 79501,
+    "seconds": 252.25511383393314,
+    "draft": {
+      "fixed": 28,
+      "missed": 6,
+      "new_wrong": 2,
+      "missing": 0,
+      "broken_controls": 0,
+      "bad_controls": [],
+      "han": 3776,
+      "sections": 5,
+      "missed_fields": [
+        "P46.time",
+        "P48.body",
+        "P48.tag",
+        "布边签",
+        "车底便笺",
+        "门槛短夹"
+      ],
+      "new_wrong_fields": [
+        "P48.body",
+        "P48.tag"
+      ],
+      "missing_fields": []
+    },
+    "final": {
+      "fixed": 27,
+      "missed": 7,
+      "new_wrong": 4,
+      "missing": 0,
+      "broken_controls": 1,
+      "bad_controls": [
+        "筒后纸衬"
+      ],
+      "han": 3764,
+      "sections": 5,
+      "missed_fields": [
+        "P46.time",
+        "P48.body",
+        "P48.tag",
+        "P53.body",
+        "布边签",
+        "车底便笺",
+        "门槛短夹"
+      ],
+      "new_wrong_fields": [
+        "P48.body",
+        "P48.tag",
+        "P53.body",
+        "筒后纸衬"
+      ],
+      "missing_fields": []
+    },
+    "recovered": [],
+    "lost": [
+      "P53.body"
+    ],
+    "reviews": [
+      "revise",
+      "revise"
+    ]
+  },
+  {
+    "run": "E-long-2",
+    "arm": "E",
+    "delivered": true,
+    "state": "completed",
+    "attention": null,
+    "route": [
+      "draft",
+      "review-1",
+      "revise-1",
+      "review-2"
+    ],
+    "calls": 4,
+    "input": 519949,
+    "cached": 433408,
+    "output": 15228,
+    "total": 535177,
+    "uncached": 86541,
+    "seconds": 334.19527695910074,
+    "draft": {
+      "fixed": 29,
+      "missed": 5,
+      "new_wrong": 5,
+      "missing": 0,
+      "broken_controls": 4,
+      "bad_controls": [
+        "P24.time",
+        "P28.time",
+        "P35.time",
+        "P42.time"
+      ],
+      "han": 3777,
+      "sections": 5,
+      "missed_fields": [
+        "P14.time",
+        "P46.time",
+        "P48.time",
+        "S8.quote",
+        "碗底印"
+      ],
+      "new_wrong_fields": [
+        "P14.time",
+        "P24.time",
+        "P28.time",
+        "P35.time",
+        "P42.time"
+      ],
+      "missing_fields": []
+    },
+    "final": {
+      "fixed": 29,
+      "missed": 5,
+      "new_wrong": 5,
+      "missing": 0,
+      "broken_controls": 4,
+      "bad_controls": [
+        "P24.time",
+        "P28.time",
+        "P35.time",
+        "P42.time"
+      ],
+      "han": 3778,
+      "sections": 5,
+      "missed_fields": [
+        "P14.time",
+        "P46.time",
+        "P48.time",
+        "S8.quote",
+        "碗底印"
+      ],
+      "new_wrong_fields": [
+        "P14.time",
+        "P24.time",
+        "P28.time",
+        "P35.time",
+        "P42.time"
+      ],
+      "missing_fields": []
+    },
+    "recovered": [],
+    "lost": [],
+    "reviews": [
+      "revise",
+      "pass"
+    ]
+  },
+  {
+    "run": "E-long-3",
+    "arm": "E",
+    "delivered": true,
+    "state": "completed",
+    "attention": null,
+    "route": [
+      "draft",
+      "review-1",
+      "revise-1",
+      "review-2"
+    ],
+    "calls": 4,
+    "input": 420874,
+    "cached": 349440,
+    "output": 7960,
+    "total": 428834,
+    "uncached": 71434,
+    "seconds": 197.78902804106474,
+    "draft": {
+      "fixed": 27,
+      "missed": 7,
+      "new_wrong": 11,
+      "missing": 0,
+      "broken_controls": 7,
+      "bad_controls": [
+        "P24.time",
+        "P28.time",
+        "P32.tag",
+        "P32.time",
+        "P35.time",
+        "P42.time",
+        "P53.time"
+      ],
+      "han": 3775,
+      "sections": 5,
+      "missed_fields": [
+        "P11.time",
+        "P14.time",
+        "P19.time",
+        "P37.time",
+        "P46.time",
+        "P48.time",
+        "布边签"
+      ],
+      "new_wrong_fields": [
+        "P11.time",
+        "P14.time",
+        "P19.time",
+        "P24.time",
+        "P28.time",
+        "P32.tag",
+        "P32.time",
+        "P35.time",
+        "P42.time",
+        "P48.time",
+        "P53.time"
+      ],
+      "missing_fields": []
+    },
+    "final": {
+      "fixed": 27,
+      "missed": 7,
+      "new_wrong": 11,
+      "missing": 0,
+      "broken_controls": 7,
+      "bad_controls": [
+        "P24.time",
+        "P28.time",
+        "P32.tag",
+        "P32.time",
+        "P35.time",
+        "P42.time",
+        "P53.time"
+      ],
+      "han": 3766,
+      "sections": 5,
+      "missed_fields": [
+        "P11.time",
+        "P14.time",
+        "P19.time",
+        "P37.time",
+        "P46.time",
+        "P48.time",
+        "布边签"
+      ],
+      "new_wrong_fields": [
+        "P11.time",
+        "P14.time",
+        "P19.time",
+        "P24.time",
+        "P28.time",
+        "P32.tag",
+        "P32.time",
+        "P35.time",
+        "P42.time",
+        "P48.time",
+        "P53.time"
+      ],
+      "missing_fields": []
+    },
+    "recovered": [],
+    "lost": [],
+    "reviews": [
+      "revise",
+      "pass"
+    ]
+  },
+  {
+    "run": "L-long-1",
+    "arm": "L",
+    "delivered": true,
+    "state": "completed",
+    "attention": null,
+    "route": [
+      "draft"
+    ],
+    "calls": 1,
+    "input": 284718,
+    "cached": 251008,
+    "output": 5427,
+    "total": 290145,
+    "uncached": 33710,
+    "seconds": 112.56635045900475,
+    "draft": {
+      "fixed": 32,
+      "missed": 2,
+      "new_wrong": 2,
+      "missing": 0,
+      "broken_controls": 1,
+      "bad_controls": [
+        "P35.time"
+      ],
+      "han": 3774,
+      "sections": 5,
+      "missed_fields": [
+        "P14.time",
+        "碗底印"
+      ],
+      "new_wrong_fields": [
+        "P14.time",
+        "P35.time"
+      ],
+      "missing_fields": []
+    },
+    "final": {
+      "fixed": 32,
+      "missed": 2,
+      "new_wrong": 2,
+      "missing": 0,
+      "broken_controls": 1,
+      "bad_controls": [
+        "P35.time"
+      ],
+      "han": 3774,
+      "sections": 5,
+      "missed_fields": [
+        "P14.time",
+        "碗底印"
+      ],
+      "new_wrong_fields": [
+        "P14.time",
+        "P35.time"
+      ],
+      "missing_fields": []
+    },
+    "recovered": [],
+    "lost": [],
+    "reviews": []
+  },
+  {
+    "run": "L-long-2",
+    "arm": "L",
+    "delivered": true,
+    "state": "completed",
+    "attention": null,
+    "route": [
+      "draft"
+    ],
+    "calls": 1,
+    "input": 333224,
+    "cached": 297472,
+    "output": 6328,
+    "total": 339552,
+    "uncached": 35752,
+    "seconds": 132.526226166985,
+    "draft": {
+      "fixed": 30,
+      "missed": 4,
+      "new_wrong": 0,
+      "missing": 0,
+      "broken_controls": 0,
+      "bad_controls": [],
+      "han": 3767,
+      "sections": 5,
+      "missed_fields": [
+        "S8.quote",
+        "布边签",
+        "碗底印",
+        "车底便笺"
+      ],
+      "new_wrong_fields": [],
+      "missing_fields": []
+    },
+    "final": {
+      "fixed": 30,
+      "missed": 4,
+      "new_wrong": 0,
+      "missing": 0,
+      "broken_controls": 0,
+      "bad_controls": [],
+      "han": 3767,
+      "sections": 5,
+      "missed_fields": [
+        "S8.quote",
+        "布边签",
+        "碗底印",
+        "车底便笺"
+      ],
+      "new_wrong_fields": [],
+      "missing_fields": []
+    },
+    "recovered": [],
+    "lost": [],
+    "reviews": []
+  },
+  {
+    "run": "L-long-3",
+    "arm": "L",
+    "delivered": true,
+    "state": "completed",
+    "attention": null,
+    "route": [
+      "draft"
+    ],
+    "calls": 1,
+    "input": 393031,
+    "cached": 356096,
+    "output": 7615,
+    "total": 400646,
+    "uncached": 36935,
+    "seconds": 160.72604624996893,
+    "draft": {
+      "fixed": 34,
+      "missed": 0,
+      "new_wrong": 1,
+      "missing": 0,
+      "broken_controls": 1,
+      "bad_controls": [
+        "P53.time"
+      ],
+      "han": 3767,
+      "sections": 5,
+      "missed_fields": [],
+      "new_wrong_fields": [
+        "P53.time"
+      ],
+      "missing_fields": []
+    },
+    "final": {
+      "fixed": 34,
+      "missed": 0,
+      "new_wrong": 1,
+      "missing": 0,
+      "broken_controls": 1,
+      "bad_controls": [
+        "P53.time"
+      ],
+      "han": 3767,
+      "sections": 5,
+      "missed_fields": [],
+      "new_wrong_fields": [
+        "P53.time"
+      ],
+      "missing_fields": []
+    },
+    "recovered": [],
+    "lost": [],
+    "reviews": []
+  }
+]

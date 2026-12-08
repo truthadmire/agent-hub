@@ -111,6 +111,37 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(try reopened.task(task.id).state, .cancelled)
     }
 
+    func testRecoveryFindsActiveAttemptsOnNonRunningTasksAndPreservesHistory() throws {
+        let store = try HubStore(directory: directory)
+        let task = try seed(store)
+        let history = try store.createTask(HubTask(projectID: task.projectID, title: "History", goal: "Closed"))
+        let completed = try store.updateTask(history.id, kind: "completed") {
+            $0.state = .completed
+            $0.isArchived = true
+            $0.decisions = ["Keep this decision"]
+        }
+        let activeStates: [AttemptState] = [.queued, .starting, .running]
+        let paused = try store.updateTask(task.id, kind: "paused") { current in
+            current.state = .paused
+            current.artifacts = [HubArtifact(kind: "report", title: "Evidence", path: "result.txt")]
+            current.attempts = activeStates.map { state in
+                var attempt = HubAttempt(itemID: state.rawValue, provider: .codex, role: "lead",
+                                         requirementRevision: 1, planRevision: 1, generation: 1)
+                attempt.state = state
+                attempt.summary = state.rawValue
+                return attempt
+            }
+        }
+        XCTAssertTrue(try store.executingTasks(includingPausing: true).isEmpty)
+        XCTAssertEqual(try store.recoverInterrupted(), [task.id])
+        let recovered = try store.task(task.id)
+        XCTAssertEqual(recovered.attempts.map(\.state), [.interrupted, .interrupted, .interrupted])
+        XCTAssertEqual(recovered.attempts.map(\.summary), paused.attempts.map(\.summary))
+        XCTAssertEqual(recovered.artifacts, paused.artifacts)
+        XCTAssertEqual(try store.task(history.id), completed)
+        XCTAssertTrue(try store.recoverInterrupted().isEmpty)
+    }
+
     func testDraftQueueReplayAndConversationPages() throws {
         var store: HubStore? = try HubStore(directory: directory)
         let task = try seed(store!)

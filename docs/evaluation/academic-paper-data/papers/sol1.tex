@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+
+\title{When Is a Second Model Worth Paying For?\\
+Evidence from Transcript-Grounded Editing}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A second language model can catch factual errors in an edit, but its value depends on the errors left in the draft and on whether the workflow can deliver a verified repair. We compare single-author editing with several review-and-revision workflows on a Chinese newspaper feature checked against its interview transcript. Two workflows corrected all 21 remaining errors on the same three archived Luna drafts, raising the mean score from 53.0 to 60.0 correct fields. Among the Hydrogen drafts, one workflow confirmed three perfect scores and another repaired the only remaining error across three different drafts. Review of two already-perfect Sol drafts triggered revisions that timed out, incurring costs without changing the submitted text. The results support using a source-based check to decide when to buy review, and requiring evidence of a repair before replacing a draft.
+\end{abstract}
+
+\section{Introduction}
+
+A review verdict is easy to buy. A factual correction requires the system to locate a discrepancy, translate the finding into a revision, and deliver an artifact that preserves the facts already correct. Each step matters when the draft is headed for publication. Review can be valuable when an edit leaves several transcript discrepancies, while the same workflow can consume resources on an edit that already satisfies every scored factual requirement.
+
+We ask when the marginal gain in factual accuracy justifies paying a second model. The setting is a source-grounded editing task with an interview transcript and a frozen field-level scorer. The scorer lets us distinguish a reviewer's instruction to revise from an improvement in the file the workflow leaves behind. The single-author experiment establishes how much factual work different authors left for a reviewer on delivered edits. The review experiment then measures the quality change and marginal cost of complete workflows, with a paired comparison on identical archived drafts.
+
+Our position is that second-model review is most defensible when a draft has unresolved discrepancies that are worth repairing. An operational policy should estimate that need before paying for review, require source evidence for proposed changes, and track whether the revision actually arrives. The experiments illustrate each part of that policy, including a case in which billed revision attempts produced no usable file.
+
+\section{Related Work}
+
+FrugalGPT studies varying query costs and proposes learned model cascades to improve the accuracy--cost trade-off \cite{chen2023frugalgpt}. RouteLLM uses preference data to train routers that choose between stronger and weaker models at inference time \cite{ong2024routellm}. Both motivate conditional allocation of model calls. Here the routing decision comes after a first model has produced an artifact, so the system can use evidence about that specific draft as well as the author's past performance.
+
+Self-Refine reports gains from iterating with the same model as generator, feedback provider, and refiner \cite{madaan2023selfrefine}. Reflexion uses verbal feedback retained in memory to inform later attempts \cite{shinn2023reflexion}. Huang and colleagues find that intrinsic self-correction can struggle on reasoning tasks without external feedback \cite{huang2023selfcorrect}. Our reviewers have a transcript against which to check claims, and some configurations return their feedback to the original author. The evidence available to the reviewer and the assignment of revision are therefore distinct design choices.
+
+Work on language models as judges describes biases in model scoring and measures agreement with human preferences \cite{zheng2023judging}. Panels of diverse models have also been proposed to reduce intra-model bias in evaluation \cite{verga2024juries}. We use the reviewer as a source of feedback and the frozen scorer as the outcome measure. That separation allows us to observe both review verdicts and downstream factual changes without treating agreement with the reviewer as the measure of success.
+
+\section{Method}
+
+Runs took place on or shortly before 29 November 2026, using the Codex and Antigravity command-line agents on one machine. The orchestrator gave each agent a separate Git worktree, collected the delivered file, and recorded token usage from the agent's report. Agents edited the same 3,768-character Chinese newspaper feature, organized into five sections, using an interview transcript and an editing brief. The task contained 60 scored fields. The starting feature had 34 errors, including incorrect times, tags, quotes, and labels, and 26 correct fields that served as controls. The frozen script compared the fields with the transcript. A final score is the number of correct controls retained plus the number of original errors fixed.
+
+In the single-author experiment, a model received the text, transcript, and brief and edited the file once. We pool the batches and include the earlier Astra and Luna runs that used the same text and scorer. Mean repair, control damage, and cost use delivered runs as the denominator. We report spending on started runs that delivered nothing separately. The nested sandbox prevented access in the first batch, after which some scheduled runs were skipped. The failure in the second batch followed an incorrectly typed workspace path. Skipped runs have no delivery opportunity and are excluded from the started count.
+
+In the review experiment, the second model received the draft, transcript, and brief in its prompt. It could return a pass or revise verdict with a list of issues, but had no file editing access in the review role. C1 and C2 used the same three archived Luna drafts. In C1, Astra reviewed and then revised in a separate call. In C2, Carbon reviewed, Luna revised, and Carbon reviewed again. C3 and C4 used different sets of three new Hydrogen drafts. C3 gave Carbon the first review and any re-review, with Hydrogen assigned to revise if requested. C4 assigned both review and revision to Astra, with no re-review. C5 used two archived Sol drafts with Astra assigned to review and re-review and Sol assigned to revise.
+
+We score each draft before the first review and score the final available text. When a revision fails to merge, the outcome is the score of the preserved draft. For these data every endpoint is perfect on the scored fields, so the count of initially wrong fields corrected is exactly the number initially wrong in each group. We sum all recorded review and revision calls, including failed calls and re-reviews, then divide by the number of drafts. We exclude drafting calls. Recorded costs use vendor list prices as of 29 November 2026 and account for cached input under each vendor's reporting convention. Codex charges are expressed in credits and Antigravity charges in US dollars. We keep those units separate because no exchange rate is supplied. They represent list-price valuations of usage, distinct from subscription deductions.
+
+\section{Results}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Single-author outcomes pooled across batches. Quality and mean cost are conditional on delivery. Failed spend is a total.}
+\label{tab:single}
+\begin{tabular}{lrrrrrr}
+\hline
+Model & Started & Delivered & \shortstack{Mean fixes\\(of 34)} & \shortstack{Mean controls\\broken (of 26)} & \shortstack{Mean cost\\per delivery} & \shortstack{Failed\\spend} \\
+\hline
+Astra & 3 & 3 & 34.0 & 0.00 & 5.02 credits & 0 \\
+Sol & 2 & 2 & 34.0 & 0.00 & 2.32 credits & 0 \\
+Luna & 3 & 3 & 32.0 & 0.67 & 0.24 credits & 0 \\
+Hydrogen & 4 & 2 & 34.0 & 0.00 & \$0.40 & \$0.06 \\
+Neon & 3 & 2 & 34.0 & 0.00 & \$0.85 & \$0.08 \\
+Carbon & 3 & 2 & 34.0 & 0.00 & \$0.77 & \$0.05 \\
+\hline
+\end{tabular}
+\end{table}
+
+Every delivered single-author edit outside the Luna rows attained 60 correct fields (Table~\ref{tab:single}). Luna fixed 32.0 of the 34 original errors on average and broke 0.67 of the 26 controls. For example, one delivered Luna run fixed every original error while breaking one control, which would be missed by counting repairs alone. In the credit-priced runs, Sol delivered perfect results at a lower mean cost than Astra. The completed Hydrogen, Neon, and Carbon runs also reached the ceiling, with access and path failures reducing delivery in their respective batches. The delivered-run means describe the files available to score. Failed spend gives the additional cost of attempts that left no file for evaluation.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Review outcomes and marginal cost per draft, including revisions and re-reviews. Correct-field means are out of 60. Wrong-field counts are group totals.}
+\label{tab:review}
+\begin{tabular}{lrrrrrrr}
+\hline
+Group & Drafts & \shortstack{Mean correct\\before} & \shortstack{Mean correct\\after} &
+\shortstack{Wrong\\before} & \shortstack{Wrong\\corrected} &
+\shortstack{Mean cost\\(credits)} & \shortstack{Mean cost\\(US dollars)} \\
+\hline
+C1 & 3 & 53.0 & 60.0 & 21 & 21 & 8.68 & 0 \\
+C2 & 3 & 53.0 & 60.0 & 21 & 21 & 0.12 & 0.45 \\
+C3 & 3 & 60.0 & 60.0 & 0 & 0 & 0 & 0.26 \\
+C4 & 3 & 59.7 & 60.0 & 1 & 1 & 6.88 & 0 \\
+C5 & 2 & 60.0 & 60.0 & 0 & 0 & 5.50 & 0 \\
+\hline
+\end{tabular}
+\end{table}
+
+The paired Luna drafts started at 57, 56, and 46 correct fields. Both reviewers flagged every remaining wrong field on the first review, and both workflows reached 60 on each draft (Table~\ref{tab:review}). Carbon passed all three Luna revisions in C2. The observed final quality was identical, with C1 costing an average of 8.68 credits and C2 costing 0.12 credits plus US\$0.45 per draft. A preference between these spending profiles depends on how the operator values or budgets each unit.
+
+In C3, Carbon passed all three perfect Hydrogen drafts immediately. These calls bought confirmation from a second model and yielded no measured factual gain. In C4, Astra asked for revisions on all three drafts, including two already at the ceiling. It flagged and repaired the one wrong field in the third draft. These are separate starting drafts, so the different patterns of verdicts do not establish which reviewer would behave better on the same Hydrogen output.
+
+In C5, Astra requested revisions of both perfect Sol drafts while flagging no wrong scored fields. Both revision calls hit network timeouts that the orchestrator treated as fatal. Neither revision was merged and neither second review started. The scores remained at 60 because the original drafts were preserved, while review and attempted revision averaged 5.50 credits per draft. The timeouts leave the factual effect of any completed revisions unobserved.
+
+\section{Discussion}
+
+A practical rule is to run the available source check first and buy review when there is credible evidence of unresolved, consequential discrepancies and the expected value of repairing them exceeds the expected marginal cost. Where a deterministic check covers the relevant facts and supplies exact fixes, apply those fixes and verify the result. Where findings need interpretation, give the reviewer the disputed fields and their source passages. When the check clears a draft and its coverage matches the publication requirements, stop the factual review workflow. Where coverage is incomplete, use a targeted check of high-consequence claims or a sample of unverified claims to inform the decision.
+
+For a deployment without a field-level scorer, estimate the likelihood and seriousness of residual errors from a small audit of prior drafts on comparable tasks. Combine that estimate with the share of flagged issues that become verified repairs in delivered files. Include expected review, revision, re-review, and failed-attempt spending in the budget. For mixed-vendor workflows, use separate cost limits unless the organization has its own defensible valuation for both units. The paired Luna outcomes show that different assignments of revision can reach the same scored endpoint. The Hydrogen and Sol outcomes show how little factual gain is available near the ceiling and how a revise verdict can still create costs there.
+
+A workflow can enforce the distinction between advice and repair by requiring a transcript citation for each factual change, retaining the last verified draft until a candidate revision is available, and checking affected fields and controls before merging. Record a timeout as a failed attempt. Retry only when the original discrepancy still warrants the additional cost. This gives a reviewer a useful role even when it cannot edit files and makes the unit of success a verified correction in the delivered artifact.
+
+\section{Limitations}
+
+The experiment repeatedly uses a single Chinese feature and its transcript. Runs on that feature provide evidence about this workflow, with limited coverage of other languages, documents, source ambiguity, and error mixes. The field checker measures agreement on specified facts and leaves prose quality, context, omissions outside the fields, and publication readiness unmeasured. A revise verdict on a perfect draft may therefore refer to a concern outside the score. The recorded verdicts and counts of flagged wrong fields cannot establish the validity of every individual suggestion.
+
+The paired Luna comparison holds the initial drafts fixed while changing the reviewer, reviser, and stopping rule together. It cannot isolate the contribution of an independent reviewer from an additional editing pass, or show whether re-review was necessary. The archived drafts do not establish how often similar residual errors arise in production. The two Hydrogen groups started with different drafts, and the Sol revision timeouts prevent a comparison of successful revisions on perfect Sol text. Delivery failures and list-price valuations reflect the recorded environment. The sample gives limited evidence for forecasting either production failure rates or realized subscription costs.
+
+\section{Conclusion}
+
+Second-model review repaired every remaining scored error on the paired Luna drafts. On the cleaner Hydrogen and Sol drafts it mostly bought confirmation or additional work, with one scored repair across those groups. Route review according to credible residual error and its consequences, budget for all calls required to deliver a revision, and accept changes only after source verification. In this experiment, those conditions explain the observed value of review better than the presence of a second model alone.
+
+\bibliographystyle{plain}
+\bibliography{../refs/refs}
+\end{document}

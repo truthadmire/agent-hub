@@ -22,19 +22,29 @@ struct AgentHubApp: App {
                 .environmentObject(hub)
                 .defaultAppStorage(hub.preferences)
                 .preferredColorScheme(scheme)
-                .tint(HubDesign.accent)
+                .tint(HubDesign.accentFill)
                 .environment(\.locale, Locale(identifier: "zh-Hans"))
         }
         .defaultSize(width: 1280, height: 805)
         .windowResizability(.contentMinSize)
         .commands { BoardCommands() }
 
+        Window("跨任务用量", id: "usage") {
+            UsageOverviewView()
+                .modifier(ClarityControls())
+                .environmentObject(hub)
+                .preferredColorScheme(scheme)
+                .environment(\.locale, Locale(identifier: "zh-Hans"))
+        }
+        .defaultSize(width: 900, height: 620)
+
         Settings {
             HubSettingsView()
+                .modifier(ClarityControls())
                 .environmentObject(hub)
                 .defaultAppStorage(hub.preferences)
                 .preferredColorScheme(scheme)
-                .tint(HubDesign.accent)
+                .tint(HubDesign.accentFill)
                 .environment(\.locale, Locale(identifier: "zh-Hans"))
         }
     }
@@ -61,7 +71,10 @@ private struct BoardWindowReader: NSViewRepresentable {
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
-            if let window { attach?(window) }
+            guard let window else { return }
+            attach?(window)
+            // Open on the content, not with the caret and focus ring in the search field.
+            DispatchQueue.main.async { if window.firstResponder is NSTextView { window.makeFirstResponder(nil) } }
         }
     }
     func makeNSView(context: Context) -> ReaderView {
@@ -89,6 +102,7 @@ extension FocusedValues {
 
 private struct BoardCommands: Commands {
     @FocusedValue(\.boardMenu) private var actions
+    @Environment(\.openWindow) private var openWindow
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
             Button("新建任务…") { actions?.newTask() }
@@ -99,6 +113,8 @@ private struct BoardCommands: Commands {
         CommandMenu("导航") {
             Button("快速跳转…") { actions?.quickJump() }
                 .keyboardShortcut("k").disabled(actions == nil)
+            Button("跨任务用量") { openWindow(id: "usage") }
+                .keyboardShortcut("u", modifiers: [.command, .shift])
         }
         SidebarCommands()
     }

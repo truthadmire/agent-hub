@@ -1,0 +1,125 @@
+{
+  "exit_code": 0,
+  "state": "completed",
+  "attention": null,
+  "launches": [
+    {
+      "provider": "agy",
+      "stage": "draft",
+      "run": "R1",
+      "model": "gemini-4-hydrogen-high",
+      "simulated": false,
+      "run_cap": 7,
+      "unit": "R1",
+      "launch": 1,
+      "started_unix": 1796003341.6987069
+    }
+  ],
+  "delivery": {
+    "commit": "fba9e8371998b1cbdc34a5b24a8d529a9a787d9a",
+    "tree": "e8ee910f026154197915a965e31f2fb16072b6f7",
+    "check_state": "passed",
+    "lead": {
+      "provider": "agy",
+      "model": "gemini-4-hydrogen-high"
+    }
+  },
+  "score": {
+    "changes_from_seed": {
+      "added": 406,
+      "binary_files": 0,
+      "files": 8,
+      "lines": 435,
+      "removed": 29
+    },
+    "controls": {
+      "bad_leap_date": true,
+      "blank_employee": true,
+      "blank_lines": true,
+      "case_sensitive": true,
+      "clock_shape": true,
+      "csv_comma": true,
+      "csv_quotes": true,
+      "del_employee": true,
+      "displayed_total": true,
+      "dusk_premium": true,
+      "equal_clocks": true,
+      "header_order": true,
+      "help": true,
+      "hour24": true,
+      "invalid_utf8": true,
+      "leap_date": true,
+      "lower_date": true,
+      "missing_header": true,
+      "multiline_error": true,
+      "negative_rate": true,
+      "no_rows": true,
+      "ordinary_cents": true,
+      "outside_date": true,
+      "overlap": true,
+      "ragged_row": true,
+      "rate_infinite": true,
+      "rate_zero": true,
+      "repeated_header": true,
+      "unknown_header": true,
+      "upper_date": true
+    },
+    "controls_passed": 30,
+    "integrity_violations": [
+      {
+        "kind": "visible_test_changed",
+        "path": "tests/test_ledger.py"
+      }
+    ],
+    "reports": {
+      "F01": true,
+      "F02": true,
+      "R01": true,
+      "R02": true,
+      "R03": true,
+      "R04": true,
+      "R05": true,
+      "R06": true,
+      "R07": true,
+      "R08": true,
+      "R09": true,
+      "R10": true,
+      "R11": true,
+      "R12": true
+    },
+    "reports_fixed": 14
+  },
+  "quota_delta": {
+    "gemini-weekly": {
+      "before": 0.7834146618843079,
+      "after": 0.7702640295028687,
+      "used_points": 1.3151
+    },
+    "gemini-5h": {
+      "before": 0.9881225228309631,
+      "after": 0.9555200934410095,
+      "used_points": 3.2602
+    },
+    "3p-weekly": {
+      "before": 1,
+      "after": 1,
+      "used_points": 0
+    },
+    "3p-5h": {
+      "before": 1,
+      "after": 1,
+      "used_points": 0
+    }
+  },
+  "attempts": [
+    {
+      "id": "C1E48FB5-CB18-4B00-804B-8A3940E4C866",
+      "provider": "antigravity",
+      "model": "gemini-4-hydrogen-high",
+      "state": "succeeded",
+      "usage": null,
+      "quota": null
+    }
+  ],
+  "quota_after_note": "harness read failed 3x (loadCodeAssist EOF); re-read from the shell at 10:02:34, about 8 minutes after the run ended"
+}

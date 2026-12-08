@@ -32,7 +32,7 @@ struct BoardQuickJump: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
-                Image(systemName: "magnifyingglass").foregroundStyle(HubDesign.accent)
+                Image(systemName: "magnifyingglass").foregroundStyle(HubDesign.muted)
                 TextField("搜索项目或任务", text: $query).textFieldStyle(.plain).font(.title3)
                     .focused($focused).onSubmit(activate).accessibilityIdentifier("jump.query")
                     .onKeyPress(.downArrow) { move(1); return .handled }
@@ -52,7 +52,7 @@ struct BoardQuickJump: View {
                                 Button { open(item.project, item.task) } label: {
                                     HStack(spacing: 10) {
                                         Image(systemName: item.task == nil ? "folder" : "rectangle.on.rectangle")
-                                            .foregroundStyle(HubDesign.accent).frame(width: 22)
+                                            .foregroundStyle(HubDesign.muted).frame(width: 22)
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text(item.title).fontWeight(.medium).lineLimit(1)
                                             Text(item.detail).font(.caption).foregroundStyle(.secondary)
@@ -60,7 +60,7 @@ struct BoardQuickJump: View {
                                         Spacer()
                                         if item.id == selection { Image(systemName: "return").font(.caption).foregroundStyle(.secondary) }
                                     }.padding(8).frame(maxWidth: .infinity, alignment: .leading)
-                                        .background(item.id == selection ? HubDesign.accent.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 6))
+                                        .background(item.id == selection ? HubDesign.accentSoft : .clear, in: RoundedRectangle(cornerRadius: 6))
                                         .contentShape(Rectangle())
                                 }.buttonStyle(.plain).id(item.id)
                             }

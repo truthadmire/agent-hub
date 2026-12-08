@@ -15,7 +15,7 @@ struct WorkspaceSheet: View {
     @State private var selectedRole = "lead"
     @State private var selectedProvider: ProviderID = .codex
     @State private var history: [PlanRevision] = []
-    private var task: HubTask? { hub.tasks.first { $0.id == taskID } }
+    private var task: HubTask? { hub.selectedTask.flatMap { $0.id == taskID ? $0 : nil } }
 
     private var title: String {
         switch modal {

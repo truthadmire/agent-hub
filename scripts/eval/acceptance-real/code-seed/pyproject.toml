@@ -1,0 +1,6 @@
+[project]
+name = "ticketing"
+version = "1.2.0"
+description = "Ticket booking service for a community venue"
+requires-python = ">=3.11"
+dependencies = []

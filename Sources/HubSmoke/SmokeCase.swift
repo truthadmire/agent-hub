@@ -14,11 +14,15 @@ func require(_ condition: Bool, _ message: String) throws {
 }
 
 enum SmokeCase {
+    /// The protocols the fixture CLI speaks. WorkBuddy is left out: the fixture has no stream-json mode and the
+    /// automatic plan never picks WorkBuddy, so the gallery covers the three providers it can route to.
+    static let galleryProviders: [ProviderID] = [.codex, .antigravity, .dsh]
+
     case fixture(String)
     case live(ProviderID)
     case liveTeam
 
-    static let fixtureNames = ["single", "gallery", "repair", "stalled", "quota", "auth", "protocol", "pause", "cancel", "restart"]
+    static let fixtureNames = ["single", "gallery", "repair", "stalled", "quota", "auth", "protocol", "pause", "cancel", "restart", "review"]
     var label: String {
         switch self { case .fixture(let name): return "fixture-\(name)"
         case .live(let provider): return "live-\(provider.rawValue)"
@@ -64,6 +68,8 @@ struct SmokeFiles {
         let fm = FileManager.default
         if mode.fixture == "gallery" {
             try fm.copyItem(at: Self.examples.appendingPathComponent("Gallery/seed"), to: source)
+        } else if mode.fixture == "review" {
+            try fm.copyItem(at: Self.examples.appendingPathComponent("Writing/seed"), to: source)
         } else {
             try fm.createDirectory(at: source, withIntermediateDirectories: false)
             for name in mode.isTeam ? ["frontend.txt", "backend.txt"] : ["status.txt"] {
@@ -78,6 +84,11 @@ struct SmokeFiles {
         project.branch = info.branch
         project.baseCommit = info.head
         let inspection = ProjectTools.detect(in: source)
+        if mode.fixture == "review" {
+            project.name = "雨季札记"
+            project.workMode = .text
+            project.reviewRounds = 2
+        }
         project.stack = inspection.stack
         project.instructions = inspection.instructions
         return project
@@ -92,8 +103,8 @@ struct SmokeFiles {
             try fm.copyItem(at: Self.examples.appendingPathComponent("Gallery/solution"),
                             to: fixtures.appendingPathComponent("solution"))
         }
-        let providers: [ProviderID] = scenario == "gallery" ? ProviderID.allCases :
-            (scenario == "quota" ? [.codex, .antigravity] : [.codex])
+        let providers: [ProviderID] = scenario == "gallery" ? SmokeCase.galleryProviders :
+            (["quota", "review"].contains(scenario) ? [.codex, .antigravity] : [.codex])
         var installed: [String:URL] = [:]
         for provider in providers {
             let destination = bin.appendingPathComponent(provider.executableName)
@@ -136,6 +147,12 @@ struct SmokeFiles {
             config.allowedFallbacks = []
             config.verificationCommands = [["/usr/bin/grep","-Fx","Ready to browse","frontend.txt"],
                                            ["/usr/bin/grep","-Fx","ready","backend.txt"]]
+        } else if mode.fixture == "review" {
+            config.roles = ["lead": .codex, "review": .antigravity]
+            config.enabledRoles = ["lead", "review"]
+            config.disabledProviders = [.dsh]
+            config.maxAttempts = 8
+            config.verificationCommands = [["/bin/test","-s","chapters/01.md"]]
         } else if gallery {
             config.verificationCommands = [["/usr/bin/env","python3","-B","-m","unittest","discover","-s","tests","-v"]]
             config.previewCommand = ["/usr/bin/env","python3","-B","server.py","--port","{port}"]
@@ -151,6 +168,14 @@ struct SmokeFiles {
                 Deliver the two independent pieces of this synthetic release status update. The frontend role owns only frontend.txt and must replace its entire contents with the line Ready to browse followed by one newline. The backend role owns only backend.txt and must replace its entire contents with the line ready followed by one newline. Assign the two work items to their respective roles. Both can begin immediately and have no dependencies. Each worker must make the actual edit in its own worktree and read it back. Preserve the other file. No commits or additional files, tests, planning questions, shared interfaces or review work are requested. The two configured exact-line checks provide complete acceptance criteria and are run by the hub. Use empty acceptance and questions arrays in the plan as no additional human check is required.
                 """
             return .init(projectID: project.id, title: mode.label, goal: goal, overrides: config)
+        }
+        if mode.fixture == "review" {
+            var task = HubTask(projectID: project.id, title: "改写《雨季的菜市场》",
+                               goal: "按 brief.md 把 chapters/01.md 扩写成一篇完整的短文：保留原稿和 notes/interview.md 中的事实，补上摊位和傍晚两个场景，语气克制。",
+                               overrides: config)
+            task.reviewRounds = 2
+            task.crossReview = true
+            return task
         }
         let goal = gallery ? "Add category filtering, paginated photo API and empty state to Field Notes. Follow the contract in README.md, preserve the layout, and add integration tests." :
             "Edit status.txt in this synthetic managed repository so its entire contents are verified followed by one newline. Make and verify the actual file edit. No commits, other files, network or external resources are needed."

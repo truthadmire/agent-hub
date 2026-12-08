@@ -1,0 +1,5 @@
+route,metric,n_B,n_C,B,C,delta,pct
+"draft,review-1",total,3,3,193246,203832,-10586,-5.193492680246478
+"draft,review-1",codex_uncached,3,3,24361.666666666668,23752.666666666668,609.0,2.5639226472817085
+"draft,review-1",agy_input,3,3,25287,24429,858,3.5122190838757215
+"draft,review-1",uncached,3,3,,,,

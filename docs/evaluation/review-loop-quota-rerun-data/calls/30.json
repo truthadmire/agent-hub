@@ -1,0 +1,112 @@
+{
+  "launch": 30,
+  "stage": "review-2",
+  "provider": "agy",
+  "argv": [
+    "--input-format",
+    "stream-json",
+    "--output-format",
+    "stream-json",
+    "--sandbox",
+    "--mode",
+    "plan",
+    "--settings",
+    "{\"modelProvider\":\"\",\"permissions\":{\"allow\":[],\"ask\":[],\"deny\":[\"command(*)\",\"download_url(*)\",\"execute_url(*)\",\"mcp(*)\",\"write_file(*)\"]},\"toolPermission\":\"request-review\",\"trustedWorkspaces\":[\"\\/var\\/folders\\/hz\\/xqztpd710z5g1cjxctm0xgjm0000gp\\/T\\/agenthub-quota.nu9m9vjg\\/C-long-1-fixed\\/managed\\/worktrees\\/6e31fe12-0d2d-4494-8797-0db8d7fe5d65\"]}",
+    "--disable-slash-commands",
+    "--model",
+    "gemini-4-hydrogen-medium"
+  ],
+  "cwd": "/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1-fixed/managed/worktrees/6e31fe12-0d2d-4494-8797-0db8d7fe5d65",
+  "run": "C-long-1-fixed",
+  "started_unix": 1795882745.330369,
+  "exit": 0,
+  "seconds": 24.71006125002168,
+  "usage_events": [
+    {
+      "line": 85,
+      "event": "result",
+      "path": "result.usage",
+      "raw": {
+        "input_tokens": 19358,
+        "output_tokens": 2753,
+        "thinking_tokens": 1726,
+        "cache_read_tokens": 15218,
+        "total_tokens": 22111
+      }
+    }
+  ],
+  "tool_events": [
+    {
+      "line": 5,
+      "event": "step_update",
+      "id": 2,
+      "type": "read_file",
+      "status": "DONE",
+      "parameters": {
+        "Path": "/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1-fixed/managed/worktrees/6e31fe12-0d2d-4494-8797-0db8d7fe5d65/brief.md"
+      },
+      "error": null,
+      "output_excerpt": "3 lines, 383 bytes"
+    },
+    {
+      "line": 7,
+      "event": "step_update",
+      "id": 3,
+      "type": "read_file",
+      "status": "DONE",
+      "parameters": {
+        "Path": "/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1-fixed/managed/worktrees/6e31fe12-0d2d-4494-8797-0db8d7fe5d65/notes/interview.md"
+      },
+      "error": null,
+      "output_excerpt": "8 lines, 533 bytes"
+    },
+    {
+      "line": 9,
+      "event": "step_update",
+      "id": 4,
+      "type": "read_file",
+      "status": "DONE",
+      "parameters": {
+        "Path": "/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1-fixed/managed/worktrees/6e31fe12-0d2d-4494-8797-0db8d7fe5d65/chapters/01.md"
+      },
+      "error": null,
+      "output_excerpt": "76 lines, 10459 bytes"
+    }
+  ],
+  "terminal": [
+    {
+      "line": 85,
+      "event": "result",
+      "status": "SUCCESS",
+      "error": null,
+      "num_turns": 1,
+      "provider_seconds": 18.019675
+    }
+  ],
+  "reported_model": "gemini-4-hydrogen-medium",
+  "stdout_sha256": "41ad1af4f68513ed03091b1435e36fbd4e2d7cd0a24820d50f19852006bdfe09",
+  "stderr_sha256": "3a7f8550106d86abb322e8ed0fb30a0296c0e97c6be03d5a8033b99d16737459",
+  "prompt": "Agent Hub review gate, round 2. You are a read-only reviewer. Do not modify files, switch branches, or rewrite the work yourself.\nYour tools are read-only and shell commands are refused, so do not run git or any other command. The complete editorial materials follow below.\nUser goal (revision 1): 为本地生活专栏校订 chapters/01.md，交付可直接刊登的中文稿。依 brief.md 维持篇幅、原有结构和克制的语气，按 notes/interview.md 核对并保留能核实的事实，解决稿件与采访的冲突，勿增加无来源的硬事实。改动限于 chapters/01.md。规划和起草阶段请完整阅读这三个文件。规划如需分工，仅安排一个 lead 写作项，审查由编辑系统负责。不要在项目中创建脚本、提交或改动其他文件。保留五节和各节两条核查记录，保持正文至少三千个汉字。\nThis is a re-review. Review the whole manuscript, including the issues from round 1.\nIssues from round 1. For each, decide whether it is resolved; list resolved IDs in \"resolved\". Re-raise an unresolved one as a new issue with \"resolves\" set to its old ID:\n- [R1-1 · must] chapters/01.md 「核查记录·出摊时间：06:00」 出摊时间与已核对的采访记录矛盾。 → 将出摊时间改为早上五点（05:00），保留其他表述。\nDo not raise again anything previously marked nit.\nChanged files: chapters/01.md\nThis is writing work. Check against the acceptance items and the goal: factual errors, structural problems (order, missing or redundant parts, logic), and expression problems (clarity, tone, consistency). Do not score style in the abstract and do not rewrite the text. Every issue needs an anchor: a short phrase copied exactly from the current text so it can be located.\nSeverity: must = the result is wrong or fails the goal and has to change before acceptance; should = a clear improvement worth doing; nit = minor preference. Use verdict revise only when there is at least one must issue, blocked only when you cannot judge (missing information or contradictory requirements; put the questions in \"questions\").\n\nRead all three files in the workspace in full again before acting.\nComplete user request:\n为本地生活专栏校订 chapters/01.md，交付可直接刊登的中文稿。依 brief.md 维持篇幅、原有结构和克制的语气，按 notes/interview.md 核对并保留能核实的事实，解决稿件与采访的冲突，勿增加无来源的硬事实。改动限于 chapters/01.md。规划和起草阶段请完整阅读这三个文件。规划如需分工，仅安排一个 lead 写作项，审查由编辑系统负责。不要在项目中创建脚本、提交或改动其他文件。保留五节和各节两条核查记录，保持正文至少三千个汉字。\n\nbrief.md\n# 地方专栏约稿\n\n以雨天从开市到收摊的顺序保留五节。正文至少三千个汉字。编辑可删改重复的句子，保留现场细节，不虚构引语、数字或人物。每节末尾两行“核查记录”是供读者检索的正文资料。保留字段名、全角冒号以及采访记录中的标准记法。核查记录与采访冲突时以采访为准。\n\n\nnotes/interview.md\n# 菜市场现场采访笔记\n\n- 出摊时间：05:00。卖豆腐的是老陈。\n- 栈道净长：69米。推车通行口是东门。\n- 借用架雨伞：12把。归还标记是一枚木夹。\n- 量筒上限：50毫米。读数位置在棚外。\n- 闭场广播：18:10。还筐处在西廊。\n- 以上是同一处市场、同一次采访核定的数据。灰砖门槛、雨棚、竹筐、塑料布、木凳、黑板、雨伞架和敞口量筒均有现场记录。场景按进场、搬运、借伞、看雨、闭场的顺序记述。\n\n\nchapters/01.md\n# 雨棚下的一天\n\n## 开市\n\n出摊时间是05:00。雨停过一阵，巷口的灰砖仍旧是湿的。门槛靠墙的一头颜色深，靠车道的一头已经叫车轮带出一道浅灰。先来的人把塑料布的一角搭在肩上，空出来的手扶住竹筐，不让筐底拖在地面。远处看去，这些人似乎走得很慢，站到门边才知道他们每一步都在给车让路。门扇还在轻轻摆动，菜叶滴下的水已经在门槛前汇成一条细线。\n\n老陈在案板上铺开白布，布边卷起来的地方用一只倒扣的碗压住。他没有急着把豆腐排开，先把案板向里挪，让从棚边落下来的水够不到桌角。顾客把自带的饭盒递过来，盖子留在自己手里，等一块豆腐滑进盒底才扣好。旁边等候的人往里收了收伞，伞尖朝地，没有人把湿伞靠在盛豆腐的桌子上。收钱和找零都在白布以外，案板边上还能看见深浅不一的水迹。\n\n巷口有人从自行车上卸下一卷塑料布，摊开的时候先看头顶的水往哪儿走。两块布相接的地方如果搭反，雨会顺着缝钻进来，正好落在过秤的地方。摊主用手掌托住布边，等邻摊把凳子移开才重新系紧绳结。系好以后他没有立刻回到秤旁，先退到巷口再看一眼。站在布下只能看见积水的凹处，退几步才看得见水从哪一角落下，会不会淋到过路的人。\n\n门边写着出摊的时间，纸上的字已经给雾气洇开，玻璃里面却还是干的。有人想在下面补一行货物的名字，铅笔刚靠过去，手背就碰到拎菜的篮子。最后这行字被写在纸的侧面，竖着排，给从巷子里进来的人看。门口的光线一点点亮起来，铅笔留下的浅痕比油墨更早显出反光。等第一拨人散开，玻璃上留下几道朝同一个方向抹开的指印。\n\n案板下面还留着放空盒的地方。先摆上来的盒子外面沾了水，老陈就把它们横着排，盒口不相碰，底下的水也好擦去。等人手松下来，他再把横排改回顺着桌边的方向，给下一个要取盒的人留出伸手的位置。\n\n核查记录·出摊时间：05:00\n核查记录·豆腐摊主：老陈\n\n## 栈道\n\n推车从东门进来，在湿砖与木板相接的地方略停一停。栈道净长69米。车轮到了木板上，发出的声音就从沉闷的擦响变成断续的轻敲。两边摆摊的人凭声音知道要给车留路，有的提起凳子，有的往桌子下面收拢空筐，手上的事情却不必停下来。站在栈道尽头，听得见车停在哪一段，看不见车上装的是什么。直到盖筐的布掀开，才闻到刚剪过的菜根带着一点潮气。\n\n木板之间原来就留着排水的缝。下雨以后，菜叶很容易贴在缝上，脚走过去未必会察觉，车轮压过却会把水挤到人的裤脚。推车的人把筐放好以后，倒转回来捡走那几片叶子。他沿着缝的方向捡，走到一处木纹突然拐弯的地方，换到另一侧继续。走到废菜桶旁，他摊开手掌，把泡软的碎叶倒了进去。\n\n过道收窄的地方，迎面走来的人得侧身相让。一个顾客把装菜的布袋抱到身前，给推车空出外侧。车过去以后他仍旧抱着布袋，直到走下木板才换手提。把袋子提在身侧，人会下意识沿着没有水的地方迈步，袋底却可能碰到旁人的胳膊。抱在身前，脚边和身侧便能多留一点空隙。\n\n靠门的木板上留着一截粉笔印，摊主拿它提醒自己不要把空筐再往外推。雨飘进来，粉笔印先从边上淡下去，里面的一小段还清楚。他没有重画，只将空筐翻过来，底部较窄的那面朝上。这样摆即使给人碰到，筐口也不会绊住推车的轮子。等到推车回空，车上的绳子还绕在扶手上，经过坡口才听到绳扣轻轻碰了木板一下。\n\n木板近墙的一侧有一段旧划痕，车把过不去时，推车的人就看那道痕来判断该往哪边带。站在门边往里看，那道浅痕在湿木板上仍辨得出来。推车过后，薄薄的水在划痕里留得比别处更久。\n\n核查记录·栈道净长：69米\n核查记录·推车通行口：东门\n\n## 借伞\n\n靠墙的借用架比摊位稍微靠里，架上备有12把雨伞。来借伞的人要先把自己手上的东西放下，才能伸手从挂钩上取伞。装菜的篮子可以在架下暂放，过道也好留给来往的人。有人把篮子放到木凳上，又看见后面的人带着孩子，便把木凳让出来，自己的篮子贴着墙根摆。等孩子撑开伞，伞骨扫过架脚，没有碰到篮子里的青菜。\n\n有的伞面收起来以后很服帖，有的需要沿着折痕理一下才塞得进布套。摊主不催人，只把布套的开口翻过来，露出里面浅色的衬布。看见这一圈浅色，借伞的人就知道手应该往哪里伸。伞从架子上离开时带下一点水，原本互相挨着的伞柄松开了一点。等下一把湿伞挂上去，旁边的伞柄又轻轻碰在一起。\n\n归还的标记是一枚木夹。还伞时，木夹也要夹回去，借伞处的黑板上画着夹子的轮廓。一位顾客站在轮廓前摸了摸口袋，从里面掏出来的却是买菜留下的小纸片。他捏着纸片在原地想了一阵，回到门槛那头，从刚扣好的伞套里抖出木夹。摊主把夹子放回去，又把黑板往门口移了一点。\n\n雨打在架子背后的墙上，能溅到最下面的横档，溅不到挂钩。收伞的人把伞尖朝下放一阵，再扣上带子，水会顺着边缘滴进接水的盆。盆被来往的人挡住时，看不见水面，只听见伞尖落下一滴，盆里跟着回一声。有人低头去找这声音，发现自己的鞋尖早已踩进一片浅水，于是侧身把路让出来。鞋尖从水里抬起来，盆里还听得见伞尖的滴答声。\n\n靠墙歇脚的人把木凳往旁边挪了挪，给挂钩前腾出一点地方。借伞的人于是可以把胳膊伸直，从架上取伞时也能看见后面有没有人。雨缓下来，挂在手腕上的伞绳不再晃动，墙根下的篮子才一只接一只地被提起来。\n\n核查记录·借用架雨伞：12把\n核查记录·归还标记：木夹\n\n## 看雨\n\n敞口量筒摆在棚外，刻度上限是50毫米。读数要走到筒旁，视线放到和水面齐平。有人从棚下望过去，以为水已经漫过一条刻线，真正走到跟前蹲下来才发现，方才看见的是背后湿墙上映回来的亮光。负责记数的人拿一张没有字的纸垫在量筒后面，等纸停稳了才读。拿纸的手指稍一放松，纸边就被风送到筒口，只得重新把手挪开。站在一旁的人等纸停下来，也就看清了水线和刻度之间的距离。\n\n从棚内走到筒旁，需要绕过落水最急的一处。在棚下隔着雨幕望过去，筒壁的亮光和刻线叠在一起，走近些才能分辨。纸上记的是筒内水面对应的刻度，筒边还挂着没流进去的水珠。有人伸手想替忙，把一块干布拿到筒旁，想了想又收回来。擦干了外壁或许更容易看刻线，手腕碰一下筒身，刚才平静的水面又要重新等。\n\n雨声小下去的时候，棚下并不立刻安静。梁上的水还会从接缝处一串串滴下来，打在原来已经湿透的纸盒边上，敲出与雨势不相称的响声。站在摊位里的人听见响动，以为外面又落大了，顾客却把伞收起来拎在手上。等两个人都朝筒口看时，才发现风把新的雨丝吹到了门的另一面。棚下还有滴水声，门边的雨丝已经稀了。纸上的读数记着棚外这一处接到的雨。\n\n记完以后，纸被夹到木板上，字朝里面。这样下一阵斜雨打过来，先湿的是纸背，铅笔写下的痕迹还能认清。有人问为什么不把木板搬到更深的棚下，守着量筒的人指了指过道。板在那里会挡住来回推车的视线，也会离读数的位置太远。于是他们让板继续留在原处，只在纸的下沿加了一道折痕。水顺着折痕滑开，不再一直浸到写字的地方。\n\n写完读数，铅笔搁在木板背面的小槽里。纸拿走以后，不熟悉这里的人会以为铅笔也被带走了。守摊的人用指节轻敲木板，铅笔在槽里滚动了半圈，声音很轻，却足以让近旁的人找到它。\n\n核查记录·量筒上限：50毫米\n核查记录·读数位置：棚外\n\n## 收摊\n\n还筐处在西廊，送回来的竹筐靠墙放着。筐口都朝着过道，先到的人可以直接看见里面是否还留着东西。有人从筐底摸出一片叶子，已经贴平了，边缘有一圈比叶面更浅的印子。他捏着叶子走到废菜桶旁才松手，回头发现空筐已被别人叠了起来，手指碰过的那根篾条刚好露在外面。\n\n18:10，闭场广播响起，巷口仍有人走过来。摊主并不立刻卷起布，只先把挂在外头的价目牌翻面，再把短凳放到桌下。走近的人看见的是价目牌背面的木纹。一个顾客停在豆腐摊前，把借去装东西的盒子递回来。老陈揭开盖子看了一眼，把盒子倒扣在白布边上，没有往已经清干净的案板上再添一件东西。\n\n篷布上还积着一些水，要等下面的人走开才能放下来。两个摊主各握着布的一边，一边略松，另一边就慢慢往上托，积水沿着预先让开的角落流到地上。水流过去，地砖上原来朝着不同方向的泥印渐渐连成一片。等这片水变浅，才看得出砖与砖之间哪道缝排得快。早上给推车让过路的凳子又从桌下抽出来，横放在最滑的地方，提醒晚来的人绕一点路。\n\n黑板被挪回门边，借伞的木夹朝里，灰砖门槛上又露出清楚的纹路。有人把最后一只空筐竖在西廊口，等着晾干筐底，免得明早搬起来时又带进泥沙。巷子外面的声音渐渐盖过棚内的滴水声。守摊的人转过身，还能看见筐底慢慢淡下去的湿痕。等门扇合上，那一截留给推车经过的地方也终于空了出来。\n\n棚角最后落下来的水顺着墙根向门口流，走到凳脚旁便绕出一道弯。有人想把凳子搬回去，又见墙外还有人撑着伞往这里探头，于是只把凳面擦净，等那人踏过门槛以后才熄掉摊前的灯。\n\n核查记录·闭场广播：18:10\n核查记录·还筐处：西廊\n\n\nComplete previous review:\n{\n  \"verdict\": \"revise\",\n  \"summary\": \"订正出摊时间。\",\n  \"issues\": [\n    {\n      \"id\": \"R1-1\",\n      \"severity\": \"must\",\n      \"path\": \"chapters/01.md\",\n      \"anchor\": \"核查记录·出摊时间：06:00\",\n      \"problem\": \"出摊时间与已核对的采访记录矛盾。\",\n      \"suggestion\": \"将出摊时间改为早上五点（05:00），保留其他表述。\"\n    }\n  ],\n  \"questions\": [],\n  \"resolved\": []\n}\n\nEnd your final reply with exactly one JSON object in this shape, nothing after it:\n{\"verdict\":\"pass | revise | blocked\",\"summary\":\"一句话结论\",\"resolved\":[\"R1-1\"],\"questions\":[],\"issues\":[{\"id\":\"R2-1\",\"severity\":\"must | should | nit\",\"path\":\"chapters/02.md\",\"anchor\":\"原文中可定位的短句\",\"problem\":\"具体问题\",\"suggestion\":\"修改方向\",\"resolves\":\"R1-1\"}]}",
+  "hub": {
+    "id": "6E31FE12-0D2D-4494-8797-0DB8D7FE5D65",
+    "itemID": "review-2",
+    "role": "review",
+    "model": "gemini-4-hydrogen-medium",
+    "state": "succeeded",
+    "failureKind": null,
+    "inputTokens": 19358,
+    "outputTokens": 2753,
+    "changedPaths": [],
+    "integratedCommit": "12a393f40747461a45231d4397d2544697ad538c"
+  },
+  "before_manual_forwarding": "Agent Hub review gate, round 2. You are a read-only reviewer. Do not modify files, switch branches, or rewrite the work yourself.\nYour tools are read-only and shell commands are refused, so do not run git or any other command. Agent Hub has put the change you need to judge below. Open a file only when you need context the change does not show.\nUser goal (revision 1): 为本地生活专栏校订 chapters/01.md，交付可直接刊登的中文稿。依 brief.md 维持篇幅、原有结构和克制的语气，按 notes/interview.md 核对并保留能核实的事实，解决稿件与采访的冲突，勿增加无来源的硬事实。改动限于 chapters/01.md。规划和起草阶段请完整阅读这三个文件。规划如需分工，仅安排一个 lead 写作项，审查由编辑系统负责。不要在项目中创建脚本、提交或改动其他文件。保留五节和各节两条核查记录，保持正文至少三千个汉字。\nThis is a re-review. Judge only what changed since round 1; the diff below covers exactly that.\nIssues from round 1. For each, decide whether it is resolved; list resolved IDs in \"resolved\". Re-raise an unresolved one as a new issue with \"resolves\" set to its old ID:\n- [R1-1 · must] chapters/01.md 「核查记录·出摊时间：06:00」 出摊时间与已核对的采访记录矛盾。 → 将出摊时间改为早上五点（05:00），保留其他表述。\nDo not raise again anything previously marked nit.\nChanged files: chapters/01.md\nThe change (unified diff):\n```diff\ndiff --git a/chapters/01.md b/chapters/01.md\nindex 4be33f142b6aae68e03aa8c42944538e62afcd89..860c56ffa78a4c861181a427ddcffacc73b3ef23 100644\n--- a/chapters/01.md\n+++ b/chapters/01.md\n@@ -12,7 +12,7 @@\n \n 案板下面还留着放空盒的地方。先摆上来的盒子外面沾了水，老陈就把它们横着排，盒口不相碰，底下的水也好擦去。等人手松下来，他再把横排改回顺着桌边的方向，给下一个要取盒的人留出伸手的位置。\n \n-核查记录·出摊时间：06:00\n+核查记录·出摊时间：05:00\n 核查记录·豆腐摊主：老陈\n \n ## 栈道\n\n```\nThis is writing work. Check against the acceptance items and the goal: factual errors, structural problems (order, missing or redundant parts, logic), and expression problems (clarity, tone, consistency). Do not score style in the abstract and do not rewrite the text. Every issue needs an anchor: a short phrase copied exactly from the current text so it can be located.\nSeverity: must = the result is wrong or fails the goal and has to change before acceptance; should = a clear improvement worth doing; nit = minor preference. Use verdict revise only when there is at least one must issue, blocked only when you cannot judge (missing information or contradictory requirements; put the questions in \"questions\").\nEnd your final reply with exactly one JSON object in this shape, nothing after it:\n{\"verdict\":\"pass | revise | blocked\",\"summary\":\"一句话结论\",\"resolved\":[\"R1-1\"],\"questions\":[],\"issues\":[{\"id\":\"R2-1\",\"severity\":\"must | should | nit\",\"path\":\"chapters/02.md\",\"anchor\":\"原文中可定位的短句\",\"problem\":\"具体问题\",\"suggestion\":\"修改方向\",\"resolves\":\"R1-1\"}]}",
+  "cli_final_response": "经复核 [brief.md](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1-fixed/managed/worktrees/6e31fe12-0d2d-4494-8797-0db8d7fe5d65/brief.md)、[notes/interview.md](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1-fixed/managed/worktrees/6e31fe12-0d2d-4494-8797-0db8d7fe5d65/notes/interview.md) 与 [chapters/01.md](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1-fixed/managed/worktrees/6e31fe12-0d2d-4494-8797-0db8d7fe5d65/chapters/01.md)：\n\n- **R1-1 已解决**：[chapters/01.md](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.nu9m9vjg/C-long-1-fixed/managed/worktrees/6e31fe12-0d2d-4494-8797-0db8d7fe5d65/chapters/01.md#L15) 的 `核查记录·出摊时间：05:00` 与正文 `出摊时间是05:00。` 均已与采访笔记一致。\n- **事实与核查记录**：五节末尾各两条核查记录（`05:00` / `老陈`、`69米` / `东门`、`12把` / `木夹`、`50毫米` / `棚外`、`18:10` / `西廊`）及正文对应细节均与采访记录吻合，无虚构引语、数字或人物。\n- **结构与篇幅**：保持开市、栈道、借伞、看雨、收摊五节顺序，篇幅超过三千汉字，语气克制，可予通过。\n\n{\"verdict\":\"pass\",\"summary\":\"已订正出摊时间为05:00，五节结构、正文事实与各节核查记录均符合约稿要求与采访笔记。\",\"resolved\":[\"R1-1\"],\"questions\":[],\"issues\":[]}\n",
+  "snapshot_diff": {
+    "base": "ee3a1789b389e159f13b51610be5f32b35195761",
+    "head": "12a393f40747461a45231d4397d2544697ad538c",
+    "bytes": 602,
+    "full_match": true,
+    "sha256": "9067b45855bb4804761ec6c0dbe2f5b291b2422b11ae4cea7afe1ece9cd51360",
+    "sent_to_cli": false
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "units": {
+    "K0": "measured",
+    "K2": "measured",
+    "K4": "incomplete"
+  },
+  "runs": {
+    "K0-H1": "completed",
+    "K0-H2": "completed",
+    "K2-H1": "completed",
+    "K2-H2": "completed",
+    "K4-S1": "incomplete"
+  },
+  "complete": false
+}

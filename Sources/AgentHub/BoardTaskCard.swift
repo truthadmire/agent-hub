@@ -4,79 +4,100 @@ import SwiftUI
 
 struct BoardTaskCard: View {
     @EnvironmentObject private var hub: HubController
-    let task: HubTask
+    let task: HubTaskSummary
     let open: () -> Void
+    var selected = false
+    /// Under a state heading the card need not repeat the state.
+    var grouped = true
     @State private var busy = false
     @State private var confirmCancel = false
+    @State private var hovering = false
 
-    static func providers(in task: HubTask) -> [ProviderID] {
-        let used = task.attempts.map(\.provider) + (task.plan?.items.map(\.provider) ?? [])
-        let known = used.isEmpty ? Array(task.overrides.roles.values) : used
-        return ProviderID.allCases.filter { known.contains($0) }
+    /// The second line: what the task needs, is doing, or did.
+    private var note: (text: String, color: Color)? {
+        if let reason = task.attentionReason, !reason.isEmpty, task.state == .needsUser {
+            return (HubPresentation.attentionTitle(reason), HubDesign.amber)
+        }
+        switch task.state {
+        case .running: return ("正在" + HubDesign.phaseTitle(task.phase), HubDesign.ink)
+        case .pausing, .paused: return (HubDesign.stateTitle(task.state), HubDesign.muted)
+        case .queued where task.priority != 0: return (task.priority > 0 ? "优先" : "靠后", HubDesign.muted)
+        case .queued: return grouped ? nil : (HubDesign.stateTitle(.queued), HubDesign.muted)
+        default:
+            let outcome = Self.outcome(task.summary)
+            let state = grouped ? nil : HubDesign.stateTitle(task.state)
+            let text = [state, outcome.isEmpty ? nil : outcome].compactMap { $0 }.joined(separator: " · ")
+            return text.isEmpty ? nil : (text, HubDesign.muted)
+        }
     }
 
-    private var roleSummary: String {
-        var roles = task.plan?.items.map(\.role) ?? []
-        if roles.isEmpty { roles = task.attempts.map(\.role) }
-        if roles.isEmpty { roles = Array(task.overrides.roles.keys.sorted()) }
-        var seen = Set<String>()
-        return roles.filter { seen.insert($0).inserted }.map(boardRoleName).joined(separator: "、")
+    /// The engine's summary ends with the branch name, which the results page shows; the card keeps the outcome.
+    static func outcome(_ summary: String) -> String {
+        let first = summary.components(separatedBy: "结果保存在").first ?? summary
+        return first.replacingOccurrences(of: "（其中 0 项已豁免）", with: "")
+            .trimmingCharacters(in: CharacterSet(charactersIn: "。 \n"))
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 3) {
-                Button(action: open) { HubStateBadge(state: task.state) }.buttonStyle(.plain)
-                    .help("打开工作区")
-                if task.state == .queued && task.priority != 0 {
-                    Image(systemName: task.priority > 0 ? "arrow.up" : "arrow.down").font(.caption2)
-                        .foregroundStyle(HubDesign.muted).help("队列优先级 " + String(task.priority))
-                        .accessibilityLabel("队列优先级 " + String(task.priority))
-                }
-                Spacer(minLength: 0)
-                if busy { ProgressView().controlSize(.small) }
-                Menu { actions } label: {
-                    Image(systemName: "ellipsis").frame(width: 18, height: 18)
-                }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                    .accessibilityLabel("任务操作").help("任务操作")
-            }
+        let providers = task.providers
+        HStack(alignment: .top, spacing: 9) {
+            Circle().fill(HubDesign.stateColor(task.state)).frame(width: 7, height: 7).padding(.top, 5)
+                .help(HubDesign.stateTitle(task.state)).accessibilityHidden(true)
             Button(action: open) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(task.title).font(.system(size: 14, weight: .semibold)).foregroundStyle(HubDesign.ink)
-                        .multilineTextAlignment(.leading).lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                    if task.state != .queued {
-                        Text("阶段 · " + HubDesign.phaseTitle(task.phase)).font(.caption).foregroundStyle(HubDesign.muted)
-                    }
-                    if let reason = task.attentionReason, !reason.isEmpty, task.state != .completed {
-                        Label(HubPresentation.attentionTitle(reason), systemImage: "exclamationmark.circle")
-                            .font(.caption).foregroundStyle(HubDesign.amber).lineLimit(3)
-                    } else if !task.summary.isEmpty {
-                        Text(task.summary).font(.caption).foregroundStyle(HubDesign.muted).lineLimit(2)
-                    }
-                    if !roleSummary.isEmpty {
-                        Label(roleSummary, systemImage: "person.2").font(.caption).foregroundStyle(HubDesign.muted).lineLimit(2)
-                    }
-                    let providers = Self.providers(in: task)
-                    if !providers.isEmpty {
-                        Text(providers.map(\.displayName).joined(separator: " · "))
-                            .lineLimit(2).font(.caption.weight(.medium)).foregroundStyle(HubDesign.accent)
-                    }
-                    Divider()
-                    HStack(spacing: 4) {
-                        Image(systemName: "clock")
-                        Text(task.updatedAt, style: .relative)
-                            .help(task.updatedAt.formatted(date: .complete, time: .standard))
-                        if task.isArchived { Spacer(); Image(systemName: "archivebox").accessibilityLabel("已归档") }
-                    }.font(.caption2).foregroundStyle(HubDesign.muted)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(task.title).font(.callout.weight(selected || task.state == .needsUser ? .semibold : .medium))
+                        .foregroundStyle(HubDesign.ink).multilineTextAlignment(.leading).lineLimit(2)
+                    if let note { Text(note.text).font(.caption).foregroundStyle(note.color).lineLimit(1).help(note.text) }
                 }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-            }.buttonStyle(.plain).help(task.goal).accessibilityLabel("打开任务，" + task.title)
+            }
+            .buttonStyle(.plain).help(task.goal)
+            .accessibilityLabel("打开任务，" + task.title).accessibilityValue(HubDesign.stateTitle(task.state))
+            VStack(alignment: .trailing, spacing: 4) {
+                HubRelativeTime(date: task.updatedAt).font(.caption).foregroundStyle(HubDesign.muted)
+                    .opacity(hovering || busy ? 0 : 1)
+                if !task.isArchived, let quick = quickAction {
+                    Button(quick.title, action: quick.run).buttonStyle(HubButtonStyle(primary: task.state == .needsUser))
+                        .controlSize(.small).disabled(busy)
+                } else if !providers.isEmpty {
+                    HStack(spacing: 3) { ForEach(providers, id: \.self) { ProviderAvatar(provider: $0, size: 16) } }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(providers.map(\.displayName).joined(separator: "、"))
+                }
+            }.fixedSize()
         }
-        .padding(10).modifier(BoardCardSurface())
+        .padding(.horizontal, 10).padding(.vertical, 8)
+        .overlay(alignment: .topTrailing) {
+            Group {
+                if busy { ProgressView().controlSize(.mini) } else {
+                    Menu { actions } label: { Image(systemName: "ellipsis").frame(width: 18, height: 14) }
+                        .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().tint(HubDesign.muted)
+                        .accessibilityLabel("任务操作").help("任务操作").opacity(hovering ? 1 : 0)
+                }
+            }.padding(.top, 8).padding(.trailing, 10)
+        }
+        .background {
+            RoundedRectangle(cornerRadius: HubDesign.radiusMD, style: .continuous)
+                .fill(selected ? HubDesign.accentSoft : hovering ? HubDesign.fill.opacity(0.6) : .clear)
+                .onTapGesture(perform: open)
+        }
+        .onHover { hovering = $0 }
         .contextMenu { actions }
         .alert("取消这项任务？", isPresented: $confirmCancel) {
             Button("返回", role: .cancel) {}
             Button("取消任务", role: .destructive) { perform(.cancel) }
         } message: { Text("当前执行将停止。取消后的任务和已保存的成果可在历史归档查看。") }
+    }
+
+    /// The one next step for states that wait on the user, so it can be taken from the board.
+    private var quickAction: (title: String, run: () -> Void)? {
+        switch task.state {
+        case .needsUser:
+            if let title = AttentionGuide.quickResume(for: task) { return (title, { perform(.resume) }) }
+            return ("处理", open)
+        case .paused: return ("继续", { perform(.resume) })
+        case .queued: return ("开始", { perform(.start) })
+        default: return nil
+        }
     }
 
     @ViewBuilder private var actions: some View {

@@ -1,0 +1,22 @@
+Agent Hub work order. Work only in the current managed repository; do not switch branches, push, publish, install credentials, or modify other worktrees.
+Task FAE720C5-1326-42E1-B34C-61207E74DA58 · step integration.
+Requirement revision 1, plan 2. Role: backend.
+Assignment: 验证首页和消息接口联调
+Goal: 在指定仓库实现 GET /api/message，返回 JSON {"message":"ready"}。前端通过该接口读取 message，并在打开页面时显示 ready。
+Inputs: 已集成的 server/app.py、server/check.py 和 web/index.html。
+tests/e2e.py 中现有的接口响应和首页静态接线检查。
+同源接口路径 /api/message、JSON 字段 message 和页面元素 #message。
+Deliverables: 确认前端请求的接口与后端一致，补齐联调所需的改动。
+核对前端请求路径和字段与后端契约一致，按需在 server 或 web 内修正联调问题。
+验证现有后端和端到端检查，并在浏览器确认打开首页时接口请求成功、页面实际显示 ready。
+Write scope: server, web. Read scope: ..
+Shared interfaces: 后端与前端共同遵循 GET /api/message 契约。成功响应为 HTTP 200，JSON 对象包含字符串字段 message，当前值为 ready。
+首页由 server/app.py 提供，前端使用相对路径 /api/message 发起同源请求，并将解析出的 message 写入 web/index.html 的 #message。
+Acceptance: GET /api/message 返回 HTTP 200 和 JSON {"message":"ready"}。
+打开前端页面，能看到从接口读取并显示的 ready。
+GET /api/message 返回 HTTP 200，Content-Type 为 application/json，解析后的响应为 {"message":"ready"}。
+打开服务提供的首页时，页面请求同源接口 GET /api/message，并将响应中的 message 值显示在 #message 中，用户可见 ready。
+Upstream results already in your worktree (read the files or `git show <commit>` when you need detail):
+- backend (实现消息接口并完善 HTTP 检查) at d873987e38bb: server/app.py, server/check.py
+- frontend (首页加载时读取并显示消息) at 5797a6cddda6: web/index.html
+Finish by summarizing the files you changed, the checks you ran, and anything left open. Agent Hub checks the diff and runs the configured checks itself.

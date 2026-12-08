@@ -16,7 +16,7 @@ private enum SettingsSection: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .connections: return "cable.connector"
-        case .team: return "person.3"
+        case .team: return "person.2"
         case .project: return "folder"
         case .general: return "slider.horizontal.3"
         }
@@ -30,29 +30,24 @@ struct HubSettingsView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack(spacing: 10) {
-                    HubMark(size: 29)
-                    Text("Agent Hub").font(.headline)
-                }.padding(.horizontal, 16).padding(.top, 20)
+            VStack(alignment: .leading, spacing: 0) {
                 List(selection: Binding<SettingsSection?>(
                     get: { section },
                     set: { if let newValue = $0 { section = newValue } }
                 )) {
                     ForEach(SettingsSection.allCases) { item in
-                        Label(item.title, systemImage: item.icon).tag(item)
+                        Label(item.title, systemImage: item.icon).listItemTint(.monochrome).tag(item)
                     }
-                }.listStyle(.sidebar)
+                }.listStyle(.sidebar).scrollContentBackground(.hidden)
             }
-            .frame(width: 158)
-            .background(.regularMaterial)
+            .frame(width: 168)
+            .background(HubDesign.canvas)
             Divider()
             VStack(alignment: .leading, spacing: 0) {
                 Text(section.title)
-                    .font(.system(size: 23, weight: .semibold))
-                    .padding(.horizontal, 22).padding(.vertical, 18)
+                    .font(.title3.weight(.semibold))
+                    .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 4)
                     .accessibilityAddTraits(.isHeader)
-                Divider()
                 switch section {
                 case .connections: SettingsConnectionsView()
                 case .team: SettingsTeamView()
@@ -65,7 +60,7 @@ struct HubSettingsView: View {
         }
         .navigationTitle("Agent Hub 设置")
         .frame(minWidth: 728, idealWidth: 804, minHeight: 490, idealHeight: 604)
-        .tint(HubDesign.accent)
+        .tint(HubDesign.accentFill)
         .preferredColorScheme(appearance == "dark" ? .dark : appearance == "light" ? .light : nil)
         .accessibilityIdentifier("hub-settings")
     }
@@ -77,11 +72,11 @@ struct SettingsGroup<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+            Text(title).font(.callout.weight(.medium)).foregroundStyle(.secondary).padding(.leading, 2)
                 .accessibilityAddTraits(.isHeader)
-            VStack(alignment: .leading, spacing: 12) { content }
+            VStack(alignment: .leading, spacing: 10) { content }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(14)
+                .padding(12)
                 .modifier(BoardCardSurface())
         }
     }

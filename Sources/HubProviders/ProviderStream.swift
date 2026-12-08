@@ -5,13 +5,15 @@ public enum ProviderFailureKind: String, Sendable, Codable {
 }
 
 public struct ProviderEvent: Sendable, Equatable {
-    public enum Kind: String, Sendable, Codable { case session, text, tool, file, usage, permission, diagnostic, failure, completed }
+    public enum Kind: String, Sendable, Codable { case session, text, tool, file, usage, context, permission, diagnostic, failure, completed }
     public let kind: Kind
     public let text: String
     public let itemID: String?
     public let inputTokens: Int?
     public let outputTokens: Int?
     public let failure: ProviderFailureKind?
+    /// Tokens in the model's context on its latest request (`.context` events).
+    public internal(set) var contextTokens: Int? = nil
     public internal(set) var rawType: String? = nil
     init(_ kind: Kind, _ text: String, id: String? = nil, input: Int? = nil, output: Int? = nil,
          failure: ProviderFailureKind? = nil) {
@@ -64,11 +66,17 @@ public struct ProviderStreamDecoder: Sendable {
     private var dshUsageIncomplete = false
     private var openDSHSteps = Set<String>()
     private var lastUsage: [Int?]?
+    private var lastContext: Int?
     private var lastStderr = ""
     public private(set) var sessionID: String?
     public private(set) var finalText = ""
     public private(set) var failure: ProviderFailureKind?
     public private(set) var succeeded = false
+    /// Paths named by Antigravity tool calls that were refused, in order. The engine uses them to tell a
+    /// mistyped workspace path from a real permission problem.
+    public private(set) var deniedPaths: [String] = []
+    /// The CLI delivered its final answer, even if a tool call along the way was refused.
+    public var answered: Bool { terminal }
 
     public init(_ id: ProviderID, sensitiveValues: [String] = [], maxLineBytes: Int = 1024 * 1024) {
         self.id = id
@@ -97,6 +105,9 @@ public struct ProviderStreamDecoder: Sendable {
         if failure != nil { return result }
         if exitCode != 0 {
             result += fail(Self.classify(lastStderr), lastStderr.isEmpty ? "CLI 退出 (\(exitCode))。" : lastStderr)
+        } else if !terminal && id == .workbuddy && !lastStderr.isEmpty {
+            // CodeBuddy exits 0 when it fails before its first frame; stderr is the only account of why.
+            result += fail(Self.classify(lastStderr), lastStderr)
         } else if !terminal {
             result += fail(.protocolError, "CLI 已退出，但缺少成功终止事件。")
         } else {
@@ -129,6 +140,7 @@ public struct ProviderStreamDecoder: Sendable {
         case .codex: events = codex(type, object)
         case .antigravity: events = agy(type, object)
         case .dsh: events = dsh(type, object)
+        case .workbuddy: events = workbuddy(type, object)
         }
         let source = redact(String(type.prefix(100)))
         return events.map { event in
@@ -149,6 +161,11 @@ public struct ProviderStreamDecoder: Sendable {
             return usage(object["usage"], inputKey: "input_tokens", outputKey: "output_tokens")
         case "error", "turn.failed":
             let message = (object["error"] as? [String:Any])?["message"] as? String ?? object["message"] as? String ?? "Codex 执行失败。"
+            // Codex reports its own retries ("Reconnecting... 2/5") as error events and keeps going.
+            // Only a turn that actually fails, or a final reconnect, ends the attempt.
+            if type == "error", let attempt = Self.reconnect(message), attempt.current < attempt.total {
+                return [ProviderEvent(.diagnostic, redact(message))]
+            }
             return fail(Self.classify(message), message)
         case "item.started", "item.updated", "item.completed":
             guard let item = object["item"] as? [String:Any], let itemType = item["type"] as? String,
@@ -182,6 +199,16 @@ public struct ProviderStreamDecoder: Sendable {
             guard let step = object[type] as? [String:Any], let category = step["step_type"] as? String,
                   let index = step["step_index"] as? Int else { return fail(.protocolError, "Antigravity 步骤缺少元数据。") }
             var events = session(step["conversation_id"])
+            // Each model step reports its own request: fresh input plus cache reads is what the context held.
+            if let use = step["usage"] as? [String:Any], let input = token(use["input_tokens"]) {
+                let held = input + (token(use["cache_read_tokens"]) ?? 0)
+                if held != lastContext {
+                    lastContext = held
+                    var event = ProviderEvent(.context, "上下文 \(held) token")
+                    event.contextTokens = held
+                    events.append(event)
+                }
+            }
             let key = "step-\(index)"
             if category == "agent_response", let delta = step["text_delta"] as? String {
                 if key != stepID { stepID = key; stepText = "" }
@@ -195,6 +222,9 @@ public struct ProviderStreamDecoder: Sendable {
                 let error = info?["error"] as? [String:Any]
                 let reason = [error?["type"] as? String, error?["message"] as? String].compactMap { $0 }.joined(separator: " ")
                 if Self.denied(reason) || Self.denied(info?["output"] as? String ?? "") {
+                    let parameters = info?["parameters"] as? [String:Any] ?? [:]
+                    deniedPaths += parameters.keys.sorted().filter { $0.lowercased().contains("path") || $0.lowercased().contains("file") }
+                        .compactMap { parameters[$0] as? String }.filter { $0.hasPrefix("/") }
                     events += fail(.permission, "\(name) 需要权限。\(reason)")
                 } else if !reason.isEmpty {
                     events.append(ProviderEvent(.diagnostic, redact(reason), id:key))
@@ -280,9 +310,84 @@ public struct ProviderStreamDecoder: Sendable {
         }
     }
 
+    /// CodeBuddy Code's stream-json (the engine inside WorkBuddy). The result frame decides the outcome: a run whose
+    /// model call failed still exits 0 and says so only there.
+    private mutating func workbuddy(_ type: String, _ object: [String:Any]) -> [ProviderEvent] {
+        switch type {
+        case "system":
+            return object["subtype"] as? String == "init" ? session(object["session_id"]) : []
+        case "assistant":
+            guard let reply = object["message"] as? [String:Any] else { return [] }
+            var events: [ProviderEvent] = []
+            if let use = reply["usage"] as? [String:Any], let input = token(use["input_tokens"]) {
+                let held = input + (token(use["cache_read_input_tokens"]) ?? 0) + (token(use["cache_creation_input_tokens"]) ?? 0)
+                if held != lastContext {
+                    lastContext = held
+                    var event = ProviderEvent(.context, "上下文 \(held) token")
+                    event.contextTokens = held
+                    events.append(event)
+                }
+            }
+            let key = reply["id"] as? String ?? "message"
+            var texts: [String] = []
+            for block in reply["content"] as? [[String:Any]] ?? [] {
+                switch block["type"] as? String {
+                case "text":
+                    if let text = block["text"] as? String, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { texts.append(text) }
+                case "tool_use":
+                    let name = block["name"] as? String ?? "tool"
+                    let input = block["input"] as? [String:Any] ?? [:]
+                    let target = ["file_path", "path", "command", "pattern", "url"].lazy.compactMap { input[$0] as? String }.first
+                    let id = block["id"] as? String
+                    events.append(ProviderEvent(.tool, redact(target.map { "\(name) · \(String($0.prefix(150)))" } ?? name), id:id))
+                    if ["Write", "Edit", "MultiEdit", "NotebookEdit"].contains(name), let path = input["file_path"] as? String ?? input["notebook_path"] as? String {
+                        events.append(ProviderEvent(.file, redact(path), id:id))
+                    }
+                default: break
+                }
+            }
+            if !texts.isEmpty { events += message(texts.joined(separator: "\n\n"), key:key) }
+            return events
+        case "result":
+            var events = session(object["session_id"])
+            if let use = object["usage"] as? [String:Any] {
+                let parts = ["input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"].compactMap { token(use[$0]) }
+                events += usageSnapshot(input: parts.isEmpty ? nil : boundedSum(parts), output: token(use["output_tokens"]))
+            }
+            guard object["is_error"] as? Bool == true else {
+                terminal = true
+                if let answer = object["result"] as? String, !answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    events += message(answer, key:lastMessageID ?? "response")
+                }
+                return events
+            }
+            let info = (object["errors_info"] as? [[String:Any]]) ?? []
+            let detail = (object["errors"] as? [Any])?.compactMap { $0 as? String }.first
+                ?? info.compactMap { $0["details"] as? String }.first
+                ?? object["subtype"] as? String ?? "WorkBuddy 未完成本轮。"
+            if detail.range(of: #"model \[[^\]]+\] service info not found"#, options: [.regularExpression, .caseInsensitive]) != nil {
+                return events + fail(.incompatible, "这个账号没有所选模型。\(detail)")
+            }
+            let kind = info.compactMap { ($0["category"] as? String).flatMap(WorkBuddyCLI.failure(category:)) }.first
+            return events + fail(kind ?? Self.classify(detail), detail)
+        case "user", "stream_event", "rate_limit_event", "file-history-snapshot":
+            return []
+        default: return unknown(type)
+        }
+    }
+
     private static let ansiPattern = #"\u001B\[[0-?]*[ -/]*[@-~]"#
     private static func cleanANSI(_ value: String) -> String {
         value.replacingOccurrences(of: ansiPattern, with: "", options: .regularExpression)
+    }
+
+    /// Parses "Reconnecting... 2/5" into (2, 5).
+    static func reconnect(_ message: String) -> (current: Int, total: Int)? {
+        guard message.lowercased().hasPrefix("reconnecting"),
+              let range = message.range(of: #"(\d+)\s*/\s*(\d+)"#, options: .regularExpression) else { return nil }
+        let numbers = message[range].split(separator: "/").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
+        guard numbers.count == 2 else { return nil }
+        return (numbers[0], numbers[1])
     }
 
     private static func denied(_ value: String) -> Bool {

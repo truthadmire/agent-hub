@@ -41,6 +41,7 @@ struct SettingsTeamView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 if !errorMessage.isEmpty { Text(errorMessage).foregroundStyle(HubDesign.amber) }
+                SettingsPresetsGroup()
                 SettingsGroup(title: "默认角色分工") {
                     HStack {
                         Menu("应用模板") {

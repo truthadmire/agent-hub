@@ -1,0 +1,10 @@
+Agent Hub revision order, after review round 1. Work only in the current managed repository. Do not switch branches, push, or publish.
+Requirement revision 1. Goal (for reference): 修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。
+Write scope: payroll/calendar.py.
+Fix every one of these must issues:
+- [R1-1 · must] payroll/calendar.py 「NIGHT_END = 7 * 60」 规格规定清晨夜班区间为 [00:00, 06:00)。固定验收显示，时薪 12 的员工在 06:00–07:00 工作时被计入 60 分钟夜班，工资从应付的 12.00 增至 14.40。05:59–06:01 也被计为 2 分钟夜班，应为 1 分钟。 → 将 NIGHT_END 改为 6 * 60，并在 tests/test_ledger.py 中为这两个班次分别断言夜班分钟数和工资。
+Optional, if cheap and safe:
+- [R1-2 · should] tests/test_ledger.py 「def test_each_shift_uses_its_source_rate(self):」 现有金额用例使用整小时、整数时薪，即使恢复逐段舍入或半分一律向上舍入，R05 的回归也不会被发现。 → 用时薪 0.30 的白班检查三个结果：1 分钟应付 0.00，3 分钟应付 0.02，连续 2 分钟与拆成两个相邻的 1 分钟班次都应付 0.01。
+- [R1-3 · should] tests/test_ledger.py 「def test_exactly_forty_hours_is_regular(self):」 用例恰好止于 2,400 分钟，且只检查员工周行。即使总计再次漏掉加班分钟，R11 的回归也不会被发现。 → 增加同一员工同一周先完成 2,400 分钟、再工作 60 分钟夜班的用例，独立核对周行和总计中的常规、加班及夜班分钟。
+Make targeted changes. Do not refactor beyond the list.
+In your final reply, go through the issue IDs one by one and say how each was handled.

@@ -220,7 +220,7 @@ final class DesktopUITests: XCTestCase {
         create.click()
         let editor = element("workspace.draft.task", in: app)
         XCTAssertTrue(editor.waitForExistence(timeout: 10))
-        app.buttons["返回看板"].firstMatch.click()
+        // The task list stays beside the open task, so its card is reachable without going back.
         let taskCard = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Check the project status")).firstMatch
         XCTAssertTrue(taskCard.waitForExistence(timeout: 5))
         try capture(app.windows.firstMatch, "02-board", run: run)

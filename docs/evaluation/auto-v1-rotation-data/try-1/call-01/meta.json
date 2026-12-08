@@ -1,0 +1,25 @@
+{
+  "launch": 1,
+  "stage": "draft",
+  "provider": "agy",
+  "argv": [
+    "--input-format",
+    "stream-json",
+    "--output-format",
+    "stream-json",
+    "--sandbox",
+    "--mode",
+    "accept-edits",
+    "--settings",
+    "{\"modelProvider\":\"\",\"permissions\":{\"allow\":[],\"ask\":[],\"deny\":[\"mcp(*)\"]},\"toolPermission\":\"proceed-in-sandbox\",\"trustedWorkspaces\":[\"\\/var\\/folders\\/hz\\/xqztpd710z5g1cjxctm0xgjm0000gp\\/T\\/agenthub-quota.rotation.y6vud2nl\\/R1\\/managed\\/worktrees\\/07270aeb-3b73-4e5e-8255-5419109be032\",\"\\/private\\/var\\/folders\\/hz\\/xqztpd710z5g1cjxctm0xgjm0000gp\\/T\\/agenthub-quota.rotation.y6vud2nl\\/R1\\/managed\\/worktrees\\/07270aeb-3b73-4e5e-8255-5419109be032\"]}",
+    "--disable-slash-commands",
+    "--model",
+    "gemini-4-hydrogen-high"
+  ],
+  "cwd": "/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.y6vud2nl/R1/managed/worktrees/07270aeb-3b73-4e5e-8255-5419109be032",
+  "run": "R1",
+  "started_unix": 1796000767.327252,
+  "input_commit": "aad39e1e7ab6145468b89fdd240d1aa487c68345",
+  "exit": 0,
+  "seconds": 16.645508624846116
+}

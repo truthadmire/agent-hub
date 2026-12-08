@@ -1,0 +1,10 @@
+\section{Discussion and Conclusion}
+\label{sec:discussion}
+
+GatedLoRA shows that letting each layer decide how much to adapt is a cheap and effective way to improve low-rank fine-tuning of speech encoders. Because closed gates can be dropped and open ones merged, the method keeps LoRA's main practical advantage: a deployed model costs nothing extra at inference time, and each new language adds only a few megabytes of storage.
+
+The learned gate pattern also gives a small window into the encoder. Layers that keep open gates are the ones probing studies associate with language-specific information, which suggests that the gate values could serve as a cheap diagnostic of where a pre-trained model needs to change for a new language.
+
+Our method has limitations. We tested a single encoder and a single read-speech benchmark, with ten hours of training data per language. We have not studied conversational or noisy speech. The rank schedule uses fixed truncation points, which we did not tune.
+
+Overall, the results show that GatedLoRA generalizes to all languages and provides a simple default for adapting speech encoders to new languages. In future work we plan to combine gating with AdaLoRA-style importance scores~\cite{zhang2023adalora} and to study whether gates learned for one language can initialize training for a related one.

@@ -1,0 +1,270 @@
+[
+  {
+    "provider": "codex",
+    "stage": "probe",
+    "argv": [
+      "--version"
+    ],
+    "launch": 1,
+    "started_unix": 1795880802.887925,
+    "exit": 0,
+    "seconds": 0.056436500046402216,
+    "version": "codex-cli 0.170.0"
+  },
+  {
+    "provider": "codex",
+    "stage": "probe",
+    "argv": [
+      "exec",
+      "--help"
+    ],
+    "launch": 2,
+    "started_unix": 1795880802.9455318,
+    "exit": 0,
+    "seconds": 0.04711874993517995
+  },
+  {
+    "provider": "codex",
+    "stage": "probe",
+    "argv": [
+      "login",
+      "status"
+    ],
+    "launch": 3,
+    "started_unix": 1795880802.993587,
+    "exit": 0,
+    "seconds": 0.056513290968723595,
+    "chatgpt_login_verified": true
+  },
+  {
+    "provider": "agy",
+    "stage": "probe",
+    "argv": [
+      "--version"
+    ],
+    "launch": 4,
+    "started_unix": 1795880803.053153,
+    "exit": 0,
+    "seconds": 0.4589375409996137,
+    "version": "1.5.19"
+  },
+  {
+    "provider": "agy",
+    "stage": "probe",
+    "argv": [
+      "--help"
+    ],
+    "launch": 5,
+    "started_unix": 1795880803.513501,
+    "exit": 0,
+    "seconds": 0.08720325003378093
+  },
+  {
+    "provider": "agy",
+    "stage": "probe",
+    "argv": [
+      "models"
+    ],
+    "launch": 6,
+    "started_unix": 1795880803.6020339,
+    "exit": 0,
+    "seconds": 5.425278207985684,
+    "catalog": [
+      "gemini-4-neon-high",
+      "gemini-4-neon-xhigh",
+      "gemini-4-neon-medium",
+      "gemini-4-neon-low",
+      "gemini-4-carbon-medium",
+      "gemini-4-carbon-high",
+      "gemini-4-carbon-low",
+      "gemini-4-argon-medium",
+      "gemini-4-argon-high",
+      "gemini-4-argon-low",
+      "gemini-4-hydrogen-high",
+      "gemini-4-hydrogen-xhigh",
+      "gemini-4-hydrogen-medium",
+      "gemini-4-hydrogen-low",
+      "gemini-pro-orchestrator-neon",
+      "gemini-pro-orchestrator",
+      "gemini-pro-orchestrator-argon",
+      "gemini-3.8-flash-high",
+      "gemini-3.8-flash-medium",
+      "gemini-3.8-flash-low",
+      "claude-opus-5-5-low",
+      "claude-opus-5-5-medium",
+      "claude-opus-5-5-high",
+      "claude-sonnet-5-5-low",
+      "claude-sonnet-5-5-medium",
+      "claude-sonnet-5-5-high",
+      "gpt-oss-120b-medium"
+    ]
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "A-long-1-pilot",
+    "launch": 7,
+    "started_unix": 1795881049.150456
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "A-long-2-pilot",
+    "launch": 8,
+    "started_unix": 1795881109.194199
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "A-long-1-pilot2",
+    "launch": 9,
+    "started_unix": 1795881308.854777
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "B-long-1",
+    "launch": 10,
+    "started_unix": 1795881509.178209
+  },
+  {
+    "provider": "agy",
+    "stage": "review-1",
+    "run": "B-long-1",
+    "launch": 11,
+    "started_unix": 1795881585.2473679
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "C-long-1",
+    "launch": 12,
+    "started_unix": 1795881634.942167
+  },
+  {
+    "provider": "agy",
+    "stage": "review-1",
+    "run": "C-long-1",
+    "launch": 13,
+    "started_unix": 1795881713.431666
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "C-long-2",
+    "launch": 14,
+    "started_unix": 1795881768.4105961
+  },
+  {
+    "provider": "agy",
+    "stage": "review-1",
+    "run": "C-long-2",
+    "launch": 15,
+    "started_unix": 1795881848.841792
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "B-long-2",
+    "launch": 16,
+    "started_unix": 1795881900.617267
+  },
+  {
+    "provider": "agy",
+    "stage": "review-1",
+    "run": "B-long-2",
+    "launch": 17,
+    "started_unix": 1795881969.07828
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "B-long-3",
+    "launch": 18,
+    "started_unix": 1795882015.780549
+  },
+  {
+    "provider": "agy",
+    "stage": "review-1",
+    "run": "B-long-3",
+    "launch": 19,
+    "started_unix": 1795882094.56723
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "C-long-3",
+    "launch": 20,
+    "started_unix": 1795882147.562123
+  },
+  {
+    "provider": "agy",
+    "stage": "review-1",
+    "run": "C-long-3",
+    "launch": 21,
+    "started_unix": 1795882222.043387
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "A-long-1",
+    "launch": 22,
+    "started_unix": 1795882263.4942908
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "A-long-2",
+    "launch": 23,
+    "started_unix": 1795882344.153366
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "A-long-3",
+    "launch": 24,
+    "started_unix": 1795882443.551806
+  },
+  {
+    "provider": "codex",
+    "stage": "draft",
+    "run": "B-short-1",
+    "launch": 25,
+    "started_unix": 1795882533.098521
+  },
+  {
+    "provider": "agy",
+    "stage": "review-1",
+    "run": "B-short-1",
+    "launch": 26,
+    "started_unix": 1795882604.70524
+  },
+  {
+    "provider": "codex",
+    "stage": "revise-1",
+    "run": "B-long-1-fixed",
+    "launch": 27,
+    "started_unix": 1795882666.2163851
+  },
+  {
+    "provider": "agy",
+    "stage": "review-2",
+    "run": "B-long-1-fixed",
+    "launch": 28,
+    "started_unix": 1795882691.87585
+  },
+  {
+    "provider": "codex",
+    "stage": "revise-1",
+    "run": "C-long-1-fixed",
+    "launch": 29,
+    "started_unix": 1795882720.505002
+  },
+  {
+    "provider": "agy",
+    "stage": "review-2",
+    "run": "C-long-1-fixed",
+    "launch": 30,
+    "started_unix": 1795882745.329864
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "registered_unix": 1795892023.66889,
+  "simulated": false,
+  "scorer_sha256": {
+    "rerun_seed.py": "c47122086a9861da75f12ab8fead13c76bef3f973de938549ad1de9928fd7072",
+    "rerun_hard.py": "a25e393b4958398e4a90b3a29564d404b379367ecd9594bc2a1709e592db7324"
+  }
+}

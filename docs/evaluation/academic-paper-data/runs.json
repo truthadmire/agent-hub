@@ -1,0 +1,230 @@
+[
+ {
+  "run": "astra1",
+  "arm": "codex exec",
+  "model": "gpt-6.2-astra",
+  "effort": "max",
+  "seconds": 1155,
+  "input": 3040558,
+  "cached": 2922752,
+  "output": 34857,
+  "cost": 87.65,
+  "unit": "credits",
+  "codex_week_points": 0.932,
+  "checks": "18/18",
+  "judge": [
+   {
+    "accuracy": 9,
+    "argument": 9,
+    "limits": 8,
+    "writing": 9,
+    "overall": 8
+   },
+   {
+    "accuracy": 10,
+    "argument": 9,
+    "limits": 9,
+    "writing": 8,
+    "overall": 9
+   }
+  ]
+ },
+ {
+  "run": "sol1",
+  "arm": "codex exec",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "seconds": 122,
+  "input": 280037,
+  "cached": 249216,
+  "output": 5211,
+  "cost": 3.47,
+  "unit": "credits",
+  "codex_week_points": 0.037,
+  "checks": "18/18",
+  "judge": [
+   {
+    "accuracy": 9,
+    "argument": 6,
+    "limits": 8,
+    "writing": 7,
+    "overall": 6
+   },
+   {
+    "accuracy": 10,
+    "argument": 6,
+    "limits": 9,
+    "writing": 8,
+    "overall": 7
+   }
+  ]
+ },
+ {
+  "run": "sol2",
+  "arm": "codex exec",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "seconds": 136,
+  "input": 378195,
+  "cached": 343680,
+  "output": 5650,
+  "cost": 4.0,
+  "unit": "credits",
+  "codex_week_points": 0.043,
+  "checks": "18/18",
+  "judge": [
+   {
+    "accuracy": 9,
+    "argument": 7,
+    "limits": 8,
+    "writing": 8,
+    "overall": 7
+   },
+   {
+    "accuracy": 10,
+    "argument": 7,
+    "limits": 9,
+    "writing": 8,
+    "overall": 8
+   }
+  ]
+ },
+ {
+  "run": "hub1",
+  "arm": "Agent Hub automatic plan",
+  "model": "gemini-4-hydrogen-high",
+  "seconds": 184,
+  "input": 68416,
+  "cached": null,
+  "output": 31350,
+  "cost": 0.338,
+  "unit": "usd, cached input not recorded",
+  "strategy": {
+   "summary": "Hydrogen High 写（Antigravity） · 不审查 · 跳过规划",
+   "source": "auto",
+   "authorModel": "gemini-4-hydrogen-high",
+   "skipsPlanning": true,
+   "reasons": [
+    "两家额度都有余量，按到重置前平均每天可用的额度比较：Codex 剩 18%，2.3 天后重置（每天约 8%）；Antigravity 剩 90%，6.9 天后重置（每天约 13%）。作者用余量更宽的 Antigravity，另一家留着。",
+    "作者用 Hydrogen High：第 2 阶段长稿满分，约 0.39 美元/篇。",
+    "跳过规划，一人写完：文字任务拆分没有收益，规划每次约 5.3 万到 5.9 万 token。",
+    "不做模型审查：第 2 阶段满分初稿再审查没有找回任何一处，成本多约 65%。需要逐条核对来源时，可改为手动方案开启审查。",
+    "额度：Codex 7 天额度已用 82%，12月10日 20:00 重置；Antigravity Gemini 模型：7 天额度已用 10.1%，12月15日 10:18 重置；5 小时额度已用 39.4%，12月8日 15:18 重置。用到 90% 以上或报额度受限时，作者改用另一家；两家都读到额度时，按到重置前每天可用的余量轮换。一次 Sol 代码任务实测不到 1 个百分点。"
+   ],
+   "authorTier": "economy",
+   "workMode": "text",
+   "decidedAt": 818399906.33761,
+   "reviewerRevises": false,
+   "reviewRounds": 0,
+   "authorProvider": "antigravity",
+   "boundaryTests": false
+  },
+  "gemini_after": [
+   10.563468933105469,
+   40.2538537979126
+  ],
+  "checks": "18/18",
+  "judge": [
+   {
+    "accuracy": 6,
+    "argument": 5,
+    "limits": 6,
+    "writing": 6,
+    "overall": 5
+   },
+   {
+    "accuracy": 6,
+    "argument": 4,
+    "limits": 7,
+    "writing": 6,
+    "overall": 5
+   }
+  ]
+ },
+ {
+  "run": "hub2",
+  "arm": "Agent Hub automatic plan",
+  "model": "gemini-4-hydrogen-high",
+  "seconds": 217,
+  "input": 85399,
+  "cached": null,
+  "output": 33325,
+  "cost": 0.378,
+  "unit": "usd, cached input not recorded",
+  "strategy": {
+   "source": "auto",
+   "reasons": [
+    "两家额度都有余量，按到重置前平均每天可用的额度比较：Codex 剩 18%，2.3 天后重置（每天约 8%）；Antigravity 剩 90%，6.9 天后重置（每天约 13%）。作者用余量更宽的 Antigravity，另一家留着。",
+    "作者用 Hydrogen High：第 2 阶段长稿满分，约 0.39 美元/篇。",
+    "跳过规划，一人写完：文字任务拆分没有收益，规划每次约 5.3 万到 5.9 万 token。",
+    "不做模型审查：第 2 阶段满分初稿再审查没有找回任何一处，成本多约 65%。需要逐条核对来源时，可改为手动方案开启审查。",
+    "额度：Codex 7 天额度已用 82%，12月10日 20:00 重置；Antigravity Gemini 模型：7 天额度已用 10.4%，12月15日 10:18 重置；5 小时额度已用 40.7%，12月8日 15:18 重置。用到 90% 以上或报额度受限时，作者改用另一家；两家都读到额度时，按到重置前每天可用的余量轮换。一次 Sol 代码任务实测不到 1 个百分点。"
+   ],
+   "workMode": "text",
+   "authorModel": "gemini-4-hydrogen-high",
+   "skipsPlanning": true,
+   "authorProvider": "antigravity",
+   "authorTier": "economy",
+   "reviewerRevises": false,
+   "boundaryTests": false,
+   "summary": "Hydrogen High 写（Antigravity） · 不审查 · 跳过规划",
+   "decidedAt": 818400128.776804,
+   "reviewRounds": 0
+  },
+  "gemini_after": [
+   10.563468933105469,
+   41.551852226257324
+  ],
+  "checks": "18/18",
+  "judge": [
+   {
+    "accuracy": 8,
+    "argument": 7,
+    "limits": 8,
+    "writing": 6,
+    "overall": 7
+   },
+   {
+    "accuracy": 7,
+    "argument": 6,
+    "limits": 8,
+    "writing": 6,
+    "overall": 6
+   }
+  ]
+ },
+ {
+  "run": "hub3",
+  "arm": "Agent Hub automatic plan, task-share rule",
+  "model": "gpt-6.2-sol",
+  "seconds": 113,
+  "input": 239338,
+  "cached": 193664,
+  "output": 4436,
+  "cost": 3.88,
+  "unit": "credits",
+  "codex_week_points": 0.041,
+  "strategy": {
+   "reviewerRevises": false,
+   "decidedAt": 818402831.11091,
+   "boundaryTests": false,
+   "reviewRounds": 0,
+   "authorModel": "gpt-6.2-sol",
+   "authorTier": "standard",
+   "reasons": [
+    "按这个任务约占各家周额度的比例选作者：Codex 约 0.04 个百分点，剩 15%，2.2 天后重置（每天约 7%），占一天可用额度的 0.6%；Antigravity 约 0.4 个百分点，剩 88%，6.8 天后重置（每天约 13%），占一天可用额度的 3.1%。作者用占比更小的 Codex。",
+    "作者用 Sol：第 2 阶段长稿 2 篇满分，约 2.32 credits/篇；真实论文写作 2 篇硬性检查全过，约 3.7 credits/篇，Astra max 要 87.7 credits。",
+    "跳过规划，一人写完：文字任务拆分没有收益，规划每次约 5.3 万到 5.9 万 token。",
+    "不做模型审查：第 2 阶段满分初稿再审查没有找回任何一处，成本多约 65%。需要逐条核对来源时，可改为手动方案开启审查。",
+    "额度：Codex 7 天额度已用 85%，12月10日 20:00 重置；Antigravity Gemini 模型：7 天额度已用 11.6%，12月15日 10:18 重置；5 小时额度已用 46.1%，12月8日 15:18 重置。用到 90% 以上或报额度受限时，作者改用另一家；两家都读到额度时，选这个任务占比更小的一家。"
+   ],
+   "skipsPlanning": true,
+   "workMode": "text",
+   "source": "auto",
+   "summary": "Sol 写（Codex） · 不审查 · 跳过规划",
+   "authorProvider": "codex"
+  },
+  "checks": "18/18",
+  "judge": null
+ }
+]

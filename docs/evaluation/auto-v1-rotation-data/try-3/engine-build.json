@@ -1,0 +1,29 @@
+{
+  "commit": "b187c1412bc23dbe9c01da37cebf15d10f7a3712",
+  "sources_tree": "fe154332bbe314bb8cb2f3477014c467bc6bfe24",
+  "linked_unix": 1796003325.1606145,
+  "binary_sha256": "704babdc4624e7d6916a99e69262cbe510f466d62b79ee3d9b15e42e5b55b46b",
+  "dylibs": [
+    "/usr/lib/libSystem.B.dylib",
+    "/System/Library/Frameworks/CFNetwork.framework/Versions/A/CFNetwork",
+    "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+    "/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit",
+    "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+    "/System/Library/Frameworks/Network.framework/Versions/A/Network",
+    "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+    "/usr/lib/libobjc.A.dylib",
+    "/usr/lib/libsqlite3.dylib",
+    "/usr/lib/swift/libswiftCore.dylib",
+    "/usr/lib/swift/libswiftCoreFoundation.dylib",
+    "/usr/lib/swift/libswiftDarwin.dylib",
+    "/usr/lib/swift/libswiftDispatch.dylib",
+    "/usr/lib/swift/libswiftIOKit.dylib",
+    "/usr/lib/swift/libswiftObjectiveC.dylib",
+    "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+    "/usr/lib/swift/libswiftXPC.dylib",
+    "/usr/lib/swift/libswift_Builtin_float.dylib",
+    "/usr/lib/swift/libswift_Concurrency.dylib",
+    "/usr/lib/swift/libswift_DarwinFoundation1.dylib",
+    "/usr/lib/swift/libswiftos.dylib"
+  ]
+}

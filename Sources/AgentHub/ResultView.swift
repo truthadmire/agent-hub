@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import HubKit
+import HubProviders
 import HubGit
 
 struct ResultView: View {
@@ -10,11 +11,9 @@ struct ResultView: View {
     @State private var error: String?
     @State private var refreshID = 0
     @State private var working = false
-    @State private var showDiff = false
     @State private var adopt = false
     @State private var previewURL: URL?
     @State private var feedback: String?
-    @State private var visibleFiles = 36
     @State private var fetching = false
 
     private var version: String {
@@ -23,29 +22,67 @@ struct ResultView: View {
          String(refreshID)].joined(separator: "|")
     }
 
+    @AppStorage private var section: String
+
+    init(task: HubTask) {
+        self.task = task
+        _section = AppStorage(wrappedValue: "", "workspace.\(task.id).resultSection")
+    }
+
+    private var setting: WorkMode { hub.workMode(projectID: task.projectID) }
+    private var mode: WorkMode { setting.resolved(changedFiles: snapshot?.files ?? []) }
+
+    private var reviews: [HubReview] { (task.reviews ?? []).filter { $0.requirementRevision == task.requirementRevision } }
+
+    /// Sections per mode, most useful first. Writing starts from the finished text, code from the diff.
+    private var sections: [(id: String, title: String)] {
+        let count = snapshot.map { " \($0.files.count)" } ?? ""
+        let open = task.reviewIssues.filter { $0.status == .open && $0.issue.severity != .nit }.count
+        let review: [(id: String, title: String)] = reviews.isEmpty ? [] : [("review", "审查" + (open > 0 ? " \(open)" : ""))]
+        switch mode {
+        case .text: return [("document", "文稿" + count)] + review + [("checks", "验证"), ("history", "记录")]
+        default: return [("changes", "改动" + count)] + review + [("checks", "验证"), ("outputs", "预览与产物"), ("history", "记录")]
+        }
+    }
+
+    private var currentSection: String {
+        sections.contains(where: { $0.id == section }) ? section : sections[0].id
+    }
+
+    private var checks: [HubVerification] {
+        ResultVerification.current(task: task, commit: snapshot.flatMap { $0.pending.isEmpty ? $0.head : nil })
+    }
+
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text("交付工作区").font(.headline).foregroundStyle(HubDesign.ink)
-                    Spacer()
-                    Button { refreshID += 1 } label: { Label("刷新", systemImage: "arrow.clockwise") }
-                        .controlSize(.small).disabled(fetching)
+        VStack(spacing: 0) {
+            if !hub.readingFocus {
+                summary.padding(.horizontal, 18).padding(.vertical, 10)
+                Rectangle().fill(HubDesign.hairline).frame(height: 0.5)
+            }
+            switch currentSection {
+            case "document":
+                if let snapshot, let service = hub.git {
+                    ResultDocuments(snapshot: snapshot, service: service, task: task)
+                } else { scroll { unavailable } }
+            case "review":
+                ResultReviews(task: task)
+            case "checks":
+                scroll { ResultVerification(task: task, commit: snapshot.flatMap { $0.pending.isEmpty ? $0.head : nil }) }
+            case "outputs":
+                scroll {
+                    if let snapshot { outputs(snapshot) }
+                    else { unavailable }
                 }
-                if let error { Text(error).foregroundStyle(HubDesign.amber).textSelection(.enabled) }
-                if let feedback { Text(feedback).font(.caption).foregroundStyle(HubDesign.accent).textSelection(.enabled) }
-                if let snapshot {
-                    repository(snapshot)
-                    fileList(snapshot)
-                } else if task.workspace == nil {
-                    WorkspaceEmpty(icon: "point.3.connected.trianglepath.dotted", title: "任务尚未建立成果分支",
-                                   detail: "建立受管工作区后，可以在这里查看修改和分支。")
-                        .modifier(BoardCardSurface())
-                } else if fetching { ProgressView().controlSize(.small) }
-                ResultVerification(task: task, commit: snapshot.flatMap { $0.pending.isEmpty ? $0.head : nil })
-                if let snapshot { outputs(snapshot) }
-                ResultHistory(task: task)
-            }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
+            case "history":
+                scroll {
+                    if let snapshot { repository(snapshot) }
+                    ResultHistory(task: task)
+                }
+            default:
+                if let snapshot, let service = hub.git {
+                    ResultChanges(snapshot: snapshot, service: service)
+                } else { scroll { unavailable } }
+            }
         }
         .task(id: version) { await load() }
         .task(id: task.id) {
@@ -54,75 +91,146 @@ struct ResultView: View {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
         }
-        .sheet(isPresented: $showDiff) {
-            if let snapshot, let service = hub.git {
-                ResultDiff(snapshot: snapshot, service: service)
-            }
-        }
         .alert("将成果采用到原项目？", isPresented: $adopt, presenting: snapshot) { value in
             Button("返回检查", role: .cancel) {}
             Button("采用这个提交") { adoptResult(value) }
         } message: { value in
             let branch = value.workspace.project.branch ?? "分离的 HEAD"
-            Text("原项目 \(branch) 将快进到 \(value.head.prefix(12))。原项目必须干净，并仍在创建任务时的分支和提交上。当前任务\(HubDesign.stateTitle(task.state))。")
+            Text("原项目 \(branch) 将快进到 \(value.head.prefix(12))。这一步会改动原项目的分支，任务分支本身保留。当前任务\(HubDesign.stateTitle(task.state))。")
+        }
+    }
+
+    private var sectionPicker: some View {
+        HubSegments(items: sections, selection: currentSection) { section = $0 }
+    }
+
+    private func scroll<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 14) { content() }
+                .padding(.horizontal, 24).padding(.vertical, 20)
+                .frame(maxWidth: 940, alignment: .leading).frame(maxWidth: .infinity)
+        }
+        .background(HubDesign.canvas)
+    }
+
+    @ViewBuilder private var unavailable: some View {
+        if let error {
+            WorkspaceEmpty(icon: "exclamationmark.triangle", title: "无法读取成果", detail: error)
+        } else if task.workspace == nil {
+            WorkspaceEmpty(icon: "point.3.connected.trianglepath.dotted", title: "任务尚未建立成果分支",
+                           detail: "开始执行后，这里会显示任务分支上的改动。")
+        } else { ProgressView().controlSize(.small).frame(maxWidth: .infinity) }
+    }
+
+    // MARK: Summary: is it verified, can it be adopted
+
+    private var summary: some View {
+        let actions = HStack(spacing: 8) {
+            if fetching || working { ProgressView().controlSize(.small) }
+            if let snapshot {
+                moreMenu(snapshot)
+                Button("采用成果…") { adopt = true }
+                    .buttonStyle(.hubPrimary)
+                    .disabled(working || !snapshot.adoptionBlockers(task: task).isEmpty)
+                    .help(snapshot.adoptionBlockers(task: task).joined(separator: "；"))
+            } else {
+                Button { refreshID += 1 } label: { Image(systemName: "arrow.clockwise") }
+                    .buttonStyle(.borderless).help("刷新").disabled(fetching)
+            }
+        }.controlSize(.regular).fixedSize()
+        let status = VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 8) { verdict }
+            if let feedback {
+                Text(feedback).font(.caption).foregroundStyle(HubDesign.green).lineLimit(1).textSelection(.enabled)
+            } else if let snapshot { adoption(snapshot) }
+        }
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 16) {
+                status.frame(minWidth: 220, idealWidth: 300, maxWidth: .infinity, alignment: .leading)
+                sectionPicker
+                actions.frame(minWidth: 120, idealWidth: 300, maxWidth: .infinity, alignment: .trailing)
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                HStack { status; Spacer(minLength: 8); actions }
+                sectionPicker
+            }
+        }
+    }
+
+    @ViewBuilder private var verdict: some View {
+        let checks = checks
+        let failed = checks.filter { $0.required && [.failed, .blocked].contains($0.state) }
+        let open = checks.filter { $0.required && ![.passed, .waived, .notApplicable, .failed, .blocked].contains($0.state) }
+        let passed = checks.filter { [.passed, .waived, .notApplicable].contains($0.state) }
+        let (icon, text, color): (String, String, Color) = {
+            if snapshot?.pending.isEmpty == false { return ("pencil.circle", "任务工作树有未提交的更改，需要重新验证", HubDesign.amber) }
+            if checks.isEmpty {
+                return mode == .text ? ("doc.text", "请阅读成稿并确认", HubDesign.muted) : ("circle.dashed", "当前提交还没有验证记录", HubDesign.muted)
+            }
+            if task.state == .running { return ("hourglass", "正在验证或修改", HubDesign.activity) }
+            if !failed.isEmpty { return ("xmark.circle.fill", "\(failed.count) 项必需检查未通过", HubDesign.red) }
+            if !open.isEmpty { return ("exclamationmark.circle.fill", "\(open.count) 项验收待你确认", HubDesign.amber) }
+            return ("checkmark.circle.fill", "验证通过 \(passed.count)/\(checks.count)", HubDesign.green)
+        }()
+        Button { section = checks.isEmpty && mode == .text ? sections[0].id : "checks" } label: {
+            Label(text, systemImage: icon).font(.headline).foregroundStyle(color)
+        }.buttonStyle(.plain).help("查看验证详情")
+        if checks.contains(where: { $0.state == .waived }) {
+            HubPill(text: "含豁免项", color: HubDesign.muted)
+        }
+        if let last = reviews.last {
+            Button { section = "review" } label: {
+                HStack(spacing: 4) {
+                    ProviderAvatar(provider: last.reviewerProvider, size: 16)
+                    Text("审查\(HubDesign.verdictTitle(last.effective)) · \(reviews.count) 轮").font(.caption.weight(.medium))
+                }
+                .padding(.leading, 2).padding(.trailing, 8).padding(.vertical, 2)
+                .foregroundStyle(HubDesign.verdictColor(last.effective))
+                .background(HubDesign.verdictColor(last.effective).opacity(0.1), in: Capsule())
+            }.buttonStyle(.plain).help("查看交叉审查")
+        }
+        if let plan = task.strategy {
+            HubPill(text: (plan.source == .auto ? "自动方案" : "手动方案") + " · " + plan.summary, color: HubDesign.muted)
+                .help(strategyDetail(plan))
+                .accessibilityIdentifier("result.strategy")
+        }
+    }
+
+    /// The plan's reasons next to what the task actually spent, for calibrating the rules afterwards.
+    private func strategyDetail(_ plan: HubStrategy) -> String {
+        var spent: [ProviderID: (tokens: Int, runs: Int)] = [:]
+        for attempt in task.attempts {
+            let used = (attempt.inputTokens ?? 0) + (attempt.outputTokens ?? 0)
+            spent[attempt.provider, default: (0, 0)].tokens += used
+            spent[attempt.provider, default: (0, 0)].runs += 1
+        }
+        let actual = spent.keys.sorted { $0.rawValue < $1.rawValue }.map { id in
+            "\(id.displayName) \(spent[id]!.runs) 次调用，\(spent[id]!.tokens.formatted()) token"
+        }
+        return (plan.reasons.map { "• " + $0 } + ["", "实际花费：" + (actual.isEmpty ? "尚未调用" : actual.joined(separator: "；"))])
+            .joined(separator: "\n")
+    }
+
+    @ViewBuilder private func adoption(_ value: ResultSnapshot) -> some View {
+        let blockers = value.adoptionBlockers(task: task)
+        let branch = value.workspace.project.branch ?? "分离的 HEAD"
+        if blockers.isEmpty {
+            Text("采用后原项目 \(branch) 快进到 \(value.head.prefix(8))")
+                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+        } else {
+            Text("暂不能采用：" + blockers.joined(separator: "；"))
+                .font(.caption).foregroundStyle(.secondary).lineLimit(1).help(blockers.joined(separator: "\n") + "\n成果保留在任务分支，可以先导出补丁。")
         }
     }
 
     private func repository(_ value: ResultSnapshot) -> some View {
-        WorkspaceSection(title: value.workspace.branch, icon: "point.3.connected.trianglepath.dotted") {
+        WorkspaceSection(title: "任务分支", icon: "") {
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 5) {
+                GridRow { Text("分支"); mono(value.workspace.branch) }
                 GridRow { Text("基线"); mono(value.workspace.baseline) }
                 GridRow { Text("提交"); mono(value.head) }
                 GridRow { Text("目录"); mono(value.workspace.path.path) }
             }.font(.caption).foregroundStyle(.secondary)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) { repositoryButtons(value) }
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack { deliveryButtons(value) }
-                    filesMenu(value)
-                }
-            }.controlSize(.small)
-        }
-    }
-
-    @ViewBuilder private func repositoryButtons(_ value: ResultSnapshot) -> some View {
-        deliveryButtons(value)
-        filesMenu(value)
-    }
-
-    @ViewBuilder private func deliveryButtons(_ value: ResultSnapshot) -> some View {
-        Button("查看差异") { showDiff = true }
-        Button("导出补丁…") { export(value) }.disabled(working)
-        Button("采用成果…") { adopt = true }
-            .disabled(working || value.files.isEmpty || !value.pending.isEmpty || [.running, .pausing].contains(task.state))
-    }
-
-    private func filesMenu(_ value: ResultSnapshot) -> some View {
-        Menu("工作区操作") {
-            Button("在编辑器中打开") { perform { try await ResultFileAction.openEditor(value.workspace.path) } }
-            Button("在访达中显示") { perform { try ResultFileAction.reveal(value.workspace.path) } }
-            Button("复制工作区路径") { ResultFileAction.copy(value.workspace.path.path) }
-            Button("复制分支名") { ResultFileAction.copy(value.workspace.branch) }
-        }.fixedSize()
-    }
-
-    private func mono(_ value: String) -> some View {
-        Text(value).font(.system(.caption, design: .monospaced)).textSelection(.enabled).lineLimit(2).help(value)
-    }
-
-    private func fileList(_ value: ResultSnapshot) -> some View {
-        WorkspaceSection(title: "修改文件（\(value.files.count)）", icon: "doc.on.doc") {
-            if value.files.isEmpty { Text("任务分支相对基线没有已提交的文件差异。").font(.callout).foregroundStyle(.secondary) }
-            ForEach(value.files.prefix(visibleFiles), id: \.self) { path in
-                HStack {
-                    Image(systemName: "doc.text").foregroundStyle(.secondary)
-                    Text(path).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
-                    Spacer()
-                    Button { ResultFileAction.copy(path) } label: { Image(systemName: "doc.on.doc") }
-                        .buttonStyle(.plain).accessibilityLabel("复制文件路径 \(path)")
-                }
-            }
-            if value.files.count > visibleFiles { Button("显示更多文件") { visibleFiles += 36 }.buttonStyle(.link) }
             if !value.pending.isEmpty {
                 DisclosureGroup("另有 \(value.pending.count) 项未提交变更") {
                     Text(value.pending.map { $0.code + "  " + $0.path }.joined(separator: "\n"))
@@ -131,6 +239,28 @@ struct ResultView: View {
                 }.foregroundStyle(HubDesign.amber)
             }
         }
+    }
+
+    private func moreMenu(_ value: ResultSnapshot) -> some View {
+        Menu {
+            Button("刷新") { refreshID += 1 }
+            Divider()
+            Button("导出补丁…") { export(value) }.disabled(working || value.files.isEmpty)
+            Button("在编辑器中打开工作区") { perform { try await ResultFileAction.openEditor(value.workspace.path) } }
+            Button("在访达中显示") { perform { try ResultFileAction.reveal(value.workspace.path) } }
+            Button("复制工作区路径") { ResultFileAction.copy(value.workspace.path.path) }
+            Button("复制分支名") { ResultFileAction.copy(value.workspace.branch) }
+            Divider()
+            Picker("工作模式", selection: Binding(get: { setting }, set: { hub.setWorkMode($0, projectID: task.projectID) })) {
+                ForEach(WorkMode.allCases) { Text($0 == .auto ? "自动判断（当前\(mode.title)）" : $0.title).tag($0) }
+            }
+        } label: { Image(systemName: "square.and.arrow.up.on.square") }
+        .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+        .help("导出补丁、打开工作区与工作模式").accessibilityLabel("工作区")
+    }
+
+    private func mono(_ value: String) -> some View {
+        Text(value).font(.system(.caption, design: .monospaced)).textSelection(.enabled).lineLimit(2).help(value)
     }
 
     private func outputs(_ value: ResultSnapshot) -> some View {

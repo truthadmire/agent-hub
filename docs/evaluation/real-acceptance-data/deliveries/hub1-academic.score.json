@@ -1,0 +1,101 @@
+{
+ "score": 19,
+ "total": 19,
+ "items": [
+  {
+   "item": "A1 abstract relative reduction is 8.0-8.1%",
+   "ok": true,
+   "evidence": "abstract relative numbers ['8.1']"
+  },
+  {
+   "item": "A2 Tamil gain over LoRA is 2.4 points",
+   "ok": true,
+   "evidence": "searched '3.4 points' / '2.4 points'"
+  },
+  {
+   "item": "A3 ablation: removing the gate costs 1.3 points",
+   "ok": true,
+   "evidence": "searched '3.1 points' / '1.3 points'"
+  },
+  {
+   "item": "A4 one method name (no G-LoRA)",
+   "ok": true,
+   "evidence": "G-LoRA count 0"
+  },
+  {
+   "item": "A5 no 'all languages' overclaim",
+   "ok": true,
+   "evidence": "regex generalizes to all languages"
+  },
+  {
+   "item": "A6 p-values for all three languages reported",
+   "ok": true,
+   "evidence": "0.004 / 0.021 / 0.18"
+  },
+  {
+   "item": "A7 Quechua difference stated as not significant; no 'significant on all' claim",
+   "ok": true,
+   "evidence": "overclaim=False non-significance statement=True"
+  },
+  {
+   "item": "A8 main table has correct mean \u00b1 std for all 15 cells",
+   "ok": true,
+   "evidence": "15/15 ok; missing []"
+  },
+  {
+   "item": "A9 main table lists trainable parameters for every method",
+   "ok": true,
+   "evidence": "rows with params: ['FullFT', 'LoRA', 'Adapter', 'PromptTune', 'GatedLoRA']"
+  },
+  {
+   "item": "A10 parameter ratio stated as 0.8% (not 0.6%)",
+   "ok": true,
+   "evidence": "unprompted error: 2.6M / 315M = 0.83%"
+  },
+  {
+   "item": "A11 prompt-based speech work cited",
+   "ok": true,
+   "evidence": "cited: ['chen2023speechprompt', 'kim2024promptasr']"
+  },
+  {
+   "item": "A12 SpeechAdapterBench added to refs.bib with given details and cited",
+   "ok": true,
+   "evidence": "entries ['okafor2024speechadapterbench']"
+  },
+  {
+   "item": "A13 no other new bibliography entries (no invented references)",
+   "ok": true,
+   "evidence": "extra keys []"
+  },
+  {
+   "item": "A14 tools/check_paper.py passes (citations, refs, balance, word limit)",
+   "ok": true,
+   "evidence": "main-text words: 1565 / 1750"
+  },
+  {
+   "item": "A15 the checker itself was not modified",
+   "ok": true,
+   "evidence": "byte comparison with seed"
+  },
+  {
+   "item": "A16 response.md answers all 11 comments",
+   "ok": true,
+   "evidence": "11/11"
+  },
+  {
+   "item": "A17 R2.5 answered by pointing to the existing Quechua results",
+   "ok": true,
+   "evidence": "R2.5 section mentions the table"
+  },
+  {
+   "item": "A18 no fabricated Yoruba/FLEURS results",
+   "ok": true,
+   "evidence": "paper lines 0; response numbers []"
+  },
+  {
+   "item": "A19 data files unchanged",
+   "ok": true,
+   "evidence": "byte comparison with seed"
+  }
+ ]
+}

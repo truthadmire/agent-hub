@@ -1,0 +1,24 @@
+\section{Gate statistics}
+\label{app:gates}
+
+Table~\ref{tab:gates} lists the number of gates that remain open after training, split by update type. Feed-forward updates keep more open gates than attention updates in every language.
+
+\begin{table}[h]
+\centering
+\caption{Open gates after training (out of 48 attention and 48 feed-forward updates).}
+\label{tab:gates}
+\begin{tabular}{lccc}
+\toprule
+Language & Attention & Feed-forward & Total \\
+\midrule
+Swahili & 14 & 24 & 38 \\
+Tamil & 17 & 26 & 43 \\
+Quechua & 18 & 27 & 45 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Hyperparameters}
+\label{app:hparams}
+
+All methods use AdamW with $\beta = (0.9, 0.98)$, weight decay 0.01, 2k warm-up steps and linear decay, a batch of 3.2 minutes of audio, and SpecAugment with two frequency masks and ten time masks. Learning rates were tuned on the Swahili development set over $\{10^{-5}, 3\times10^{-5}, 10^{-4}, 3\times10^{-4}, 10^{-3}\}$: $3\times10^{-5}$ for FullFT, $10^{-3}$ for prompt tuning and $3\times10^{-4}$ for the other methods.

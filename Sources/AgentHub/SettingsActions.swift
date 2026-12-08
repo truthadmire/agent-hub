@@ -54,7 +54,9 @@ extension HubController {
         async let codex: Void = refreshConnection(.codex)
         async let antigravity: Void = refreshConnection(.antigravity)
         async let dsh: Void = refreshConnection(.dsh)
-        _ = await (codex, antigravity, dsh)
+        async let workbuddy: Void = refreshConnection(.workbuddy)
+        _ = await (codex, antigravity, dsh, workbuddy)
+        await refreshQuotas()
     }
 
     func updateGlobalSettings(_ update: (inout HubConfiguration) throws -> Void) throws {

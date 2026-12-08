@@ -1,0 +1,16 @@
+{
+  "units": {
+    "C3": "measured",
+    "C4": "measured"
+  },
+  "runs": {
+    "C3-1": "completed",
+    "C3-2": "completed",
+    "C3-3": "completed",
+    "C4-1": "completed",
+    "C4-2": "completed",
+    "C4-3": "completed"
+  },
+  "complete": true,
+  "s1b_permission_block": false
+}

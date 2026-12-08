@@ -11,8 +11,16 @@ enum TaskAction { case start, pause, resume, cancel, retry, archive, unarchive }
 @MainActor
 final class HubController: ObservableObject {
     @Published private(set) var projects: [HubProject] = []
-    @Published private(set) var tasks: [HubTask] = []
+    @Published private(set) var taskList = HubTaskList()
+    var tasks: [HubTaskSummary] { taskList.tasks }
+    @Published private(set) var selectedTask: HubTask?
     @Published var connections: [ProviderID: ProviderConnection] = [:]
+    /// Account quota the CLIs report: Codex's session log, Antigravity's `agy -p /usage`.
+    @Published private(set) var reportedQuotas: [ProviderID: ProviderQuota] = [:]
+    private var quotaPolling: Task<Void, Never>?
+    private var antigravityQuotaRead: Task<Void, Never>?
+    /// The first connection detection after launch. Plans decided before it finishes wait for it.
+    private var initialDetection: Task<Void, Never>?
     @Published var detectingProviders: Set<ProviderID> = []
     @Published var testingProviders: Set<ProviderID> = []
     @Published var errorMessage: String?
@@ -21,14 +29,21 @@ final class HubController: ObservableObject {
         didSet {
             if oldValue != selectedProjectID {
                 preferences.set(selectedProjectID, forKey: "selectedProject")
-                if let selectedTaskID, tasks.first(where: { $0.id == selectedTaskID })?.projectID != selectedProjectID {
+                if let selectedTaskID, taskList[selectedTaskID]?.projectID != selectedProjectID {
                     self.selectedTaskID = nil
                 }
             }
         }
     }
+    /// Reading a document full-window. Not persisted: it ends when the document view closes.
+    @Published var readingFocus = false
     @Published var selectedTaskID: String? {
-        didSet { preferences.set(selectedTaskID, forKey: "selectedTask") }
+        didSet {
+            preferences.set(selectedTaskID, forKey: "selectedTask")
+            guard oldValue != selectedTaskID else { return }
+            do { try refreshSelectedTask() }
+            catch { observedChange = nil; showError(error) }
+        }
     }
 
     let preferences: UserDefaults
@@ -36,12 +51,14 @@ final class HubController: ObservableObject {
     private(set) var git: GitWorkspaceService?
     private(set) var engine: HubEngine?
     private var previewTrees: [String: String] = [:]
-    private var knownTaskVersions: [String: Date] = [:]
-    private var observedChange: Int64 = -1
+    private var observedChange: HubStore.ChangeStamp?
     private var polling: Task<Void, Never>?
     private var startup: Task<Void, Never>?
     private var wakeObserver: NSObjectProtocol?
     private var shuttingDown = false
+    private var bridge: HubBridgeServer?
+    /// The path of the local dispatch entry other agents reach through `AgentHubMCP`.
+    @Published private(set) var bridgeSocket: String?
 
     nonisolated static var settingsDefaults: UserDefaults {
         guard let path = ProcessInfo.processInfo.environment["AGENTHUB_DATA_DIR"], !path.isEmpty else {
@@ -71,49 +88,134 @@ final class HubController: ObservableObject {
         #endif
     }
 
-    init() {
-        preferences = Self.settingsDefaults
+    init(preferences: UserDefaults, dataDirectory: () throws -> URL) {
+        self.preferences = preferences
         selectedProjectID = preferences.string(forKey: "selectedProject")
         selectedTaskID = preferences.string(forKey: "selectedTask")
         do {
-            let data = try Self.dataDirectory()
+            let data = try dataDirectory()
             let workspaces = data.appendingPathComponent("Managed", isDirectory: true)
             let localStore = try HubStore(directory: data)
-            let localGit = try GitWorkspaceService(managedRoot: workspaces)
-            let runtime = HubEngine(store: localStore, workspaceRoot: workspaces)
+            git = try GitWorkspaceService(managedRoot: workspaces)
             store = localStore
-            git = localGit
-            engine = runtime
+            engine = HubEngine(store: localStore, workspaceRoot: workspaces)
             refresh()
-            startup = Task { [weak self] in
-                do { try await runtime.recover() }
-                catch { self?.showError(error) }
-                self?.refresh()
-            }
-            polling = Task { [weak self] in
-                while !Task.isCancelled {
-                    do { try await Task.sleep(nanoseconds: 650_000_000) } catch { return }
-                    guard let self, !self.shuttingDown else { return }
-                    await self.pollChanges()
-                }
-            }
-            wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
-                forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
-            ) { [weak self] _ in
-                Task { @MainActor in
-                    guard let self, !self.shuttingDown else { return }
-                    do { try await runtime.reconcile() } catch { self.showError(error) }
-                    self.refresh()
-                }
-            }
-        } catch {
-            showError(error)
+        } catch { showError(error) }
+    }
+
+    convenience init() {
+        self.init(preferences: Self.settingsDefaults, dataDirectory: Self.dataDirectory)
+        guard let runtime = engine else { return }
+        startup = Task { [weak self] in
+            do { try await runtime.recover() }
+            catch { self?.showError(error) }
+            self?.refresh()
         }
-        if store != nil { Task { [weak self] in await self?.refreshConnections() } }
+        polling = Task { [weak self] in
+            while !Task.isCancelled {
+                do { try await Task.sleep(nanoseconds: 650_000_000) } catch { return }
+                guard let self, !self.shuttingDown else { return }
+                await self.pollChanges()
+            }
+        }
+        quotaPolling = Task { [weak self] in
+            while !Task.isCancelled {
+                await self?.refreshQuotas()
+                do { try await Task.sleep(nanoseconds: 60_000_000_000) } catch { return }
+            }
+        }
+        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, !self.shuttingDown else { return }
+                do { try await runtime.reconcile() } catch { self.showError(error) }
+                self.refresh()
+            }
+        }
+        initialDetection = Task { [weak self] in await self?.refreshConnections() }
+        startBridge()
+    }
+
+    /// Opens the local dispatch entry. Requests run on this app's engine with its accounts and budgets.
+    private func startBridge() {
+        guard let store, let engine, let data = try? Self.dataDirectory() else { return }
+        let service = HubDispatchService(store: store, engine: engine,
+            resolve: { [weak self] key in
+                guard let self else { throw HubStoreError.invalid("Agent Hub 正在退出。") }
+                return try await self.resolveProject(key)
+            },
+            create: { [weak self] spec in
+                guard let self else { throw HubStoreError.invalid("Agent Hub 正在退出。") }
+                await self.startup?.value
+                return try await self.createTask(projectID: spec.project.id, goal: spec.goal, acceptance: spec.acceptance, priority: 0,
+                                                 overrides: HubConfiguration(), preset: spec.preset, origin: spec.origin, requestID: spec.requestID)
+            },
+            preview: { [weak self] spec in
+                guard let self else { throw HubStoreError.invalid("Agent Hub 正在退出。") }
+                return try await self.previewTask(projectID: spec.project.id, goal: spec.goal, acceptance: spec.acceptance,
+                                                  overrides: HubConfiguration(), preset: spec.preset)
+            })
+        let server = HubBridgeServer(socketURL: HubPaths.bridgeSocket(dataDirectory: data)) { await service.handle($0) }
+        do {
+            try server.start()
+            bridge = server
+            bridgeSocket = server.socketURL.path
+        } catch { showError(error) }
+    }
+
+    /// A project by ID, name or path. A Git repository path that is not registered yet is imported.
+    func resolveProject(_ key: String) async throws -> HubProject {
+        let (store, _) = try dataServices()
+        let all = try store.projects()
+        let lower = key.lowercased()
+        if let found = all.first(where: { $0.id == key || $0.name.lowercased() == lower }) { return found }
+        if key.hasPrefix("/") || key.hasPrefix("~") {
+            let url = URL(fileURLWithPath: (key as NSString).expandingTildeInPath).standardizedFileURL.resolvingSymlinksInPath()
+            if let found = all.first(where: { $0.path == url.path }) { return found }
+            return try await importProject(at: url, initialize: false)
+        }
+        throw HubStoreError.invalid("找不到项目“\(key)”。已登记：" + all.map(\.name).joined(separator: "、"))
+    }
+
+    /// Saved workflow presets plus the built-in Web Fullstack example when it is not overridden.
+    func presets() -> [HubWorkflowPreset] {
+        var all = (try? store?.presets()) ?? []
+        if !all.contains(where: { $0.id == HubWorkflowPreset.webFullstack.id || $0.name == HubWorkflowPreset.webFullstack.name }) {
+            all.insert(.webFullstack, at: 0)
+        }
+        return all
+    }
+
+    @discardableResult
+    func savePreset(_ preset: HubWorkflowPreset) throws -> HubWorkflowPreset {
+        let (store, _) = try dataServices()
+        return try store.savePreset(preset)
+    }
+
+    func deletePreset(_ id: String) throws {
+        let (store, _) = try dataServices()
+        try store.deletePreset(id: id)
+    }
+
+    /// What a dispatch would run, without starting anything.
+    func previewTask(projectID: String, goal: String, acceptance: [String], overrides: HubConfiguration,
+                     reviewRounds: Int? = nil, preset: HubWorkflowPreset? = nil) async throws -> TaskPackPreview {
+        let (store, _) = try dataServices()
+        let task = try await makeTask(projectID: projectID, goal: goal, acceptance: acceptance, priority: 0, overrides: overrides,
+                                      reviewRounds: reviewRounds, preset: preset)
+        let project = try store.project(projectID)
+        let detected = await Task.detached(priority: .userInitiated) {
+            ProjectTools.detect(in: URL(fileURLWithPath: project.path)).checks.map { $0.argv.joined(separator: " ") }
+        }.value
+        var configured = task
+        configured.overrides = (try? store.effectiveConfiguration(for: task)) ?? task.overrides
+        return TaskPackPreview.build(task: configured, project: project, detectedChecks: detected)
     }
 
     deinit {
         polling?.cancel()
+        quotaPolling?.cancel()
         if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
     }
 
@@ -121,51 +223,62 @@ final class HubController: ObservableObject {
 
     func refresh() {
         guard let store else { return }
-        let change = store.changeCounter
-        guard observedChange != change else { return }
         do {
-            apply(projects: try store.projects(), updates: try store.taskUpdates(known: knownTaskVersions), counter: change)
+            let change = try store.changeStamp()
+            guard observedChange != change else { return }
+            try apply(projects: store.projects(), list: store.taskList(updating: taskList), change: change)
         } catch { showError(error) }
     }
 
-    private func pollChanges() async {
+    func pollChanges() async {
         guard let store else { return }
-        let counter = store.changeCounter
-        guard counter != observedChange else { return }
-        let previous = observedChange
-        let versions = knownTaskVersions
         do {
-            let (projects, updates) = try await Task.detached(priority: .utility) {
-                (try store.projects(), try store.taskUpdates(known: versions))
+            let change = try store.changeStamp()
+            guard change != observedChange else { return }
+            let previous = observedChange
+            let previousList = taskList
+            let selectedID = selectedTaskID
+            let version = selectedTask?.updatedAt
+            let (projects, list, detail) = try await Task.detached(priority: .utility) {
+                let list = try store.taskList(updating: previousList)
+                var detail: HubTask?
+                if let selectedID, let row = list[selectedID], row.updatedAt != version {
+                    detail = try store.task(selectedID)
+                }
+                return (try store.projects(), list, detail)
             }.value
             // A user action may have refreshed the board while this read was in flight.
             guard previous == observedChange, !shuttingDown else { return }
-            apply(projects: projects, updates: updates, counter: counter)
+            let sameSelection = selectedTaskID == selectedID && selectedTask?.updatedAt == version
+            try apply(projects: projects, list: list, change: change, detail: sameSelection ? detail : nil)
         } catch { showError(error) }
     }
 
-    private func apply(projects currentProjects: [HubProject], updates: [HubTask], counter: Int64) {
+    private func apply(projects currentProjects: [HubProject], list: HubTaskList, change: HubStore.ChangeStamp, detail: HubTask? = nil) throws {
         if currentProjects != projects { projects = currentProjects }
-        if !updates.isEmpty {
-            var byID = Dictionary(uniqueKeysWithValues: tasks.map { ($0.id, $0) })
-            for task in updates {
-                knownTaskVersions[task.id] = task.updatedAt
-                byID[task.id] = task
-            }
-            tasks = byID.values.sorted {
-                if $0.priority != $1.priority { return $0.priority > $1.priority }
-                if $0.updatedAt != $1.updatedAt { return $0.updatedAt > $1.updatedAt }
-                return $0.id < $1.id
-            }
-        }
+        if list !== taskList { taskList = list }
         if !projects.contains(where: { $0.id == selectedProjectID }) {
             selectedProjectID = projects.first?.id
         }
-        if let id = selectedTaskID, !tasks.contains(where: { $0.id == id && $0.projectID == selectedProjectID }) {
+        if let id = selectedTaskID, list[id]?.projectID != selectedProjectID || list[id] == nil {
             selectedTaskID = nil
         }
-        observedChange = counter
+        try refreshSelectedTask(detail)
+        observedChange = change
         revisionClock &+= 1
+    }
+
+    private func refreshSelectedTask(_ loaded: HubTask? = nil) throws {
+        guard let id = selectedTaskID, let store else {
+            if selectedTask != nil { selectedTask = nil }
+            return
+        }
+        if let current = selectedTask {
+            if current.id == id && current.updatedAt == taskList[id]?.updatedAt { return }
+            if current.id != id { selectedTask = nil }
+        }
+        if let loaded, loaded.id == id { selectedTask = loaded }
+        else { selectedTask = try store.task(id) }
     }
 
     func showError(_ error: Error) {
@@ -244,9 +357,84 @@ final class HubController: ObservableObject {
         return lines.joined(separator: "\n")
     }
 
+    /// Reads both connections' quota. `agy -p /usage` starts a process and asks the server, so by default it runs
+    /// every 5 minutes rather than every minute; a plan about to be decided asks for a reading at most `maxAge` old.
+    /// A read already in flight is awaited rather than repeated. Attempts record their own reading when they finish.
+    func refreshQuotas(antigravityMaxAge maxAge: TimeInterval = 290) async {
+        let codex = await Task.detached(priority: .utility) { CodexSessionLog.latestQuota() }.value
+        if let codex, reportedQuotas[.codex] != codex { reportedQuotas[.codex] = codex }
+        if let running = antigravityQuotaRead {
+            await running.value
+            return
+        }
+        let due = quota(.antigravity).map { Date().timeIntervalSince($0.observedAt) >= maxAge } ?? true
+        guard due, let connection = connections[.antigravity], connection.configured,
+              connection.auth == .subscription, let executable = connection.executable else { return }
+        let read = Task { [weak self] in
+            let agy = await AntigravityUsage.read(executable: executable)
+            if let agy { self?.reportedQuotas[.antigravity] = agy }
+        }
+        antigravityQuotaRead = read
+        await read.value
+        antigravityQuotaRead = nil
+    }
+
+    /// The automatic plan compares both quotas, so a stale or missing reading can pick the wrong author.
+    static let planQuotaMaxAge: TimeInterval = 60
+
+    /// The newest quota reading for a connection, from the CLI log or from a finished attempt.
+    func quota(_ provider: ProviderID) -> ProviderQuota? {
+        let recorded = taskList.recordedQuotas[provider]
+        return [reportedQuotas[provider], recorded].compactMap { $0 }.max { $0.observedAt < $1.observedAt }
+    }
+
+    var quotas: [ProviderID: ProviderQuota] {
+        Dictionary(uniqueKeysWithValues: ProviderID.allCases.compactMap { id in quota(id).map { (id, $0) } })
+    }
+
+    /// Work mode and checks for the automatic plan. Walks the project tree, so it runs off the main thread.
+    func repositoryFacts(projectID: String) async -> RepositoryFacts? {
+        guard let store, var project = try? store.project(projectID) else { return nil }
+        project.workMode = workMode(projectID: projectID)
+        let config = StrategyRules.configuration(task: HubTask(projectID: projectID, title: "", goal: ""), project: project,
+                                                 global: (try? store.globalConfiguration()) ?? .balanced)
+        let snapshot = project
+        return await Task.detached(priority: .userInitiated) { RepositoryFacts.read(project: snapshot, configuration: config) }.value
+    }
+
+    /// The plan a new task would get. `manualReviewRounds` nil means automatic.
+    func strategy(for task: HubTask, facts: RepositoryFacts, manualReviewRounds: Int?) -> HubStrategy? {
+        guard let store, let project = try? store.project(task.projectID) else { return nil }
+        let now = Date()
+        let signals = StrategyRules.signals(task: task, project: project, global: (try? store.globalConfiguration()) ?? .balanced,
+                                            facts: facts, connections: connections, usage: taskList.usage(now: now), quota: quotas,
+                                            manualReviewRounds: manualReviewRounds, manualReviewerRevises: project.reviewerRevises == true, now: now)
+        return StrategyRules.decide(signals)
+    }
+
+    /// New tasks follow the automatic plan unless the project keeps a manual review setup.
+    func usesManualPlan(projectID: String) -> Bool {
+        (projects.first { $0.id == projectID }?.reviewRounds ?? 0) > 0
+    }
+
+    /// `reviewRounds` nil asks for the automatic plan; a number is the user's manual choice.
     @discardableResult
     func createTask(projectID: String, goal: String, acceptance: [String], priority: Int,
-                    overrides: HubConfiguration, includeUncommitted: Bool = false) async throws -> HubTask {
+                    overrides: HubConfiguration, includeUncommitted: Bool = false, reviewRounds: Int? = nil,
+                    preset: HubWorkflowPreset? = nil, origin: HubTaskOrigin? = nil, requestID: String? = nil) async throws -> HubTask {
+        let (store, _) = try dataServices()
+        let task = try await makeTask(projectID: projectID, goal: goal, acceptance: acceptance, priority: priority, overrides: overrides,
+                                      includeUncommitted: includeUncommitted, reviewRounds: reviewRounds, preset: preset, origin: origin)
+        let created = try store.createTask(task, requestID: requestID ?? task.id)
+        refresh()
+        return created
+    }
+
+    /// The task a create would store, built without storing it. Desktop creation, external dispatch and the
+    /// task-pack preview all use this, so a preview shows exactly what a dispatch will run.
+    func makeTask(projectID: String, goal: String, acceptance: [String], priority: Int, overrides: HubConfiguration,
+                  includeUncommitted: Bool = false, reviewRounds: Int? = nil,
+                  preset: HubWorkflowPreset? = nil, origin: HubTaskOrigin? = nil) async throws -> HubTask {
         let (store, git) = try dataServices()
         let requested = goal.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !requested.isEmpty else { throw HubStoreError.invalid("请填写本次开发目标。") }
@@ -257,15 +445,35 @@ final class HubController: ObservableObject {
         let title = requested.split(separator: "\n", maxSplits: 1).first.map(String.init) ?? requested
         var task = HubTask(projectID: projectID, title: title, goal: requested,
                            acceptance: acceptance, priority: priority, overrides: overrides)
+        task.crossReview = project.crossReview ?? true
+        task.origin = origin
+        if preset == nil {
+            // The plan reads which connections are signed in and how much quota each has left. Right after launch
+            // neither is known yet, so wait for the first detection, then make sure the readings are recent.
+            await initialDetection?.value
+            await refreshQuotas(antigravityMaxAge: Self.planQuotaMaxAge)
+        }
+        if let preset {
+            // An explicitly chosen preset runs as written: its planner, steps and final review.
+            PresetRules.apply(preset, to: &task)
+        } else if let facts = await repositoryFacts(projectID: projectID),
+           let plan = strategy(for: task, facts: facts, manualReviewRounds: reviewRounds) {
+            StrategyRules.apply(plan, to: &task)
+        } else {
+            task.reviewRounds = reviewRounds ?? 0
+            task.reviewerRevises = project.reviewerRevises
+        }
+        // A review gate the user set up is a required final review: the delivered snapshot must be the one reviewed.
+        if task.preset == nil, task.strategy?.source != .auto, (task.reviewRounds ?? 0) > 0 {
+            task.finalReview = HubFinalReviewRule(required: true, independent: false)
+        }
         task.includeUncommitted = includeUncommitted
         task.selectedBaseCommit = source.head
         if includeUncommitted {
             guard let tree = previewTrees[projectID] else { throw HubStoreError.invalid("请先预览要纳入的未提交修改。") }
             task.expectedSnapshotID = tree
         }
-        let created = try store.createTask(task, requestID: task.id)
-        refresh()
-        return created
+        return task
     }
 
     func perform(_ action: TaskAction, taskID: String) async throws {
@@ -292,6 +500,44 @@ final class HubController: ObservableObject {
         refresh()
     }
 
+    /// The project's work mode. Older versions kept it in this app's preferences; that value still counts
+    /// until the project records its own.
+    func workMode(projectID: String) -> HubWorkMode {
+        if let mode = projects.first(where: { $0.id == projectID })?.workMode { return mode }
+        return preferences.string(forKey: "project.\(projectID).workMode").flatMap(HubWorkMode.init(rawValue:)) ?? .auto
+    }
+
+    func updateProject(_ projectID: String, _ change: (inout HubProject) -> Void) {
+        do {
+            let (store, _) = try dataServices()
+            var project = try store.project(projectID)
+            change(&project)
+            try store.saveProject(project)
+            refresh()
+        } catch { showError(error) }
+    }
+
+    func setWorkMode(_ mode: HubWorkMode, projectID: String) {
+        updateProject(projectID) { $0.workMode = mode }
+        preferences.removeObject(forKey: "project.\(projectID).workMode")
+    }
+
+    func dismissReviewIssue(taskID: String, reviewID: String, issueID: String, reason: String) async {
+        do {
+            guard let engine else { throw HubStoreError.invalid("本地调度尚未准备好。") }
+            try await engine.dismissReviewIssue(taskID, reviewID: reviewID, issueID: issueID, reason: reason)
+            refresh()
+        } catch { showError(error) }
+    }
+
+    func restoreReviewIssue(taskID: String, reviewID: String, issueID: String) async {
+        do {
+            guard let engine else { throw HubStoreError.invalid("本地调度尚未准备好。") }
+            try await engine.restoreReviewIssue(taskID, reviewID: reviewID, issueID: issueID)
+            refresh()
+        } catch { showError(error) }
+    }
+
     func setPriority(taskID: String, priority: Int) throws {
         let (store, _) = try dataServices()
         try store.updateTask(taskID, kind: "queue.priority", detail: String(priority)) {
@@ -305,7 +551,9 @@ final class HubController: ObservableObject {
         guard !shuttingDown else { return }
         shuttingDown = true
         polling?.cancel()
+        quotaPolling?.cancel()
         await startup?.value
+        bridge?.stop()
         do { try await engine?.shutdown() } catch { showError(error) }
         await PreviewManager.shared.stopAll()
         refresh()

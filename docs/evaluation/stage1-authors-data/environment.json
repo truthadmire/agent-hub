@@ -1,0 +1,79 @@
+{
+  "commit": "403bff7966331ed440ad0f5a66edfbcc6d9687c1",
+  "branch": "review-loop-clarity",
+  "macOS": "26.6.2",
+  "swift": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)\nTarget: arm64-apple-macosx26.0",
+  "test_summaries": [
+    [
+      "passed",
+      "Executed 11 tests, with 3 tests skipped and 0 failures (0 unexpected) in 0.559 (0.561) seconds"
+    ],
+    [
+      "passed",
+      "Executed 16 tests, with 0 failures (0 unexpected) in 6.083 (6.089) seconds"
+    ],
+    [
+      "passed",
+      "Executed 50 tests, with 0 failures (0 unexpected) in 155.506 (155.513) seconds"
+    ],
+    [
+      "passed",
+      "Executed 7 tests, with 0 failures (0 unexpected) in 20.556 (20.558) seconds"
+    ]
+  ],
+  "test_log_sha256": "77a8116b7623a39e38348f7365d051b3d229525ecadd5cbae9cb04c0ce4c562a",
+  "engine_build": {
+    "commit": "403bff7966331ed440ad0f5a66edfbcc6d9687c1",
+    "sources_tree": "5fe9c43358274f2a39a88992697046aa99386df7",
+    "linked_unix": 1795886295.1569388,
+    "binary_sha256": "3e9a31f6b33c4cb12cd374afc90d81e134bc9e345dc1c2bef5653d34e4d0828e",
+    "dylibs": [
+      "/usr/lib/libSystem.B.dylib",
+      "/System/Library/Frameworks/CFNetwork.framework/Versions/A/CFNetwork",
+      "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+      "/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit",
+      "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+      "/System/Library/Frameworks/Network.framework/Versions/A/Network",
+      "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+      "/usr/lib/libobjc.A.dylib",
+      "/usr/lib/libsqlite3.dylib",
+      "/usr/lib/swift/libswiftCore.dylib",
+      "/usr/lib/swift/libswiftCoreFoundation.dylib",
+      "/usr/lib/swift/libswiftDarwin.dylib",
+      "/usr/lib/swift/libswiftDispatch.dylib",
+      "/usr/lib/swift/libswiftIOKit.dylib",
+      "/usr/lib/swift/libswiftObjectiveC.dylib",
+      "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+      "/usr/lib/swift/libswiftXPC.dylib",
+      "/usr/lib/swift/libswift_Builtin_float.dylib",
+      "/usr/lib/swift/libswift_Concurrency.dylib",
+      "/usr/lib/swift/libswift_DarwinFoundation1.dylib",
+      "/usr/lib/swift/libswiftos.dylib"
+    ]
+  },
+  "frozen_source_files_matched_to_git": 87,
+  "temporary_login_material_remaining": false,
+  "workspace_verification": {
+    "build": {
+      "exit": 0,
+      "sha256": "6e5fc80ffe85678b24c24c0fc925088317a0d0426329b958a5a249fb92fcec22",
+      "summary": [
+        "Build complete! (3.60 sec)"
+      ]
+    },
+    "test": {
+      "exit": 0,
+      "sha256": "77a8116b7623a39e38348f7365d051b3d229525ecadd5cbae9cb04c0ce4c562a",
+      "summary": [
+        "Test Suite 'All tests' started at 2026-11-29 01:25:47.265.",
+        "Executed 7 tests, with 0 failures (0 unexpected) in 20.556 (20.557) seconds",
+        "Executed 7 tests, with 0 failures (0 unexpected) in 20.556 (20.557) seconds",
+        "Test Suite 'All tests' passed at 2026-11-29 01:26:07.823.",
+        "Executed 7 tests, with 0 failures (0 unexpected) in 20.556 (20.558) seconds"
+      ]
+    }
+  },
+  "verification_head": "403bff7966331ed440ad0f5a66edfbcc6d9687c1",
+  "verification_end_head": "403bff7966331ed440ad0f5a66edfbcc6d9687c1",
+  "event_lines_verified": 44
+}

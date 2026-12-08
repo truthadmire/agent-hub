@@ -14,20 +14,20 @@ extension HubEngine {
             return try commands.enumerated().map { index, argv in
                 guard let name = argv.first, !name.isEmpty else { throw EngineError("验证命令不能为空。") }
                 return ProjectCheckCommand(name: "Check \(index + 1) · \(name)", argv: argv, workingDirectory: cwd,
-                                           timeout: timeout, environment: cfg.commandEnvironment ?? [:])
+                                           timeout: timeout, environment: cfg.commandEnvironment ?? [:], loopback: t.loopbackChecks == true)
             }
         }
         var result = ProjectTools.detect(in: directory).checks.map { check in
             let subdir = [cwd,check.workingDirectory].filter { $0 != "." }.joined(separator: "/")
             return ProjectCheckCommand(name: check.name, argv: check.argv, required: check.required,
                                        workingDirectory: subdir.isEmpty ? "." : subdir,
-                                       timeout: timeout, environment: cfg.commandEnvironment ?? [:])
+                                       timeout: timeout, environment: cfg.commandEnvironment ?? [:], loopback: t.loopbackChecks == true)
         }
         // Removing a manifest or test suite must not silently erase the original checks.
         for baseline in t.verifications where baseline.name.hasPrefix("Baseline · ") {
             let name = String(baseline.name.dropFirst("Baseline · ".count))
             if !result.contains(where: { $0.name == name }), !baseline.command.isEmpty {
-                result.append(ProjectCheckCommand(name: name, argv: baseline.command, workingDirectory: cwd, timeout: timeout, environment: cfg.commandEnvironment ?? [:]))
+                result.append(ProjectCheckCommand(name: name, argv: baseline.command, workingDirectory: cwd, timeout: timeout, environment: cfg.commandEnvironment ?? [:], loopback: t.loopbackChecks == true))
             }
         }
         return result
@@ -42,6 +42,8 @@ extension HubEngine {
         }
         return latest
     }
+
+    static let finalConfirmationName = "Human · 终稿确认"
 
     static func satisfied(_ check: HubVerification) -> Bool {
         check.state == .passed || check.state == .waived || check.state == .notApplicable
@@ -144,7 +146,7 @@ extension HubEngine {
             let remaining = max(1, Double(current.runtimeConfig?.maxSeconds ?? 3600) - Self.elapsed(current))
             let bounded = ProjectCheckCommand(name: check.name, argv: check.argv, required: check.required,
                                               workingDirectory: check.workingDirectory, timeout: min(remaining, check.timeout),
-                                              environment: check.environment)
+                                              environment: check.environment, loopback: check.loopback)
             let output = try await ProjectTools.run(bounded, in: work.path, onStart: { identity in
                 guard let active = try? store.task(t.id), active.state == .running && active.generation == t.generation else { throw CancellationError() }
                 try store.appendEvent(taskID: t.id, kind: "verification.process", detail: "\(recordID) · PID \(identity.pid) · \(identity.workingDirectory)")
@@ -181,6 +183,10 @@ extension HubEngine {
         }
         var human = Set(fresh.plan?.acceptance ?? fresh.acceptance)
         human.subtract(names)
+        // A passed review gate counts toward completion; a failed one is handled by the review loop.
+        for review in Self.currentReviews(fresh) where review.snapshot == expected && review.effective == .pass {
+            names.insert(HubReview.verificationName(round: review.round))
+        }
         let old = Self.currentChecks(fresh, snapshot: expected)
         // Keep the names of already-recorded manual checks so existing decisions still apply.
         if checks.isEmpty && human.isEmpty {
@@ -202,21 +208,52 @@ extension HubEngine {
                 try store.updateTask(t.id, kind: "verification.manual_requested", detail: text) { $0.verifications.append(check) }
             }
         }
-        let task = try store.task(t.id)
+        var task = try store.task(t.id)
         if let ready = connections[t.id], try addFollowUpIfNeeded(task, routes: routes(task.runtimeConfig ?? .balanced, ready)) { return }
-        let current = Self.currentChecks(task, snapshot: expected)
-        let pending = names.sorted().compactMap { current[$0] }.filter { $0.required && !Self.satisfied($0) }
+        var current = Self.currentChecks(task, snapshot: expected)
+        var pending = names.sorted().compactMap { current[$0] }.filter { $0.required && !Self.satisfied($0) }
         if let failed = pending.first(where: { $0.state == .failed }) {
             try repair(task, failed: failed, work: work)
-        } else if !pending.isEmpty {
+            return
+        }
+        if !pending.contains(where: { !$0.name.hasPrefix("Human · ") }), reviewFollowsChecks(task),
+           let ready = connections[t.id], try addReviewRoundIfNeeded(task, routes: routes(task.runtimeConfig ?? .balanced, ready)) {
+            return
+        }
+        // A required final review must cover this exact snapshot. When no further round can run (rounds used up,
+        // the last verdict already handed to the user, or no independent reviewer), the user confirms it.
+        if task.finalReview?.required == true, Self.reviewLimit(task) > 0, !Self.reviewBound(task, snapshot: expected) {
+            let name = Self.finalConfirmationName
+            names.insert(name)
+            if current[name] == nil {
+                let last = Self.currentReviews(task).last
+                var reason = last.map { "最后一次审查（第 \($0.round) 轮，\($0.effective == .pass ? "通过" : "未通过")）针对提交 \($0.snapshot.prefix(12))，当前交付为 \(expected.prefix(12))。" }
+                    ?? "当前交付 \(expected.prefix(12)) 没有审查记录。"
+                if Self.currentReviews(task).count >= Self.reviewLimit(task) { reason += "审查轮数已用完。" }
+                else if task.finalReview?.independent == true { reason += "没有与终稿作者分离的审查者。" }
+                reason += "请核对最终内容后确认。"
+                var check = HubVerification(name: name, state: .notRun, requirementRevision: t.requirementRevision, snapshot: expected)
+                check.actor = "manual"
+                check.reason = reason
+                check.directory = work.path.path
+                try store.updateTask(t.id, kind: "review.final_unconfirmed", detail: reason) { $0.verifications.append(check) }
+                task = try store.task(t.id)
+                current = Self.currentChecks(task, snapshot: expected)
+            }
+            pending = names.sorted().compactMap { current[$0] }.filter { $0.required && !Self.satisfied($0) }
+        }
+        if !pending.isEmpty {
             let blocked = pending.contains { $0.state == .blocked }
             let description = pending.map { check in
                 let title = HubPresentation.verificationTitle(check.name)
                 guard let reason = check.reason, check.name != "Human · " + reason else { return "• " + title }
                 return "• " + title + " — " + reason
             }.joined(separator: "\n")
-            try attention(t.id, code: blocked ? "verification_blocked" : "manual_acceptance",
-                          detail: "更改已保存在 \(work.branch) 分支。以下验收项仍需处理：\n\(description)")
+            let finalOnly = pending.allSatisfy { $0.name == Self.finalConfirmationName }
+            let code = blocked ? "verification_blocked" : (finalOnly ? "final_review_unconfirmed" : "manual_acceptance")
+            let lead = finalOnly ? "终稿待确认。" : ""
+            try attention(t.id, code: code,
+                          detail: lead + "更改已保存在 \(work.branch) 分支。以下验收项仍需处理：\n\(description)")
         } else {
             guard !names.isEmpty, names.allSatisfy({ current[$0] != nil }), task.plan?.items.allSatisfy({ $0.state == .integrated }) == true,
                   let patch = task.artifacts.last(where: { $0.kind == "patch" && $0.snapshot == expected }),
@@ -258,10 +295,14 @@ extension HubEngine {
         let fingerprint = Self.fingerprint(failed)
         let repeated = earlier.contains { $0.snapshot == failed.snapshot || Self.fingerprint($0) == fingerprint }
         guard t.repairCount < min(cfg.maxRepairs ?? 2, global.maxRepairs ?? 2), !repeated else {
+            if try escalateAfterRepairs(t, failed: failed) { return }
             try attention(t.id, code: repeated ? "no_progress" : "repair_budget", detail: "已尝试修复 \(t.repairCount) 轮，“\(HubPresentation.verificationTitle(failed.name))”仍未通过。更改与失败记录已保存，请检查工作树或修改计划。")
             return
         }
-        guard let prior = t.plan?.items.last, let ready = connections[t.id] else { throw EngineError("没有可执行修复的角色或连接。") }
+        // Reviews and reviewer finalizations do not own repairs: a failed check goes back to the latest author,
+        // which is usually the cheaper model, and the check output tells it exactly what broke.
+        guard let prior = t.plan?.items.last(where: { $0.role != "review" }) ?? t.plan?.items.last,
+              let ready = connections[t.id] else { throw EngineError("没有可执行修复的角色或连接。") }
         let assignment = routes(cfg, ready)
         let role = assignment[prior.role] != nil ? prior.role : (assignment.keys.sorted().first ?? prior.role)
         guard let provider = assignment[role] else { throw EngineError("没有已授权的连接可以修复此项检查。") }
@@ -278,6 +319,26 @@ extension HubEngine {
             task.phase = .repairing
             task.plan?.items.append(item)
         }
+    }
+
+    /// The automatic plan's one escalation: when the author's repairs run out, a strong reviewer reads the
+    /// failing version with the check output and finalizes it itself. Later failures go to the user.
+    func escalateAfterRepairs(_ t: HubTask, failed: HubVerification) throws -> Bool {
+        guard let plan = t.strategy, plan.source == .auto, let provider = plan.escalationProvider,
+              let model = plan.escalationModel, Self.currentReviews(t).isEmpty,
+              let ready = connections[t.id], ready[provider] != nil else { return false }
+        let detail = "检查修复 \(t.repairCount) 轮后“\(HubPresentation.verificationTitle(failed.name))”仍未通过，按自动方案升级：\(ModelTiers.shortName(model))（\(provider.displayName)）审查并改定。"
+        try store.updateTask(t.id, kind: "strategy.escalated", detail: detail) { task in
+            guard task.generation == t.generation, task.planRevision == t.planRevision else { throw CancellationError() }
+            task.reviewRounds = 1
+            task.reviewerRevises = true
+            task.crossReview = true
+            task.runtimeConfig?.roles["review"] = provider
+            task.runtimeConfig?.models["review"] = model
+            if let roles = task.runtimeConfig?.enabledRoles, !roles.contains("review") { task.runtimeConfig?.enabledRoles = roles + ["review"] }
+        }
+        let fresh = try store.task(t.id)
+        return try addReviewRoundIfNeeded(fresh, routes: routes(fresh.runtimeConfig ?? .balanced, ready))
     }
 
     static func fingerprint(_ failed: HubVerification) -> String {

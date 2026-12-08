@@ -1,0 +1,209 @@
+{
+  "contending_reservations": 50,
+  "accepted": 30,
+  "rejected": 20,
+  "sequential_unique_ids": true,
+  "real_cli_starts": 0,
+  "results": [
+    {
+      "contender": 0,
+      "reservation": 1
+    },
+    {
+      "contender": 1,
+      "reservation": 2
+    },
+    {
+      "contender": 2,
+      "reservation": 4
+    },
+    {
+      "contender": 3,
+      "reservation": 3
+    },
+    {
+      "contender": 4,
+      "reservation": 5
+    },
+    {
+      "contender": 5,
+      "reservation": 6
+    },
+    {
+      "contender": 6,
+      "reservation": 7
+    },
+    {
+      "contender": 7,
+      "reservation": 8
+    },
+    {
+      "contender": 8,
+      "reservation": 9
+    },
+    {
+      "contender": 9,
+      "reservation": 10
+    },
+    {
+      "contender": 10,
+      "reservation": 11
+    },
+    {
+      "contender": 11,
+      "reservation": 14
+    },
+    {
+      "contender": 12,
+      "reservation": 12
+    },
+    {
+      "contender": 13,
+      "reservation": 13
+    },
+    {
+      "contender": 14,
+      "reservation": 15
+    },
+    {
+      "contender": 15,
+      "reservation": 16
+    },
+    {
+      "contender": 16,
+      "reservation": 17
+    },
+    {
+      "contender": 17,
+      "reservation": 18
+    },
+    {
+      "contender": 18,
+      "reservation": 19
+    },
+    {
+      "contender": 19,
+      "reservation": 20
+    },
+    {
+      "contender": 20,
+      "reservation": 21
+    },
+    {
+      "contender": 21,
+      "reservation": 22
+    },
+    {
+      "contender": 22,
+      "reservation": 23
+    },
+    {
+      "contender": 23,
+      "reservation": 24
+    },
+    {
+      "contender": 24,
+      "reservation": 25
+    },
+    {
+      "contender": 25,
+      "reservation": 26
+    },
+    {
+      "contender": 26,
+      "reservation": 27
+    },
+    {
+      "contender": 27,
+      "reservation": 28
+    },
+    {
+      "contender": 28,
+      "reservation": 29
+    },
+    {
+      "contender": 29,
+      "reservation": 30
+    },
+    {
+      "contender": 30,
+      "reservation": null
+    },
+    {
+      "contender": 31,
+      "reservation": null
+    },
+    {
+      "contender": 32,
+      "reservation": null
+    },
+    {
+      "contender": 33,
+      "reservation": null
+    },
+    {
+      "contender": 34,
+      "reservation": null
+    },
+    {
+      "contender": 35,
+      "reservation": null
+    },
+    {
+      "contender": 36,
+      "reservation": null
+    },
+    {
+      "contender": 37,
+      "reservation": null
+    },
+    {
+      "contender": 38,
+      "reservation": null
+    },
+    {
+      "contender": 39,
+      "reservation": null
+    },
+    {
+      "contender": 40,
+      "reservation": null
+    },
+    {
+      "contender": 41,
+      "reservation": null
+    },
+    {
+      "contender": 42,
+      "reservation": null
+    },
+    {
+      "contender": 43,
+      "reservation": null
+    },
+    {
+      "contender": 44,
+      "reservation": null
+    },
+    {
+      "contender": 45,
+      "reservation": null
+    },
+    {
+      "contender": 46,
+      "reservation": null
+    },
+    {
+      "contender": 47,
+      "reservation": null
+    },
+    {
+      "contender": 48,
+      "reservation": null
+    },
+    {
+      "contender": 49,
+      "reservation": null
+    }
+  ]
+}

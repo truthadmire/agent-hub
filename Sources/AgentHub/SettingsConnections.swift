@@ -1,4 +1,5 @@
 import AppKit
+import HubKit
 import HubProviders
 import SwiftUI
 
@@ -71,11 +72,28 @@ private struct SettingsConnectionRow: View {
         guard connection.compatible else { return ("版本不兼容", "exclamationmark.triangle", HubDesign.amber) }
         switch connection.auth {
         case .signedOut: return (id == .dsh ? "待保存密钥" : "未登录", "person.crop.circle.badge.exclamationmark", HubDesign.amber)
-        case .subscription: return ("已登录", "checkmark.circle", HubDesign.accent)
-        case .apiKeySaved: return ("密钥已保存", "key", HubDesign.accent)
+        case .subscription: return ("已登录", "checkmark.circle", HubDesign.green)
+        case .apiKeySaved: return ("密钥已保存", "key", HubDesign.green)
         case .externalAPIKey: return ("需要官方账号", "key", HubDesign.amber)
         case .unknown: return ("认证待验证", "questionmark.circle", HubDesign.amber)
         }
+    }
+
+    /// What the CLI reports about the account's quota, plus this Mac's own record of recent use.
+    private var quotaText: String {
+        let use = hub.taskList.usage()[id]
+        let local = use.map { "本机近 5 小时 \(HubPresentation.tokens($0.tokens5h))、7 天 \(HubPresentation.tokens($0.tokens7d)) token" }
+        if let quota = hub.quota(id) {
+            let plan = quota.plan.map { "（\($0) 套餐）" } ?? ""
+            return HubPresentation.quota(quota) + plan + "，读于 " + quota.observedAt.formatted(date: .omitted, time: .shortened)
+                + (local.map { "。" + $0 } ?? "")
+        }
+        let missing = switch id {
+        case .antigravity: "尚未读到额度（agy -p /usage），连接检测完成后显示"
+        case .workbuddy: "CLI 不报告剩余 credits，不参与自动方案的额度轮换"
+        default: "尚未读到额度，运行一次任务后显示"
+        }
+        return missing + (local.map { "。" + $0 } ?? "")
     }
 
     var body: some View {
@@ -86,14 +104,17 @@ private struct SettingsConnectionRow: View {
             } label: {
                 HStack(spacing: 11) {
                     Image(systemName: id == .codex ? "terminal" : id == .antigravity ? "sparkles" : "cpu")
-                        .font(.title3).foregroundStyle(HubDesign.accent)
-                        .frame(width: 35, height: 35)
-                        .background(HubDesign.hero, in: RoundedRectangle(cornerRadius: 8))
+                        .font(.body).foregroundStyle(.secondary)
+                        .frame(width: 20)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(id.displayName).font(.headline).foregroundStyle(.primary)
                         Text(connection?.version ?? (connection == nil ? cachedInspection?.version : nil) ?? id.executableName).font(.caption.monospaced()).foregroundStyle(.secondary)
                     }
                     Spacer()
+                    if let quota = hub.quota(id)?.scoped(toModel: nil) {
+                        Text(HubPresentation.quotaLeft(quota)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                            .help(HubPresentation.quota(hub.quota(id) ?? quota))
+                    }
                     Label(status.label, systemImage: status.icon).font(.caption.weight(.semibold)).foregroundStyle(status.color)
                     Image(systemName: expanded ? "chevron.up" : "chevron.down").font(.caption).foregroundStyle(.secondary)
                 }.contentShape(Rectangle())
@@ -136,6 +157,7 @@ private struct SettingsConnectionRow: View {
             if let models = connection?.models, !models.isEmpty {
                 detailLine("可用模型", models.joined(separator: "、"), mono: true)
             }
+            if id != .dsh { detailLine("账号额度", quotaText) }
             if lastTestDate > 0 {
                 let date = Date(timeIntervalSince1970: lastTestDate).formatted(date: .abbreviated, time: .shortened)
                 detailLine("上次短请求", "\(lastTest) · \(date)")

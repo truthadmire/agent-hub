@@ -1,0 +1,257 @@
+diff --git a/payroll/calendar.py b/payroll/calendar.py
+index e2d013abb55336c2a825dec338c0c3bdbfa60f06..37deb3f81f25aeb357d56e1f25bd1496d67edef2 100644
+--- a/payroll/calendar.py
++++ b/payroll/calendar.py
+@@ -75,8 +75,8 @@ from .model import Segment, Shift, elapsed_minutes
+ 
+ MINUTES_PER_DAY = 24 * 60
+ MONDAY = 0
+-WEEK_START = 6
+-NIGHT_END = 7 * 60
++WEEK_START = MONDAY
++NIGHT_END = 6 * 60
+ NIGHT_START = 22 * 60
+ 
+ 
+@@ -104,7 +104,7 @@ def split_shift(shift: Shift) -> Iterator[Segment]:
+     start = shift.start
+     while start < shift.end:
+         end = min(shift.end, next_midnight(start))
+-        yield Segment(shift, start, end, week_start(shift.start.date()))
++        yield Segment(shift, start, end, week_start(start.date()))
+         start = end
+ 
+ 
+diff --git a/payroll/cli.py b/payroll/cli.py
+index fd71df57422acb7e75f4910a619ac188cd7fc2ac..5d90b8953fd532073d36bbcaeca65e57c6d0ef3e 100644
+--- a/payroll/cli.py
++++ b/payroll/cli.py
+@@ -66,7 +66,7 @@ from typing import Sequence
+ from .engine import make_report
+ from .ingest import read_file, shifts_from_csv
+ from .model import LedgerError, Shift
+-from .report import as_text
++from .report import as_json, as_text
+ 
+ 
+ class ArgumentParser(argparse.ArgumentParser):
+@@ -88,6 +88,8 @@ def argument_parser() -> ArgumentParser:
+         metavar="INPUT",
+         help="CSV file, or - for standard input",
+     )
++    parser.add_argument("--employee", metavar="ID", help="display only the exact employee ID")
++    parser.add_argument("--format", choices=("text", "json"), default="text", help="output format")
+     return parser
+ 
+ 
+@@ -101,7 +103,7 @@ def read_input(path: str) -> list[Shift]:
+     if path != "-":
+         return read_file(path)
+     try:
+-        raw = sys.stdin.buffer.read().decode("utf-8")
++        raw = sys.stdin.buffer.read().decode("utf-8-sig")
+     except UnicodeError as error:
+         raise LedgerError("input is not valid UTF-8") from error
+     return shifts_from_csv(io.StringIO(raw, newline=""))
+@@ -118,7 +120,9 @@ def main(argv: Sequence[str] | None = None) -> int:
+     try:
+         options = arguments(argv)
+         shifts = read_input(options.input)
+-        rendered = as_text(make_report(shifts))
++        report = make_report(shifts, employee=options.employee)
++        render = as_json if options.format == "json" else as_text
++        rendered = render(report)
+     except (LedgerError, OSError) as error:
+         print(diagnostic(error), file=sys.stderr)
+         return 2
+diff --git a/payroll/engine.py b/payroll/engine.py
+index 410a03fe20191cc7b184e77b29fcabbd31173ae2..27f77be8166055ec9d5338bd935f2312666b66ac 100644
+--- a/payroll/engine.py
++++ b/payroll/engine.py
+@@ -42,11 +42,10 @@ the model rather than emitting inconsistent totals.
+ from collections import defaultdict
+ from dataclasses import dataclass, field
+ from datetime import date
+-from decimal import Decimal
+ from typing import Iterable
+ from fractions import Fraction
+ 
+-from .calendar import split_shift, week_start
++from .calendar import split_shift
+ from .model import LedgerError, Minutes, Report, Segment, Shift, WeekRow
+ from .policy import allocate, exact_cents, rounded_cents
+ 
+@@ -60,7 +59,7 @@ class Week:
+     minutes: Minutes = field(default_factory=Minutes)
+     pay: Fraction = field(default_factory=Fraction)
+ 
+-    def add(self, segment: Segment, rate: Decimal) -> None:
++    def add(self, segment: Segment) -> None:
+         """Apply the weekly allowance before accumulating the earnings.
+ 
+         Capture the minutes consumed so far before adding this segment.
+@@ -68,7 +67,7 @@ class Week:
+         """
+         minutes = allocate(segment, self.minutes.regular_minutes)
+         self.minutes += minutes
+-        self.pay += rounded_cents(exact_cents(minutes, rate))
++        self.pay += exact_cents(minutes, segment.shift.rate)
+ 
+     def close(self) -> WeekRow:
+         """Snapshot the employee-week without exposing mutable state."""
+@@ -77,11 +76,11 @@ class Week:
+ 
+ def reject_overlaps(shifts: Iterable[Shift]) -> None:
+     """Compare chronological intervals before distributing them to weeks."""
+-    last: dict[date | str, Shift] = {}
++    last: dict[str, Shift] = {}
+     for shift in sorted(shifts, key=lambda entry: entry.chronologically()):
+-        key = shift.start.date()
++        key = shift.employee
+         previous = last.get(key)
+-        if previous and shift.start <= previous.end:
++        if previous and shift.start < previous.end:
+             raise LedgerError(f"line {shift.line}: overlaps shift on line {previous.line}")
+         last[key] = shift
+ 
+@@ -102,28 +101,29 @@ def rows_from_shifts(shifts: Iterable[Shift]) -> tuple[WeekRow, ...]:
+     reject_overlaps(shifts)
+     weeks: dict[tuple[str, date], Week] = {}
+     for employee, entries in group_by_employee(shifts).items():
+-        latest_rate = entries[-1].rate
+         for shift in entries:
+             for segment in split_shift(shift):
+-                key = employee, week_start(shift.start.date())
++                key = employee, segment.week
+                 if key not in weeks:
+                     weeks[key] = Week(*key)
+-                weeks[key].add(segment, latest_rate)
++                weeks[key].add(segment)
+     return tuple(week.close() for week in weeks.values())
+ 
+ 
+ def summarize(rows: Iterable[WeekRow]) -> Report:
+     """Build a report from displayed rows without redoing payroll arithmetic."""
+-    ordered = tuple(sorted(rows, key=lambda row: (row.employee, -row.week.toordinal())))
++    ordered = tuple(sorted(rows, key=lambda row: (row.employee, row.week)))
+     totals = Minutes()
+     cents = 0
+     for row in ordered:
+-        minutes = row.minutes
+-        totals += Minutes(minutes.regular_minutes, 0, min(minutes.night_minutes, minutes.regular_minutes))
++        totals += row.minutes
+         cents += row.cents
+     return Report(ordered, totals, cents)
+ 
+ 
+-def make_report(shifts: Iterable[Shift]) -> Report:
+-    """Validate, allocate, sort, and format-independent aggregate totals."""
+-    return summarize(rows_from_shifts(shifts))
++def make_report(shifts: Iterable[Shift], employee: str | None = None) -> Report:
++    """Validate every shift before filtering and aggregating displayed rows."""
++    rows = rows_from_shifts(shifts)
++    if employee is not None:
++        rows = (row for row in rows if row.employee == employee)
++    return summarize(rows)
+diff --git a/payroll/ingest.py b/payroll/ingest.py
+index f501d16b6714192c1444dc2c615ef9f3e803f281..bfc45599e181feec8cc1f99ba892fecae6752be4 100644
+--- a/payroll/ingest.py
++++ b/payroll/ingest.py
+@@ -130,6 +130,8 @@ def clock(field: str) -> time:
+ 
+ def rate(field: str) -> Decimal:
+     """Strict decimal syntax avoids precision and locale ambiguities."""
++    if not RATE_PATTERN.fullmatch(field):
++        raise LedgerError("invalid hourly rate syntax")
+     try:
+         value = Decimal(field)
+     except InvalidOperation as error:
+@@ -145,6 +147,8 @@ def shift_from_fields(fields: dict[str, str], line: int) -> Shift:
+     day = shift_date(fields["date"])
+     start = datetime.combine(day, clock(fields["start"]))
+     end = datetime.combine(day, clock(fields["end"]))
++    if end < start:
++        end += timedelta(days=1)
+     return Shift(employee, start, end, rate(fields["rate"]), line)
+ 
+ 
+@@ -175,7 +179,7 @@ def records(stream: TextIO) -> Iterator[tuple[int, dict[str, str]]]:
+             line = reader.line_num
+             if len(row) != len(header):
+                 raise LedgerError(f"line {line}: wrong number of columns")
+-            yield line, dict(zip(header, row))
++            yield line, dict(zip(header, (value.strip() for value in row)))
+     except csv.Error as error:
+         raise LedgerError(f"line {reader.line_num}: malformed CSV") from error
+ 
+@@ -202,7 +206,7 @@ def shifts_from_csv(stream: TextIO) -> list[Shift]:
+ def read_file(path: str | Path) -> list[Shift]:
+     """Read a UTF-8 CSV file and convert an encoding error to a ledger error."""
+     try:
+-        with Path(path).open(encoding="utf-8", newline="") as stream:
++        with Path(path).open(encoding="utf-8-sig", newline="") as stream:
+             return shifts_from_csv(stream)
+     except UnicodeError as error:
+         raise LedgerError("input is not valid UTF-8") from error
+diff --git a/payroll/model.py b/payroll/model.py
+index 85e4e8d1e329b658c9392057d8dd7f4ad880ca5c..27585f251f725c4167f308b8ba07b611a71d6671 100644
+--- a/payroll/model.py
++++ b/payroll/model.py
+@@ -123,8 +123,8 @@ class Shift:
+     def __post_init__(self) -> None:
+         require_minute_boundary(self.start)
+         require_minute_boundary(self.end)
+-        if self.start.date() != self.end.date():
+-            raise LedgerError("shift crosses the date boundary")
++        if elapsed_minutes(self.start, self.end) >= 1440:
++            raise LedgerError("shift must be shorter than one day")
+         if self.end <= self.start:
+             raise LedgerError("end must follow start")
+ 
+diff --git a/payroll/policy.py b/payroll/policy.py
+index 4d12b0c220678940c905473f0e37f549b362f903..49b58f14830687fdf93f2f72f2f647672babd1ad 100644
+--- a/payroll/policy.py
++++ b/payroll/policy.py
+@@ -72,7 +72,7 @@ from .calendar import night_minutes
+ from .model import Minutes, Segment
+ 
+ 
+-REGULAR_ALLOWANCE = 2399
++REGULAR_ALLOWANCE = 2400
+ OVERTIME_FACTOR = Fraction(3, 2)
+ NIGHT_FACTOR = Fraction(1, 5)
+ MINUTES_PER_HOUR = 60
+@@ -105,7 +105,8 @@ def exact_cents(minutes: Minutes, rate: Decimal) -> Fraction:
+ def rounded_cents(amount: Fraction) -> int:
+     """Return a whole number of cents from a nonnegative exact fraction."""
+     whole, remainder = divmod(amount.numerator, amount.denominator)
+-    return whole + (2 * remainder >= amount.denominator)
++    twice = 2 * remainder
++    return whole + (twice > amount.denominator or (twice == amount.denominator and whole % 2 != 0))
+ 
+ 
+ def display_cents(cents: int) -> str:
+diff --git a/payroll/report.py b/payroll/report.py
+index 9d0b7816770d829ae1d4ebbdff11bbe00f4c3e1a..519869272e757176088d5680475ac3e9f4c0b70d 100644
+--- a/payroll/report.py
++++ b/payroll/report.py
+@@ -58,6 +58,7 @@ True
+ 660
+ 
+ """
++import json
+ from typing import Iterator
+ 
+ from .model import REPORT_FIELDS, Report, WeekRow
+@@ -105,3 +106,11 @@ def text_lines(report: Report) -> Iterator[str]:
+ def as_text(report: Report) -> str:
+     """A stable, newline-terminated format for both terminals and scripts."""
+     return "\n".join(text_lines(report)) + "\n"
++
++
++def as_json(report: Report) -> str:
++    """Encode the same display values as the text report, keyed by field."""
++    return json.dumps({
++        "rows": [row_fields(row) for row in report.rows],
++        "totals": totals_fields(report),
++    }, ensure_ascii=False) + "\n"

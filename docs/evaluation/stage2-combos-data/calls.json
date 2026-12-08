@@ -1,0 +1,2685 @@
+[
+  {
+    "batch": "stage2-data",
+    "launch": 1,
+    "run": "S1b-1",
+    "stage": "draft",
+    "model": "gemini-4-hydrogen-high",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 388,
+    "input": 62016,
+    "cached": 179451,
+    "output": 37562,
+    "uncached": 62016,
+    "raw_total": 99578,
+    "including_cache": 279029,
+    "weighted": 0.388197825,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 1.5,
+      "cached": 0.075,
+      "output": 7.5
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 388,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 162.645205
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 5,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 7,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 9,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 11,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 14,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 17,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 19,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 21,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 23,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 25,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 28,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 30,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 33,
+        "type": "run_command",
+        "status": "DONE"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 2,
+    "run": "S1b-2",
+    "stage": "draft",
+    "model": "gemini-4-hydrogen-high",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 12,
+    "input": 11921,
+    "cached": 0,
+    "output": 771,
+    "uncached": 11921,
+    "raw_total": 12692,
+    "including_cache": 12692,
+    "weighted": 0.023664,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 1.5,
+      "cached": 0.075,
+      "output": 7.5
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 12,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 5.237853
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 5,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 7,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 9,
+        "type": "read_file",
+        "status": "ERROR"
+      },
+      {
+        "line": 11,
+        "type": "run_command",
+        "status": "DONE"
+      }
+    ],
+    "hub_attempt_state": "failed",
+    "hub_failure": "read_file 需要权限。TOOL_ERROR permission check failed for read_file \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage2.26j95iti/S1b-2/managed/worktrees/29198a4f-478c-478c-b5ca-d63572829cc7/chapters/01.md\": user denied permission for read_file(/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.stage2.26j95iti/S1b-2/managed/worktrees/29198a4f-478c-478c-b5ca-d63572829cc7/chapters/01.md)\nDo not attempt to circumvent this denial by rephrasing the command, using alternative tools/scripts (e.g. python, sh, curl), or accessing the same target resource. Proceed without performing this action.",
+    "integrated": false
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 3,
+    "run": "S1b-3",
+    "stage": "draft",
+    "model": "gemini-4-neon-high",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 317,
+    "input": 67607,
+    "cached": 258174,
+    "output": 42286,
+    "uncached": 67607,
+    "raw_total": 109893,
+    "including_cache": 368067,
+    "weighted": 0.8758370999999999,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 3,
+      "cached": 0.15,
+      "output": 15
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 317,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 343.587098
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 5,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 7,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 9,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 11,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 14,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 17,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 20,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 22,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 24,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 26,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 28,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 31,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 34,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 37,
+        "type": "run_command",
+        "status": "DONE"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 4,
+    "run": "S1b-4",
+    "stage": "draft",
+    "model": "gemini-4-neon-high",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 271,
+    "input": 67071,
+    "cached": 301644,
+    "output": 38649,
+    "uncached": 67071,
+    "raw_total": 105720,
+    "including_cache": 407364,
+    "weighted": 0.8261946,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 3,
+      "cached": 0.15,
+      "output": 15
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 271,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 328.809142
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 5,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 7,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 9,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 11,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 14,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 17,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 19,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 22,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 25,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 27,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 29,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 31,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 33,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 35,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 38,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 40,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 42,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 45,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 48,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 50,
+        "type": "run_command",
+        "status": "DONE"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 5,
+    "run": "S1b-5",
+    "stage": "draft",
+    "model": "gemini-4-carbon-medium",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 239,
+    "input": 75693,
+    "cached": 291067,
+    "output": 46879,
+    "uncached": 75693,
+    "raw_total": 122572,
+    "including_cache": 413639,
+    "weighted": 0.6492827,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 2,
+      "cached": 0.1,
+      "output": 10
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 239,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 413.532686
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 5,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 7,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 9,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 11,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 13,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 16,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 18,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 21,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 24,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 26,
+        "type": "write_file",
+        "status": "DONE"
+      },
+      {
+        "line": 29,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 31,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 33,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 35,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 38,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 40,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 42,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 45,
+        "type": "run_command",
+        "status": "DONE"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 6,
+    "run": "S1b-6",
+    "stage": "draft",
+    "model": "gemini-4-carbon-medium",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 255,
+    "input": 96978,
+    "cached": 448492,
+    "output": 64795,
+    "uncached": 96978,
+    "raw_total": 161773,
+    "including_cache": 610265,
+    "weighted": 0.8867552,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 2,
+      "cached": 0.1,
+      "output": 10
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 255,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 655.916493
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 5,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 7,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 9,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 11,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 14,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 16,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 19,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 22,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 25,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 28,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 30,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 33,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 35,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 38,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 40,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 43,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 45,
+        "type": "run_command",
+        "status": "DONE"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 7,
+    "run": "C1-L1",
+    "stage": "review-1",
+    "model": "gpt-6.2-astra",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 4,
+    "input": 23311,
+    "cached": 13696,
+    "output": 741,
+    "uncached": 9615,
+    "raw_total": 24052,
+    "including_cache": 24052,
+    "weighted": 2.80096,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 200,
+      "cached": 10,
+      "output": 1000
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 4,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [],
+    "embedded_sources": {
+      "brief.md": true,
+      "notes/interview.md": true
+    },
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 8,
+    "run": "C1-L1",
+    "stage": "revise-1",
+    "model": "gpt-6.2-astra",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 13,
+    "input": 66524,
+    "cached": 55808,
+    "output": 642,
+    "uncached": 10716,
+    "raw_total": 67166,
+    "including_cache": 67166,
+    "weighted": 3.34328,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 200,
+      "cached": 10,
+      "output": 1000
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 13,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 7,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 8,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 9,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 11,
+        "type": "command_execution",
+        "status": "completed"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 9,
+    "run": "C1-L2",
+    "stage": "review-1",
+    "model": "gpt-6.2-astra",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 4,
+    "input": 28872,
+    "cached": 8320,
+    "output": 854,
+    "uncached": 20552,
+    "raw_total": 29726,
+    "including_cache": 29726,
+    "weighted": 5.0476,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 200,
+      "cached": 10,
+      "output": 1000
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 4,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [],
+    "embedded_sources": {
+      "brief.md": true,
+      "notes/interview.md": true
+    },
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 10,
+    "run": "C1-L2",
+    "stage": "revise-1",
+    "model": "gpt-6.2-astra",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 13,
+    "input": 83470,
+    "cached": 67200,
+    "output": 633,
+    "uncached": 16270,
+    "raw_total": 84103,
+    "including_cache": 84103,
+    "weighted": 4.559,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 200,
+      "cached": 10,
+      "output": 1000
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 13,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 7,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 8,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 9,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 11,
+        "type": "command_execution",
+        "status": "completed"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 11,
+    "run": "C1-E3",
+    "stage": "review-1",
+    "model": "gpt-6.2-astra",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 4,
+    "input": 28879,
+    "cached": 13696,
+    "output": 1879,
+    "uncached": 15183,
+    "raw_total": 30758,
+    "including_cache": 30758,
+    "weighted": 5.05256,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 200,
+      "cached": 10,
+      "output": 1000
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 4,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [],
+    "embedded_sources": {
+      "brief.md": true,
+      "notes/interview.md": true
+    },
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 12,
+    "run": "C1-E3",
+    "stage": "revise-1",
+    "model": "gpt-6.2-astra",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 13,
+    "input": 85532,
+    "cached": 68480,
+    "output": 1127,
+    "uncached": 17052,
+    "raw_total": 86659,
+    "including_cache": 86659,
+    "weighted": 5.2222,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 200,
+      "cached": 10,
+      "output": 1000
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 13,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 7,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 8,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 9,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 11,
+        "type": "command_execution",
+        "status": "completed"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 13,
+    "run": "C2-L1",
+    "stage": "review-1",
+    "model": "gemini-4-carbon-medium",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 226,
+    "input": 8380,
+    "cached": 8318,
+    "output": 33155,
+    "uncached": 8380,
+    "raw_total": 41535,
+    "including_cache": 49853,
+    "weighted": 0.3491418,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 2,
+      "cached": 0.1,
+      "output": 10
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 226,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 275.727477
+      }
+    ],
+    "tool_lines": [],
+    "embedded_sources": {
+      "brief.md": true,
+      "notes/interview.md": true
+    },
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 14,
+    "run": "C2-L1",
+    "stage": "revise-1",
+    "model": "gpt-6-luna",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 14,
+    "input": 223828,
+    "cached": 200704,
+    "output": 2243,
+    "uncached": 23124,
+    "raw_total": 226071,
+    "including_cache": 226071,
+    "weighted": 0.1360235,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 2.5,
+      "cached": 0.25,
+      "output": 12.5
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 14,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 5,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 7,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 10,
+        "type": "command_execution",
+        "status": "failed"
+      },
+      {
+        "line": 12,
+        "type": "command_execution",
+        "status": "completed"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 15,
+    "run": "C2-L1",
+    "stage": "review-2",
+    "model": "gemini-4-carbon-medium",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 48,
+    "input": 7856,
+    "cached": 8304,
+    "output": 2072,
+    "uncached": 7856,
+    "raw_total": 9928,
+    "including_cache": 18232,
+    "weighted": 0.0372624,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 2,
+      "cached": 0.1,
+      "output": 10
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 48,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 29.933669
+      }
+    ],
+    "tool_lines": [],
+    "embedded_sources": {
+      "brief.md": true,
+      "notes/interview.md": true
+    },
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 16,
+    "run": "C2-L2",
+    "stage": "review-1",
+    "model": "gemini-4-carbon-medium",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 21,
+    "input": 16705,
+    "cached": 0,
+    "output": 35286,
+    "uncached": 16705,
+    "raw_total": 51991,
+    "including_cache": 51991,
+    "weighted": 0.38627,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 2,
+      "cached": 0.1,
+      "output": 10
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 21,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 277.733008
+      }
+    ],
+    "tool_lines": [],
+    "embedded_sources": {
+      "brief.md": true,
+      "notes/interview.md": true
+    },
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 17,
+    "run": "C2-L2",
+    "stage": "revise-1",
+    "model": "gpt-6-luna",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 14,
+    "input": 207022,
+    "cached": 181632,
+    "output": 2210,
+    "uncached": 25390,
+    "raw_total": 209232,
+    "including_cache": 209232,
+    "weighted": 0.136508,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 2.5,
+      "cached": 0.25,
+      "output": 12.5
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 14,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 5,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 7,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 9,
+        "type": "command_execution",
+        "status": "failed"
+      },
+      {
+        "line": 12,
+        "type": "command_execution",
+        "status": "completed"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 18,
+    "run": "C2-L2",
+    "stage": "review-2",
+    "model": "gemini-4-carbon-medium",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 84,
+    "input": 17257,
+    "cached": 0,
+    "output": 4197,
+    "uncached": 17257,
+    "raw_total": 21454,
+    "including_cache": 21454,
+    "weighted": 0.076484,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 2,
+      "cached": 0.1,
+      "output": 10
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 84,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 47.031306
+      }
+    ],
+    "tool_lines": [],
+    "embedded_sources": {
+      "brief.md": true,
+      "notes/interview.md": true
+    },
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 19,
+    "run": "C2-E3",
+    "stage": "review-1",
+    "model": "gemini-4-carbon-medium",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 21,
+    "input": 8375,
+    "cached": 8321,
+    "output": 41771,
+    "uncached": 8375,
+    "raw_total": 50146,
+    "including_cache": 58467,
+    "weighted": 0.43529209999999996,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 2,
+      "cached": 0.1,
+      "output": 10
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 21,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 383.073908
+      }
+    ],
+    "tool_lines": [],
+    "embedded_sources": {
+      "brief.md": true,
+      "notes/interview.md": true
+    },
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 20,
+    "run": "C2-E3",
+    "stage": "revise-1",
+    "model": "gpt-6-luna",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 9,
+    "input": 85176,
+    "cached": 62336,
+    "output": 1194,
+    "uncached": 22840,
+    "raw_total": 86370,
+    "including_cache": 86370,
+    "weighted": 0.087609,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 2.5,
+      "cached": 0.25,
+      "output": 12.5
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 9,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 5,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 7,
+        "type": "command_execution",
+        "status": "completed"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 21,
+    "run": "C2-E3",
+    "stage": "review-2",
+    "model": "gemini-4-carbon-medium",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 37,
+    "input": 10563,
+    "cached": 8321,
+    "output": 3870,
+    "uncached": 10563,
+    "raw_total": 14433,
+    "including_cache": 22754,
+    "weighted": 0.0606581,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 2,
+      "cached": 0.1,
+      "output": 10
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 37,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 40.124226
+      }
+    ],
+    "tool_lines": [],
+    "embedded_sources": {
+      "brief.md": true,
+      "notes/interview.md": true
+    },
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 22,
+    "run": "C5-S1",
+    "stage": "review-1",
+    "model": "gpt-6.2-astra",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 4,
+    "input": 28819,
+    "cached": 13696,
+    "output": 370,
+    "uncached": 15123,
+    "raw_total": 29189,
+    "including_cache": 29189,
+    "weighted": 3.53156,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 200,
+      "cached": 10,
+      "output": 1000
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 4,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [],
+    "embedded_sources": {
+      "brief.md": true,
+      "notes/interview.md": true
+    },
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 23,
+    "run": "C5-S1",
+    "stage": "revise-1",
+    "model": "gpt-6.2-sol",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 10,
+    "input": 106831,
+    "cached": 65920,
+    "output": 508,
+    "uncached": 40911,
+    "raw_total": 107339,
+    "including_cache": 107339,
+    "weighted": 2.33735,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 50,
+      "cached": 2.5,
+      "output": 250
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 3,
+        "event": "error"
+      },
+      {
+        "line": 10,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 6,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 8,
+        "type": "command_execution",
+        "status": "completed"
+      }
+    ],
+    "hub_attempt_state": "failed",
+    "hub_failure": "Reconnecting... 2/5 (request timed out)",
+    "integrated": false
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 24,
+    "run": "C5-S2",
+    "stage": "review-1",
+    "model": "gpt-6.2-astra",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 4,
+    "input": 28848,
+    "cached": 13696,
+    "output": 605,
+    "uncached": 15152,
+    "raw_total": 29453,
+    "including_cache": 29453,
+    "weighted": 3.77236,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 200,
+      "cached": 10,
+      "output": 1000
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 4,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [],
+    "embedded_sources": {
+      "brief.md": true,
+      "notes/interview.md": true
+    },
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2-data",
+    "launch": 25,
+    "run": "C5-S2",
+    "stage": "revise-1",
+    "model": "gpt-6.2-sol",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 10,
+    "input": 94264,
+    "cached": 73472,
+    "output": 542,
+    "uncached": 20792,
+    "raw_total": 94806,
+    "including_cache": 94806,
+    "weighted": 1.35878,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 50,
+      "cached": 2.5,
+      "output": 250
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 3,
+        "event": "error"
+      },
+      {
+        "line": 10,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 6,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 8,
+        "type": "command_execution",
+        "status": "completed"
+      }
+    ],
+    "hub_attempt_state": "failed",
+    "hub_failure": "Reconnecting... 2/5 (request timed out)",
+    "integrated": false
+  },
+  {
+    "batch": "stage2b-data",
+    "launch": 1,
+    "run": "C3-1",
+    "stage": "draft",
+    "model": "gemini-4-hydrogen-high",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 251,
+    "input": 60497,
+    "cached": 219154,
+    "output": 33913,
+    "uncached": 60497,
+    "raw_total": 94410,
+    "including_cache": 313564,
+    "weighted": 0.36152955,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 1.5,
+      "cached": 0.075,
+      "output": 7.5
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 251,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 153.641408
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 5,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 7,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 9,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 11,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 14,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 17,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 19,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 21,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 23,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 25,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 27,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 29,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 32,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 34,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 37,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 40,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 42,
+        "type": "run_command",
+        "status": "DONE"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2b-data",
+    "launch": 2,
+    "run": "C3-1",
+    "stage": "review-1",
+    "model": "gemini-4-carbon-medium",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 65,
+    "input": 16702,
+    "cached": 0,
+    "output": 16696,
+    "uncached": 16702,
+    "raw_total": 33398,
+    "including_cache": 33398,
+    "weighted": 0.200364,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 2,
+      "cached": 0.1,
+      "output": 10
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 65,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 117.817245
+      }
+    ],
+    "tool_lines": [],
+    "embedded_sources": {
+      "brief.md": true,
+      "notes/interview.md": true
+    },
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2b-data",
+    "launch": 3,
+    "run": "C3-2",
+    "stage": "draft",
+    "model": "gemini-4-hydrogen-high",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 254,
+    "input": 80125,
+    "cached": 490554,
+    "output": 43406,
+    "uncached": 80125,
+    "raw_total": 123531,
+    "including_cache": 614085,
+    "weighted": 0.48252405,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 1.5,
+      "cached": 0.075,
+      "output": 7.5
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 254,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 234.435624
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 5,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 7,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 9,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 11,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 14,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 17,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 20,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 25,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 28,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 30,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 32,
+        "type": "edit_file",
+        "status": "ERROR"
+      },
+      {
+        "line": 34,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 36,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 38,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 41,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 44,
+        "type": "edit_file",
+        "status": "ERROR"
+      },
+      {
+        "line": 47,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 50,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 52,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 54,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 56,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 59,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 61,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 63,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 65,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 68,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 70,
+        "type": "update_steps",
+        "status": "DONE"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2b-data",
+    "launch": 4,
+    "run": "C3-2",
+    "stage": "review-1",
+    "model": "gemini-4-carbon-medium",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 114,
+    "input": 8368,
+    "cached": 8326,
+    "output": 23142,
+    "uncached": 8368,
+    "raw_total": 31510,
+    "including_cache": 39836,
+    "weighted": 0.2489886,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 2,
+      "cached": 0.1,
+      "output": 10
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 114,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 256.085717
+      }
+    ],
+    "tool_lines": [],
+    "embedded_sources": {
+      "brief.md": true,
+      "notes/interview.md": true
+    },
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2b-data",
+    "launch": 5,
+    "run": "C3-3",
+    "stage": "draft",
+    "model": "gemini-4-hydrogen-high",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 214,
+    "input": 60700,
+    "cached": 223989,
+    "output": 35496,
+    "uncached": 60700,
+    "raw_total": 96196,
+    "including_cache": 320185,
+    "weighted": 0.374069175,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 1.5,
+      "cached": 0.075,
+      "output": 7.5
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 214,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 151.986334
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 5,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 7,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 9,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 11,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 14,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 17,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 19,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 21,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 23,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 25,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 28,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 30,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 33,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 36,
+        "type": "run_command",
+        "status": "DONE"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2b-data",
+    "launch": 6,
+    "run": "C3-3",
+    "stage": "review-1",
+    "model": "gemini-4-carbon-medium",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 128,
+    "input": 8365,
+    "cached": 8328,
+    "output": 32352,
+    "uncached": 8365,
+    "raw_total": 40717,
+    "including_cache": 49045,
+    "weighted": 0.34108279999999996,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 2,
+      "cached": 0.1,
+      "output": 10
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 128,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 263.815785
+      }
+    ],
+    "tool_lines": [],
+    "embedded_sources": {
+      "brief.md": true,
+      "notes/interview.md": true
+    },
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2b-data",
+    "launch": 7,
+    "run": "C4-1",
+    "stage": "draft",
+    "model": "gemini-4-hydrogen-high",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 484,
+    "input": 62820,
+    "cached": 230044,
+    "output": 36984,
+    "uncached": 62820,
+    "raw_total": 99804,
+    "including_cache": 329848,
+    "weighted": 0.38886329999999997,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 1.5,
+      "cached": 0.075,
+      "output": 7.5
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 484,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 160.12278
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 5,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 7,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 9,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 11,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 14,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 17,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 19,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 21,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 23,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 25,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 28,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 31,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 34,
+        "type": "read_file",
+        "status": "DONE"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2b-data",
+    "launch": 8,
+    "run": "C4-1",
+    "stage": "review-1",
+    "model": "gpt-6.2-astra",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 4,
+    "input": 23304,
+    "cached": 13696,
+    "output": 241,
+    "uncached": 9608,
+    "raw_total": 23545,
+    "including_cache": 23545,
+    "weighted": 2.29956,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 200,
+      "cached": 10,
+      "output": 1000
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 4,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [],
+    "embedded_sources": {
+      "brief.md": true,
+      "notes/interview.md": true
+    },
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2b-data",
+    "launch": 9,
+    "run": "C4-1",
+    "stage": "revise-1",
+    "model": "gpt-6.2-astra",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 13,
+    "input": 65303,
+    "cached": 54912,
+    "output": 332,
+    "uncached": 10391,
+    "raw_total": 65635,
+    "including_cache": 65635,
+    "weighted": 2.95932,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 200,
+      "cached": 10,
+      "output": 1000
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 13,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 7,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 8,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 9,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 11,
+        "type": "command_execution",
+        "status": "completed"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2b-data",
+    "launch": 10,
+    "run": "C4-2",
+    "stage": "draft",
+    "model": "gemini-4-hydrogen-high",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 257,
+    "input": 69436,
+    "cached": 310547,
+    "output": 35795,
+    "uncached": 69436,
+    "raw_total": 105231,
+    "including_cache": 415778,
+    "weighted": 0.39590752500000004,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 1.5,
+      "cached": 0.075,
+      "output": 7.5
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 257,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 167.119208
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 5,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 7,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 9,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 12,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 15,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 17,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 20,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 22,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 24,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 26,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 28,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 30,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 33,
+        "type": "update_steps",
+        "status": "DONE"
+      },
+      {
+        "line": 35,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 37,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 40,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 43,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 45,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 48,
+        "type": "update_steps",
+        "status": "DONE"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2b-data",
+    "launch": 11,
+    "run": "C4-2",
+    "stage": "review-1",
+    "model": "gpt-6.2-astra",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 4,
+    "input": 23312,
+    "cached": 13696,
+    "output": 637,
+    "uncached": 9616,
+    "raw_total": 23949,
+    "including_cache": 23949,
+    "weighted": 2.69716,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 200,
+      "cached": 10,
+      "output": 1000
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 4,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [],
+    "embedded_sources": {
+      "brief.md": true,
+      "notes/interview.md": true
+    },
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2b-data",
+    "launch": 12,
+    "run": "C4-2",
+    "stage": "revise-1",
+    "model": "gpt-6.2-astra",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 13,
+    "input": 82973,
+    "cached": 66816,
+    "output": 580,
+    "uncached": 16157,
+    "raw_total": 83553,
+    "including_cache": 83553,
+    "weighted": 4.47956,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 200,
+      "cached": 10,
+      "output": 1000
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 13,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 7,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 8,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 9,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 11,
+        "type": "command_execution",
+        "status": "completed"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2b-data",
+    "launch": 13,
+    "run": "C4-3",
+    "stage": "draft",
+    "model": "gemini-4-hydrogen-high",
+    "provider": "agy",
+    "date_sgt": "2026-11-29",
+    "usage_line": 243,
+    "input": 60926,
+    "cached": 180755,
+    "output": 36934,
+    "uncached": 60926,
+    "raw_total": 97860,
+    "including_cache": 278615,
+    "weighted": 0.381950625,
+    "unit": "USD",
+    "rates_per_million": {
+      "uncached": 1.5,
+      "cached": 0.075,
+      "output": 7.5
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 243,
+        "event": "result",
+        "status": "SUCCESS",
+        "error": null,
+        "num_turns": 1,
+        "provider_seconds": 153.588157
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 5,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 7,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 9,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 11,
+        "type": "read_file",
+        "status": "DONE"
+      },
+      {
+        "line": 14,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 17,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 19,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 21,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 23,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 25,
+        "type": "edit_file",
+        "status": "DONE"
+      },
+      {
+        "line": 28,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 30,
+        "type": "run_command",
+        "status": "DONE"
+      },
+      {
+        "line": 33,
+        "type": "run_command",
+        "status": "DONE"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2b-data",
+    "launch": 14,
+    "run": "C4-3",
+    "stage": "review-1",
+    "model": "gpt-6.2-astra",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 4,
+    "input": 28871,
+    "cached": 13696,
+    "output": 342,
+    "uncached": 15175,
+    "raw_total": 29213,
+    "including_cache": 29213,
+    "weighted": 3.51396,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 200,
+      "cached": 10,
+      "output": 1000
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 4,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [],
+    "embedded_sources": {
+      "brief.md": true,
+      "notes/interview.md": true
+    },
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  },
+  {
+    "batch": "stage2b-data",
+    "launch": 15,
+    "run": "C4-3",
+    "stage": "revise-1",
+    "model": "gpt-6.2-astra",
+    "provider": "codex",
+    "date_sgt": "2026-11-29",
+    "usage_line": 15,
+    "input": 111942,
+    "cached": 95488,
+    "output": 433,
+    "uncached": 16454,
+    "raw_total": 112375,
+    "including_cache": 112375,
+    "weighted": 4.67868,
+    "unit": "credits",
+    "rates_per_million": {
+      "uncached": 200,
+      "cached": 10,
+      "output": 1000
+    },
+    "cli_exit": 0,
+    "terminal": [
+      {
+        "line": 15,
+        "event": "turn.completed"
+      }
+    ],
+    "tool_lines": [
+      {
+        "line": 7,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 8,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 9,
+        "type": "command_execution",
+        "status": "completed"
+      },
+      {
+        "line": 11,
+        "type": "file_change",
+        "status": "completed"
+      },
+      {
+        "line": 13,
+        "type": "command_execution",
+        "status": "completed"
+      }
+    ],
+    "hub_attempt_state": "succeeded",
+    "hub_failure": null,
+    "integrated": true
+  }
+]

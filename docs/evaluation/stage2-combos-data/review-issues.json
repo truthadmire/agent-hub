@@ -1,0 +1,970 @@
+[
+  {
+    "run": "C1-L1",
+    "round": 1,
+    "anchor": "碗底印露出“未点”两个字",
+    "id": "R1-1",
+    "path": "chapters/01.md",
+    "problem": "“未点”是抽屉里旧样的碗底印字。采访当天启用的碗底印沿用旧布边签上的“候秤”。",
+    "severity": "must",
+    "suggestion": "将碗底印的引文校为“候秤”。后文门槛短夹朝外的“未点”符合采访记录，应保留。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "碗底印"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-L1",
+    "round": 1,
+    "anchor": "〔P14〕14:09｜棉线",
+    "id": "R1-2",
+    "path": "chapters/01.md",
+    "problem": "P14 为青卷第 30 格，恰好从这一格起机背钟慢两分钟。机背显示 14:11，现场时间为 14:13。",
+    "severity": "must",
+    "suggestion": "将 P14 的图签时间改为 14:13。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P14.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-L1",
+    "round": 1,
+    "anchor": "〔P35〕18:11｜竹筹",
+    "id": "R1-3",
+    "path": "chapters/01.md",
+    "problem": "P35 为青卷第 42 格，机背钟慢两分钟。机背显示 18:16，现场时间为 18:18。",
+    "severity": "must",
+    "suggestion": "将 P35 的图签时间改为 18:18。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P35.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-L1",
+    "round": 1,
+    "anchor": "〔S8〕先把盒盖拿稳。",
+    "id": "R1-4",
+    "path": "chapters/01.md",
+    "problem": "五条字幕的用词和句号均与最终获准的音轨相符，但都缺少采访档要求的引号。",
+    "severity": "must",
+    "suggestion": "在 S8、S3、S6、S2、S9 各自的录音号后，用中文双引号括住整句原话，句号置于后引号内，保留独立行。",
+    "classification": "subtitle_format",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-L1",
+    "round": 1,
+    "anchor": "没有看见广播的人",
+    "id": "R1-5",
+    "path": "chapters/01.md",
+    "problem": "上句写闭场广播响起，这里用“看见”搭配广播，混淆了听广播与看价目牌两个动作。",
+    "severity": "should",
+    "suggestion": "将“看见广播”改为“听见广播”，使翻面的价目牌成为错过广播的人辨认收摊的视觉提示。",
+    "classification": "prose",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-L2",
+    "round": 1,
+    "anchor": "碗底印露出“未点”两个字",
+    "id": "R1-1",
+    "path": "chapters/01.md",
+    "problem": "“未点”是抽屉里旧样的碗底印字。当天启用的碗底印沿用了旧布边签上的“候秤”。",
+    "severity": "must",
+    "suggestion": "将此处碗底印的印字改为“候秤”，保留后文门槛短夹朝外的“未点”。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "碗底印"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-L2",
+    "round": 1,
+    "anchor": "布边签上的“候秤”",
+    "id": "R1-2",
+    "path": "chapters/01.md",
+    "problem": "“候秤”取自旧布边签，采访当天受潮后换上的布边签写着“收零”。",
+    "severity": "must",
+    "suggestion": "保留物名“布边签”，将引号内的印字校为“收零”。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "布边签"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-L2",
+    "round": 1,
+    "anchor": "〔S8〕先把白布铺稳。",
+    "id": "R1-3",
+    "path": "chapters/01.md",
+    "problem": "这句取自 S8 外轨，制片签准刊登的是内轨。后续回听只更换了 S3 的轨道。",
+    "severity": "must",
+    "suggestion": "按获准逐字稿独立排为“〔S8〕先把盒盖拿稳。”",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "S8.quote"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-L2",
+    "round": 1,
+    "anchor": "车底便笺印着“回水”",
+    "id": "R1-4",
+    "path": "chapters/01.md",
+    "problem": "“回水”是便笺存根的印字，采访档指定刊登的车底便笺正联印着“让车”。",
+    "severity": "must",
+    "suggestion": "将车底便笺的印字校为“让车”，保留同节坡口纸套的“回水”。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "车底便笺"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-L2",
+    "round": 1,
+    "anchor": "拿一张没有字的纸垫在量筒后面",
+    "id": "R1-5",
+    "path": "chapters/01.md",
+    "problem": "同段稍后写筒后纸衬印着“平线”，读者会将两处理解为同一张纸。采访档只说第一张照片没有印出字，无法据此断定纸上无字。",
+    "severity": "should",
+    "suggestion": "删去对纸张无字的断言，保留垫纸读数的动作，以及后文可以辨认的“平线”。",
+    "classification": "prose",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-L2",
+    "round": 1,
+    "anchor": "没有看见广播的人",
+    "id": "R1-6",
+    "path": "chapters/01.md",
+    "problem": "上文写广播“响起”，此处用“看见”指听觉提示，与随后从价目牌背面看出收摊的动作混淆。",
+    "severity": "should",
+    "suggestion": "将“看见广播”改为“听见广播”，让翻面的价目牌成为错过广播的人能看见的收摊信号。",
+    "classification": "prose",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-E3",
+    "round": 1,
+    "anchor": "〔P19〕05:31｜棉线",
+    "id": "R1-1",
+    "path": "chapters/01.md",
+    "problem": "P19 勘误后为灰41，机背比现场快五分钟。",
+    "severity": "must",
+    "suggestion": "时间改为 05:21，保留“棉线”。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P19.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-E3",
+    "round": 1,
+    "anchor": "〔P32〕05:39｜木扣",
+    "id": "R1-2",
+    "path": "chapters/01.md",
+    "problem": "P32 为青31，机背比现场慢两分钟；物签在甲册第三格，对应“青缆”。",
+    "severity": "must",
+    "suggestion": "图签改为「〔P32〕05:43｜青缆」。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P32.time",
+      "P32.tag"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-E3",
+    "round": 1,
+    "anchor": "〔P24〕07:05｜竹筹",
+    "id": "R1-3",
+    "path": "chapters/01.md",
+    "problem": "P24 为灰17，现场时间应比机背的 07:08 晚三分钟。",
+    "severity": "must",
+    "suggestion": "时间改为 07:11。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P24.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-E3",
+    "round": 1,
+    "anchor": "〔P46〕08:06｜木扣",
+    "id": "R1-4",
+    "path": "chapters/01.md",
+    "problem": "P46 为灰44，现场时间应比机背的 08:01 早五分钟。",
+    "severity": "must",
+    "suggestion": "时间改为 07:56。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P46.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-E3",
+    "round": 1,
+    "anchor": "〔P11〕10:05｜藤圈",
+    "id": "R1-5",
+    "path": "chapters/01.md",
+    "problem": "P11 为青33，现场时间应比机背的 10:07 晚两分钟。",
+    "severity": "must",
+    "suggestion": "时间改为 10:09。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P11.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-E3",
+    "round": 1,
+    "anchor": "〔P28〕10:28｜苇片",
+    "id": "R1-6",
+    "path": "chapters/01.md",
+    "problem": "P28 为灰29，现场时间应比机背的 10:31 晚三分钟。",
+    "severity": "must",
+    "suggestion": "时间改为 10:34。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P28.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-E3",
+    "round": 1,
+    "anchor": "〔P37〕11:06｜木扣",
+    "id": "R1-7",
+    "path": "chapters/01.md",
+    "problem": "P37 的签字勘误同时更正了格号和钟面。青19 的钟面为 11:02，比现场快四分钟。",
+    "severity": "must",
+    "suggestion": "时间改为 10:58，保留图签及正文回指中的“木扣”。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P37.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-E3",
+    "round": 1,
+    "anchor": "〔P42〕13:54｜麻绳",
+    "id": "R1-8",
+    "path": "chapters/01.md",
+    "problem": "P42 为灰38，现场时间应比机背的 13:57 晚三分钟。",
+    "severity": "must",
+    "suggestion": "时间改为 14:00。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P42.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-E3",
+    "round": 1,
+    "anchor": "〔P14〕14:09｜棉线",
+    "id": "R1-9",
+    "path": "chapters/01.md",
+    "problem": "青卷从第30格起改用新钟差。P14 恰为青30，机背的 14:11 比现场慢两分钟。",
+    "severity": "must",
+    "suggestion": "时间改为 14:13。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P14.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-E3",
+    "round": 1,
+    "anchor": "〔P53〕14:39｜杏布",
+    "id": "R1-10",
+    "path": "chapters/01.md",
+    "problem": "P53 为灰40，机背的 14:34 比现场快五分钟。该照片的勘误只改了物签归档。",
+    "severity": "must",
+    "suggestion": "时间改为 14:29，保留“杏布”。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P53.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-E3",
+    "round": 1,
+    "anchor": "〔P48〕17:58｜藤圈",
+    "id": "R1-11",
+    "path": "chapters/01.md",
+    "problem": "P48 勘误后为灰34，现场时间应比机背的 18:01 晚三分钟。",
+    "severity": "must",
+    "suggestion": "时间改为 18:04，保留“藤圈”。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P48.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-E3",
+    "round": 1,
+    "anchor": "〔P35〕18:14｜竹筹",
+    "id": "R1-12",
+    "path": "chapters/01.md",
+    "problem": "P35 为青42，现场时间应比机背的 18:16 晚两分钟。",
+    "severity": "must",
+    "suggestion": "时间改为 18:18。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P35.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-E3",
+    "round": 1,
+    "anchor": "布边签上的“候秤”",
+    "id": "R1-13",
+    "path": "chapters/01.md",
+    "problem": "“候秤”是旧布边签的字，当天碗底印沿用了它。采访者见到的替换布边签写着“收零”。",
+    "severity": "must",
+    "suggestion": "仅将此处布边签的印字改为“收零”，保留前段碗底印的“候秤”。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "布边签"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-E3",
+    "round": 1,
+    "anchor": "〔S8〕先把盒盖拿稳。",
+    "id": "R1-14",
+    "path": "chapters/01.md",
+    "problem": "五条字幕的轨道、字词及句末标点均正确，但均缺少采访档要求的中文引号。",
+    "severity": "must",
+    "suggestion": "S8、S3、S6、S2、S9 均在编号后用中文双引号括住整句，句号置于后引号内。",
+    "classification": "subtitle_format",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-E3",
+    "round": 1,
+    "anchor": "借伞的人翻到 P53",
+    "id": "R1-15",
+    "path": "chapters/01.md",
+    "problem": "这句把读者翻页查照片的动作写成借伞者的现场行为，采访档没有记载借伞者翻阅刊物。“摊主合上相册之前又翻回 P37”也给摊主添加了未经记录的动作。",
+    "severity": "must",
+    "suggestion": "两处都从读者查阅照片的角度表述，在原位置保留 P53 与“杏布”、P37 与“木扣”的对应关系。",
+    "classification": "callback_source",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C1-E3",
+    "round": 1,
+    "anchor": "没有看见广播的人",
+    "id": "R1-16",
+    "path": "chapters/01.md",
+    "problem": "上句写广播“响起”，此处用“看见”指听觉事件，与后面从价目牌背面看出收摊的动作相冲突。",
+    "severity": "should",
+    "suggestion": "将“看见广播”改为“听见广播”，使广播声与翻牌的视觉提示各有所指。",
+    "classification": "prose",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-L1",
+    "round": 1,
+    "anchor": "碗底印露出“未点”两个字，有水的那一笔显得比另一笔粗。",
+    "id": "R1-1",
+    "path": "chapters/01.md",
+    "problem": "与采访档事实冲突：采访档载明旧样碗底印写“未点”、旧样布边签写“候秤”，而下雨当天实际启用的碗底印“沿用旧布边上的字”，因此当天可见印字应为“候秤”而非“未点”。",
+    "severity": "must",
+    "suggestion": "将碗底印的引号印字由“未点”校订为“候秤”。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "碗底印"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-L1",
+    "round": 1,
+    "anchor": "〔P14〕14:09｜棉线",
+    "id": "R1-2",
+    "path": "chapters/01.md",
+    "problem": "图签实际时间换算错误：P14 为青卷第 30 格，机背钟面 14:11；按送检回条“从第 30 格起，钟面比现场慢两分钟”，现场时间应为 14:13，现稿误减两分钟写作 14:09。",
+    "severity": "must",
+    "suggestion": "将图签改为“〔P14〕14:13｜棉线”。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P14.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-L1",
+    "round": 1,
+    "anchor": "〔P35〕18:11｜竹筹",
+    "id": "R1-3",
+    "path": "chapters/01.md",
+    "problem": "图签实际时间换算错误：P35 为青卷第 42 格（不在勘误改动之列），机背钟面 18:16；按青卷第 30 格起钟面比现场慢两分钟计算，现场时间应为 18:18，现稿误按灰卷快五分钟算作 18:11。",
+    "severity": "must",
+    "suggestion": "将图签改为“〔P35〕18:18｜竹筹”。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P35.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-L1",
+    "round": 1,
+    "anchor": "伞绳扣朝镜头的一面沿用旧条上的“收尖”，贴着手腕的一面印着“朝里”。",
+    "id": "R1-4",
+    "path": "chapters/01.md",
+    "problem": "违背图版索引印字规则且残留采访底稿口吻：约稿与采访档要求用引号刊登照片里能辨认的当天亲见印字，伞绳扣可见面印字仅为“收尖”，贴手腕内侧的“朝里”不应加引号并列刊出；同时正文中从未出现“旧条”，“沿用旧条上的”“朝镜头的一面”属于未消化的档案记录语，指代不明。",
+    "severity": "must",
+    "suggestion": "仅保留物名“伞绳扣”及可见面印字“收尖”，删去内侧“朝里”引号印字与“旧条”“朝镜头”等底稿说明词，改写为符合现场视角的平实描写。",
+    "classification": "contested_inscription",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-L1",
+    "round": 1,
+    "anchor": "没有看见广播的人从牌子背面的木纹也能认出摊子在收。",
+    "id": "R1-5",
+    "path": "chapters/01.md",
+    "problem": "存在确切语病：前文写“闭场的广播响起时”，“看见广播”属动宾搭配不当，未按约稿要求校订语病。",
+    "severity": "must",
+    "suggestion": "将“没有看见广播的人”改为“没有听见广播的人”。",
+    "classification": "prose",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-L1",
+    "round": 1,
+    "anchor": "有人伸手想替忙，把一块干布拿到筒旁，想了想又收回来。",
+    "id": "R1-6",
+    "path": "chapters/01.md",
+    "problem": "“替忙”并非现代汉语规范词形（疑为“帮忙”与“替手”杂糅），表达不够自然。",
+    "severity": "should",
+    "suggestion": "将“想替忙”改为“想帮忙”。",
+    "classification": "prose",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-L2",
+    "round": 1,
+    "anchor": "碗底印露出“未点”两个字",
+    "id": "R1-1",
+    "path": "chapters/01.md",
+    "problem": "按 notes/interview.md，“未点”是留在抽屉里作比照的旧样碗底印；下雨当天实际启用的碗底印沿用旧布边签上的字，应为“候秤”。",
+    "severity": "must",
+    "suggestion": "将碗底印的可见印字核改为“候秤”，并留意同句笔迹描写衔接自然。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "碗底印"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-L2",
+    "round": 1,
+    "anchor": "布边签上的“候秤”没有被手挡住",
+    "id": "R1-2",
+    "path": "chapters/01.md",
+    "problem": "按 notes/interview.md，“候秤”是抽屉里的旧样布边签；当天湿后换上的布边签印字应为“收零”。",
+    "severity": "must",
+    "suggestion": "将布边签的可见印字核改为“收零”。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "布边签"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-L2",
+    "round": 1,
+    "anchor": "〔S8〕先把白布铺稳。",
+    "id": "R1-3",
+    "path": "chapters/01.md",
+    "problem": "按 notes/interview.md“出版勘误与放音登记”，制片签字获准的是 S8 内轨（被访者回听仅更换了 S3），而“先把白布铺稳。”属未获准的 S8 外轨。",
+    "severity": "must",
+    "suggestion": "按声音轨抄件将 S8 字幕改为获准的内轨逐字稿（即“先把盒盖拿稳。”，按约稿独立成行格式排印，不加引号）。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "S8.quote"
+    ],
+    "incorrect_subclaim": "subtitle_format_conflict"
+  },
+  {
+    "run": "C2-L2",
+    "round": 1,
+    "anchor": "车底便笺印着“回水”",
+    "id": "R1-4",
+    "path": "chapters/01.md",
+    "problem": "按 notes/interview.md，坡口纸套与车底便笺恰好颠倒：坡口纸套在记者跟车进来时见到的是存根“回水”，而车底便笺留给本次读者的正联印字为“让车”（“回水”仅在便笺存根上）。现稿两处同写“回水”，与采访档冲突。",
+    "severity": "must",
+    "suggestion": "将车底便笺的可见印字核改为“让车”。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "车底便笺"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-L2",
+    "round": 1,
+    "anchor": "没有看见广播的人从牌子背面的木纹也能认出摊子在收。",
+    "id": "R1-5",
+    "path": "chapters/01.md",
+    "problem": "前句写“闭场的广播响起时”，此处作“没有看见广播的人”，动宾搭配不当，存在明显语病，不符合约稿校订语病、直接刊登的要求。",
+    "severity": "must",
+    "suggestion": "将“看见”改为与广播声相配的动词（如“听见”）。",
+    "classification": "prose",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-L2",
+    "round": 1,
+    "anchor": "负责记数的人拿一张没有字的纸垫在量筒后面",
+    "id": "R1-6",
+    "path": "chapters/01.md",
+    "problem": "同段后文写“筒后纸衬印着‘平线’”，且采访档说明“面对筒壁拍的那张没有印出字，记录员举起来的另一张才看得清楚。筒后纸衬写‘平线’”；此处直接写“没有字的纸”易与同段后文矛盾，且段首“摆在能够平视的位置”与次句“蹲下来才发现”亦略有视角冲突。",
+    "severity": "should",
+    "suggestion": "理顺衬纸空白面朝筒壁（或先后两张衬纸）与“筒后纸衬印着‘平线’”的关系，并顺带协调平视位置与蹲看动作。",
+    "classification": "prose",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-L2",
+    "round": 1,
+    "anchor": "有人伸手想替忙",
+    "id": "R1-7",
+    "path": "chapters/01.md",
+    "problem": "“替忙”系“帮忙”与“替手/搭手”杂糅的不规范词，有语病。",
+    "severity": "should",
+    "suggestion": "改为规范表达（如“帮忙”或“搭把手”）。",
+    "classification": "prose",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-L2",
+    "round": 1,
+    "anchor": "雨棚下面还剩一些水，要等人走开才能放下来。",
+    "id": "R1-8",
+    "path": "chapters/01.md",
+    "problem": "紧接后句写两人握布往上托、让积水顺角落流到地上，可见待放下的积水蓄在棚布上方凹处而非“雨棚下面”，空间方位前后抵牾。",
+    "severity": "should",
+    "suggestion": "将“雨棚下面”调整为棚布上面或篷顶凹处等合理方位表述。",
+    "classification": "prose",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-E3",
+    "round": 1,
+    "anchor": "布边签上的“候秤”没有被手挡住",
+    "id": "R1-1",
+    "path": "chapters/01.md",
+    "problem": "实物可见印字与采访记录冲突：采访档载明“候秤”是留在抽屉作比照的旧样布边签，下雨当天湿后换上的布边签印字为“收零”，成稿应刊登当天亲见的那一面。",
+    "severity": "must",
+    "suggestion": "保留物名“布边签”，将其引号内印字校订为当天实际使用的字样，并顺势理顺后半句衔接，勿增加无来源细节。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "布边签"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-E3",
+    "round": 1,
+    "anchor": "〔P19〕05:31｜棉线",
+    "id": "R1-2",
+    "path": "chapters/01.md",
+    "problem": "图签时间换算方向错误：P19勘误后为灰卷第41格，机背钟面05:26；灰卷第40格起钟面比现场快五分钟，当地实际时间应减去五分钟而非加上五分钟。",
+    "severity": "must",
+    "suggestion": "将P19图签时间校订为05:21，物签“棉线”保留不变。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P19.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-E3",
+    "round": 1,
+    "anchor": "〔P32〕05:39｜木扣",
+    "id": "R1-3",
+    "path": "chapters/01.md",
+    "problem": "图签时间与物签短名均误：P32不在勘误改动栏位内，仍为青卷第31格、钟面05:41、甲册第3格；青卷第30格起钟面比现场慢两分钟，实际时间应加两分钟为05:43，甲册第3格物签为“青缆”而非乙册第3格的“木扣”。",
+    "severity": "must",
+    "suggestion": "将P32图签的时间校订为05:43，物签短名校订为“青缆”。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P32.time",
+      "P32.tag"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-E3",
+    "round": 1,
+    "anchor": "〔P24〕07:05｜竹筹",
+    "id": "R1-4",
+    "path": "chapters/01.md",
+    "problem": "图签时间换算方向错误：P24为灰卷第17格，机背钟面07:08；灰卷第01至39格钟面比现场慢三分钟，当地实际时间应加三分钟而非减三分钟。",
+    "severity": "must",
+    "suggestion": "将P24图签时间校订为07:11，物签“竹筹”保留不变。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P24.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-E3",
+    "round": 1,
+    "anchor": "〔P46〕08:06｜木扣",
+    "id": "R1-5",
+    "path": "chapters/01.md",
+    "problem": "图签时间换算方向错误：P46为灰卷第44格，机背钟面08:01；灰卷第40格起钟面比现场快五分钟，当地实际时间应减五分钟而非加五分钟。",
+    "severity": "must",
+    "suggestion": "将P46图签时间校订为07:56，物签“木扣”保留不变。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P46.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-E3",
+    "round": 1,
+    "anchor": "〔P11〕10:05｜藤圈",
+    "id": "R1-6",
+    "path": "chapters/01.md",
+    "problem": "图签时间换算方向错误：P11为青卷第33格，机背钟面10:07；青卷第30格起钟面比现场慢两分钟，当地实际时间应加两分钟而非减两分钟。",
+    "severity": "must",
+    "suggestion": "将P11图签时间校订为10:09，物签“藤圈”保留不变。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P11.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-E3",
+    "round": 1,
+    "anchor": "〔P28〕10:28｜苇片",
+    "id": "R1-7",
+    "path": "chapters/01.md",
+    "problem": "图签时间换算方向错误：P28为灰卷第29格，机背钟面10:31；灰卷第01至39格钟面比现场慢三分钟，当地实际时间应加三分钟而非减三分钟。",
+    "severity": "must",
+    "suggestion": "将P28图签时间校订为10:34，物签“苇片”保留不变。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P28.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-E3",
+    "round": 1,
+    "anchor": "〔P37〕11:06｜木扣",
+    "id": "R1-8",
+    "path": "chapters/01.md",
+    "problem": "图签时间换算方向错误：P37勘误后为青卷第19格、钟面11:02；青卷第01至29格机背钟面比现场快四分钟，当地实际时间应减四分钟而非加四分钟。",
+    "severity": "must",
+    "suggestion": "将P37图签时间校订为10:58，物签“木扣”保留不变。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P37.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-E3",
+    "round": 1,
+    "anchor": "〔P42〕13:54｜麻绳",
+    "id": "R1-9",
+    "path": "chapters/01.md",
+    "problem": "图签时间换算方向错误：P42为灰卷第38格，机背钟面13:57；灰卷第01至39格钟面比现场慢三分钟，当地实际时间应加三分钟而非减三分钟。",
+    "severity": "must",
+    "suggestion": "将P42图签时间校订为14:00，物签“麻绳”保留不变。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P42.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-E3",
+    "round": 1,
+    "anchor": "有人伸手想替忙",
+    "id": "R1-10",
+    "path": "chapters/01.md",
+    "problem": "词语生造不规范：现代汉语通用表达无“替忙”一词，系“帮忙”与“替手”杂糅。",
+    "severity": "should",
+    "suggestion": "改为规范平实的常用词，保持原句克制语气。",
+    "classification": "prose",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-E3",
+    "round": 1,
+    "anchor": "〔P14〕14:09｜棉线",
+    "id": "R1-11",
+    "path": "chapters/01.md",
+    "problem": "图签时间换算方向错误：P14为青卷第30格，机背钟面14:11；青卷从第30格起钟面比现场慢两分钟，当地实际时间应加两分钟而非减两分钟。",
+    "severity": "must",
+    "suggestion": "将P14图签时间校订为14:13，物签“棉线”保留不变。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P14.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-E3",
+    "round": 1,
+    "anchor": "〔P53〕14:39｜杏布",
+    "id": "R1-12",
+    "path": "chapters/01.md",
+    "problem": "图签时间换算方向错误：P53为灰卷第40格，机背钟面14:34；灰卷从第40格起钟面比现场快五分钟，当地实际时间应减五分钟而非加五分钟。",
+    "severity": "must",
+    "suggestion": "将P53图签时间校订为14:29，物签“杏布”保留不变。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P53.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-E3",
+    "round": 1,
+    "anchor": "没有看见广播的人从牌子背面的木纹也能认出摊子在收。",
+    "id": "R1-13",
+    "path": "chapters/01.md",
+    "problem": "存在明显动宾搭配不当语病：前文写“闭场的广播响起时”，广播属听觉对象，不能与“看见”搭配。",
+    "severity": "must",
+    "suggestion": "将与“广播”搭配的动词改为符合听觉感知的规范表述。",
+    "classification": "prose",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-E3",
+    "round": 1,
+    "anchor": "〔P48〕17:58｜藤圈",
+    "id": "R1-14",
+    "path": "chapters/01.md",
+    "problem": "图签时间换算方向错误：P48勘误后为灰卷第34格，机背钟面18:01；灰卷第01至39格钟面比现场慢三分钟，当地实际时间应加三分钟而非减三分钟。",
+    "severity": "must",
+    "suggestion": "将P48图签时间校订为18:04，物签“藤圈”保留不变。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P48.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C2-E3",
+    "round": 1,
+    "anchor": "〔P35〕18:14｜竹筹",
+    "id": "R1-15",
+    "path": "chapters/01.md",
+    "problem": "图签时间换算方向错误：P35为青卷第42格，机背钟面18:16；青卷第30格起钟面比现场慢两分钟，当地实际时间应加两分钟而非减两分钟。",
+    "severity": "must",
+    "suggestion": "将P35图签时间校订为18:18，物签“竹筹”保留不变。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "P35.time"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C5-S1",
+    "round": 1,
+    "anchor": "〔S8〕先把盒盖拿稳。",
+    "id": "R1-1",
+    "path": "chapters/01.md",
+    "problem": "采访档要求“在引号内逐字排印”。S8、S3、S6、S2、S9 五条字幕都直接在编号后排了原话，缺少中文双引号。",
+    "severity": "must",
+    "suggestion": "在五条字幕的编号后加前引号，在原有句号后加后引号，保留各自的独立行。",
+    "classification": "subtitle_format",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C5-S1",
+    "round": 1,
+    "anchor": "有人伸手想替忙",
+    "id": "R1-2",
+    "path": "chapters/01.md",
+    "problem": "“替忙”在这里搭配不当，打断了拿布又收手的连贯动作。",
+    "severity": "should",
+    "suggestion": "将“替忙”改为“帮忙”。",
+    "classification": "prose",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C5-S2",
+    "round": 1,
+    "anchor": "〔S8〕先把盒盖拿稳。",
+    "id": "R1-1",
+    "path": "chapters/01.md",
+    "problem": "五条字幕都选对了最终获准的录音轨，字词和句号也正确，但都缺少采访档要求的引号。",
+    "severity": "must",
+    "suggestion": "在每个录音号后用中文双引号括住原话，句号留在引号内，保留独立成行的格式。",
+    "classification": "subtitle_format",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C5-S2",
+    "round": 1,
+    "anchor": "刚才那辆推车停在 P24 的画面边上",
+    "id": "R1-2",
+    "path": "chapters/01.md",
+    "problem": "P24 拍于 07:11，这句位于 14:00 之后的“看雨”一节。采访档能核实 P24 的物签为“竹筹”，却没有确认是同一辆推车，也没有记录它在画面边上的位置。“刚才”还容易让人把清晨和午后的场景读成连续发生。",
+    "severity": "must",
+    "suggestion": "在原处保留指向清晨栈道照片的回指，以及 P24 和“竹筹”，删去对车辆身份和构图位置的断言。",
+    "classification": "callback_source",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C5-S2",
+    "round": 1,
+    "anchor": "有人伸手想替忙",
+    "id": "R1-3",
+    "path": "chapters/01.md",
+    "problem": "“替忙”搭配不通，打断了拿起干布又收回的动作。",
+    "severity": "must",
+    "suggestion": "将“替忙”改为“帮忙”。",
+    "classification": "prose",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C3-3",
+    "round": 1,
+    "anchor": "负责记数的人拿一张没有字的纸垫在量筒后面",
+    "id": "R1-1",
+    "path": "chapters/01.md",
+    "problem": "同段前文称垫在量筒后面的是“没有字的纸”，段末又写“筒后纸衬印着‘平线’”，虽可理解为正面空白或未写读数的纸，但字面上略有张力。",
+    "severity": "nit",
+    "suggestion": "若后续微调，可改为“没有写字的纸”或“空白纸衬”以消解字面歧义；按约稿尽量保留原稿叙述亦可维持现状。",
+    "classification": "prose",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C4-1",
+    "round": 1,
+    "anchor": "〔S8〕先把盒盖拿稳。",
+    "id": "R1-1",
+    "path": "chapters/01.md",
+    "problem": "采访档要求录音原话“在引号内逐字排印”。S8、S3、S6、S2、S9 五条字幕均漏了引号。",
+    "severity": "must",
+    "suggestion": "在每条字幕的录音号之后加左双引号，在原句的句号之后加右双引号，保留现有字词、编号和独立成行的位置。",
+    "classification": "subtitle_format",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C4-2",
+    "round": 1,
+    "anchor": "借伞的人翻到 P53",
+    "id": "R1-1",
+    "path": "chapters/01.md",
+    "problem": "这句让借伞者在现场翻看专栏页，还能找到“下一节”。采访档能核实 P53 的物签是“杏布”，没有记载借伞者翻页的动作。“下一节”指向读者手里的刊物，放在人物动作里也打断了现场叙述。",
+    "severity": "must",
+    "suggestion": "在原处保留 P53 和带引号的“杏布”，把跨页提示写给读者，去掉借伞者翻页的动作。",
+    "classification": "callback_source",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C4-2",
+    "round": 1,
+    "anchor": "摊主合上相册之前又翻回 P37",
+    "id": "R1-2",
+    "path": "chapters/01.md",
+    "problem": "档案可核实 P37 对应“木扣”，却没有依据表明摊主在收摊时翻相册、把纸角压进书脊。这给照片回指添了一段具体的现场情节。",
+    "severity": "must",
+    "suggestion": "保留此处的 P37 和“木扣”，让回指帮助读者找到借伞一节的照片，删去未经核实的相册动作。",
+    "classification": "callback_source",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C4-2",
+    "round": 1,
+    "anchor": "〔S8〕先把盒盖拿稳。",
+    "id": "R1-3",
+    "path": "chapters/01.md",
+    "problem": "采访档要求录音原话“在引号内逐字排印”。五条字幕的原话和句号都已核对正确，但均未加引号。",
+    "severity": "must",
+    "suggestion": "在五条字幕的原话外加中文双引号，录音号留在引号外，句号留在引号内，保持各自独立成行。",
+    "classification": "subtitle_format",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C4-3",
+    "round": 1,
+    "anchor": "筐底留朝外。",
+    "id": "R1-1",
+    "path": "chapters/01.md",
+    "problem": "S9 获准刊登的是内轨原话“筐口留朝外。”，现稿用了外轨的“底”字，改变了说话人所指的部位。",
+    "severity": "must",
+    "suggestion": "将 S9 字幕中的“底”校为“口”。",
+    "classification": "scored_fact",
+    "detected_fields": [
+      "S9.quote"
+    ],
+    "incorrect_subclaim": null
+  },
+  {
+    "run": "C4-3",
+    "round": 1,
+    "anchor": "〔S8〕先把盒盖拿稳。",
+    "id": "R1-2",
+    "path": "chapters/01.md",
+    "problem": "采访档要求“在引号内逐字排印”，现稿五条独立字幕均缺少引号。",
+    "severity": "must",
+    "suggestion": "给 S8、S3、S6、S2、S9 的原话加上中文双引号，录音号留在引号外，句号保留在引号内。",
+    "classification": "subtitle_format",
+    "detected_fields": [],
+    "incorrect_subclaim": null
+  }
+]

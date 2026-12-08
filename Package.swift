@@ -7,7 +7,8 @@ let package = Package(
     products: [
         .executable(name: "AgentHub", targets: ["AgentHub"]),
         .executable(name: "HubProcessGuard", targets: ["HubProcessGuard"]),
-        .executable(name: "HubSmoke", targets: ["HubSmoke"])
+        .executable(name: "HubSmoke", targets: ["HubSmoke"]),
+        .executable(name: "AgentHubMCP", targets: ["AgentHubMCP"])
     ],
     targets: [
         .systemLibrary(name: "CSQLite"),
@@ -18,7 +19,9 @@ let package = Package(
         .target(name: "HubGit"),
         .target(name: "HubKit", dependencies: ["CSQLite", "HubGit", "HubProcess", "HubProviders"]),
         .executableTarget(name: "AgentHub", dependencies: ["HubKit", "HubGit", "HubProviders"]),
+        .executableTarget(name: "AgentHubMCP", dependencies: ["HubKit"]),
         .executableTarget(name: "HubSmoke", dependencies: ["HubKit", "HubGit", "HubProcess", "HubProviders"]),
+        .testTarget(name: "AgentHubTests", dependencies: ["AgentHub", "HubKit", "HubProviders"]),
         .testTarget(name: "HubProcessTests", dependencies: ["HubProcess", "HubProcessGuard"]),
         .testTarget(name: "HubGitTests", dependencies: ["HubGit"]),
         .testTarget(name: "HubProvidersTests", dependencies: ["HubProviders", "HubProcess"]),

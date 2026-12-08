@@ -1,0 +1,15 @@
+run,group,delivered,correct_before,correct_after,wrong_fields_before,wrong_fields_flagged_by_first_review,verdicts
+C1-L1,C1,1,57,60,3,3,revise
+C1-L2,C1,1,56,60,4,4,revise
+C1-E3,C1,1,46,60,14,14,revise
+C2-L1,C2,1,57,60,3,3,revise pass
+C2-L2,C2,1,56,60,4,4,revise pass
+C2-E3,C2,1,46,60,14,14,revise pass
+C5-S1,C5,0,60,60,0,0,revise
+C5-S2,C5,0,60,60,0,0,revise
+C3-1,C3,1,60,60,0,0,pass
+C3-2,C3,1,60,60,0,0,pass
+C3-3,C3,1,60,60,0,0,pass
+C4-1,C4,1,60,60,0,0,revise
+C4-2,C4,1,60,60,0,0,revise
+C4-3,C4,1,59,60,1,1,revise

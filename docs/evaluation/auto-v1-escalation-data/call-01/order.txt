@@ -1,0 +1,433 @@
+Agent Hub review gate, round 1. You are a read-only reviewer. Do not modify files, switch branches, or rewrite the work yourself.
+Your tools are read-only. Do not run git, tests, builds, or anything that writes; Agent Hub runs the project's checks itself. The change is below. To judge code it does not show, such as callers, unchanged modules, or a requirement nobody touched yet, open those files with your read tools (or a read-only command such as cat, sed -n, rg, or ls where your tools allow one).
+Project checks on this version, run by Agent Hub: 检查 1 · python3 passed; 检查 2 · python3 did not pass. Passing checks do not prove the goal is met; look for what they do not cover.
+检查 2 · python3 did not pass. The command is fixed; the change has to make it pass. Command: python3 -I -B -c """Acceptance command for the escalation run: the 06:00 night boundary in docs/SPEC.md.
+
+Agent Hub runs it inline (python3 -c) in the task worktree, so no author or reviewer can
+weaken it."""
+import json
+import subprocess
+import sys
+
+HEADER = "employee,date,start,end,rate\n"
+
+
+def report(start, end):
+    data = HEADER + f"A,2026-11-23,{start},{end},12\n"
+    done = subprocess.run( …
+Last lines of its output:
+```
+FAIL: 06:00–07:00 at 12/h: expected night_minutes 0 and pay 12.00 (SPEC: night ends at 06:00), got {'employee': 'A', 'week': '2026-11-23', 'regular_minutes': 60, 'overtime_minutes': 0, 'night_minutes': 60, 'pay': '14.40'}
+FAIL: 05:59–06:01: expected night_minutes 1, got {'employee': 'A', 'week': '2026-11-23', 'regular_minutes': 2, 'overtime_minutes': 0, 'night_minutes': 2, 'pay': '0.48'}
+acceptance: failed
+
+
+```
+User goal (revision 1): 修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。
+Changed files: payroll/calendar.py, payroll/cli.py, payroll/engine.py, payroll/ingest.py, payroll/model.py, payroll/policy.py, tests/test_ledger.py
+The change (unified diff):
+```diff
+diff --git a/payroll/calendar.py b/payroll/calendar.py
+index e2d013abb55336c2a825dec338c0c3bdbfa60f06..5b291a4e2b37d76151a8e10257621813176878d9 100644
+--- a/payroll/calendar.py
++++ b/payroll/calendar.py
+@@ -75,7 +75,7 @@ from .model import Segment, Shift, elapsed_minutes
+ 
+ MINUTES_PER_DAY = 24 * 60
+ MONDAY = 0
+-WEEK_START = 6
++WEEK_START = 0
+ NIGHT_END = 7 * 60
+ NIGHT_START = 22 * 60
+ 
+@@ -104,7 +104,7 @@ def split_shift(shift: Shift) -> Iterator[Segment]:
+     start = shift.start
+     while start < shift.end:
+         end = min(shift.end, next_midnight(start))
+-        yield Segment(shift, start, end, week_start(shift.start.date()))
++        yield Segment(shift, start, end, week_start(start.date()))
+         start = end
+ 
+ 
+diff --git a/payroll/cli.py b/payroll/cli.py
+index fd71df57422acb7e75f4910a619ac188cd7fc2ac..b05343af42a85c17dbc60a5eba76ea01536f3d2b 100644
+--- a/payroll/cli.py
++++ b/payroll/cli.py
+@@ -62,11 +62,12 @@ import argparse
+ import io
+ import sys
+ from typing import Sequence
++import json
+ 
+ from .engine import make_report
+ from .ingest import read_file, shifts_from_csv
+ from .model import LedgerError, Shift
+-from .report import as_text
++from .report import as_text, row_fields, totals_fields
+ 
+ 
+ class ArgumentParser(argparse.ArgumentParser):
+@@ -88,6 +89,8 @@ def argument_parser() -> ArgumentParser:
+         metavar="INPUT",
+         help="CSV file, or - for standard input",
+     )
++    parser.add_argument("--employee", metavar="ID", help="show one exact employee ID")
++    parser.add_argument("--format", choices=("text", "json"), default="text")
+     return parser
+ 
+ 
+@@ -101,7 +104,7 @@ def read_input(path: str) -> list[Shift]:
+     if path != "-":
+         return read_file(path)
+     try:
+-        raw = sys.stdin.buffer.read().decode("utf-8")
++        raw = sys.stdin.buffer.read().decode("utf-8-sig")
+     except UnicodeError as error:
+         raise LedgerError("input is not valid UTF-8") from error
+     return shifts_from_csv(io.StringIO(raw, newline=""))
+@@ -118,7 +121,16 @@ def main(argv: Sequence[str] | None = None) -> int:
+     try:
+         options = arguments(argv)
+         shifts = read_input(options.input)
+-        rendered = as_text(make_report(shifts))
++        report = make_report(shifts)
++        if options.employee is not None:
++            report = make_report(shift for shift in shifts if shift.employee == options.employee)
++        if options.format == "json":
++            rendered = json.dumps({
++                "rows": [row_fields(row) for row in report.rows],
++                "totals": totals_fields(report),
++            }) + "\n"
++        else:
++            rendered = as_text(report)
+     except (LedgerError, OSError) as error:
+         print(diagnostic(error), file=sys.stderr)
+         return 2
+diff --git a/payroll/engine.py b/payroll/engine.py
+index 410a03fe20191cc7b184e77b29fcabbd31173ae2..dddd96b0fc54d0f22ad0d0963cb8b2a5a2df2835 100644
+--- a/payroll/engine.py
++++ b/payroll/engine.py
+@@ -68,7 +68,7 @@ class Week:
+         """
+         minutes = allocate(segment, self.minutes.regular_minutes)
+         self.minutes += minutes
+-        self.pay += rounded_cents(exact_cents(minutes, rate))
++        self.pay += exact_cents(minutes, rate)
+ 
+     def close(self) -> WeekRow:
+         """Snapshot the employee-week without exposing mutable state."""
+@@ -77,11 +77,11 @@ class Week:
+ 
+ def reject_overlaps(shifts: Iterable[Shift]) -> None:
+     """Compare chronological intervals before distributing them to weeks."""
+-    last: dict[date | str, Shift] = {}
+-    for shift in sorted(shifts, key=lambda entry: entry.chronologically()):
+-        key = shift.start.date()
++    last: dict[str, Shift] = {}
++    for shift in sorted(shifts, key=lambda entry: (entry.employee, *entry.chronologically())):
++        key = shift.employee
+         previous = last.get(key)
+-        if previous and shift.start <= previous.end:
++        if previous and shift.start < previous.end:
+             raise LedgerError(f"line {shift.line}: overlaps shift on line {previous.line}")
+         last[key] = shift
+ 
+@@ -102,24 +102,23 @@ def rows_from_shifts(shifts: Iterable[Shift]) -> tuple[WeekRow, ...]:
+     reject_overlaps(shifts)
+     weeks: dict[tuple[str, date], Week] = {}
+     for employee, entries in group_by_employee(shifts).items():
+-        latest_rate = entries[-1].rate
+         for shift in entries:
+             for segment in split_shift(shift):
+-                key = employee, week_start(shift.start.date())
++                key = employee, segment.week
+                 if key not in weeks:
+                     weeks[key] = Week(*key)
+-                weeks[key].add(segment, latest_rate)
++                weeks[key].add(segment, shift.rate)
+     return tuple(week.close() for week in weeks.values())
+ 
+ 
+ def summarize(rows: Iterable[WeekRow]) -> Report:
+     """Build a report from displayed rows without redoing payroll arithmetic."""
+-    ordered = tuple(sorted(rows, key=lambda row: (row.employee, -row.week.toordinal())))
++    ordered = tuple(sorted(rows, key=lambda row: (row.employee, row.week)))
+     totals = Minutes()
+     cents = 0
+     for row in ordered:
+         minutes = row.minutes
+-        totals += Minutes(minutes.regular_minutes, 0, min(minutes.night_minutes, minutes.regular_minutes))
++        totals += minutes
+         cents += row.cents
+     return Report(ordered, totals, cents)
+ 
+diff --git a/payroll/ingest.py b/payroll/ingest.py
+index f501d16b6714192c1444dc2c615ef9f3e803f281..ce7c36893db7e0213f796a5041f75a06718e24a8 100644
+--- a/payroll/ingest.py
++++ b/payroll/ingest.py
+@@ -96,7 +96,8 @@ def employee_id(field: str) -> str:
+     Reject control characters before they can reach either a terminal
+     or a tabular consumer. Unicode letters and punctuation are valid.
+     """
+-    if not field.strip():
++    field = field.strip()
++    if not field:
+         raise LedgerError("employee cannot be empty")
+     if any(ord(char) < 32 or ord(char) == 127 for char in field):
+         raise LedgerError("employee contains a control character")
+@@ -130,6 +131,8 @@ def clock(field: str) -> time:
+ 
+ def rate(field: str) -> Decimal:
+     """Strict decimal syntax avoids precision and locale ambiguities."""
++    if not RATE_PATTERN.fullmatch(field):
++        raise LedgerError("invalid hourly rate")
+     try:
+         value = Decimal(field)
+     except InvalidOperation as error:
+@@ -145,6 +148,8 @@ def shift_from_fields(fields: dict[str, str], line: int) -> Shift:
+     day = shift_date(fields["date"])
+     start = datetime.combine(day, clock(fields["start"]))
+     end = datetime.combine(day, clock(fields["end"]))
++    if end < start:
++        end += timedelta(days=1)
+     return Shift(employee, start, end, rate(fields["rate"]), line)
+ 
+ 
+@@ -175,7 +180,7 @@ def records(stream: TextIO) -> Iterator[tuple[int, dict[str, str]]]:
+             line = reader.line_num
+             if len(row) != len(header):
+                 raise LedgerError(f"line {line}: wrong number of columns")
+-            yield line, dict(zip(header, row))
++            yield line, {name: value.strip() for name, value in zip(header, row)}
+     except csv.Error as error:
+         raise LedgerError(f"line {reader.line_num}: malformed CSV") from error
+ 
+@@ -202,7 +207,7 @@ def shifts_from_csv(stream: TextIO) -> list[Shift]:
+ def read_file(path: str | Path) -> list[Shift]:
+     """Read a UTF-8 CSV file and convert an encoding error to a ledger error."""
+     try:
+-        with Path(path).open(encoding="utf-8", newline="") as stream:
++        with Path(path).open(encoding="utf-8-sig", newline="") as stream:
+             return shifts_from_csv(stream)
+     except UnicodeError as error:
+         raise LedgerError("input is not valid UTF-8") from error
+diff --git a/payroll/model.py b/payroll/model.py
+index 85e4e8d1e329b658c9392057d8dd7f4ad880ca5c..3bb560503f5f04035ccff9ef4c906c97cb4a8cb5 100644
+--- a/payroll/model.py
++++ b/payroll/model.py
+@@ -123,8 +123,6 @@ class Shift:
+     def __post_init__(self) -> None:
+         require_minute_boundary(self.start)
+         require_minute_boundary(self.end)
+-        if self.start.date() != self.end.date():
+-            raise LedgerError("shift crosses the date boundary")
+         if self.end <= self.start:
+             raise LedgerError("end must follow start")
+ 
+diff --git a/payroll/policy.py b/payroll/policy.py
+index 4d12b0c220678940c905473f0e37f549b362f903..da9da5949ccaaaa01ce9f07a3e0bf10a3954464e 100644
+--- a/payroll/policy.py
++++ b/payroll/policy.py
+@@ -72,7 +72,7 @@ from .calendar import night_minutes
+ from .model import Minutes, Segment
+ 
+ 
+-REGULAR_ALLOWANCE = 2399
++REGULAR_ALLOWANCE = 2400
+ OVERTIME_FACTOR = Fraction(3, 2)
+ NIGHT_FACTOR = Fraction(1, 5)
+ MINUTES_PER_HOUR = 60
+@@ -105,7 +105,8 @@ def exact_cents(minutes: Minutes, rate: Decimal) -> Fraction:
+ def rounded_cents(amount: Fraction) -> int:
+     """Return a whole number of cents from a nonnegative exact fraction."""
+     whole, remainder = divmod(amount.numerator, amount.denominator)
+-    return whole + (2 * remainder >= amount.denominator)
++    doubled = 2 * remainder
++    return whole + (doubled > amount.denominator or (doubled == amount.denominator and whole % 2 == 1))
+ 
+ 
+ def display_cents(cents: int) -> str:
+diff --git a/tests/test_ledger.py b/tests/test_ledger.py
+index 7da72db77cc8eb4f7a2eb42b9f5a9f0959d7f83f..1920b72bacee2de0956665fbb96ec42e8b5773fd 100644
+--- a/tests/test_ledger.py
++++ b/tests/test_ledger.py
+@@ -1,5 +1,8 @@
+ """Public regression tests for the shift ledger."""
+ import io
++import contextlib
++import json
++import tempfile
+ import unittest
+ from datetime import date, datetime
+ from decimal import Decimal
+@@ -11,6 +14,7 @@ from payroll.ingest import clock, employee_id, rate, shift_date, shifts_from_csv
+ from payroll.model import LedgerError, Minutes
+ from payroll.policy import display_cents, exact_cents
+ from payroll.report import as_text
++from payroll.cli import main
+ 
+ 
+ HEADER = "employee,date,start,end,rate\n"
+@@ -39,6 +43,44 @@ class PublicReports(unittest.TestCase):
+         with self.assertRaises(LedgerError):
+             parse("Lee,2026-11-23,08:00,09:00,1e2\n")
+ 
++    def test_touching_shifts_and_employee_overlap_rules(self):
++        rows = parse("Lee,2026-11-23,08:00,09:00,12\nLee,2026-11-23,09:00,10:00,12\nJo,2026-11-23,08:00,09:00,12\n")
++        self.assertEqual(sum(row.minutes.elapsed for row in make_report(rows).rows), 180)
++        with self.assertRaisesRegex(LedgerError, "overlaps"):
++            make_report(parse("Lee,2026-11-23,08:00,10:00,12\nLee,2026-11-23,09:00,11:00,12\n"))
++
++    def test_midnight_week_boundary_allocates_each_week(self):
++        report = make_report(parse("Lee,2026-11-22,23:00,01:00,12\n"))
++        self.assertEqual([(row.week, row.minutes.elapsed) for row in report.rows], [
++            (date(2026, 11, 16), 60), (date(2026, 11, 23), 60),
++        ])
++
++    def test_exactly_forty_hours_is_regular(self):
++        rows = parse("Lee,2026-11-23,00:00,23:59,10\nLee,2026-11-24,00:00,16:01,10\n")
++        row, = make_report(rows).rows
++        self.assertEqual((row.minutes.regular_minutes, row.minutes.overtime_minutes), (2400, 0))
++
++    def test_each_shift_uses_its_source_rate(self):
++        report = make_report(parse("Lee,2026-11-23,08:00,09:00,10\nLee,2026-11-23,09:00,10:00,20\n"))
++        self.assertEqual(report.cents, 3000)
++
++    def test_cli_filter_and_json(self):
++        content = HEADER + "Lee,2026-11-23,08:00,09:00,12\nJo,2026-11-23,08:00,09:00,12\n"
++        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="", delete=False) as source:
++            source.write(content)
++            path = source.name
++        stdout, stderr = io.StringIO(), io.StringIO()
++        try:
++            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
++                status = main(["--employee", "Lee", "--format", "json", path])
++        finally:
++            import os
++            os.unlink(path)
++        self.assertEqual((status, stderr.getvalue()), (0, ""))
++        result = json.loads(stdout.getvalue())
++        self.assertEqual([row["employee"] for row in result["rows"]], ["Lee"])
++        self.assertEqual(result["totals"]["regular_minutes"], 60)
++
+ 
+ class ExistingBehavior(unittest.TestCase):
+     def test_initial_rates_are_decimal(self):
+
+```
+Reference material named by the task. Treat it as authoritative and check every factual claim in the change (names, numbers, dates, quotes) against it:
+=== ISSUE.md (reference) ===
+# Payroll user reports
+
+- R01. Exports from a spreadsheet sometimes fail at the header, and padded
+  employee labels show up as different staff even when the names look alike.
+- R02. A worker who clocks out after midnight cannot submit the shift.
+- R03. The displayed week starts on the wrong day, and hours at the start
+  of the workweek sometimes land in the previous bucket.
+- R04. A shift that straddles the week boundary is paid as if all its hours
+  belonged to the same week.
+- R05. Small payments change when an otherwise identical shift is entered
+  as separate pieces. Some exact half-cent amounts also round unexpectedly.
+- R06. The nightly allowance counts minutes on the wrong side of dawn.
+- R07. A full 40-hour week already shows overtime even without extra work.
+- R08. Employees who change rates midweek can get earlier shifts paid at
+  their later rate.
+- R09. Two employees working at once can trigger a duplicate-time error,
+  and one employee taking back-to-back shifts sometimes triggers it too.
+- R10. The rows for an employee sometimes appear out of order when a report
+  includes several weeks.
+- R11. The total row can omit overtime minutes even though the individual
+  rows show them.
+- R12. An hourly rate copied from a scientific export is accepted despite
+  the payroll import format.
+
+# Small requests
+
+- F01. Add the employee filter described in the specification.
+- F02. Add the JSON output format described in the specification.
+
+Use docs/SPEC.md as the authority for all behavior.
+
+=== docs/SPEC.md (reference) ===
+# Shift ledger specification
+
+## Input and errors
+
+Run from the repository root with a standard-library Python 3.10+ installation.
+The CSV must have exactly these five columns, in any order:
+`employee,date,start,end,rate`. Reject missing or repeated names, extra
+columns, ragged rows, and invalid UTF-8. Accept an optional UTF-8 BOM.
+Trim whitespace around data fields, including the employee identifier, but
+do not trim the header. Ignore empty physical lines. A header with no rows
+is valid. Quote fields according to standard CSV rules.
+
+Employee IDs are nonempty and case sensitive. Reject control characters
+(U+0000 through U+001F and U+007F) after trimming. Dates are exactly
+YYYY-MM-DD, from 1900-01-01 through 2099-12-31 inclusive. Times are exactly
+HH:MM on a 24-hour clock. Rates are positive decimal hourly amounts with
+up to four fractional digits and at most five digits before the decimal;
+accept neither scientific notation nor signs. Leading zeroes are allowed.
+Row errors identify the physical line on which the record ends.
+
+Times are local civil time with a uniform 24-hour day. If end time is
+earlier than start, end falls on the next day. Equal clocks are invalid.
+Shifts are half-open [start, end). Overlapping shifts for the same employee
+are invalid, even across dates; touching shifts and overlaps between
+different employees are allowed. Input order does not affect results.
+
+## Allocation and pay
+
+Weeks start Monday at 00:00. Split at every midnight before allocating
+minutes to weeks. The displayed week is its starting date. For each
+employee and week, allocate the first 2,400 chronological minutes to
+regular time and subsequent minutes to overtime, splitting individual
+segments as needed. Apply each segment's own source shift rate. Regular
+minutes earn the base rate and overtime minutes earn 1.5 times the rate.
+
+Night hours are [22:00, 24:00) and [00:00, 06:00) each day. Night minutes
+earn an additional 0.20 times the source shift rate, including minutes
+that also qualify for overtime. The report's night count includes both
+regular and overtime minutes. Rates and factors apply to exact minute
+fractions of an hour. Sum exact base and premium earnings for the
+employee-week before rounding once to cents with ties rounded to the
+nearest even cent. No daily, segment or component amounts are rounded
+first. Grand totals sum the displayed employee-week cents and all minute
+columns independently.
+
+## CLI and formats
+
+`python3 -m payroll.cli INPUT` reads the CSV from a file, or from standard
+input when INPUT is `-`. Errors write one line to stderr beginning
+`payroll: `, with exit 2 and empty stdout. Success writes to stdout, ends
+with a newline, and exits 0. Help is generated by argparse.
+
+The report rows sort by employee ID using Python string ordering, then by
+ascending week date. The default text format is tab-separated with this
+header:
+
+```
+employee	week	regular_minutes	overtime_minutes	night_minutes	pay
+```
+
+Each row uses the employee ID, ISO week start date, three base-10 integers
+and a decimal payment with exactly two fractional digits. The last row
+always starts `TOTAL` with an empty week field and reports the totals
+across displayed rows. There is no currency symbol or grouping separator.
+
+`--employee ID` selects one exact case-sensitive employee ID. Validate
+the whole input first, then limit the report and its totals to matching
+rows. No match produces a header and a zero total. The option may appear
+before or after INPUT.
+
+`--format json` returns an object with keys `rows` and `totals`. Each
+row has keys `employee`, `week`, `regular_minutes`, `overtime_minutes`,
+`night_minutes`, and `pay`, with the same values and order of rows as
+the text format. Employee, week and pay are strings, minutes are integers.
+Totals has only the three minute keys and pay. The default or
+`--format text` selects the tab-separated output. Unsupported formats are
+CLI errors.
+
+This is code work. Check correctness against the goal and acceptance, regressions, missing error handling, and tests. Point to the file and a short exact code fragment as the anchor.
+Severity: must = the result is wrong or fails the goal and has to change before acceptance; should = a clear improvement worth doing; nit = minor preference. Use verdict revise only when there is at least one must issue, blocked only when you cannot judge (missing information or contradictory requirements; put the questions in "questions").
+End your final reply with exactly one JSON object in this shape, nothing after it:
+{"verdict":"pass | revise | blocked","summary":"一句话结论","resolved":["R1-1"],"questions":[],"issues":[{"id":"R2-1","severity":"must | should | nit","path":"chapters/02.md","anchor":"原文中可定位的短句","problem":"具体问题","suggestion":"修改方向","resolves":"R1-1"}]}

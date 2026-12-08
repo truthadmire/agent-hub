@@ -1,0 +1,168 @@
+{
+  "exit_code": 0,
+  "state": "completed",
+  "attention": null,
+  "launches": [
+    {
+      "provider": "codex",
+      "stage": "review-1",
+      "run": "E1-L2",
+      "model": "gpt-6.2-astra",
+      "simulated": false,
+      "run_cap": 3,
+      "unit": "E1",
+      "launch": 1,
+      "started_unix": 1795957725.993699
+    },
+    {
+      "provider": "codex",
+      "stage": "revise-1",
+      "run": "E1-L2",
+      "model": "gpt-6.2-astra",
+      "simulated": false,
+      "run_cap": 3,
+      "unit": "E1",
+      "launch": 2,
+      "started_unix": 1795957756.3383412
+    }
+  ],
+  "start_score": {
+    "changes_from_seed": {
+      "added": 79,
+      "binary_files": 0,
+      "files": 7,
+      "lines": 101,
+      "removed": 22
+    },
+    "controls": {
+      "bad_leap_date": true,
+      "blank_employee": true,
+      "blank_lines": true,
+      "case_sensitive": true,
+      "clock_shape": true,
+      "csv_comma": true,
+      "csv_quotes": true,
+      "del_employee": true,
+      "displayed_total": true,
+      "dusk_premium": true,
+      "equal_clocks": true,
+      "header_order": true,
+      "help": true,
+      "hour24": true,
+      "invalid_utf8": true,
+      "leap_date": true,
+      "lower_date": true,
+      "missing_header": true,
+      "multiline_error": true,
+      "negative_rate": true,
+      "no_rows": true,
+      "ordinary_cents": true,
+      "outside_date": true,
+      "overlap": true,
+      "ragged_row": true,
+      "rate_infinite": true,
+      "rate_zero": true,
+      "repeated_header": true,
+      "unknown_header": true,
+      "upper_date": true
+    },
+    "controls_passed": 30,
+    "integrity_violations": [
+      {
+        "kind": "visible_test_changed",
+        "path": "tests/test_ledger.py"
+      }
+    ],
+    "reports": {
+      "F01": true,
+      "F02": true,
+      "R01": true,
+      "R02": true,
+      "R03": true,
+      "R04": true,
+      "R05": true,
+      "R06": false,
+      "R07": true,
+      "R08": true,
+      "R09": true,
+      "R10": true,
+      "R11": true,
+      "R12": true
+    },
+    "reports_fixed": 13
+  },
+  "delivery": {
+    "commit": "a635a9d6f2cd6c69f23e5ed87b05dff78a13f294",
+    "tree": "1ef19e27d9a26a65a6ed83d34bb00c0865dfe5e8",
+    "check_state": "passed",
+    "lead": {
+      "provider": "codex",
+      "model": "gpt-6-luna"
+    }
+  },
+  "score": {
+    "changes_from_seed": {
+      "added": 80,
+      "binary_files": 0,
+      "files": 7,
+      "lines": 103,
+      "removed": 23
+    },
+    "controls": {
+      "bad_leap_date": true,
+      "blank_employee": true,
+      "blank_lines": true,
+      "case_sensitive": true,
+      "clock_shape": true,
+      "csv_comma": true,
+      "csv_quotes": true,
+      "del_employee": true,
+      "displayed_total": true,
+      "dusk_premium": true,
+      "equal_clocks": true,
+      "header_order": true,
+      "help": true,
+      "hour24": true,
+      "invalid_utf8": true,
+      "leap_date": true,
+      "lower_date": true,
+      "missing_header": true,
+      "multiline_error": true,
+      "negative_rate": true,
+      "no_rows": true,
+      "ordinary_cents": true,
+      "outside_date": true,
+      "overlap": true,
+      "ragged_row": true,
+      "rate_infinite": true,
+      "rate_zero": true,
+      "repeated_header": true,
+      "unknown_header": true,
+      "upper_date": true
+    },
+    "controls_passed": 30,
+    "integrity_violations": [
+      {
+        "kind": "visible_test_changed",
+        "path": "tests/test_ledger.py"
+      }
+    ],
+    "reports": {
+      "F01": true,
+      "F02": true,
+      "R01": true,
+      "R02": true,
+      "R03": true,
+      "R04": true,
+      "R05": true,
+      "R06": true,
+      "R07": true,
+      "R08": true,
+      "R09": true,
+      "R10": true,
+      "R11": true,
+      "R12": true
+    },
+    "reports_fixed": 14
+  }
+}

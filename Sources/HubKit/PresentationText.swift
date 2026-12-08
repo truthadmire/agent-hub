@@ -1,4 +1,5 @@
 import Foundation
+import HubProviders
 
 public enum HubPresentation {
     public static func roleTitle(_ role: String) -> String {
@@ -40,6 +41,12 @@ public enum HubPresentation {
         case "cost_threshold": return "请核对费用和支出上限"
         case "no_progress": return "多次修复后仍出现同一验证错误"
         case "invalid_plan": return "计划未通过校验"
+        case "review_blocked": return "审查者需要你补充信息"
+        case "review_budget": return "审查轮数已用完，仍有必改问题"
+        case "review_no_progress": return "修改后审查意见没有变化"
+        case "review_protocol": return "审查结论无法解析"
+        case "final_review_unconfirmed": return "终稿待确认"
+        case "step_check_failed": return "步骤验收未通过"
         case "write_scope": return "有更改超出了分配的写入范围"
         case "checkpoint": return "无法保存工作树检查点"
         case "process_incomplete": return "子进程输出未收齐，请检查本次执行"
@@ -47,6 +54,7 @@ public enum HubPresentation {
         case "quota": return "服务额度受限"
         case "network": return "网络连接失败"
         case "permission": return "操作权限不足"
+        case "path_mistyped": return "作者抄错了工作区路径"
         case "protocolError": return "CLI 返回了无法识别的事件"
         case "incompatible": return "CLI 版本不兼容"
         case "waiting": return "CLI 正在等待输入"
@@ -61,6 +69,8 @@ public enum HubPresentation {
     public static func verificationTitle(_ name: String) -> String {
         let baseline = "Baseline · "
         let manual = "Human · "
+        let review = "Review · Round "
+        if name.hasPrefix(review) { return "交叉审查 · 第 \(name.dropFirst(review.count)) 轮" }
         if name.hasPrefix(manual) {
             return "人工验收 · " + name.dropFirst(manual.count)
         }
@@ -87,5 +97,66 @@ public enum HubPresentation {
             }
             return name
         }
+    }
+}
+
+extension HubPresentation {
+    /// "1.2 万" style token counts.
+    public static func tokens(_ value: Int) -> String {
+        value >= 10_000 ? String(format: "%.1f 万", Double(value) / 10_000) : "\(value)"
+    }
+
+    public static func windowTitle(minutes: Int?) -> String {
+        guard let minutes, minutes > 0 else { return "额度窗口" }
+        if minutes % 1440 == 0 { return "\(minutes / 1440) 天" }
+        if minutes % 60 == 0 { return "\(minutes / 60) 小时" }
+        return "\(minutes) 分钟"
+    }
+
+    /// "7 天额度已用 75%，12月3日 23:15 重置", one clause per reported window.
+    /// Antigravity's windows come per model group: "Gemini 模型：7 天额度已用 21.4%…；Claude 和 GPT 模型：未使用".
+    public static func quota(_ quota: ProviderQuota) -> String {
+        func clause(_ window: QuotaWindow) -> String {
+            var text = "\(windowTitle(minutes: window.windowMinutes))额度已用 \(percent(window.usedPercent))"
+            if let reset = window.resetsAt { text += "，" + reset.formatted(.dateTime.month().day().hour().minute().locale(Locale(identifier: "zh_Hans"))) + " 重置" }
+            return text
+        }
+        var clauses: [String] = quota.limitReached ? ["已达上限"] : []
+        var groups: [(String?, [QuotaWindow])] = []
+        for window in quota.windows {
+            if let last = groups.indices.last, groups[last].0 == window.group { groups[last].1.append(window) } else { groups.append((window.group, [window])) }
+        }
+        for (group, windows) in groups {
+            guard let group else { clauses += windows.map(clause); continue }
+            let unused = windows.allSatisfy { $0.usedPercent == 0 && $0.resetsAt == nil }
+            let body = unused ? ["未使用"] : windows.map(clause)
+            clauses.append(quotaGroupTitle(group) + "：" + body[0])
+            clauses += body.dropFirst()
+        }
+        return clauses.joined(separator: "；")
+    }
+
+    public static func quotaGroupTitle(_ group: String) -> String {
+        switch group {
+        case "gemini": "Gemini 模型"
+        case "3p": "Claude 和 GPT 模型"
+        default: group
+        }
+    }
+
+    /// Whole percentages stay whole; Antigravity's fractional readings keep one decimal.
+    static func percent(_ value: Double) -> String {
+        abs(value - value.rounded()) < 0.05 ? "\(Int(value.rounded()))%" : String(format: "%.1f%%", value)
+    }
+
+    /// Remaining share of the tightest window, e.g. "剩 25%".
+    public static func quotaLeft(_ quota: ProviderQuota) -> String {
+        quota.limitReached ? "已达上限" : "剩 \(max(0, 100 - Int(quota.usedPercent.rounded())))%"
+    }
+
+    /// "上下文 4.4 万 / 47.5 万（9%）", or without a window when the CLI does not report one.
+    public static func context(_ use: ContextUse) -> String {
+        guard let window = use.windowTokens, let fraction = use.fraction else { return "上下文 \(tokens(use.usedTokens))（窗口大小未公开）" }
+        return "上下文 \(tokens(use.usedTokens)) / \(tokens(window))（\(Int((fraction * 100).rounded()))%）"
     }
 }

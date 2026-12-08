@@ -1,0 +1,358 @@
+{
+ "repairCount": 0,
+ "elapsedSeconds": 302.57934498786926,
+ "workspace": {
+  "path": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/f7694cea-66a3-43c4-98ca-bbb4ada8b047",
+  "branch": "agent-hub/f7694cea-66a3-43c4-98ca-bbb4ada8b047/task",
+  "baseCommit": "85624ef5e2ce799f52a84716bb0ae09e096bd983",
+  "snapshot": "b6b38958086b2b584835b91d838260d4a49c793e",
+  "id": "F7694CEA-66A3-43C4-98CA-BBB4ADA8B047"
+ },
+ "state": "completed",
+ "requirementRevision": 1,
+ "title": "修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。",
+ "id": "F7694CEA-66A3-43C4-98CA-BBB4ADA8B047",
+ "plan": {
+  "checks": [
+   "在整合后的工作树中运行已配置或自动识别的项目检查。"
+  ],
+  "items": [
+   {
+    "inputs": [
+     "修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。"
+    ],
+    "readScope": [
+     "."
+    ],
+    "role": "lead",
+    "dependencies": [],
+    "deliverables": [
+     "在任务工作树中完成所需更改，列出实际修改的文件和执行的检查。",
+     "把规格或验收标准里的关键边界（区间开闭、跨日、舍入、编码与空输入等）写成可判定的测试，只新增，不删除或改弱已有测试。"
+    ],
+    "workspace": {
+     "path": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/f054ede2-3dba-4f3c-bdb2-c1e1a3416e39",
+     "branch": "agent-hub/f7694cea-66a3-43c4-98ca-bbb4ada8b047/attempt-f054ede2-3dba-4f3c-bdb2-c1e1a3416e39",
+     "baseCommit": "85624ef5e2ce799f52a84716bb0ae09e096bd983",
+     "snapshot": "b6b38958086b2b584835b91d838260d4a49c793e",
+     "id": "F054EDE2-3DBA-4F3C-BDB2-C1E1A3416E39"
+    },
+    "provider": "antigravity",
+    "writeScope": [
+     "."
+    ],
+    "state": "integrated",
+    "id": "implementation",
+    "title": "修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。"
+   }
+  ],
+  "interfaces": [],
+  "revision": 1,
+  "requirementRevision": 1,
+  "acceptance": [],
+  "questions": [],
+  "goal": "修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。"
+ },
+ "selectedBaseCommit": "85624ef5e2ce799f52a84716bb0ae09e096bd983",
+ "reviewerRevises": false,
+ "priority": 0,
+ "goal": "修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。",
+ "handoffs": [
+  {
+   "issues": [],
+   "fromAttemptID": "F054EDE2-3DBA-4F3C-BDB2-C1E1A3416E39",
+   "verificationIDs": [
+    "A1BD74D0-AFF6-4F61-A7A8-D2B9CD23D8F1"
+   ],
+   "planRevision": 1,
+   "remaining": [],
+   "decisions": [],
+   "completed": [
+    "implementation"
+   ],
+   "interfaces": [],
+   "requirementRevision": 1,
+   "nextAction": "执行后续依赖项，或验证已整合的结果。",
+   "goal": "修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。",
+   "workspace": {
+    "path": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/f054ede2-3dba-4f3c-bdb2-c1e1a3416e39",
+    "branch": "agent-hub/f7694cea-66a3-43c4-98ca-bbb4ada8b047/attempt-f054ede2-3dba-4f3c-bdb2-c1e1a3416e39",
+    "baseCommit": "85624ef5e2ce799f52a84716bb0ae09e096bd983",
+    "snapshot": "b6b38958086b2b584835b91d838260d4a49c793e",
+    "id": "F054EDE2-3DBA-4F3C-BDB2-C1E1A3416E39"
+   },
+   "artifactIDs": [
+    "C10207E6-124D-456B-8D86-C72305664154"
+   ],
+   "createdAt": 817705071.412857,
+   "id": "AD7AB6B3-7D3A-4A90-8D4F-DCB7D4962354"
+  }
+ ],
+ "originalGoal": "修复 ISSUE.md 中列出的全部问题，并实现其中两项需求。所有行为以 docs/SPEC.md 为准。保留原有测试及规格，保持测试通过，为修复补充测试。仅使用 Python 标准库。保持 ISSUE.md 不变。只在当前实验工作树中操作。",
+ "verifications": [
+  {
+   "directory": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/bb066229-90c7-4050-a042-3ca073467b78",
+   "evidence": "\n....................EEFFF\n======================================================================\nERROR: test_overnight_submission (test_ledger.PublicReports.test_overnight_submission)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/bb066229-90c7-4050-a042-3ca073467b78/payroll/ingest.py\", line 192, in iter_shifts\n    yield shift_from_fields(fields, line)\n          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/bb066229-90c7-4050-a042-3ca073467b78/payroll/ingest.py\", line 148, in shift_from_fields\n    return Shift(employee, start, end, rate(fields[\"rate\"]), line)\n  File \"<string>\", line 8, in __init__\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/bb066229-90c7-4050-a042-3ca073467b78/payroll/model.py\", line 129, in __post_init__\n    raise LedgerError(\"end must follow start\")\npayroll.model.LedgerError: end must follow start\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/bb066229-90c7-4050-a042-3ca073467b78/tests/test_ledger.py\", line 28, in test_overnight_submission\n    self.assertEqual(parse(\"Lee,2026-11-23,23:00,01:00,12\\n\")[0].minutes, 120)\n                     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/bb066229-90c7-4050-a042-3ca073467b78/tests/test_ledger.py\", line 20, in parse\n    return shifts_from_csv(io.StringIO(HEADER + text))\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/bb066229-90c7-4050-a042-3ca073467b78/payroll/ingest.py\", line 199, in shifts_from_csv\n    return list(iter_shifts(stream))\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/bb066229-90c7-4050-a042-3ca073467b78/payroll/ingest.py\", line 194, in iter_shifts\n    raise LedgerError(f\"line {line}: {error}\") from error\npayroll.model.LedgerError: line 2: end must follow start\n\n======================================================================\nERROR: test_parallel_employees (test_ledger.PublicReports.test_parallel_employees)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/bb066229-90c7-4050-a042-3ca073467b78/tests/test_ledger.py\", line 36, in test_parallel_employees\n    self.assertEqual(len(make_report(shifts).rows), 2)\n                         ~~~~~~~~~~~^^^^^^^^\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/bb066229-90c7-4050-a042-3ca073467b78/payroll/engine.py\", line 129, in make_report\n    return summarize(rows_from_shifts(shifts))\n                     ~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/bb066229-90c7-4050-a042-3ca073467b78/payroll/engine.py\", line 102, in rows_from_shifts\n    reject_overlaps(shifts)\n    ~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/bb066229-90c7-4050-a042-3ca073467b78/payroll/engine.py\", line 85, in reject_overlaps\n    raise LedgerError(f\"line {shift.line}: overlaps shift on line {previous.line}\")\npayroll.model.LedgerError: line 3: overlaps shift on line 2\n\n======================================================================\nFAIL: test_rejects_scientific_rate (test_ledger.PublicReports.test_rejects_scientific_rate)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/bb066229-90c7-4050-a042-3ca073467b78/tests/test_ledger.py\", line 39, in test_rejects_scientific_rate\n    with self.assertRaises(LedgerError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: LedgerError not raised\n\n======================================================================\nFAIL: test_sheet_identity (test_ledger.PublicReports.test_sheet_identity)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/bb066229-90c7-4050-a042-3ca073467b78/tests/test_ledger.py\", line 25, in test_sheet_identity\n    self.assertEqual(parse(\"  Lee  ,2026-11-23,08:00,09:00,12\\n\")[0].employee, \"Lee\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '  Lee  ' != 'Lee'\n-   Lee  \n+ Lee\n\n\n======================================================================\nFAIL: test_week_label (test_ledger.PublicReports.test_week_label)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/bb066229-90c7-4050-a042-3ca073467b78/tests/test_ledger.py\", line 32, in test_week_label\n    self.assertEqual(make_report(shift).rows[0].week, date(2026, 11, 23))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: datetime.date(2026, 11, 22) != datetime.date(2026, 11, 23)\n\n----------------------------------------------------------------------\nRan 25 tests in 0.003s\n\nFAILED (failures=3, errors=2)\n",
+   "environment": "版本26.6.2（版号25G83） · /Library/Frameworks/Python.framework/Versions/3.14/bin/python3 · Python 3.14.2 · 源代码树 9b6555c98a8628da7454750130f0742c3263297a → 9b6555c98a8628da7454750130f0742c3263297a",
+   "reason": "命令退出码为 1。",
+   "endedAt": 817704779.620031,
+   "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests"
+   ],
+   "name": "Baseline · Check 1 · python3",
+   "requirementRevision": 1,
+   "state": "failed",
+   "snapshot": "85624ef5e2ce799f52a84716bb0ae09e096bd983",
+   "required": false,
+   "exitCode": 1,
+   "id": "A1BD74D0-AFF6-4F61-A7A8-D2B9CD23D8F1",
+   "startedAt": 817704779.474582,
+   "snapshotAfter": "85624ef5e2ce799f52a84716bb0ae09e096bd983"
+  },
+  {
+   "directory": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/f7694cea-66a3-43c4-98ca-bbb4ada8b047",
+   "evidence": "\n............................................\n----------------------------------------------------------------------\nRan 44 tests in 0.135s\n\nOK\n",
+   "environment": "版本26.6.2（版号25G83） · /Library/Frameworks/Python.framework/Versions/3.14/bin/python3 · Python 3.14.2 · 源代码树 b09aa0d1a0902ece0e6e0ee29ed0ae8ec462286a → b09aa0d1a0902ece0e6e0ee29ed0ae8ec462286a",
+   "endedAt": 817705073.529434,
+   "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests"
+   ],
+   "name": "Check 1 · python3",
+   "requirementRevision": 1,
+   "state": "passed",
+   "snapshot": "b6b38958086b2b584835b91d838260d4a49c793e",
+   "required": true,
+   "exitCode": 0,
+   "id": "9C3C6B79-73EC-4C09-8850-2C8B6B0096D3",
+   "startedAt": 817705072.962545,
+   "snapshotAfter": "b6b38958086b2b584835b91d838260d4a49c793e"
+  }
+ ],
+ "decisions": [],
+ "artifacts": [
+  {
+   "createdAt": 817705071.410391,
+   "kind": "patch",
+   "snapshot": "b6b38958086b2b584835b91d838260d4a49c793e",
+   "path": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T//agenthub-ui.inapp.JCeP/data/Managed/results/F7694CEA-66A3-43C4-98CA-BBB4ADA8B047/b6b38958086b2b584835b91d838260d4a49c793e.patch",
+   "id": "C10207E6-124D-456B-8D86-C72305664154",
+   "title": "整合差异 · 8 个文件"
+  }
+ ],
+ "projectID": "bc2bb89238788a7730dedfd06723559573c04b9393fc65ff5b46dadb18da415d",
+ "crossReview": true,
+ "isArchived": false,
+ "attempts": [
+  {
+   "provider": "antigravity",
+   "processGroup": 90918,
+   "planRevision": 1,
+   "state": "succeeded",
+   "model": "gemini-4-hydrogen-high",
+   "usageObservedAt": 817705068.951219,
+   "generation": 1,
+   "configuration": {
+    "maxSeconds": 3600,
+    "maxRepairs": 2,
+    "verificationCommands": [
+     [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests"
+     ]
+    ],
+    "disabledProviders": [],
+    "roles": {
+     "backend": "codex",
+     "frontend": "antigravity",
+     "lead": "antigravity",
+     "test": "dsh",
+     "review": "codex"
+    },
+    "allowedFallbacks": [],
+    "paidProviders": [],
+    "enabledRoles": [
+     "lead",
+     "frontend",
+     "backend",
+     "test",
+     "review"
+    ],
+    "executableOverrides": {},
+    "models": {
+     "lead": "gemini-4-hydrogen-high"
+    },
+    "maxAttempts": 12,
+    "maxConcurrent": 2,
+    "providerConcurrency": {},
+    "maxRetries": 2
+   },
+   "id": "F054EDE2-3DBA-4F3C-BDB2-C1E1A3416E39",
+   "changedPaths": [
+    "payroll/calendar.py",
+    "payroll/cli.py",
+    "payroll/engine.py",
+    "payroll/ingest.py",
+    "payroll/model.py",
+    "payroll/policy.py",
+    "payroll/report.py",
+    "tests/test_ledger.py"
+   ],
+   "workspace": {
+    "snapshot": "b6b38958086b2b584835b91d838260d4a49c793e",
+    "path": "/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/f054ede2-3dba-4f3c-bdb2-c1e1a3416e39",
+    "branch": "agent-hub/f7694cea-66a3-43c4-98ca-bbb4ada8b047/attempt-f054ede2-3dba-4f3c-bdb2-c1e1a3416e39",
+    "baseCommit": "85624ef5e2ce799f52a84716bb0ae09e096bd983",
+    "id": "F054EDE2-3DBA-4F3C-BDB2-C1E1A3416E39"
+   },
+   "processIdentity": "eyJ3b3JraW5nRGlyZWN0b3J5IjoiXC92YXJcL2ZvbGRlcnNcL2h6XC94cXp0cGQ3MTB6NWcxY2p4Y3RtMHhnam0wMDAwZ3BcL1RcL2FnZW50aHViLXVpLmluYXBwLkpDZVBcL2RhdGFcL01hbmFnZWRcL3dvcmt0cmVlc1wvZjA1NGVkZTItM2RiYS00ZjNjLWJkYjItYzFlMWEzNDE2ZTM5IiwicHJvY2Vzc0dyb3VwIjo5MDkxOCwic3RhcnRNaWNyb3NlY29uZHMiOjU2OTMxNywiYm9vdFNlc3Npb24iOiI2NEQxRDEyMy00RjU2LTQ5NTMtODQ2Ny04RUM5MDI2MEEzNDMiLCJ1c2VySUQiOjUwMiwia2VybmVsRXhlY3V0YWJsZVBhdGgiOiJcL1VzZXJzXC9qYXNvbmNoZW5cLy5sb2NhbFwvYmluXC9hZ3kiLCJwaWQiOjkwOTE5LCJzdGFydFNlY29uZHMiOjE3OTYwMTE5ODAsImV4ZWN1dGFibGVQYXRoIjoiXC9Vc2Vyc1wvamFzb25jaGVuXC8ubG9jYWxcL2JpblwvYWd5In0=",
+   "pid": 90919,
+   "startedAt": 817704780.014241,
+   "executable": "/Users/user/.local/bin/agy",
+   "inputTokens": 98083,
+   "itemID": "implementation",
+   "processStartedAt": 817704780.5693171,
+   "endedAt": 817705068.951217,
+   "context": {
+    "usedTokens": 84915
+   },
+   "outputTokens": 43409,
+   "usageSource": "CLI 报告的 Token 用量",
+   "integratedCommit": "b6b38958086b2b584835b91d838260d4a49c793e",
+   "summary": "已按照 [docs/SPEC.md](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/f054ede2-3dba-4f3c-bdb2-c1e1a3416e39/docs/SPEC.md) 修复了 [ISSUE.md](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/f054ede2-3dba-4f3c-bdb2-c1e1a3416e39/ISSUE.md) 中的全部 12 项问题（R01–R12）并实现了 2 项新需求（F01、F02），仅使用 Python 标准库，且未修改 `ISSUE.md` 与 `docs/SPEC.md`。\n\n### 实际修改的文件\n\n1. **[payroll/ingest.py](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/f054ede2-3dba-4f3c-bdb2-c1e1a3416e39/payroll/ingest.py)**\n   - **R01**：在 `read_file` 中使用 `utf-8-sig` 接受可选 UTF-8 BOM；在 `employee_id` 与 `shift_from_fields` 中对数据字段（含员工 ID）去除首尾空白，且在裁剪后检查控制字符（U+0000–U+001F、U+007F），保留不裁剪表头的要求。\n   - **R02**：在 `shift_from_fields` 中支持跨午夜班次（`end < start` 时归入次日，时钟相等报错）。\n   - **R12**：在 `rate` 中启用 `RATE_PATTERN.fullmatch` 严格校验时薪格式，拒绝科学计数法、正负号、前导/尾随小数点等非法格式，同时允许前导零与最多 5 位整数、4 位小数且必须为正数。\n2. **[payroll/model.py](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/f054ede2-3dba-4f3c-bdb2-c1e1a3416e39/payroll/model.py)**\n   - **R02**：移除 `Shift.__post_init__` 中禁止跨日班次的检查，保留 `end > start` 及分钟边界校验。\n3. **[payroll/calendar.py](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/f054ede2-3dba-4f3c-bdb2-c1e1a3416e39/payroll/calendar.py)**\n   - **R03 / R04**：将 `WEEK_START` 改为 `MONDAY`（0）；在 `split_shift` 中按各分段自身的 `start.date()` 计算所属周起始日 `week_start(start.date())`。\n   - **R06**：将 `NIGHT_END` 从 `7 * 60` 修正为 `6 * 60`，使夜间时段为 `[00:00, 06:00)` 与 `[22:00, 24:00)`。\n4. **[payroll/policy.py](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/f054ede2-3dba-4f3c-bdb2-c1e1a3416e39/payroll/policy.py)**\n   - **R05**：将 `rounded_cents` 修正为半偶舍入（banker's rounding）。\n   - **R07**：将每周常规工时上限 `REGULAR_ALLOWANCE` 从 `2399` 修正为 `2400`。\n5. **[payroll/engine.py](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/f054ede2-3dba-4f3c-bdb2-c1e1a3416e39/payroll/engine.py)**\n   - **R04 / R05 / R08**：`Week.add` 改为累加精确 `Fraction` 金额而非逐段舍入，且使用分段所属源班次时薪 `segment.shift.rate`；`rows_from_shifts` 使用 `segment.week` 分桶。\n   - **R09**：`reject_overlaps` 改为按 `shift.employee` 分组检测，并使用半开区间重叠条件 `shift.start < previous.end`，允许不同员工同时工作与同一员工无缝衔接班次，同时捕获跨日重叠。\n   - **R10 / R11**：`summarize` 改为按 `(row.employee, row.week)` 升序排序，并独立累加 `row.minutes`（包含加班与夜间分钟）及各行展示美分 `row.cents`。\n   - **F01**：`make_report` 增加可选 `employee: str | None = None` 参数，在全量校验与分配后再按精确区分大小写的员工 ID 过滤并汇总。\n6. **[payroll/report.py](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/f054ede2-3dba-4f3c-bdb2-c1e1a3416e39/payroll/report.py)**\n   - **F02**：新增 `report_payload` 与 `as_json`，输出含 `rows` 与 `totals` 的 JSON（带末尾换行符）。\n7. **[payroll/cli.py](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/f054ede2-3dba-4f3c-bdb2-c1e1a3416e39/payroll/cli.py)**\n   - **R01 / F01 / F02**：`read_input` 标准输入解码改为 `utf-8-sig`；在 `argument_parser` 中新增 `--employee` 与 `--format`（`text`/`json`，不支持的格式触发 exit 2 CLI 错误）。\n8. **[tests/test_ledger.py](file:///private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-ui.inapp.JCeP/data/Managed/worktrees/f054ede2-3dba-4f3c-bdb2-c1e1a3416e39/tests/test_ledger.py)**\n   - 完整保留原有 25 个测试，新增 `IngestBoundaries`、`CalculationBoundaries` 和 `CliAndFormats` 测试类覆盖关键边界（UTF-8 BOM 与非法编码、空输入与表头不裁剪、控制字符、跨午夜与跨周边界、6:00 黎明边界、2400 分钟加班边界、半偶舍入与精确累加、区间开闭与跨日重叠、员工过滤顺序与 JSON 格式等）。\n\n### 执行的检查与结果\n\n- 单元测试：`python3 -m unittest discover -s tests -v` — **44 个测试全部通过**（`Ran 44 tests in 0.121s - OK`）。\n- 模块 Doctest：对 `payroll.{model,ingest,calendar,policy,engine,report,cli}` 运行 `doctest.testmod` — **94 个 doctest 全部通过**（`failed=0`）。\n- `git diff -- ISSUE.md docs/SPEC.md` — 无输出，确认未改动需求与规格文件。\n\n### 遗留问题\n\n- 无。\n",
+   "requirementRevision": 1,
+   "providerSessionID": "199844df-0ed8-406c-be72-b18f41279c38",
+   "quota": {
+    "observedAt": 817705068.942018,
+    "windows": [
+     {
+      "resetsAt": 818003730,
+      "windowMinutes": 10080,
+      "group": "gemini",
+      "usedPercent": 22.717958688735962
+     },
+     {
+      "usedPercent": 5.425447225570679,
+      "windowMinutes": 300,
+      "resetsAt": 817711574,
+      "group": "gemini"
+     },
+     {
+      "usedPercent": 0,
+      "group": "3p",
+      "windowMinutes": 10080
+     },
+     {
+      "usedPercent": 0,
+      "group": "3p",
+      "windowMinutes": 300
+     }
+    ],
+    "provider": "antigravity",
+    "limitReached": false
+   },
+   "role": "lead"
+  }
+ ],
+ "acceptance": [],
+ "strategy": {
+  "escalationModel": "gpt-6.2-astra",
+  "skipsPlanning": true,
+  "authorProvider": "antigravity",
+  "reasons": [
+   "两家额度都有余量，按到重置前平均每天可用的额度比较：Codex 剩 100%，6.9 天后重置（每天约 14%）；Antigravity 剩 78%，3.5 天后重置（每天约 22%）。作者用余量更宽的 Antigravity，另一家留着。",
+   "作者用 Hydrogen High：第 3 阶段代码任务 2 篇都是 14/14，约 0.53 美元/篇。",
+   "跳过规划，一人写完：第 3 阶段规划拆成 5 项，得分与 Sol 单写相同（14/14），成本约为 2 倍，还要人工验收。",
+   "不做模型审查：项目有命令检查，失败时交回作者修复。第 3 阶段 Hydrogen 满分稿再加 Astra 审查，每篇多花 4.9 到 11 credits，得分不变。",
+   "要求作者把规格里的关键边界写成测试：第 3 阶段 Luna 一篇可见测试全过，仍漏了 06:00 夜班边界。",
+   "检查修复用完仍不通过时，升级一次：Astra 审查并直接改定。第 3 阶段 K3 用这个办法追回漏项且没有回归，每篇约多 10 credits。",
+   "额度：Codex 7 天额度已用 0%，12月7日 10:01 重置；Antigravity Gemini 模型：7 天额度已用 22.3%，12月3日 23:15 重置；5 小时额度已用 3.6%，11月30日 14:06 重置。用到 90% 以上或报额度受限时，作者改用另一家；两家都读到额度时，按到重置前每天可用的余量轮换。一次 Sol 代码任务实测不到 1 个百分点。"
+  ],
+  "summary": "Hydrogen High 写（Antigravity） · 不审查 · 跳过规划 · 修不好再请 Astra",
+  "escalationProvider": "codex",
+  "source": "auto",
+  "authorModel": "gemini-4-hydrogen-high",
+  "decidedAt": 817704771.929016,
+  "reviewerRevises": false,
+  "boundaryTests": true,
+  "authorTier": "economy",
+  "reviewRounds": 0,
+  "workMode": "code"
+ },
+ "runtimeConfig": {
+  "allowedFallbacks": [],
+  "providerConcurrency": {},
+  "executableOverrides": {},
+  "paidProviders": [],
+  "maxRepairs": 2,
+  "models": {
+   "lead": "gemini-4-hydrogen-high"
+  },
+  "maxAttempts": 12,
+  "disabledProviders": [],
+  "enabledRoles": [
+   "lead",
+   "frontend",
+   "backend",
+   "test",
+   "review"
+  ],
+  "maxSeconds": 3600,
+  "maxConcurrent": 2,
+  "verificationCommands": [
+   [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests"
+   ]
+  ],
+  "roles": {
+   "backend": "codex",
+   "lead": "antigravity",
+   "review": "codex",
+   "test": "dsh",
+   "frontend": "antigravity"
+  },
+  "maxRetries": 2
+ },
+ "switchCount": 0,
+ "overrides": {
+  "providerConcurrency": {},
+  "models": {
+   "lead": "gemini-4-hydrogen-high"
+  },
+  "executableOverrides": {},
+  "roles": {
+   "lead": "antigravity"
+  }
+ },
+ "retryCount": 0,
+ "includeUncommitted": false,
+ "planRevision": 1,
+ "phase": "verifying",
+ "generation": 1,
+ "reviewRounds": 0,
+ "createdAt": 817704771.92865,
+ "updatedAt": 817705075.094356,
+ "summary": "共更改 8 个文件，完成验收 1 项（其中 0 项已豁免）。结果保存在 agent-hub/f7694cea-66a3-43c4-98ca-bbb4ada8b047/task 分支。"
+}

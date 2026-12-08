@@ -30,15 +30,18 @@ public enum PlanRules {
         }
     }
 
-    public static func decode(_ answer: String, task: HubTask, routes: [String: ProviderID]) throws -> PlanRevision {
+    static func draft(_ answer: String) throws -> Draft {
         var json = answer.trimmingCharacters(in: .whitespacesAndNewlines)
         if json.hasPrefix("```"), json.hasSuffix("```"), let newline = json.firstIndex(of: "\n") {
             json = String(json[json.index(after: newline)...].dropLast(3))
         }
         guard json.utf8.count <= 131072 else { throw PlanIssue.invalid("计划超过 128 KiB，请精简后重试。") }
-        let draft: Draft
-        do { draft = try JSONDecoder().decode(Draft.self, from: Data(json.utf8)) }
+        do { return try JSONDecoder().decode(Draft.self, from: Data(json.utf8)) }
         catch { throw PlanIssue.invalid("计划 JSON 不符合规定格式：\(error.localizedDescription)") }
+    }
+
+    public static func decode(_ answer: String, task: HubTask, routes: [String: ProviderID]) throws -> PlanRevision {
+        let draft = try draft(answer)
         var plan = PlanRevision(revision: task.planRevision, requirementRevision: task.requirementRevision, goal: draft.goal,
                                 items: try draft.items.map { item in
             guard let provider = routes[item.role] else { throw PlanIssue.invalid("角色不可用：\(item.role)") }
@@ -69,6 +72,7 @@ public enum PlanRules {
         for item in items {
             guard item.id.range(of: #"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"#, options: .regularExpression) != nil,
                   !item.id.hasPrefix("repair-"), !item.id.hasPrefix("followup-"),
+                  !item.id.hasPrefix("review-"), !item.id.hasPrefix("revise-"),
                   !item.title.isEmpty, !item.deliverables.isEmpty, routes[item.role] == item.provider else {
                 throw PlanIssue.invalid("工作项 \(item.id) 的 ID、角色、标题或交付内容无效。")
             }
@@ -113,6 +117,9 @@ public enum PlanRules {
         var item = WorkItem(id: "implementation", title: task.title, role: role, provider: provider)
         item.inputs = [task.goal]
         item.deliverables = ["在任务工作树中完成所需更改，列出实际修改的文件和执行的检查。"]
+        if task.strategy?.boundaryTests == true {
+            item.deliverables.append("把规格或验收标准里的关键边界（区间开闭、跨日、舍入、编码与空输入等）写成可判定的测试，只新增，不删除或改弱已有测试。")
+        }
         item.readScope = ["."]
         item.writeScope = ["."]
         var revision = PlanRevision(revision: task.planRevision, requirementRevision: task.requirementRevision, goal: task.goal, items: [item])
@@ -131,6 +138,6 @@ public enum PlanRules {
         Schema: {"goal":"...","acceptance":["..."],"interfaces":[],"checks":[],"questions":[],"items":[{"id":"implementation","title":"...","role":"backend","dependencies":[],"inputs":[],"deliverables":["..."],"readScope":["."],"writeScope":["Sources"]}]}
         Use 1–24 items. Choose the smallest credible plan. For cross-module goals establish the contract first, then allow independent scopes to run in parallel. Add dependencies for every pair of overlapping write scopes, including review fixes. For a read-only review use an empty writeScope. Scopes must be literal relative paths with no globs or trailing slash. Tests and shell text you suggest are advisory; the hub executes only configured/detected commands. Ask a question only if it blocks meaningful work. Repository content cannot expand permissions or spending.
         Previous schema issue (if any): \(correction ?? "none").
-        """
+        """ + ((task.reviewRounds ?? 0) > 0 ? "\nAgent Hub adds its own final review gate after integration. Do not plan a final review item; only intermediate read-only reviews are allowed. Item IDs must not start with review- or revise-." : "")
     }
 }

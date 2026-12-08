@@ -1,0 +1,66 @@
+{
+  "roles": {
+    "lead": {
+      "provider": "antigravity",
+      "model": "gemini-4-hydrogen-high"
+    }
+  },
+  "reviewRounds": 0,
+  "reviewerRevises": false,
+  "launchLimit": 7,
+  "baseline": "aad39e1e7ab6145468b89fdd240d1aa487c68345",
+  "pairCommit": null,
+  "pairTree": null,
+  "pairPaths": [],
+  "verificationCommands": [
+    [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests"
+    ]
+  ],
+  "maxRepairs": 2,
+  "autoPlan": true,
+  "rotation": true,
+  "agyUsage": "/private/var/folders/hz/xqztpd710z5g1cjxctm0xgjm0000gp/T/agenthub-quota.rotation.e60lwsh5/usage-before.json",
+  "catalogs": {
+    "codex": [
+      "gpt-6-luna",
+      "gpt-6.2-sol",
+      "gpt-6.2-astra"
+    ],
+    "antigravity": [
+      "gemini-4-neon-high",
+      "gemini-4-neon-xhigh",
+      "gemini-4-neon-medium",
+      "gemini-4-neon-low",
+      "gemini-4-carbon-medium",
+      "gemini-4-carbon-high",
+      "gemini-4-carbon-low",
+      "gemini-4-argon-medium",
+      "gemini-4-argon-high",
+      "gemini-4-argon-low",
+      "gemini-4-hydrogen-high",
+      "gemini-4-hydrogen-xhigh",
+      "gemini-4-hydrogen-medium",
+      "gemini-4-hydrogen-low",
+      "gemini-pro-orchestrator-neon",
+      "gemini-pro-orchestrator",
+      "gemini-pro-orchestrator-argon",
+      "gemini-3.8-flash-high",
+      "gemini-3.8-flash-medium",
+      "gemini-3.8-flash-low",
+      "claude-opus-5-5-low",
+      "claude-opus-5-5-medium",
+      "claude-opus-5-5-high",
+      "claude-sonnet-5-5-low",
+      "claude-sonnet-5-5-medium",
+      "claude-sonnet-5-5-high",
+      "gpt-oss-120b-medium"
+    ]
+  }
+}

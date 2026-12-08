@@ -1,0 +1,5 @@
+variant,avg_wer
+GatedLoRA (full),27.0
+w/o gate,28.3
+w/o rank schedule,27.6
+fixed rank 4,27.9

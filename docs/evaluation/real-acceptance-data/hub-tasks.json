@@ -1,0 +1,365 @@
+[
+ {
+  "id": "C945DDB9-C8DF-4687-A710-5A628C6AEF3D",
+  "state": "needs_user",
+  "attention": "manual_acceptance",
+  "strategy": {
+   "boundaryTests": true,
+   "decidedAt": 817734832.133192,
+   "workMode": "code",
+   "reviewerRevises": false,
+   "source": "auto",
+   "reviewRounds": 0,
+   "reasons": [
+    "两家额度都有余量，按到重置前平均每天可用的额度比较：Codex 剩 77%，6.6 天后重置（每天约 12%）；Antigravity 剩 75%，3.1 天后重置（每天约 24%）。作者用余量更宽的 Antigravity，另一家留着。",
+    "作者用 Hydrogen High：第 3 阶段代码任务 2 篇都是 14/14，约 0.53 美元/篇。",
+    "跳过规划，一人写完：第 3 阶段规划拆成 5 项，得分与 Sol 单写相同（14/14），成本约为 2 倍，还要人工验收。",
+    "不做模型审查。没有检测到项目检查命令，数据不足，保守默认；建议在项目设置里配置检查命令。",
+    "要求作者把规格里的关键边界写成测试：第 3 阶段 Luna 一篇可见测试全过，仍漏了 06:00 夜班边界。",
+    "额度：Codex 7 天额度已用 23%，12月7日 10:01 重置；Antigravity Gemini 模型：7 天额度已用 25%，12月3日 23:15 重置；5 小时额度已用 0%，12月1日 01:06 重置。用到 90% 以上或报额度受限时，作者改用另一家；两家都读到额度时，按到重置前每天可用的余量轮换。一次 Sol 代码任务实测不到 1 个百分点。"
+   ],
+   "skipsPlanning": true,
+   "authorModel": "gemini-4-hydrogen-high",
+   "authorProvider": "antigravity",
+   "authorTier": "economy",
+   "summary": "Hydrogen High 写（Antigravity） · 不审查 · 跳过规划"
+  },
+  "attempts": [
+   {
+    "id": "4F89AA74-4A5D-49A3-AFC6-F5F53645CBC4",
+    "provider": "antigravity",
+    "model": "gemini-4-hydrogen-high",
+    "state": "succeeded",
+    "inputTokens": 97059,
+    "outputTokens": 35570,
+    "context": {
+     "usedTokens": 72504
+    },
+    "quota": {
+     "observedAt": 817735091.760042,
+     "windows": [
+      {
+       "usedPercent": 26.00657343864441,
+       "group": "gemini",
+       "resetsAt": 818003730,
+       "windowMinutes": 10080
+      },
+      {
+       "usedPercent": 2.0066678524017334,
+       "group": "gemini",
+       "resetsAt": 817751199,
+       "windowMinutes": 300
+      },
+      {
+       "group": "3p",
+       "usedPercent": 0,
+       "windowMinutes": 10080
+      },
+      {
+       "group": "3p",
+       "usedPercent": 0,
+       "windowMinutes": 300
+      }
+     ],
+     "provider": "antigravity",
+     "limitReached": false
+    },
+    "startedAt": 817734838.431109,
+    "endedAt": 817735091.766615,
+    "changedPaths": [
+     "paper/refs.bib",
+     "paper/sections/abstract.tex",
+     "paper/sections/discussion.tex",
+     "paper/sections/experiments.tex",
+     "paper/sections/introduction.tex",
+     "paper/sections/related.tex",
+     "response.md"
+    ],
+    "integratedCommit": "877861dc9eeaac2480b52b920e901340a6df330a"
+   }
+  ],
+  "verifications": [
+   {
+    "name": "Human · 对照任务目标检查交付结果",
+    "state": "not_run"
+   }
+  ]
+ },
+ {
+  "id": "B3BB8E21-8E1C-4A59-A2AD-A1D06518AF66",
+  "state": "completed",
+  "attention": null,
+  "strategy": {
+   "authorProvider": "antigravity",
+   "reviewRounds": 0,
+   "reviewerRevises": false,
+   "authorTier": "economy",
+   "reasons": [
+    "两家额度都有余量，按到重置前平均每天可用的额度比较：Codex 剩 73%，6.5 天后重置（每天约 11%）；Antigravity 剩 75%，3.1 天后重置（每天约 24%）。作者用余量更宽的 Antigravity，另一家留着。",
+    "作者用 Hydrogen High：第 3 阶段代码任务 2 篇都是 14/14，约 0.53 美元/篇。",
+    "跳过规划，一人写完：第 3 阶段规划拆成 5 项，得分与 Sol 单写相同（14/14），成本约为 2 倍，还要人工验收。",
+    "不做模型审查：项目有命令检查，失败时交回作者修复。第 3 阶段 Hydrogen 满分稿再加 Astra 审查，每篇多花 4.9 到 11 credits，得分不变。",
+    "要求作者把规格里的关键边界写成测试：第 3 阶段 Luna 一篇可见测试全过，仍漏了 06:00 夜班边界。",
+    "检查修复用完仍不通过时，升级一次：Astra 审查并直接改定。第 3 阶段 K3 用这个办法追回漏项且没有回归，每篇约多 10 credits。",
+    "额度：Codex 7 天额度已用 27%，12月7日 10:01 重置；Antigravity Gemini 模型：7 天额度已用 25.4%，12月3日 23:15 重置；5 小时额度已用 1.6%，12月1日 01:06 重置。用到 90% 以上或报额度受限时，作者改用另一家；两家都读到额度时，按到重置前每天可用的余量轮换。一次 Sol 代码任务实测不到 1 个百分点。"
+   ],
+   "summary": "Hydrogen High 写（Antigravity） · 不审查 · 跳过规划 · 修不好再请 Astra",
+   "boundaryTests": true,
+   "workMode": "code",
+   "escalationProvider": "codex",
+   "skipsPlanning": true,
+   "escalationModel": "gpt-6.2-astra",
+   "authorModel": "gemini-4-hydrogen-high",
+   "source": "auto",
+   "decidedAt": 817736112.187501
+  },
+  "attempts": [
+   {
+    "id": "DC356AC5-8E96-43D9-AAC9-0F5654935998",
+    "provider": "antigravity",
+    "model": "gemini-4-hydrogen-high",
+    "state": "succeeded",
+    "inputTokens": 68584,
+    "outputTokens": 32612,
+    "context": {
+     "usedTokens": 56833
+    },
+    "quota": {
+     "provider": "antigravity",
+     "observedAt": 817736340.483853,
+     "limitReached": false,
+     "windows": [
+      {
+       "usedPercent": 26.00657343864441,
+       "resetsAt": 818003730,
+       "group": "gemini",
+       "windowMinutes": 10080
+      },
+      {
+       "windowMinutes": 300,
+       "usedPercent": 3.006666898727417,
+       "resetsAt": 817751199,
+       "group": "gemini"
+      },
+      {
+       "windowMinutes": 10080,
+       "usedPercent": 0,
+       "group": "3p"
+      },
+      {
+       "windowMinutes": 300,
+       "usedPercent": 0,
+       "group": "3p"
+      }
+     ]
+    },
+    "startedAt": 817736119.545583,
+    "endedAt": 817736340.496274,
+    "changedPaths": [
+     "CHANGELOG.md",
+     "README.md",
+     "tests/test_migration.py",
+     "tests/test_pricing.py",
+     "tests/test_service.py",
+     "ticketing/api.py",
+     "ticketing/models.py",
+     "ticketing/pricing.py",
+     "ticketing/service.py",
+     "ticketing/store.py"
+    ],
+    "integratedCommit": "9af0ebefe5a0fc9066dc1114c55cfe14732bfb5d"
+   }
+  ],
+  "verifications": [
+   {
+    "name": "Baseline · Python unit tests",
+    "state": "passed"
+   },
+   {
+    "name": "Python unit tests",
+    "state": "passed"
+   }
+  ]
+ },
+ {
+  "id": "F7DF6ACE-466A-4F5D-AF9D-35EF9331A7ED",
+  "state": "needs_user",
+  "attention": "manual_acceptance",
+  "strategy": {
+   "skipsPlanning": true,
+   "reviewRounds": 0,
+   "source": "auto",
+   "authorProvider": "antigravity",
+   "summary": "Hydrogen High 写（Antigravity） · 不审查 · 跳过规划",
+   "reviewerRevises": false,
+   "reasons": [
+    "两家额度都有余量，按到重置前平均每天可用的额度比较：Codex 剩 72%，6.5 天后重置（每天约 11%）；Antigravity 剩 74%，3.1 天后重置（每天约 24%）。作者用余量更宽的 Antigravity，另一家留着。",
+    "作者用 Hydrogen High：第 3 阶段代码任务 2 篇都是 14/14，约 0.53 美元/篇。",
+    "跳过规划，一人写完：第 3 阶段规划拆成 5 项，得分与 Sol 单写相同（14/14），成本约为 2 倍，还要人工验收。",
+    "不做模型审查。没有检测到项目检查命令，数据不足，保守默认；建议在项目设置里配置检查命令。",
+    "要求作者把规格里的关键边界写成测试：第 3 阶段 Luna 一篇可见测试全过，仍漏了 06:00 夜班边界。",
+    "额度：Codex 7 天额度已用 28%，12月7日 10:01 重置；Antigravity Gemini 模型：7 天额度已用 26%，12月3日 23:15 重置；5 小时额度已用 3%，12月1日 01:06 重置。用到 90% 以上或报额度受限时，作者改用另一家；两家都读到额度时，按到重置前每天可用的余量轮换。一次 Sol 代码任务实测不到 1 个百分点。"
+   ],
+   "decidedAt": 817737183.36136,
+   "authorTier": "economy",
+   "workMode": "code",
+   "boundaryTests": true,
+   "authorModel": "gemini-4-hydrogen-high"
+  },
+  "attempts": [
+   {
+    "id": "75ABD62F-D5AA-4B8E-A854-EBD7812BD19C",
+    "provider": "antigravity",
+    "model": "gemini-4-hydrogen-high",
+    "state": "succeeded",
+    "inputTokens": 90567,
+    "outputTokens": 34212,
+    "context": {
+     "usedTokens": 66402
+    },
+    "quota": {
+     "limitReached": false,
+     "provider": "antigravity",
+     "observedAt": 817737464.513805,
+     "windows": [
+      {
+       "usedPercent": 26.90923810005188,
+       "resetsAt": 818003730,
+       "group": "gemini",
+       "windowMinutes": 10080
+      },
+      {
+       "windowMinutes": 300,
+       "usedPercent": 5.006664991378784,
+       "resetsAt": 817751199,
+       "group": "gemini"
+      },
+      {
+       "usedPercent": 0,
+       "group": "3p",
+       "windowMinutes": 10080
+      },
+      {
+       "usedPercent": 0,
+       "group": "3p",
+       "windowMinutes": 300
+      }
+     ]
+    },
+    "startedAt": 817737190.548153,
+    "endedAt": 817737464.521424,
+    "changedPaths": [
+     "paper/refs.bib",
+     "paper/sections/abstract.tex",
+     "paper/sections/discussion.tex",
+     "paper/sections/experiments.tex",
+     "paper/sections/introduction.tex",
+     "paper/sections/related.tex",
+     "response.md"
+    ],
+    "integratedCommit": "4f4f6b644d9fd433cd0a96d8f2dc3251147ffdee"
+   }
+  ],
+  "verifications": [
+   {
+    "name": "Human · 对照任务目标检查交付结果",
+    "state": "not_run"
+   }
+  ]
+ },
+ {
+  "id": "CBFB9C58-43B3-4BD9-AD15-9C8EFFC25B56",
+  "state": "completed",
+  "attention": null,
+  "strategy": {
+   "authorProvider": "antigravity",
+   "reviewRounds": 0,
+   "reviewerRevises": false,
+   "authorTier": "economy",
+   "reasons": [
+    "两家额度都有余量，按到重置前平均每天可用的额度比较：Codex 剩 72%，6.5 天后重置（每天约 11%）；Antigravity 剩 74%，3.1 天后重置（每天约 24%）。作者用余量更宽的 Antigravity，另一家留着。",
+    "作者用 Hydrogen High：第 3 阶段代码任务 2 篇都是 14/14，约 0.53 美元/篇。",
+    "跳过规划，一人写完：第 3 阶段规划拆成 5 项，得分与 Sol 单写相同（14/14），成本约为 2 倍，还要人工验收。",
+    "不做模型审查：项目有命令检查，失败时交回作者修复。第 3 阶段 Hydrogen 满分稿再加 Astra 审查，每篇多花 4.9 到 11 credits，得分不变。",
+    "要求作者把规格里的关键边界写成测试：第 3 阶段 Luna 一篇可见测试全过，仍漏了 06:00 夜班边界。",
+    "检查修复用完仍不通过时，升级一次：Astra 审查并直接改定。第 3 阶段 K3 用这个办法追回漏项且没有回归，每篇约多 10 credits。",
+    "额度：Codex 7 天额度已用 28%，12月7日 10:01 重置；Antigravity Gemini 模型：7 天额度已用 26%，12月3日 23:15 重置；5 小时额度已用 3%，12月1日 01:06 重置。用到 90% 以上或报额度受限时，作者改用另一家；两家都读到额度时，按到重置前每天可用的余量轮换。一次 Sol 代码任务实测不到 1 个百分点。"
+   ],
+   "summary": "Hydrogen High 写（Antigravity） · 不审查 · 跳过规划 · 修不好再请 Astra",
+   "boundaryTests": true,
+   "workMode": "code",
+   "escalationProvider": "codex",
+   "skipsPlanning": true,
+   "escalationModel": "gpt-6.2-astra",
+   "authorModel": "gemini-4-hydrogen-high",
+   "source": "auto",
+   "decidedAt": 817737183.695729
+  },
+  "attempts": [
+   {
+    "id": "1B588BE4-D3BA-4F1F-8025-1EA051223B05",
+    "provider": "antigravity",
+    "model": "gemini-4-hydrogen-high",
+    "state": "succeeded",
+    "inputTokens": 84972,
+    "outputTokens": 36915,
+    "context": {
+     "usedTokens": 65557
+    },
+    "quota": {
+     "limitReached": false,
+     "provider": "antigravity",
+     "observedAt": 817737730.869271,
+     "windows": [
+      {
+       "usedPercent": 27.35569477081299,
+       "resetsAt": 818003730,
+       "group": "gemini",
+       "windowMinutes": 10080
+      },
+      {
+       "usedPercent": 6.792497634887695,
+       "resetsAt": 817751199,
+       "group": "gemini",
+       "windowMinutes": 300
+      },
+      {
+       "windowMinutes": 10080,
+       "usedPercent": 0,
+       "group": "3p"
+      },
+      {
+       "windowMinutes": 300,
+       "usedPercent": 0,
+       "group": "3p"
+      }
+     ]
+    },
+    "startedAt": 817737464.68413,
+    "endedAt": 817737730.879114,
+    "changedPaths": [
+     "CHANGELOG.md",
+     "README.md",
+     "tests/test_pricing.py",
+     "tests/test_service.py",
+     "ticketing/api.py",
+     "ticketing/models.py",
+     "ticketing/pricing.py",
+     "ticketing/service.py",
+     "ticketing/store.py"
+    ],
+    "integratedCommit": "408004a8d151f46856d00130ff58b185777106df"
+   }
+  ],
+  "verifications": [
+   {
+    "name": "Baseline · Python unit tests",
+    "state": "passed"
+   },
+   {
+    "name": "Python unit tests",
+    "state": "passed"
+   }
+  ]
+ }
+]
