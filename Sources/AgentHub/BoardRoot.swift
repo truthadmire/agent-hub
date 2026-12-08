@@ -22,8 +22,8 @@ struct BoardRoot: View {
     @State private var importing = false
 
     private var project: HubProject? { hub.projects.first { $0.id == hub.selectedProjectID } }
-    private var projectTasks: [HubTask] { hub.tasks.filter { $0.projectID == project?.id } }
-    private var openTask: HubTask? { projectTasks.first { $0.id == hub.selectedTaskID } }
+    private var projectTasks: [HubTaskSummary] { hub.tasks.filter { $0.projectID == project?.id } }
+    private var openTask: HubTaskSummary? { hub.selectedTaskID.flatMap { hub.taskList[$0] } }
     private var showingHistory: Bool { destination == BoardDestination.history.rawValue }
 
     var body: some View {

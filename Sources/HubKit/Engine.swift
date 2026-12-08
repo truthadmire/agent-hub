@@ -147,7 +147,7 @@ public actor HubEngine {
 
     public func recover() async throws {
         guard jobs.isEmpty else { return }
-        for task in try store.tasks() where [.running,.pausing].contains(task.state) {
+        for task in try store.executingTasks(includingPausing: true) {
             for attempt in task.attempts where attempt.state.isActive {
                 if let data = attempt.processIdentity, let identity = try? JSONDecoder().decode(ProcessIdentity.self, from: data) {
                     let presence = ProcessRunner.inspect(identity)
@@ -165,7 +165,7 @@ public actor HubEngine {
     }
 
     public func reconcile() async throws {
-        for t in try store.tasks() where t.state == .running {
+        for t in try store.executingTasks() {
             let limit = t.runtimeConfig?.maxSeconds ?? 3600
             if Self.elapsed(t) >= Double(limit) {
                 try attention(t.id, code: "time_budget", detail: "任务已达时限。已保存的工作树仍可查看。")
@@ -177,7 +177,7 @@ public actor HubEngine {
 
     public func shutdown() async throws {
         stopping = true
-        let tasks = try store.tasks().filter { [.running,.pausing].contains($0.state) }
+        let tasks = try store.executingTasks(includingPausing: true)
         for t in tasks {
             try store.updateTask(t.id, kind: "task.shutdown") { task in
                 task.generation += 1
@@ -274,7 +274,7 @@ public actor HubEngine {
         scheduled = false
         guard !stopping else { return }
         do {
-            let candidates = try store.tasks().filter { $0.state == .running && !held.contains($0.id) }
+            let candidates = try store.executingTasks().filter { !held.contains($0.id) }
             let ordered = candidates.sorted { a,b in
                 let waitA = serial - (lastServed[a.id] ?? 0), waitB = serial - (lastServed[b.id] ?? 0)
                 let scoreA = min(100, max(-100, a.priority)) + waitA, scoreB = min(100, max(-100, b.priority)) + waitB

@@ -6,7 +6,7 @@ struct WorkspaceView: View {
     @EnvironmentObject private var hub: HubController
 
     var body: some View {
-        if let task = hub.tasks.first(where: { $0.id == taskID }) {
+        if let task = hub.selectedTask, task.id == taskID {
             WorkspaceDetail(task: task).id(taskID)
         } else {
             WorkspaceEmpty(icon: "tray", title: "任务不可用", detail: "请返回看板，重新选择任务。")

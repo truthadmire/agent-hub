@@ -21,6 +21,7 @@ let package = Package(
         .executableTarget(name: "AgentHub", dependencies: ["HubKit", "HubGit", "HubProviders"]),
         .executableTarget(name: "AgentHubMCP", dependencies: ["HubKit"]),
         .executableTarget(name: "HubSmoke", dependencies: ["HubKit", "HubGit", "HubProcess", "HubProviders"]),
+        .testTarget(name: "AgentHubTests", dependencies: ["AgentHub", "HubKit", "HubProviders"]),
         .testTarget(name: "HubProcessTests", dependencies: ["HubProcess", "HubProcessGuard"]),
         .testTarget(name: "HubGitTests", dependencies: ["HubGit"]),
         .testTarget(name: "HubProvidersTests", dependencies: ["HubProviders", "HubProcess"]),

@@ -23,25 +23,25 @@ enum BoardGroup: String, CaseIterable, Identifiable {
 
 struct BoardTaskList: View {
     var project: HubProject
-    var tasks: [HubTask]
+    var tasks: [HubTaskSummary]
     var history: Bool
     var selectedTaskID: String?
     @Binding var query: String
     @Binding var stateFilter: String
     @Binding var providerFilter: String
     let create: () -> Void
-    let open: (HubTask) -> Void
+    let open: (HubTaskSummary) -> Void
     let relocate: () -> Void
     @State private var missingDirectory = false
     @FocusState private var searching: Bool
 
-    private var scoped: [HubTask] { tasks.filter { history == ($0.isArchived || $0.state == .cancelled) } }
-    private var filtered: [HubTask] {
+    private var scoped: [HubTaskSummary] { tasks.filter { history == ($0.isArchived || $0.state == .cancelled) } }
+    private var filtered: [HubTaskSummary] {
         let key = query.trimmingCharacters(in: .whitespacesAndNewlines)
         return scoped.filter { task in
             (key.isEmpty || [task.title, task.goal, task.summary, task.attentionReason.map(HubPresentation.attentionTitle) ?? ""].contains { $0.localizedCaseInsensitiveContains(key) })
             && (stateFilter.isEmpty || task.state.rawValue == stateFilter)
-            && (providerFilter.isEmpty || BoardTaskCard.providers(in: task).contains { $0.rawValue == providerFilter })
+            && (providerFilter.isEmpty || task.providers.contains { $0.rawValue == providerFilter })
         }
     }
     private var hasFilters: Bool { !query.isEmpty || !stateFilter.isEmpty || !providerFilter.isEmpty }
@@ -114,8 +114,8 @@ struct BoardTaskList: View {
     }
 
     enum Row: Identifiable {
-        case header(BoardGroup, [HubTask])
-        case card(HubTask)
+        case header(BoardGroup, [HubTaskSummary])
+        case card(HubTaskSummary)
         var id: String {
             switch self {
             case .header(let group, _): return "group/" + group.rawValue
@@ -124,18 +124,18 @@ struct BoardTaskList: View {
         }
     }
 
-    private func rows(_ items: [HubTask]) -> [Row] {
+    private func rows(_ items: [HubTaskSummary]) -> [Row] {
         BoardGroup.allCases.flatMap { group -> [Row] in
             let members = sorted(items.filter { group.includes($0.state) }, in: group)
             return members.isEmpty ? [] : [.header(group, members)] + members.map(Row.card)
         }
     }
 
-    private func card(_ task: HubTask) -> some View {
+    private func card(_ task: HubTaskSummary) -> some View {
         BoardTaskCard(task: task, open: { open(task) }, selected: task.id == selectedTaskID, grouped: !history)
     }
 
-    private func header(_ group: BoardGroup, _ members: [HubTask]) -> some View {
+    private func header(_ group: BoardGroup, _ members: [HubTaskSummary]) -> some View {
         HStack(spacing: 6) {
             Text(group.title).font(.subheadline.weight(.semibold))
                 .foregroundStyle(group == .attention ? HubDesign.amber : HubDesign.muted)
@@ -182,7 +182,7 @@ struct BoardTaskList: View {
         }
     }
 
-    private func sorted(_ items: [HubTask], in group: BoardGroup) -> [HubTask] {
+    private func sorted(_ items: [HubTaskSummary], in group: BoardGroup) -> [HubTaskSummary] {
         items.sorted {
             if group == .queued && $0.priority != $1.priority { return $0.priority > $1.priority }
             return $0.updatedAt > $1.updatedAt

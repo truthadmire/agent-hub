@@ -81,7 +81,7 @@ private struct SettingsConnectionRow: View {
 
     /// What the CLI reports about the account's quota, plus this Mac's own record of recent use.
     private var quotaText: String {
-        let use = StrategyRules.usage(hub.tasks)[id]
+        let use = hub.taskList.usage()[id]
         let local = use.map { "本机近 5 小时 \(HubPresentation.tokens($0.tokens5h))、7 天 \(HubPresentation.tokens($0.tokens7d)) token" }
         if let quota = hub.quota(id) {
             let plan = quota.plan.map { "（\($0) 套餐）" } ?? ""

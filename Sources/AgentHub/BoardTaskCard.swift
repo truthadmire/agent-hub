@@ -4,7 +4,7 @@ import SwiftUI
 
 struct BoardTaskCard: View {
     @EnvironmentObject private var hub: HubController
-    let task: HubTask
+    let task: HubTaskSummary
     let open: () -> Void
     var selected = false
     /// Under a state heading the card need not repeat the state.
@@ -12,12 +12,6 @@ struct BoardTaskCard: View {
     @State private var busy = false
     @State private var confirmCancel = false
     @State private var hovering = false
-
-    static func providers(in task: HubTask) -> [ProviderID] {
-        let used = task.attempts.map(\.provider) + (task.plan?.items.map(\.provider) ?? [])
-        let known = used.isEmpty ? Array(task.overrides.roles.values) : used
-        return ProviderID.allCases.filter { known.contains($0) }
-    }
 
     /// The second line: what the task needs, is doing, or did.
     private var note: (text: String, color: Color)? {
@@ -45,7 +39,7 @@ struct BoardTaskCard: View {
     }
 
     var body: some View {
-        let providers = Self.providers(in: task)
+        let providers = task.providers
         HStack(alignment: .top, spacing: 9) {
             Circle().fill(HubDesign.stateColor(task.state)).frame(width: 7, height: 7).padding(.top, 5)
                 .help(HubDesign.stateTitle(task.state)).accessibilityHidden(true)

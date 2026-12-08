@@ -344,8 +344,12 @@ public enum StrategyRules {
 
     /// Tokens and quota failures per connection over the last 5 hours and 7 days.
     public static func usage(_ tasks: [HubTask], now: Date = Date()) -> [ProviderID: ProviderUsage] {
+        providerUsage(in: tasks, now: now)
+    }
+
+    static func providerUsage<T: UsageTask>(in tasks: [T], now: Date) -> [ProviderID: ProviderUsage] {
         var result: [ProviderID: ProviderUsage] = [:]
-        for attempt in tasks.flatMap(\.attempts) {
+        for attempt in tasks.lazy.flatMap(\.attempts) {
             let at = attempt.endedAt ?? attempt.startedAt
             let age = now.timeIntervalSince(at)
             guard age >= 0, age < 7 * 86400 else { continue }
@@ -411,6 +415,15 @@ extension StrategyRules {
     public static func signals(task: HubTask, project: HubProject, global: HubConfiguration, facts: RepositoryFacts,
                                connections: [ProviderID: ProviderConnection], history: [HubTask], quota: [ProviderID: ProviderQuota] = [:],
                                manualReviewRounds: Int?, manualReviewerRevises: Bool, now: Date = Date()) -> StrategySignals {
+        signals(task: task, project: project, global: global, facts: facts, connections: connections,
+                usage: usage(history, now: now), quota: quota, manualReviewRounds: manualReviewRounds,
+                manualReviewerRevises: manualReviewerRevises, now: now)
+    }
+
+    package static func signals(task: HubTask, project: HubProject, global: HubConfiguration, facts: RepositoryFacts,
+                                connections: [ProviderID: ProviderConnection], usage: [ProviderID: ProviderUsage],
+                                quota: [ProviderID: ProviderQuota], manualReviewRounds: Int?,
+                                manualReviewerRevises: Bool, now: Date) -> StrategySignals {
         let config = configuration(task: task, project: project, global: global)
         let disabled = Set(config.disabledProviders ?? [])
         var available: [ProviderID: [String]] = [:]
@@ -421,7 +434,7 @@ extension StrategyRules {
         let sources = ReviewRules.referencePaths(in: task, exists: { FileManager.default.fileExists(atPath: root.appendingPathComponent($0).path) },
                                                  excluding: [])
         return StrategySignals(workMode: facts.workMode, hasChecks: facts.hasChecks, sources: sources, available: available,
-                               usage: usage(history, now: now), quota: quota, leadProvider: config.roles["lead"],
+                               usage: usage, quota: quota, leadProvider: config.roles["lead"],
                                leadPinned: task.overrides.roles["lead"] != nil, leadModel: config.models["lead"],
                                manualReviewRounds: manualReviewRounds, manualReviewerRevises: manualReviewerRevises, now: now)
     }

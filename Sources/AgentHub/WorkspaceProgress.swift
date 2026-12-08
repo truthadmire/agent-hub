@@ -58,8 +58,11 @@ enum AttentionGuide {
     }
 
     static func actions(for task: HubTask) -> [AttentionAction] {
-        let code = task.attentionReason ?? ""
         let failedRole = task.attempts.last(where: { [.failed, .interrupted].contains($0.state) })?.role
+        return actions(code: task.attentionReason ?? "", failedRole: failedRole)
+    }
+
+    private static func actions(code: String, failedRole: String?) -> [AttentionAction] {
         let record: [AttentionAction] = failedRole.map { [.showRole($0)] } ?? []
         switch code {
         case "connection_required", "authentication", "incompatible":
@@ -94,8 +97,9 @@ enum AttentionGuide {
     }
 
     /// The single action shown on a board card. Opening the task is the fallback.
-    static func quickResume(for task: HubTask) -> String? {
-        guard task.state == .needsUser, let first = actions(for: task).first, case .resume(let title) = first else { return nil }
+    static func quickResume(for task: HubTaskSummary) -> String? {
+        guard task.state == .needsUser, let first = actions(code: task.attentionReason ?? "", failedRole: task.lastFailedRole).first,
+              case .resume(let title) = first else { return nil }
         return title
     }
 

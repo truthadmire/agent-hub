@@ -46,6 +46,17 @@ public final class HubStore: @unchecked Sendable {
     private let lock = NSRecursiveLock()
     private var inTransaction = false
     public var changeCounter: Int64 { synchronized { sqlite3_total_changes64(db) } }
+    package struct ChangeStamp: Equatable, Sendable {
+        let local, external: Int64
+    }
+
+    package func changeStamp() throws -> ChangeStamp {
+        try synchronized {
+            // data_version only changes for commits on other connections.
+            let external = try query("PRAGMA data_version") { sqlite3_column_int64($0, 0) }[0]
+            return ChangeStamp(local: sqlite3_total_changes64(db), external: external)
+        }
+    }
     public let directory: URL
     private static let schemaVersion: Int64 = 3
     private static let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
@@ -76,7 +87,7 @@ public final class HubStore: @unchecked Sendable {
         }
         self.db = handle
         sqlite3_busy_timeout(handle, 4000)
-        try executeSQL("PRAGMA foreign_keys=ON")
+        try executeSQL("PRAGMA foreign_keys=ON; PRAGMA cache_size=-1024")
         let version = try query("PRAGMA user_version") { sqlite3_column_int64($0, 0) }.first ?? 0
         guard version <= Self.schemaVersion else { throw HubStoreError.incompatible(version) }
         try executeSQL("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL")
@@ -231,9 +242,11 @@ public final class HubStore: @unchecked Sendable {
 
     private func decoded<T: Decodable>(_ type: T.Type, _ statement: OpaquePointer, _ column: Int32 = 0) throws -> T {
         guard let bytes = sqlite3_column_blob(statement, column) else { throw HubStoreError.database("记录为空。") }
-        let data = Data(bytes: bytes, count: Int(sqlite3_column_bytes(statement, column)))
-        do { return try JSONDecoder().decode(type, from: data) }
-        catch { throw HubStoreError.database("无法读取 \(type) 记录：\(error.localizedDescription)") }
+        return try autoreleasepool {
+            let data = Data(bytes: bytes, count: Int(sqlite3_column_bytes(statement, column)))
+            do { return try JSONDecoder().decode(type, from: data) }
+            catch { throw HubStoreError.database("无法读取 \(type) 记录：\(error.localizedDescription)") }
+        }
     }
 
     private func encoded<T: Encodable>(_ value: T) throws -> Value {
@@ -334,6 +347,39 @@ public final class HubStore: @unchecked Sendable {
             let filter = projectID == nil ? "" : " WHERE project_id=?"
             let values = projectID.map { [Value.text($0)] } ?? []
             return try query("SELECT payload FROM tasks" + filter + " ORDER BY priority DESC,updated DESC,id", values) { try decoded(HubTask.self, $0) }
+        }
+    }
+
+    package func taskList(updating previous: HubTaskList) throws -> HubTaskList {
+        try synchronized {
+            if previous.tasks.isEmpty {
+                let rows = try query("SELECT payload FROM tasks") { try decoded(HubTaskSummary.self, $0) }
+                return rows.isEmpty ? previous : HubTaskList(rows)
+            }
+            var unchanged: [HubTaskSummary] = []
+            var changed: [String] = []
+            _ = try query("SELECT id,updated FROM tasks") { row in
+                let id = string(row, 0)
+                if let existing = previous[id], existing.updatedAt.timeIntervalSince1970 == sqlite3_column_double(row, 1) {
+                    unchanged.append(existing)
+                } else { changed.append(id) }
+            }
+            if changed.isEmpty && unchanged.count == previous.tasks.count { return previous }
+            if !changed.isEmpty {
+                let ids = String(decoding: try JSONEncoder().encode(changed), as: UTF8.self)
+                unchanged += try query("SELECT payload FROM tasks WHERE id IN (SELECT value FROM json_each(?))", [.text(ids)]) {
+                    try decoded(HubTaskSummary.self, $0)
+                }
+            }
+            return HubTaskList(unchanged)
+        }
+    }
+
+    func executingTasks(includingPausing: Bool = false) throws -> [HubTask] {
+        try synchronized {
+            let states = includingPausing ? "IN ('running','pausing')" : "= 'running'"
+            return try query("SELECT payload FROM tasks WHERE json_extract(CAST(payload AS TEXT), '$.state') " + states
+                             + " ORDER BY priority DESC,updated DESC,id") { try decoded(HubTask.self, $0) }
         }
     }
 
@@ -745,9 +791,17 @@ public final class HubStore: @unchecked Sendable {
     /// No PID-only process termination or silent replay occurs on database open.
     @discardableResult
     public func recoverInterrupted() throws -> [String] {
+        let ids = try synchronized {
+            try query("""
+                SELECT id FROM tasks WHERE json_extract(CAST(payload AS TEXT), '$.state') IN ('running','pausing')
+                OR EXISTS (SELECT 1 FROM json_each(CAST(tasks.payload AS TEXT), '$.attempts') AS a
+                           WHERE json_extract(a.value, '$.state') IN ('queued','starting','running'))
+                ORDER BY priority DESC,updated DESC,id
+                """) { string($0, 0) }
+        }
         var recovered: [String] = []
-        for candidate in try tasks() where candidate.state == .running || candidate.state == .pausing || candidate.attempts.contains(where: { $0.state.isActive }) {
-            let result = try updateTask(candidate.id, kind: "recovery.interrupted", detail: "已保留工作区。请确认后从检查点继续。") { current in
+        for id in ids {
+            let result = try updateTask(id, kind: "recovery.interrupted", detail: "已保留工作区。请确认后从检查点继续。") { current in
                 guard current.state == .running || current.state == .pausing || current.attempts.contains(where: { $0.state.isActive }) else { return }
                 for index in current.attempts.indices where current.attempts[index].state.isActive {
                     current.attempts[index].state = .interrupted

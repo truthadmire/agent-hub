@@ -11,7 +11,9 @@ enum TaskAction { case start, pause, resume, cancel, retry, archive, unarchive }
 @MainActor
 final class HubController: ObservableObject {
     @Published private(set) var projects: [HubProject] = []
-    @Published private(set) var tasks: [HubTask] = []
+    @Published private(set) var taskList = HubTaskList()
+    var tasks: [HubTaskSummary] { taskList.tasks }
+    @Published private(set) var selectedTask: HubTask?
     @Published var connections: [ProviderID: ProviderConnection] = [:]
     /// Account quota the CLIs report: Codex's session log, Antigravity's `agy -p /usage`.
     @Published private(set) var reportedQuotas: [ProviderID: ProviderQuota] = [:]
@@ -27,7 +29,7 @@ final class HubController: ObservableObject {
         didSet {
             if oldValue != selectedProjectID {
                 preferences.set(selectedProjectID, forKey: "selectedProject")
-                if let selectedTaskID, tasks.first(where: { $0.id == selectedTaskID })?.projectID != selectedProjectID {
+                if let selectedTaskID, taskList[selectedTaskID]?.projectID != selectedProjectID {
                     self.selectedTaskID = nil
                 }
             }
@@ -36,7 +38,12 @@ final class HubController: ObservableObject {
     /// Reading a document full-window. Not persisted: it ends when the document view closes.
     @Published var readingFocus = false
     @Published var selectedTaskID: String? {
-        didSet { preferences.set(selectedTaskID, forKey: "selectedTask") }
+        didSet {
+            preferences.set(selectedTaskID, forKey: "selectedTask")
+            guard oldValue != selectedTaskID else { return }
+            do { try refreshSelectedTask() }
+            catch { observedChange = nil; showError(error) }
+        }
     }
 
     let preferences: UserDefaults
@@ -44,8 +51,7 @@ final class HubController: ObservableObject {
     private(set) var git: GitWorkspaceService?
     private(set) var engine: HubEngine?
     private var previewTrees: [String: String] = [:]
-    private var knownTaskVersions: [String: Date] = [:]
-    private var observedChange: Int64 = -1
+    private var observedChange: HubStore.ChangeStamp?
     private var polling: Task<Void, Never>?
     private var startup: Task<Void, Never>?
     private var wakeObserver: NSObjectProtocol?
@@ -82,51 +88,52 @@ final class HubController: ObservableObject {
         #endif
     }
 
-    init() {
-        preferences = Self.settingsDefaults
+    init(preferences: UserDefaults, dataDirectory: () throws -> URL) {
+        self.preferences = preferences
         selectedProjectID = preferences.string(forKey: "selectedProject")
         selectedTaskID = preferences.string(forKey: "selectedTask")
         do {
-            let data = try Self.dataDirectory()
+            let data = try dataDirectory()
             let workspaces = data.appendingPathComponent("Managed", isDirectory: true)
             let localStore = try HubStore(directory: data)
-            let localGit = try GitWorkspaceService(managedRoot: workspaces)
-            let runtime = HubEngine(store: localStore, workspaceRoot: workspaces)
+            git = try GitWorkspaceService(managedRoot: workspaces)
             store = localStore
-            git = localGit
-            engine = runtime
+            engine = HubEngine(store: localStore, workspaceRoot: workspaces)
             refresh()
-            startup = Task { [weak self] in
-                do { try await runtime.recover() }
-                catch { self?.showError(error) }
-                self?.refresh()
-            }
-            polling = Task { [weak self] in
-                while !Task.isCancelled {
-                    do { try await Task.sleep(nanoseconds: 650_000_000) } catch { return }
-                    guard let self, !self.shuttingDown else { return }
-                    await self.pollChanges()
-                }
-            }
-            quotaPolling = Task { [weak self] in
-                while !Task.isCancelled {
-                    await self?.refreshQuotas()
-                    do { try await Task.sleep(nanoseconds: 60_000_000_000) } catch { return }
-                }
-            }
-            wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
-                forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
-            ) { [weak self] _ in
-                Task { @MainActor in
-                    guard let self, !self.shuttingDown else { return }
-                    do { try await runtime.reconcile() } catch { self.showError(error) }
-                    self.refresh()
-                }
-            }
-        } catch {
-            showError(error)
+        } catch { showError(error) }
+    }
+
+    convenience init() {
+        self.init(preferences: Self.settingsDefaults, dataDirectory: Self.dataDirectory)
+        guard let runtime = engine else { return }
+        startup = Task { [weak self] in
+            do { try await runtime.recover() }
+            catch { self?.showError(error) }
+            self?.refresh()
         }
-        if store != nil { initialDetection = Task { [weak self] in await self?.refreshConnections() } }
+        polling = Task { [weak self] in
+            while !Task.isCancelled {
+                do { try await Task.sleep(nanoseconds: 650_000_000) } catch { return }
+                guard let self, !self.shuttingDown else { return }
+                await self.pollChanges()
+            }
+        }
+        quotaPolling = Task { [weak self] in
+            while !Task.isCancelled {
+                await self?.refreshQuotas()
+                do { try await Task.sleep(nanoseconds: 60_000_000_000) } catch { return }
+            }
+        }
+        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, !self.shuttingDown else { return }
+                do { try await runtime.reconcile() } catch { self.showError(error) }
+                self.refresh()
+            }
+        }
+        initialDetection = Task { [weak self] in await self?.refreshConnections() }
         startBridge()
     }
 
@@ -216,51 +223,62 @@ final class HubController: ObservableObject {
 
     func refresh() {
         guard let store else { return }
-        let change = store.changeCounter
-        guard observedChange != change else { return }
         do {
-            apply(projects: try store.projects(), updates: try store.taskUpdates(known: knownTaskVersions), counter: change)
+            let change = try store.changeStamp()
+            guard observedChange != change else { return }
+            try apply(projects: store.projects(), list: store.taskList(updating: taskList), change: change)
         } catch { showError(error) }
     }
 
-    private func pollChanges() async {
+    func pollChanges() async {
         guard let store else { return }
-        let counter = store.changeCounter
-        guard counter != observedChange else { return }
-        let previous = observedChange
-        let versions = knownTaskVersions
         do {
-            let (projects, updates) = try await Task.detached(priority: .utility) {
-                (try store.projects(), try store.taskUpdates(known: versions))
+            let change = try store.changeStamp()
+            guard change != observedChange else { return }
+            let previous = observedChange
+            let previousList = taskList
+            let selectedID = selectedTaskID
+            let version = selectedTask?.updatedAt
+            let (projects, list, detail) = try await Task.detached(priority: .utility) {
+                let list = try store.taskList(updating: previousList)
+                var detail: HubTask?
+                if let selectedID, let row = list[selectedID], row.updatedAt != version {
+                    detail = try store.task(selectedID)
+                }
+                return (try store.projects(), list, detail)
             }.value
             // A user action may have refreshed the board while this read was in flight.
             guard previous == observedChange, !shuttingDown else { return }
-            apply(projects: projects, updates: updates, counter: counter)
+            let sameSelection = selectedTaskID == selectedID && selectedTask?.updatedAt == version
+            try apply(projects: projects, list: list, change: change, detail: sameSelection ? detail : nil)
         } catch { showError(error) }
     }
 
-    private func apply(projects currentProjects: [HubProject], updates: [HubTask], counter: Int64) {
+    private func apply(projects currentProjects: [HubProject], list: HubTaskList, change: HubStore.ChangeStamp, detail: HubTask? = nil) throws {
         if currentProjects != projects { projects = currentProjects }
-        if !updates.isEmpty {
-            var byID = Dictionary(uniqueKeysWithValues: tasks.map { ($0.id, $0) })
-            for task in updates {
-                knownTaskVersions[task.id] = task.updatedAt
-                byID[task.id] = task
-            }
-            tasks = byID.values.sorted {
-                if $0.priority != $1.priority { return $0.priority > $1.priority }
-                if $0.updatedAt != $1.updatedAt { return $0.updatedAt > $1.updatedAt }
-                return $0.id < $1.id
-            }
-        }
+        if list !== taskList { taskList = list }
         if !projects.contains(where: { $0.id == selectedProjectID }) {
             selectedProjectID = projects.first?.id
         }
-        if let id = selectedTaskID, !tasks.contains(where: { $0.id == id && $0.projectID == selectedProjectID }) {
+        if let id = selectedTaskID, list[id]?.projectID != selectedProjectID || list[id] == nil {
             selectedTaskID = nil
         }
-        observedChange = counter
+        try refreshSelectedTask(detail)
+        observedChange = change
         revisionClock &+= 1
+    }
+
+    private func refreshSelectedTask(_ loaded: HubTask? = nil) throws {
+        guard let id = selectedTaskID, let store else {
+            if selectedTask != nil { selectedTask = nil }
+            return
+        }
+        if let current = selectedTask {
+            if current.id == id && current.updatedAt == taskList[id]?.updatedAt { return }
+            if current.id != id { selectedTask = nil }
+        }
+        if let loaded, loaded.id == id { selectedTask = loaded }
+        else { selectedTask = try store.task(id) }
     }
 
     func showError(_ error: Error) {
@@ -366,8 +384,7 @@ final class HubController: ObservableObject {
 
     /// The newest quota reading for a connection, from the CLI log or from a finished attempt.
     func quota(_ provider: ProviderID) -> ProviderQuota? {
-        let recorded = tasks.lazy.flatMap(\.attempts).compactMap(\.quota).filter { $0.provider == provider }
-            .max { $0.observedAt < $1.observedAt }
+        let recorded = taskList.recordedQuotas[provider]
         return [reportedQuotas[provider], recorded].compactMap { $0 }.max { $0.observedAt < $1.observedAt }
     }
 
@@ -388,9 +405,10 @@ final class HubController: ObservableObject {
     /// The plan a new task would get. `manualReviewRounds` nil means automatic.
     func strategy(for task: HubTask, facts: RepositoryFacts, manualReviewRounds: Int?) -> HubStrategy? {
         guard let store, let project = try? store.project(task.projectID) else { return nil }
+        let now = Date()
         let signals = StrategyRules.signals(task: task, project: project, global: (try? store.globalConfiguration()) ?? .balanced,
-                                            facts: facts, connections: connections, history: tasks, quota: quotas,
-                                            manualReviewRounds: manualReviewRounds, manualReviewerRevises: project.reviewerRevises == true)
+                                            facts: facts, connections: connections, usage: taskList.usage(now: now), quota: quotas,
+                                            manualReviewRounds: manualReviewRounds, manualReviewerRevises: project.reviewerRevises == true, now: now)
         return StrategyRules.decide(signals)
     }
 

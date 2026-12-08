@@ -257,7 +257,7 @@ struct UsageOverviewView: View {
     @State private var expanded: String?
 
     var body: some View {
-        let overview = UsageOverview.build(hub.tasks)
+        let overview = hub.taskList.usageOverview()
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 18) {
                 Text("跨任务 Token 统计").font(.title2.bold())
@@ -335,7 +335,7 @@ struct UsageOverviewView: View {
             Spacer()
             Text(r.input.map(String.init) ?? "未知").frame(width: 90, alignment: .trailing)
             Text(r.output.map(String.init) ?? "未知").frame(width: 80, alignment: .trailing)
-            Button("打开任务") { hub.selectedProjectID = hub.tasks.first { $0.id == r.taskID }?.projectID; hub.selectedTaskID = r.taskID }
+            Button("打开任务") { hub.selectedProjectID = hub.taskList[r.taskID]?.projectID; hub.selectedTaskID = r.taskID }
                 .buttonStyle(.link).font(.caption)
         }.font(.caption.monospacedDigit()).padding(.leading, 12)
     }

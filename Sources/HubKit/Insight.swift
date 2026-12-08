@@ -202,6 +202,10 @@ public struct UsageOverview: Equatable, Sendable {
     """
 
     public static func build(_ tasks: [HubTask]) -> Self {
+        summarize(tasks)
+    }
+
+    static func summarize<T: UsageTask>(_ tasks: [T]) -> Self {
         var rows: [Row] = []
         for t in tasks {
             for a in t.attempts where a.state != .queued && a.state != .starting {

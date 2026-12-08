@@ -24,7 +24,7 @@ final class HubApplicationDelegate: NSObject, NSApplicationDelegate, UNUserNotif
         self.openMain = openMain
         if self.hub !== hub {
             self.hub = hub
-            subscription = hub.$tasks.sink { [weak self] tasks in self?.checkTransitions(tasks) }
+            subscription = hub.$taskList.sink { [weak self] list in self?.checkTransitions(list.tasks) }
         }
         openPendingDestination()
     }
@@ -59,7 +59,7 @@ final class HubApplicationDelegate: NSObject, NSApplicationDelegate, UNUserNotif
         Bundle.main.bundleURL.pathExtension == "app" && Bundle.main.bundleIdentifier != nil
     }
 
-    private func checkTransitions(_ tasks: [HubTask]) {
+    private func checkTransitions(_ tasks: [HubTaskSummary]) {
         openPendingDestination(using: tasks)
         let snapshot = Dictionary(uniqueKeysWithValues: tasks.map { ($0.id, $0.state) })
         defer { previous = snapshot }
@@ -110,7 +110,7 @@ final class HubApplicationDelegate: NSObject, NSApplicationDelegate, UNUserNotif
         } else { openMain?() }
     }
 
-    private func openPendingDestination(using tasks: [HubTask]? = nil) {
+    private func openPendingDestination(using tasks: [HubTaskSummary]? = nil) {
         guard let hub, let destination = pendingDestination,
               (tasks ?? hub.tasks).contains(where: { $0.id == destination.task && $0.projectID == destination.project }) else { return }
         pendingDestination = nil
