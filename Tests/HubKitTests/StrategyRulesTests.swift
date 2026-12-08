@@ -241,10 +241,10 @@ final class StrategyRulesTests: XCTestCase {
         XCTAssertNil(none)
     }
 
-    func testBothQuotasRotateTheAuthorByDailyRoom() {
+    func testBothQuotasPickTheAuthorByTaskShare() {
         let both: [ProviderID: [String]] = [.codex: codexCatalog, .antigravity: agyCatalog]
-        func codex(_ used: Double, days: Double) -> ProviderQuota {
-            ProviderQuota(provider: .codex, windows: [QuotaWindow(usedPercent: used, windowMinutes: 10080, resetsAt: now.addingTimeInterval(days * 86400))],
+        func codex(_ used: Double, days: Double, plan: String? = "prolite") -> ProviderQuota {
+            ProviderQuota(provider: .codex, plan: plan, windows: [QuotaWindow(usedPercent: used, windowMinutes: 10080, resetsAt: now.addingTimeInterval(days * 86400))],
                           observedAt: now.addingTimeInterval(-60))
         }
         func agy(gemini used: Double, days: Double, thirdParty: Double = 0) -> ProviderQuota {
@@ -259,21 +259,32 @@ final class StrategyRulesTests: XCTestCase {
                                        leadPinned: pinned, leadModel: leadModel, now: now))
         }
 
-        // Today's readings: Codex 76% used, about 2 days to reset; Gemini 21% used, 4 days.
-        let today = plan([.codex: codex(76, days: 2), .antigravity: agy(gemini: 21.4, days: 4)])
-        XCTAssertEqual(today.authorProvider, .antigravity)
-        XCTAssertEqual(today.authorModel, "gemini-4-hydrogen-high")
-        XCTAssertEqual(today.escalationModel, "gpt-6.2-astra", "Codex is not under pressure, so it still takes the escalation")
-        XCTAssertTrue(today.reasons.contains { $0.contains("Codex 剩 24%，2.0 天后重置（每天约 12%）") && $0.contains("Antigravity 剩 79%，4.0 天后重置（每天约 20%）")
-            && $0.contains("作者用余量更宽的 Antigravity") }, today.reasons.joined(separator: "\n"))
+        // The paper-writing readings of 2026-12-08: the old rule chose Antigravity here for having more room per day,
+        // although a Sol paper takes about a tenth of the weekly share a Hydrogen paper does.
+        let paper = plan([.codex: codex(82, days: 2.3), .antigravity: agy(gemini: 10.1, days: 6.9)], mode: .text)
+        XCTAssertEqual(paper.authorProvider, .codex)
+        XCTAssertEqual(paper.authorModel, "gpt-6.2-sol")
+        XCTAssertTrue(paper.reasons.contains { $0.contains("Codex 约 0.04 个百分点，剩 18%，2.3 天后重置（每天约 8%），占一天可用额度的 0.5%")
+            && $0.contains("Antigravity 约 0.4 个百分点") && $0.contains("占比更小的 Codex") }, paper.reasons.joined(separator: "\n"))
+        XCTAssertEqual(plan([.codex: codex(76, days: 2), .antigravity: agy(gemini: 21.4, days: 4)]).authorProvider, .codex)
 
-        // Codex's window resets in 6 hours with a quarter left: use it before it is lost.
-        let expiring = plan([.codex: codex(75, days: 0.25), .antigravity: agy(gemini: 10, days: 6)])
-        XCTAssertEqual(expiring.authorProvider, .codex)
-        XCTAssertTrue(expiring.reasons.contains { $0.contains("6 小时后重置") }, expiring.reasons.joined(separator: "\n"))
+        // A configured Antigravity author moves to Codex for the same reason.
+        let moved = StrategyRules.decide(.init(workMode: .text, available: both, quota: [.codex: codex(50, days: 3), .antigravity: agy(gemini: 50, days: 3)],
+                                               leadProvider: .antigravity, now: now))
+        XCTAssertEqual(moved.authorProvider, .codex)
 
-        // Close readings keep the configured order (no flapping).
-        let close = plan([.codex: codex(50, days: 3), .antigravity: agy(gemini: 45, days: 3)])
+        // Codex nearly spent for the week while Gemini's window is about to reset: Gemini's leftover would be lost.
+        let expiring = plan([.codex: codex(89, days: 6), .antigravity: agy(gemini: 10, days: 0.25)])
+        XCTAssertEqual(expiring.authorProvider, .antigravity)
+        XCTAssertEqual(expiring.escalationModel, "gpt-6.2-astra", "Codex is not under pressure, so it still takes the escalation")
+        XCTAssertTrue(expiring.reasons.contains { $0.contains("6 小时后重置") && $0.contains("占比更小的 Antigravity") }, expiring.reasons.joined(separator: "\n"))
+
+        // Shares were measured on one Codex plan. Elsewhere the author still follows the quota left per day.
+        let otherPlan = plan([.codex: codex(76, days: 2, plan: "plus"), .antigravity: agy(gemini: 21.4, days: 4)])
+        XCTAssertEqual(otherPlan.authorProvider, .antigravity)
+        XCTAssertTrue(otherPlan.reasons.contains { $0.contains("Codex 剩 24%，2.0 天后重置（每天约 12%）") && $0.contains("作者用余量更宽的 Antigravity") },
+                      otherPlan.reasons.joined(separator: "\n"))
+        let close = plan([.codex: codex(50, days: 3, plan: "plus"), .antigravity: agy(gemini: 45, days: 3)])
         XCTAssertEqual(close.authorProvider, .codex)
         XCTAssertTrue(close.reasons.contains { $0.contains("相差不到 25%") })
 

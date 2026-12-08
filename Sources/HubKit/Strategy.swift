@@ -162,10 +162,18 @@ public enum StrategyRules {
             let candidates = order.filter { s.available[$0] != nil }
             let open = candidates.filter { !cooling.contains($0) }
             if var pick = open.first {
-                // Both quotas known and no author model set: use the connection with more quota per day left before
-                // its window resets, so neither subscription goes unused while the other runs down.
+                // Both quotas known and no author model set. With a measured task share on every connection, use the one
+                // where this task takes the least of a day's quota; otherwise the one with more quota per day left.
                 let rooms = open.map { id in quota[id].flatMap { dailyRoom($0, now: s.now) } }
-                if (s.leadModel ?? "").isEmpty, open.count > 1, let first = rooms[0], rooms.allSatisfy({ $0 != nil }) {
+                let loads = open.map { id in quota[id].flatMap { taskLoad(id, s, quota: $0) } }
+                if (s.leadModel ?? "").isEmpty, open.count > 1, let first = loads[0], loads.allSatisfy({ $0 != nil }) {
+                    let best = open.indices.min { loads[$0]!.ofDay < loads[$1]!.ofDay }!
+                    let described = open.indices.map { "\(open[$0].displayName) " + loadText(loads[$0]!) }.joined(separator: "；")
+                    if best != 0, first.ofDay >= loads[best]!.ofDay * rotationMargin { pick = open[best] }
+                    reasons.append("按这个任务约占各家周额度的比例选作者：\(described)。" + (pick == open[best]
+                        ? "作者用占比更小的 \(pick.displayName)。"
+                        : "相差不到 \(Int(((rotationMargin - 1) * 100).rounded()))%，作者用 \(pick.displayName)（\(s.leadProvider == pick ? "设置里的作者连接" : "默认顺序")）。"))
+                } else if (s.leadModel ?? "").isEmpty, open.count > 1, let first = rooms[0], rooms.allSatisfy({ $0 != nil }) {
                     let best = open.indices.max { rooms[$0]!.perDay < rooms[$1]!.perDay }!
                     let described = open.indices.map { "\(open[$0].displayName) " + roomText(rooms[$0]!) }.joined(separator: "；")
                     if best != 0, rooms[best]!.perDay >= first.perDay * rotationMargin {
@@ -266,7 +274,7 @@ public enum StrategyRules {
             return "\(id.displayName) 本机近 5 小时 \(tokens(use.tokens5h))、7 天 \(tokens(use.tokens7d)) token（未读到额度）"
         }
         if !observed.isEmpty {
-            reasons.append("额度：" + observed.joined(separator: "；") + "。用到 \(Int(quotaPressurePercent))% 以上或报额度受限时，作者改用另一家；两家都读到额度时，按到重置前每天可用的余量轮换。一次 Sol 代码任务实测不到 1 个百分点。")
+            reasons.append("额度：" + observed.joined(separator: "；") + "。用到 \(Int(quotaPressurePercent))% 以上或报额度受限时，作者改用另一家；两家都读到额度时，选这个任务占比更小的一家。")
         }
 
         return HubStrategy(source: manual ? .manual : .auto, workMode: s.workMode, skipsPlanning: skipsPlanning,
@@ -282,7 +290,7 @@ public enum StrategyRules {
     static func authorEvidence(provider: ProviderID, mode: HubWorkMode, model: String) -> String {
         let name = ModelTiers.shortName(model)
         switch (provider, mode) {
-        case (.codex, .text): return "作者用 \(name)：第 2 阶段长稿 2 篇满分，约 2.32 credits/篇，比 Astra 便宜一半以上。"
+        case (.codex, .text): return "作者用 \(name)：第 2 阶段长稿 2 篇满分，约 2.32 credits/篇；真实论文写作 2 篇硬性检查全过，约 3.7 credits/篇，Astra max 要 87.7 credits。"
         case (.codex, _): return "作者用 \(name)：第 3 阶段代码任务 2 篇都是 14/14，约 3.32 credits/篇；Astra 同分要 11.37 credits。"
         case (.antigravity, .text): return "作者用 \(name)：第 2 阶段长稿满分，约 0.39 美元/篇。"
         case (.antigravity, _): return "作者用 \(name)：第 3 阶段代码任务 2 篇都是 14/14，约 0.53 美元/篇。"
@@ -309,8 +317,32 @@ public enum StrategyRules {
         return result
     }
 
-    /// Another connection takes the author role only when it has this much more quota per day left.
+    /// Another connection takes the author role only when it is this much better.
     public static let rotationMargin = 1.25
+
+    /// Points of the 7-day quota one task takes with the measured author model. Codex: 2.3–4.0 credits a task at about
+    /// 94 credits a point on the Pro Lite plan. Antigravity: `/usage` readings around single tasks, 0.2–0.5 (text) and
+    /// 0.5–1.3 (code). Evidence: docs/evaluation/academic-paper.md, auto-v1-rotation.md, real-acceptance.md.
+    static let taskPoints: [ProviderID: (text: Double, code: Double)] = [.codex: (0.04, 0.04), .antigravity: (0.4, 0.5)]
+    static let measuredCodexPlan = "prolite"
+
+    struct Load: Equatable { var points: Double; var room: Room; var ofDay: Double }
+
+    /// The task's share of one day's quota in the weekly window. Nil when the share was not measured: another Codex plan,
+    /// a model outside the measured tier, or no weekly reading.
+    static func taskLoad(_ id: ProviderID, _ s: StrategySignals, quota q: ProviderQuota) -> Load? {
+        guard let measured = taskPoints[id], intendedModel(id, s) != nil,
+              id != .codex || q.plan == nil || q.plan == measuredCodexPlan else { return nil }
+        var weekly = q
+        weekly.windows = q.windows.filter { $0.windowMinutes == 7 * 1440 }
+        guard let room = dailyRoom(weekly, now: s.now), room.perDay > 0 else { return nil }
+        let points = s.workMode == .text ? measured.text : measured.code
+        return Load(points: points, room: room, ofDay: points / room.perDay)
+    }
+
+    static func loadText(_ l: Load) -> String {
+        "约 \(String(format: "%g", l.points)) 个百分点，" + roomText(l.room) + String(format: "，占一天可用额度的 %.1f%%", l.ofDay * 100)
+    }
 
     struct Room: Equatable { var left: Double; var days: Double; var perDay: Double }
 

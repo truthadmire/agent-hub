@@ -2,7 +2,7 @@
 
 > **用途**：上下文被压缩、或新开会话时，先读这份文件，再动手。
 > **维护**：每完成一步（提交、开跑、拿到报告、用户做出决定），就更新“当前状态”和“下一步”两节。只写事实；推测要标成推测。
-> 最后更新：2026-11-29（自动方案 v1 已实现并提交 9a9edca，见第 11 节）
+> 最后更新：2026-12-08（界面整理、内存优化、论文额度实测、按任务占比选作者，见第 18–21 节）
 
 ## 1. 用户要什么
 
@@ -266,3 +266,39 @@ nohup codex exec -m gpt-6.2-sol -c model_reasoning_effort='"medium"' -C "$PWD" -
 - 登录：CLI 无状态命令。内置 CLI 视为用桌面端账号（未登录要到第一次运行才报错）；独立 CLI 看 `~/Library/Application Support/CodeBuddyExtension/Data/Public/auth/` 是否有文件。
 - 不读额度（CLI 不报告 credits），不在 `StrategyRules.autoProviders` 里：只在用户把作者或其他角色指定为 WorkBuddy 时使用。
 - **未实测**：本机没有 WorkBuddy 和 codebuddy。待用户安装后验证：检测（`--version`/`--help` 输出、Node 是否可用）、内置 CLI 的 `-p` 是否需要桌面端在运行、一次真实短请求和一次真实任务。
+
+## 18. 界面整理（2026-12-08，用户：“optimize the UI of this app, you could choose the approach other than swift UI. such as electron”）
+
+- 决定：继续用原生 SwiftUI，不用 Electron（会多出 Chromium 和 Node 进程，与降内存的目标相反）。提交 `389a037`。
+- 改动：任务卡片压缩成两行加快捷操作；任务页头一行；连续运行记录折叠成一行，可展开；输入框平时一行，聚焦后展开；胶囊按钮 `HubButtonStyle`（`.hub` / `.hubPrimary`）；新建任务的优先级和方案改用 `HubSegments`（原来的优先级选择器显示空白）；设置侧栏用主窗口的底色。
+- `ClarityControls` 只加在内容上，不包 `BoardRoot`，否则工具栏按钮也会变成胶囊。
+- 验证：`swift test` 通过；截图看过浅色、深色、窄窗口、新建任务和设置；用辅助功能接口操作过草稿、展开记录、切换任务和历史归档。**`scripts/ui-smoke.sh` 没跑成**：`Timed out while enabling automation mode`（macOS 没有放行自动化模式），当时输入法也是拼音。
+
+## 19. 内存优化（用户：“After that, use codex cli 6.2 Astra Max to optimize the RAM usage of the app”）
+
+- 由 `codex exec -m gpt-6.2-astra`、`max` 完成，我审查并复测，提交 `146bfd5`。
+- 做法：看板只持有只读摘要 `HubTaskSummary`（`TaskList.swift`），选中的任务才加载完整记录（`HubController.selectedTask`）；恢复和调度先用 SQL 筛出执行中的任务；SQLite 页缓存上限 1 MiB。数据库结构不变。界面要完整任务时用 `hub.selectedTask`，不要从 `hub.tasks` 里找。
+- 实测（release 包，`phys_footprint`，窗口出现后 9 秒，交替 5 轮的中位数，稳定值 / 峰值，MB）：
+
+| 场景 | 优化前（`389a037`） | 优化后 |
+|---|---:|---:|
+| 408 个任务，不打开任务 | 89 / 109 | 51 / 52 |
+| 408 个任务，打开约 6,000 条事件的任务 | 115 / 130 | 72 / 75 |
+| 7 个任务，不打开任务 | 47 / 49 | 46 / 49 |
+| 7 个任务，打开审查任务的协作页 | 62 / 67 | 63 / 67 |
+| 7 个任务，打开审查任务的成果页 | 60 / 75 | 59 / 74 |
+
+- 任务少时没有变化，剩下的基本是 SwiftUI 窗口本身。没有测长时间运行。
+
+## 20. 真实论文写作的额度实测（用户：“通过实际的学术写作task来验证是不是节省额度”）
+
+- 报告 [academic-paper.md](evaluation/academic-paper.md)，任务和脚本在 `scripts/eval/academic-paper/`。
+- 结论：旧自动方案选 Hydrogen，比 Astra max 省，但比直接用 Sol medium 占的周额度更多（估算），匿名评审平均分也更低。硬性检查各组都是 18/18。
+- 换算：最近约 94 credits 等于 Codex 周额度 1 个百分点（Pro Lite，20 次读数变化，80–103）；整个周期的平均是 178，差异原因没查清。第 16 节说的“基线约 4–5 个百分点”受其他会话干扰，不要再引用。
+- 经 Antigravity 用 Claude Opus 5.5 做两轮评审，占掉那一组约 27 个百分点的周额度。以后评审先说明费用。
+
+## 21. 按任务占周额度的比例选作者（用户：“改自动方案，按任务占各家周额度的比例选作者”）
+
+- `StrategyRules.taskPoints` / `taskLoad`：比较任务约占一天可用周额度的多少，选更小的一家，25% 以内不换。没有实测占比（其他 Codex 套餐、非实测档位、没有 7 天读数）时退回第 14 节的规则。90% 压力、用户指定连接或模型的规则不变。
+- 真实派单一次：选 Sol，18/18，113 秒，3.88 credits。理由文字已核对。
+- 局限：占比是写死的实测常数，Gemini 的读数波动大（文字 0.2–0.5，代码 0.5–1.3），每类任务只有几次样本；大任务的占比会更高，但两家大致同比放大（推测）。
